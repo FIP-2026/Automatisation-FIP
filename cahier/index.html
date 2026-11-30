@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.16"></script>
-<script src="../commun/suivi.js?v=3.16"></script>
-<script src="../commun/projet.js?v=3.16"></script>
+<script src="../commun/auth.js?v=3.17"></script>
+<script src="../commun/suivi.js?v=3.17"></script>
+<script src="../commun/projet.js?v=3.17"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — CS Cahier de supportage</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.16">
-<script src="../commun/acier.js?v=3.16"></script>
-<script src="../commun/cahier.js?v=3.16"></script>
-<script src="../commun/libertes.js?v=3.16"></script>
-<script src="../commun/fipsup.js?v=3.16"></script>
-<script src="../commun/pictos-s1.js?v=3.16"></script>
-<script src="../commun/notes.js?v=3.16"></script>
-<script src="../commun/ident.js?v=3.16"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.16"></script>
-<script src="../commun/data/gabarit-a2.js?v=3.16"></script>
-<script src="../commun/dessin.js?v=3.16"></script>
-<script src="../commun/topo.js?v=3.16"></script>
-<script src="../commun/zip.js?v=3.16"></script>
-<script src="../commun/laser.js?v=3.16"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.17">
+<script src="../commun/acier.js?v=3.17"></script>
+<script src="../commun/cahier.js?v=3.17"></script>
+<script src="../commun/libertes.js?v=3.17"></script>
+<script src="../commun/fipsup.js?v=3.17"></script>
+<script src="../commun/pictos-s1.js?v=3.17"></script>
+<script src="../commun/notes.js?v=3.17"></script>
+<script src="../commun/ident.js?v=3.17"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.17"></script>
+<script src="../commun/data/gabarit-a2.js?v=3.17"></script>
+<script src="../commun/dessin.js?v=3.17"></script>
+<script src="../commun/topo.js?v=3.17"></script>
+<script src="../commun/zip.js?v=3.17"></script>
+<script src="../commun/laser.js?v=3.17"></script>
 <script src="../commun/lib/xlsx/xlsx.mini.min.js"></script>
-<script src="exec.js?v=3.16"></script>
+<script src="exec.js?v=3.17"></script>
 <style>
   .picto{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;border:1px solid var(--line);border-radius:6px;padding:2px 8px 2px 2px;background:#fff;font-size:12.5px;cursor:default}
   .picto.choix{cursor:pointer;border-color:#1f6fd1}.picto svg{width:44px;height:35px}.picto.mini{padding:0;border:0;background:none}.picto.mini svg{width:30px;height:24px}
@@ -103,6 +103,12 @@
     <div class="row"><div><label>Traitement des supports (par défaut)</label><select id="g_trait" data-g="trait"><option value="galva">Galvanisation à chaud (NF EN ISO 1461)</option><option value="peinture">Peinture (NF EN ISO 12944)</option></select></div><div></div></div>
     <div class="row"><div><label>Documents projet de référence (page de garde, un par ligne)</label><textarea id="g_docsRef" data-g="docsRef" rows="3" placeholder="200-SILK2-25-L-01d-03 - PLAN DE REPERAGE DES SUPPORTS"></textarea></div><div><label>Notes générales (une par ligne ; vide = notes automatiques)</label><textarea id="g_notesGen" data-g="notesGen" rows="3" placeholder="ENSEMBLE DU SUPPORT EN ACIER S235 GALVANISE A CHAUD"></textarea></div></div>
     <div class="row"><div><label>Majoration accessoires (%)</label><input id="g_majo" data-g="majo" type="number" min="0" step="1"></div><div></div></div>
+    <h3>Soudures (notes des plans)</h3>
+    <div class="row3"><div><label title="a ≥ k × min(e1 ; e2)">Gorge : coefficient k</label><input id="g_sdK" data-g="sdK" type="number" min="0" step="0.05"></div><div><label>Gorge mini a (mm)</label><input id="g_sdAmin" data-g="sdAmin" type="number" min="0" step="0.5"></div><div><label>Classe d'exécution (NF EN 1090-2)</label><input id="g_sdExc" data-g="sdExc" placeholder="EXC2"></div></div>
+    <div class="row"><div><label>Cordons discontinus</label><select id="g_sdDisc" data-g="sdDisc"><option value="auto">Seulement sur supports peints</option><option value="non">Jamais (cordons continus)</option><option value="oui">Autorisés (aussi galvanisés)</option></select></div><div><label>Continu jusqu'à L (mm)</label><input id="g_sdLc" data-g="sdLc" type="number" min="0" step="10"></div></div>
+    <div class="row3"><div><label>Discontinu jusqu'à L (mm)</label><input id="g_sdLmax" data-g="sdLmax" type="number" min="0" step="50"></div><div><label>Longueur des cordons l<sub>w</sub> (mm)</label><input id="g_sdLw" data-g="sdLw" type="number" min="0" step="10"></div><div><label>Pas des cordons e (mm)</label><input id="g_sdPas" data-g="sdPas" type="number" min="0" step="10"></div></div>
+    <label>Notes de soudure (une par ligne ; vide = notes automatiques ci-dessous)</label><textarea id="g_sdTexte" data-g="sdTexte" rows="2"></textarea>
+    <div class="note" id="sdApercu"></div>
   </div>
 
   <div class="card">
@@ -120,7 +126,7 @@
   <div class="card" id="secCart"><h2>Identification</h2><div id="rCartouche"></div></div>
   <div class="card noprint" id="cGestion"><h2>Supports du cahier</h2>
     <div class="actions" style="margin-top:0">
-      <a href="../supports/?v=3.16"><button type="button" title="Créer et calculer un support type dans S1, puis « Ajouter au cahier »">➕ Type calculé (S1)</button></a>
+      <a href="../supports/?v=3.17"><button type="button" title="Créer et calculer un support type dans S1, puis « Ajouter au cahier »">➕ Type calculé (S1)</button></a>
       <button class="sec" id="addNC" type="button" title="Réserver un type (quantités, repères) à calculer plus tard dans S1">➕ Type à calculer</button>
       <button class="sec" id="addSPE" type="button" title="Support spécial dessiné à part (AutoCAD, Plant 3D, Advance Steel)">➕ Support spécial</button>
       <button class="sec" id="recalc" type="button">⟳ Recalculer tout</button>
@@ -159,9 +165,12 @@ const NIVEAUX={bom:[],simple:['plans'],complet:['plans','verif'],exec:['plans']}
 const TITRES={bom:'Nomenclature des supports (BOM)',simple:'Cahier de supportage simplifié',complet:'Cahier de supportage',exec:'Cahier de supportage – exécution',perso:'Cahier de supportage'};
 /* page de garde / sommaire : tableau page – support – produit – quantité, documents de référence, notes générales, cartouche FIP */
 const sansAcc=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
-function notesGenerales(){ const m=(K.reglages.notesGen||'').split('\n').map(x=>x.trim()).filter(Boolean); if(m.length) return m;
-  const tr=[...new Set(K.types.filter(T=>qteT(T)).map(T=>traitementT(T)))], nu=[...new Set(K.types.map(T=>resumeT(T)?.nuance).filter(Boolean))];
-  return [`ENSEMBLE DU SUPPORT EN ACIER ${nu.join(' / ')||'S235'}${tr.length===1?(tr[0]==='galva'?' GALVANISE A CHAUD':' PEINT'):' - TRAITEMENT DE SURFACE : VOIR LE PLAN DE CHAQUE SUPPORT'}`,'BOULONNERIE ACIER CLASSE 8.8']; }
+function notesGenerales(){ const tr=[...new Set(K.types.filter(T=>qteT(T)).map(T=>traitementT(T)))], m=(K.reglages.notesGen||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  /* notes de soudure (3.17) : celles du traitement commun ; traitements différents : celles des supports peints (règle la plus large), le plan de chaque support précise */
+  const sd=CAHIER.notesSoudure(K.reglages,tr.length===1?tr[0]:tr.length?'peinture':(K.reglages.trait||'galva')).concat(tr.length>1?['Soudures : voir aussi le plan de chaque support (traitement de surface).']:[]);      // casse conservée : a, b, t, e1 sont des symboles
+  if(m.length) return m.concat(sd);
+  const nu=[...new Set(K.types.map(T=>resumeT(T)?.nuance).filter(Boolean))];
+  return [`ENSEMBLE DU SUPPORT EN ACIER ${nu.join(' / ')||'S235'}${tr.length===1?(tr[0]==='galva'?' GALVANISE A CHAUD':' PEINT'):' - TRAITEMENT DE SURFACE : VOIR LE PLAN DE CHAQUE SUPPORT'}`,'BOULONNERIE ACIER CLASSE 8.8',...sd]; }
 function specSommaire(md){ const a=K.affaire;
   return {format:md,cols:['N° DE PAGE','N° DE SUPPORT','PRODUIT','QTE'],largeurs:[1,1.15,1.5,0.8],lignes:plansList().map(({T,c,det},i)=>det?[String(i+2),'DETAIL '+sansAcc(LIAIS_TITRE[det.lia]).split(' – ')[0],'LIAISON TUYAU','—']:[String(i+2),c?repere(T,c):T.nom,sansAcc(T.produit||''),String(c?(+c.qte||0):qteT(T))]),
     docsRef:(K.reglages.docsRef||'').split('\n').map(x=>x.trim()).filter(Boolean),notes:notesGenerales(),
@@ -201,7 +210,12 @@ function afficherAffaire(){
   $('logoImg').hidden=$('logoSup').hidden=!K.affaire.logo; if(K.affaire.logo) $('logoImg').src=K.affaire.logo;
 }
 document.querySelectorAll('[data-a]').forEach(el=>el.addEventListener('input',()=>{ K.affaire[el.dataset.a]=el.value; enr(); cartouche(); if(/^(indice|motif|realise|controle|approuve|date)$/.test(el.dataset.a)) majRevs(); }));
-document.querySelectorAll('[data-g]').forEach(el=>el.addEventListener('change',()=>{ K.reglages[el.dataset.g]=el.type==='number'?Math.max(0,+el.value||0):el.value; enr(); tout(); }));
+document.querySelectorAll('[data-g]').forEach(el=>el.addEventListener('change',()=>{ K.reglages[el.dataset.g]=el.type==='number'?Math.max(0,+el.value||0):el.value;
+  if(/^sd/.test(el.dataset.g)){ K.types.forEach(T=>{ if(T.vues) T.vues.planche=null; T.configs.forEach(c=>{ c.planche=null; }); }); K.aRecalc=true; }      // notes de soudure : planches à redessiner
+  enr(); tout(); }));
+/* aperçu des notes de soudure (galvanisé / peint) */
+function sdApercu(){ const el=$('sdApercu'); if(!el) return; const tr=[...new Set(K.types.map(T=>traitementT(T)))]; const L=(tr.length?tr:[K.reglages.trait||'galva']).map(t=>`<b>${t==='galva'?'Supports galvanisés':'Supports peints'}</b> : ${CAHIER.notesSoudure(K.reglages,t).map(h).join(' ')}`);
+  el.innerHTML='Notes portées sur la page de garde et sur chaque plan (règles d\'atelier à valider ; rappels normatifs à vérifier sur le texte) :<br>'+L.join('<br>'); }
 $('logoFic').onchange=e=>{ const fi=e.target.files[0]; if(!fi) return; const r=new FileReader();
   r.onload=()=>{ const img=new Image(); img.onload=()=>{ const k=Math.min(1,300/img.width,120/img.height), c=document.createElement('canvas');
       c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
@@ -599,7 +613,7 @@ function execCarte(){
 /* ---------------- affichage général ---------------- */
 function tout(){
   const S=K.rapport.sec||{};
-  cartouche(); gestion(); nomenclature(); listing(); bom(); execCarte(); fiches();
+  cartouche(); gestion(); nomenclature(); listing(); bom(); execCarte(); fiches(); sdApercu();
 }
 
 /* ---------------- fichier ---------------- */
@@ -609,10 +623,10 @@ window.addEventListener('storage',e=>{ if(e.key===CAHIER.CLE||e.key==='fip.clima
 if(!CAHIER.existe()) enr(); else enr();               // enregistre la migration éventuelle (v1 → v2)
 initRevs(); demarrer();
 </script>
-<script src="../commun/replier.js?v=3.16"></script>
-<script src="../commun/aide.js?v=3.16"></script>
-<script src="aide-cs.js?v=3.16"></script>
-<script src="../commun/export.js?v=3.16"></script>
+<script src="../commun/replier.js?v=3.17"></script>
+<script src="../commun/aide.js?v=3.17"></script>
+<script src="aide-cs.js?v=3.17"></script>
+<script src="../commun/export.js?v=3.17"></script>
 <script>EXPORT.init(CFG);</script>
 </body>
 </html>
