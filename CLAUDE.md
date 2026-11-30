@@ -36,6 +36,7 @@ Toute modification d'un outil (formule, valeur, nouvel outil, nouvelle option, c
 ## Autres règles
 
 - Données confidentielles (base de prix, données client) : jamais dans ce dépôt public ; elles restent sur le réseau FIP / SharePoint.
+- **Aucune donnée d'authentification dans le dépôt** (demande du service informatique, 3.14) : ni mot de passe, ni empreinte (hash) de mot de passe, ni clé, ni jeton, même « provisoire » ou dans un commentaire, le README ou un test. Le site est statique et public : pas de connexion par mot de passe côté navigateur ; la page d'entrée ne demande que le nom de l'utilisateur. Un contrôle d'accès réel passe par l'hébergement (à décider avec le service informatique), pas par le code.
 - Valeurs normatives non vérifiées sur le texte : les signaler « à vérifier » dans l'outil et dans le manuel.
 - Phase APS/APD : les plans et descentes de charges portent la mention « non valable pour exécution ».
 - Tester chaque page modifiée dans le navigateur (Playwright) sans erreur console avant de committer.

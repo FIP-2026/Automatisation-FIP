@@ -4,13 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>FIP Études — Connexion</title>
+<title>FIP Études — Identification</title>
 <link rel="icon" href="commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="commun/style.css?v=3.13">
-<script src="commun/utilisateurs.js?v=3.13"></script>
-<script src="commun/auth.js?v=3.13"></script>
+<link rel="stylesheet" href="commun/style.css?v=3.14">
+<script src="commun/auth.js?v=3.14"></script>
 <style>
   body{min-height:100vh;display:grid;place-items:center;padding:16px;background:#fff}
   .carte{width:100%;max-width:385px;padding:26px 24px 24px;border:1px solid #e3e5e9;border-radius:10px;box-shadow:0 2px 10px rgba(23,26,30,.06)}
@@ -27,13 +26,12 @@
 <form class="carte" id="f" autocomplete="on">
   <img class="logo" src="commun/img/logo-fip.png" alt="FIP — France Ingénierie Process">
   <p class="titre">FIP <em>Études</em></p>
-  <p class="sous">Calculs · Chiffrage · Documents<br>Outil interne du bureau d'études — accès réservé.</p>
-  <label for="u">Identifiant</label>
-  <input id="u" name="username" autocomplete="username" required autofocus>
-  <label for="p">Mot de passe</label>
-  <input id="p" name="password" type="password" autocomplete="current-password" required>
-  <label class="chk"><input type="checkbox" id="m"> Rester connecté sur cet appareil (30 jours)</label>
-  <button type="submit">Se connecter</button>
+  <p class="sous">Calculs · Chiffrage · Documents<br>Outil interne du bureau d'études.</p>
+  <label for="u">Votre nom (prénom et nom)</label>
+  <input id="u" name="name" autocomplete="name" required autofocus maxlength="60" placeholder="ex. Jean Dupont">
+  <label class="chk"><input type="checkbox" id="m"> Se souvenir de moi sur cet appareil (30 jours)</label>
+  <button type="submit">Entrer</button>
+  <p class="note" style="font-size:12px;color:var(--muted);margin:14px 0 0">Le nom est enregistré dans ce navigateur et repris dans l'état du projet (« Modifié par »). Il n'y a pas de mot de passe : ne pas saisir de données confidentielles dans ce site public.</p>
   <div id="e" class="msg err" hidden></div>
 </form>
 <script>
@@ -47,12 +45,8 @@
   document.getElementById('f').addEventListener('submit',async ev=>{
     ev.preventDefault();
     const e=document.getElementById('e'); e.hidden=true;
-    if(typeof CALC_UTILISATEURS==='undefined'){ e.textContent="Erreur dans le fichier commun/utilisateurs.js (ligne mal collée ?) : aucun compte n'a pu être lu."; e.hidden=false; return; }
-    let ok=false;
-    try{ ok=await calcConnexion(u.value,p.value,m.checked); }
-    catch(err){ e.textContent="Connexion impossible : ouvrir le site en https (GitHub Pages)."; e.hidden=false; return; }
-    if(ok) location.replace(cible());
-    else { e.textContent='Identifiant ou mot de passe incorrect.'; e.hidden=false; p.value=''; p.focus(); }
+    if(calcConnexion(u.value,m.checked)) location.replace(cible());
+    else { e.textContent='Saisir votre nom.'; e.hidden=false; u.focus(); }
   });
 </script>
 </body>
