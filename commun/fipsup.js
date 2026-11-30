@@ -12,14 +12,18 @@
    Lecture : fichier FIP-SUP (JSON), export du plugin ou du Data Manager (JSON, CSV, Excel → lignes d'objets),
    avec les noms exacts des propriétés Plant 3D (Tag, PnPGuid, LineNumberTag, Position X…) ; objets imbriqués aplatis
    (« tuyau.NominalDiameter »).
+   Support charpente (3.19) : un support charpente (montant, console, potence… = type ST-xx du cahier, dessiné dans le xref
+   « supportage ») peut porter plusieurs accessoires de tuyauterie (patin, collier, coquille… = objets Support de Plant 3D, un par
+   tuyau). Champ « support » = repère du support charpente porté par chaque accessoire (propriété personnalisée Plant 3D FIP_Support) :
+   les accessoires de même « support » forment un seul support du cahier (même type, même configuration, quantité comptée une fois).
    Données client : les fichiers d'échange restent sur le réseau FIP, jamais dans le dépôt.
    ===================================================================== */
 const FIPSUP = (() => {
-  const VERSION = 1;
+  const VERSION = 1, DIST_SUPPORT = 2000;      // écart en plan maxi (mm) entre accessoires d'un même support charpente avant alerte
   /* champs d'une ligne : clé, libellé, maître ('maq' maquette, 'fip' FIP Études), type */
   const CHAMPS = [
     ["guid", "Identifiant maquette (PnPGuid)", "maq"], ["pnpid", "PnPID", "maq"], ["handle", "Handle AutoCAD", "maq"], ["dessin", "Dessin", "maq"],
-    ["repere", "Repère", "maq"], ["ligne", "Ligne", "maq"], ["iso", "Iso", "maq"], ["dn", "DN du tuyau", "maq"], ["od", "Ø extérieur du tuyau (mm)", "maq", "n"],
+    ["repere", "Repère", "maq"], ["support", "Support charpente", "maq"], ["ligne", "Ligne", "maq"], ["iso", "Iso", "maq"], ["dn", "DN du tuyau", "maq"], ["od", "Ø extérieur du tuyau (mm)", "maq", "n"],
     ["fluide", "Fluide / service", "maq"], ["isolType", "Isolation", "maq"], ["isolEp", "Épaisseur d'isolation (mm)", "maq", "n"],
     ["x", "Position E – X (mm)", "maq", "n"], ["y", "Position N – Y (mm)", "maq", "n"], ["z", "Position EL – Z (mm)", "maq", "n"],
     ["bop", "BOP (mm)", "maq", "n"], ["top", "TOP (mm)", "maq", "n"], ["dir", "Direction du tuyau", "maq", "v"],
@@ -55,7 +59,7 @@ const FIPSUP = (() => {
     const dnT = g([new RegExp("^" + TUY + "\\.?(nominaldiameter|dn)$", "i")]), dnTu = g([new RegExp("^" + TUY + "\\.?nominalunit$", "i")]);
     const s = {
       guid: t(["guid", "PnPGuid", /\.pnpguid$/i]), pnpid: t(["pnpid", "PnPID"]), handle: t(["handle", "Handle"]), dessin: t(["dessin", "drawing", "dwg", "dwgName", "DrawingName", "fichier"]),
-      repere: t(["repere", "Tag", "repère"]), ligne: t(["ligne", "LineNumberTag", "LineNumber", /^(ligne|line)\.(number|tag)$/i]), iso: t(["iso", "IsoNumber", "Iso", "IsoSheet", "Isometric"]),
+      repere: t(["repere", "Tag", "repère"]), support: t(["support", "FIP_Support", "FIPSupport", "RepereSupport", "supportCharpente"]), ligne: t(["ligne", "LineNumberTag", "LineNumber", /^(ligne|line)\.(number|tag)$/i]), iso: t(["iso", "IsoNumber", "Iso", "IsoSheet", "Isometric"]),
       dn: "", dnSource: "", od: num(g(["od", new RegExp("^" + TUY + "\\.?(od|outsidediameter|matchingpipeod)$", "i"), "MatchingPipeOd"])),
       fluide: t(["fluide", "Service", /^(ligne|line)\.service$/i]), isolType: t(["isolType", "InsulationType"]), isolEp: num(g(["isolEp", "InsulationThickness"])),
       x: num(g(["x", "Position X", "position.x", "PositionX"])), y: num(g(["y", "Position Y", "position.y", "PositionY"])), z: num(g(["z", "Position Z", "position.z", "PositionZ"])),
@@ -126,7 +130,7 @@ const FIPSUP = (() => {
   function exporter(liste, types, meta) {
     const supports = (liste || []).map((s) => { const o = {}; CHAMPS.forEach(([k]) => { o[k] = s[k] == null ? "" : s[k]; });
       o.type = nomType(s, types); o.config = nomConfig(s, types); o.fonctionCode = CODES[s.fonction] || ""; o.origine = s.origine || ""; o.absent = !!s.absent;
-      o.maquette = { SupportType: o.type, SupportDetail: o.config, Fixed: o.fonctionCode };      // valeurs à écrire dans les propriétés Plant 3D (retour)
+      o.maquette = { SupportType: o.type, SupportDetail: o.config, Fixed: o.fonctionCode, FIP_Support: o.support };      // valeurs à écrire dans les propriétés Plant 3D (retour)
       return o; });
     return { format: "FIP-SUP", version: VERSION, source: "FIP Études", date: new Date().toISOString(), ...(meta || {}), supports }; }
   /* tableau pour Excel / CSV : en-têtes lisibles */
@@ -134,10 +138,14 @@ const FIPSUP = (() => {
     return [C.map((c) => c[1])].concat(E.map((o) => C.map(([k]) => (Array.isArray(o[k]) ? o[k].map((v) => +(+v).toFixed(4)).join(" ; ") : o[k])))); }
 
   /* ---------- report vers le cahier : quantités, repères et lignes par configuration ---------- */
-  function parConfig(liste) { const M = new Map(); (liste || []).forEach((s) => { if (!s.typeId || !s.confId || s.absent) return; const k = s.typeId + "|" + s.confId, o = M.get(k) || { n: 0, reperes: [], lignes: new Set() };
-      o.n++; if (s.repere) o.reperes.push(s.repere); if (s.ligne) o.lignes.add(s.ligne); M.set(k, o); });
+  /* quantité = nombre de supports charpente (accessoires de même « support » comptés une fois ; accessoire sans support charpente : un support) ;
+     repères = repères des supports charpente, à défaut ceux des accessoires */
+  function parConfig(liste) { const M = new Map(); (liste || []).forEach((s) => { if (!s.typeId || !s.confId || s.absent) return; const k = s.typeId + "|" + s.confId, o = M.get(k) || { u: new Set(), reperes: new Map(), lignes: new Set() };
+      const u = s.support ? "s:" + s.support.toUpperCase() : "a:" + (s.id || s.guid || s.repere); o.u.add(u); const r = s.support || s.repere; if (r && !o.reperes.has(r.toUpperCase())) o.reperes.set(r.toUpperCase(), r); if (s.ligne) o.lignes.add(s.ligne); M.set(k, o); });
     const tri = (a) => a.sort((x, y) => x.localeCompare(y, "fr", { numeric: true }));
-    return new Map([...M].map(([k, o]) => [k, { qte: o.n, reperes: tri(o.reperes).join(", "), lignes: tri([...o.lignes]).join(", ") }])); }
+    return new Map([...M].map(([k, o]) => [k, { qte: o.u.size, reperes: tri([...o.reperes.values()]).join(", "), lignes: tri([...o.lignes]).join(", ") }])); }
+  /* groupes par support charpente : Map repère → [accessoires] (absents exclus) */
+  function groupes(liste) { const G = new Map(); (liste || []).forEach((s) => { if (!s.support || s.absent) return; const k = s.support.toUpperCase(); (G.get(k) || G.set(k, []).get(k)).push(s); }); return G; }
 
   /* ---------- contrôles ---------- */
   function alertes(liste) { const A = [], L = (liste || []).filter((s) => !s.absent), n = (f) => L.filter(f).length;
@@ -149,8 +157,15 @@ const FIPSUP = (() => {
     if (sansFct) A.push(["info", `${sansFct} support(s) sans fonction (glissant, guidé, butée, point fixe) : la famille du catalogue de la maquette ne la donne pas toujours (ex. collier glissant ou fixe) ; à préciser, idéalement d'après l'étude de flexibilité.`]);
     if (dnSup) A.push(["info", `${dnSup} support(s) dont le DN vient du support et non du tuyau porteur (export sans tuyau porteur) : à contrôler.`]);
     if (abs) A.push(["warn", `${abs} support(s) absent(s) du dernier export de leur dessin : supprimé(s) dans la maquette ? (conservés ici, à supprimer à la main si besoin).`]);
+    /* supports charpente : affectations cohérentes entre accessoires d'un même support */
+    const G = groupes(liste), inc = [...G].filter(([, L2]) => new Set(L2.map((s) => (s.typeId || "") + "|" + (s.confId || ""))).size > 1).map(([k]) => k);
+    if (G.size) { const sansSup = n((s) => !s.support); if (sansSup) A.push(["info", `${sansSup} accessoire(s) sans support charpente (champ « support » / propriété FIP_Support) : chacun compte pour un support.`]); }
+    if (inc.length) A.push(["warn", `Support(s) charpente dont les accessoires n'ont pas le même type / configuration : ${inc.slice(0, 8).join(", ")}${inc.length > 8 ? "…" : ""}.`]);
+    /* accessoires d'un même support éloignés en plan (> DIST_SUPPORT) : rattachement à vérifier */
+    const loin = [...G].map(([k, L2]) => { const P = L2.filter((s) => s.x != null && s.y != null); let d = 0; P.forEach((a, i) => P.slice(i + 1).forEach((b) => { d = Math.max(d, Math.hypot(a.x - b.x, a.y - b.y)); })); return [k, d]; }).filter(([, d]) => d > DIST_SUPPORT);
+    if (loin.length) A.push(["warn", `Support(s) charpente dont les accessoires sont distants de plus de ${DIST_SUPPORT / 1000} m en plan : ${loin.slice(0, 6).map(([k, d]) => `${k} (${(d / 1000).toFixed(1).replace(".", ",")} m)`).join(", ")} — rattachement (FIP_Support) à vérifier.`]);
     return A; }
 
-  return { VERSION, CHAMPS, MAQ, FIP, STATUTS, CODES, fonctionDe, normaliser, csv, lire, fusionner, exporter, tableau, parConfig, alertes, nomType, nomConfig, dnTexte };
+  return { VERSION, CHAMPS, MAQ, FIP, STATUTS, CODES, fonctionDe, normaliser, csv, lire, fusionner, exporter, tableau, parConfig, groupes, alertes, nomType, nomConfig, dnTexte };
 })();
 if (typeof module !== "undefined") module.exports = FIPSUP;
