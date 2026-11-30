@@ -4,31 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.15"></script>
-<script src="../commun/suivi.js?v=3.15"></script>
-<script src="../commun/projet.js?v=3.15"></script>
+<script src="../commun/auth.js?v=3.16"></script>
+<script src="../commun/suivi.js?v=3.16"></script>
+<script src="../commun/projet.js?v=3.16"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.15">
-<script src="../commun/apps.js?v=3.15"></script>
-<script src="../commun/data/profils.js?v=3.15"></script>
-<script src="../commun/barres3d.js?v=3.15"></script>
-<script src="../commun/acier.js?v=3.15"></script>
-<script src="../commun/data/tuyauterie.js?v=3.15"></script>
-<script src="../commun/charges.js?v=3.15"></script>
-<script src="../commun/coefvent.js?v=3.15"></script>
-<script src="../commun/tendues.js?v=3.15"></script>
-<script src="../commun/portique.js?v=3.15"></script>
-<script src="../commun/chevilles.js?v=3.15"></script>
-<script src="../commun/cbfem.js?v=3.15"></script>
-<script src="../commun/topo.js?v=3.15"></script>
-<script src="../commun/zip.js?v=3.15"></script>
-<script src="../commun/laser.js?v=3.15"></script>
-<script src="../commun/fluides.js?v=3.15"></script>
-<script src="../commun/libertes.js?v=3.15"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.16">
+<script src="../commun/apps.js?v=3.16"></script>
+<script src="../commun/data/profils.js?v=3.16"></script>
+<script src="../commun/barres3d.js?v=3.16"></script>
+<script src="../commun/acier.js?v=3.16"></script>
+<script src="../commun/data/tuyauterie.js?v=3.16"></script>
+<script src="../commun/charges.js?v=3.16"></script>
+<script src="../commun/coefvent.js?v=3.16"></script>
+<script src="../commun/tendues.js?v=3.16"></script>
+<script src="../commun/portique.js?v=3.16"></script>
+<script src="../commun/chevilles.js?v=3.16"></script>
+<script src="../commun/cbfem.js?v=3.16"></script>
+<script src="../commun/topo.js?v=3.16"></script>
+<script src="../commun/zip.js?v=3.16"></script>
+<script src="../commun/laser.js?v=3.16"></script>
+<script src="../commun/fluides.js?v=3.16"></script>
+<script src="../commun/libertes.js?v=3.16"></script>
+<script src="../commun/fipsup.js?v=3.16"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -359,6 +360,21 @@ Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</
 <p><b>Projet (3.02)</b> : identification du projet reprise de l'accueil (carte « Document (cahier) » : n° de document, indice, date, lot, motif, bon pour, chrono, révisions) ; climat C1 repris automatiquement ; chevilles de la nomenclature générale issues d'AN1 (les platines non vérifiées sont comptées à part, plus de forfait par platine) ; bouton « ⬇ DXF » en tête de page ; fichier, notes de calcul et échanges gérés à l'accueil et dans RC.</p>
 <ul><li><b>Type</b> = un support S1 (profilés, tuyauteries, actions) ; <b>configuration</b> = même type avec cotes différentes (H, L, h, a<sub>i</sub>…). Chaque configuration est recalculée par le moteur S1 (page S1 chargée en arrière-plan, mêmes formules).</li>
 <li><b>Schéma coté (2.57)</b> : pour chaque type calculé, vues de face et de côté en lettres (mêmes vues que les plans schématiques), générées automatiquement par le moteur S1 sur la 1<sup>re</sup> configuration et enregistrées avec le type ; légende des cotes (lettre, libellé) ; la lettre de la case active du tableau est surlignée sur le schéma. Repliable, état mémorisé.</li>
+<li><b>Nomenclature des supports posés et format d'échange FIP-SUP (3.16, <code>commun/fipsup.js</code>)</b> : une ligne par support réel, stockée avec le cahier (<code>nomenclature.items</code>). Clé : identifiant de la base projet de la maquette (PnPGuid, stable dans le projet ; le handle AutoCAD n'est unique que dans un dessin), à défaut le repère. Un maître par donnée :
+<table><tr><th>Champ FIP-SUP</th><th>Source Plant 3D (propriété)</th><th>Maître</th></tr>
+<tr><td>guid, pnpid, handle, dessin</td><td>PnPGuid, PnPID, handle, nom du dessin</td><td>maquette</td></tr>
+<tr><td>repere</td><td>Tag (« ? » = non attribué → vide)</td><td>maquette</td></tr>
+<tr><td>ligne</td><td>LineNumberTag</td><td>maquette</td></tr>
+<tr><td>iso</td><td>— (absent de la base : à ajouter en propriété ou à saisir)</td><td>maquette</td></tr>
+<tr><td>dn, od</td><td>NominalDiameter + NominalUnit et Ø du <b>tuyau porteur</b> (relation de connexion) ; à défaut ceux du support, signalés</td><td>maquette</td></tr>
+<tr><td>fluide, isolType, isolEp</td><td>Service, InsulationType, InsulationThickness</td><td>maquette</td></tr>
+<tr><td>x, y, z, bop, top (mm)</td><td>Position X / Y / Z, BOP, TOP (repère du dessin = repère du site : à vérifier par projet)</td><td>maquette</td></tr>
+<tr><td>dir</td><td>direction de l'axe du tuyau porteur (vecteur)</td><td>maquette</td></tr>
+<tr><td>famille, sousType, itemCode, statutMaq, remarque</td><td>PartFamilyLongDesc, PartSubType, ItemCode, Status, Comment</td><td>maquette</td></tr>
+<tr><td>type, config</td><td>SupportType, SupportDetail (retour)</td><td>cahier</td></tr>
+<tr><td>fonction (clé des libertés) et fonctionCode (code CAESAR II)</td><td>Fixed (retour)</td><td>cahier</td></tr>
+<tr><td>statut, indice, commentaire</td><td>—</td><td>cahier</td></tr></table>
+Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des propriétés, objets imbriqués aplatis, ou fichier FIP-SUP) : champs « maquette » mis à jour, champs du cahier conservés (repris de la maquette seulement s'ils sont vides ; écart signalé sinon) ; support d'un dessin réimporté absent du nouvel export : barré « absent de la maquette », non supprimé. Export : fichier FIP-SUP JSON (<code>{format: "FIP-SUP", version: 1, source, date, auteur, projet, supports: […]}</code>, chaque support portant aussi <code>maquette: {SupportType, SupportDetail, Fixed}</code>, valeurs à écrire dans la maquette au retour) ou Excel (mêmes colonnes, libellés français, relu à l'import). « Reporter dans les configurations » : quantité = nombre de supports affectés (hors absents), repères et lignes triés. Contrôles : supports sans repère, repères en double, sans type, sans fonction, DN pris sur le support, absents, quantités du cahier différentes de la nomenclature. Calage sur un premier export réel (15 supports, Plant 3D 2027) : classe AcPpDb3dSupport / Support, 76 propriétés, repères non encore attribués. Les fichiers d'échange sont des données du projet : jamais dans le dépôt.</li>
 <li><b>Descentes de charges (retirées du cahier en 2.81)</b> : le cahier ne porte plus ni DDC, ni SCU, ni repérage d'appuis ; la DDC sert uniquement au plan d'implantation génie civil, issue de S1 ou de Robot.</li>
 <li><b>Cotes fonctionnelles (2.88)</b> : sur les plans et dans les tableaux imprimés, les positions des tuyauteries (supports sur sol, au plafond, consoles murales) et la hauteur du montant (sol, plafond, L, U, T, L mural) sont comptées depuis le sol, le plafond ou le mur fini : a<sub>i</sub> = valeur saisie (depuis la platine) + épaisseur de platine e<sub>p</sub> ; H = hauteur du montant + e<sub>p</sub>. e<sub>p</sub> = épaisseur de la platine vérifiée dans AN1 (retour AN1 : <code>tp</code>), 12 mm à défaut ; la platine est dessinée à cette épaisseur. Les positions horizontales sur traverse (U, T, L) restent comptées depuis le montant. Un changement d'épaisseur dans AN1 marque les configurations « à recalculer ».</li>
 <li><b>Format A2 et sommaire (2.82)</b> : gabarit A2 (<code>commun/data/gabarit-a2.js</code>, cadre extrait du DXF FIP, cartouche et révisions identiques à l'A3, insérés à 584 ; 10 et 584 ; 80) ; le DXF reprend le bloc « FIP - FORMAT A2 » et la présentation ISO A2 ; la page de garde (<code>DESSIN.sommaire</code>) est le 1<sup>er</sup> folio. Symbole de coupe de tuyau : ligne en S et demi-section hachurée à 45°, en segments.</li>
@@ -406,6 +422,7 @@ Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.16</td><td>CS</td><td>Nomenclature des supports posés (une ligne par support réel) et format d'échange FIP-SUP avec la maquette 3D (Plant 3D) : import de l'export de la maquette (JSON, CSV, Excel, noms exacts des propriétés Plant 3D) ou d'un fichier FIP-SUP, fusion avec un maître par donnée (maquette : repère, ligne, DN du tuyau porteur, position… ; cahier : type, configuration, fonction, statut, indice), supports disparus signalés, saisie manuelle, export FIP-SUP (JSON, Excel) avec les valeurs de retour SupportType / SupportDetail / Fixed, report des quantités, repères et lignes dans les configurations, contrôles. 5 tests ajoutés.</td><td>Aucun sur les calculs. Les quantités, repères et lignes des configurations ne changent que sur « Reporter dans les configurations ».</td></tr>
 <tr><td>3.15</td><td>AN1 (CBFEM)</td><td>Taux unique « contrainte de von Mises / déformation plastique » pour la platine, les raidisseurs et le profilé : σ/f<sub>y</sub> tant que l'acier est élastique ; plastifié : 100 % tant que ε<sub>pl</sub> ≤ ε<sub>lim</sub> = 5 %, puis ε<sub>pl</sub>/ε<sub>lim</sub> (règle déjà appliquée aux raidisseurs depuis la 3.06). Profilé : taux σ/f<sub>y</sub> en pied de paroi, indicatif et hors taux maxi (ε<sub>pl</sub> non calculée). Option de méthode « hors périmètre » retirée de la liste. Panneau de saisie élargi (300 → 380 px) ; tableau des raidisseurs sur deux lignes par raidisseur (face du profilé et forme lisibles en entier).</td><td><b>Taux de la platine</b> : auparavant ε<sub>pl</sub>/ε<sub>lim</sub> (quelques %) ; désormais σ/f<sub>y</sub>, soit 100 % dès que la platine plastifie localement : le taux maxi d'AN1 (et le taux renvoyé à S1) peut passer à 100 % (affiché en jaune, vérifié). Chevilles, soudures et raidisseurs inchangés.</td></tr>
 <tr><td>3.14</td><td>Tous (accès)</td><td>Connexion par mot de passe retirée à la demande du service informatique : fichier des comptes (commun/utilisateurs.js, empreintes des mots de passe), page de génération des empreintes et mot de passe provisoire du README supprimés du dépôt public. La page d'entrée demande seulement le nom de l'utilisateur (« Modifié par » de l'état du projet) ; aucun contrôle d'accès tant que le site est publié publiquement.</td><td>Aucun sur les calculs.</td></tr>
 <tr><td>3.13</td><td>AN1 (CBFEM)</td><td>Torsion M<sub>z</sub> d'un profilé en I ou H : gauchissement des ailes en pied (bimoment) pris en compte dans le calcul de la platine flexible – option « barre longue, gauchissement empêché » par défaut (B = M<sub>z</sub>·a, réduit par la souplesse de la platine), « tronçon court » (B = M<sub>z</sub> × 1,5·h, calé sur la note R7) ou « négligé » ; ligne « Profilé : torsion » (B / B<sub>pl</sub>) et alertes (I en platine rigide, profilés ouverts non modélisés). 6 tests ajoutés.</td><td><b>Tractions des chevilles augmentées dès que M<sub>z</sub> ≠ 0 sur un profilé en I ou H en méthode CBFEM</b> (note R7 : 1 150 → 2 903 daN en tronçon court, 5 298 daN en barre longue ; note 2 998). Sans torsion, profilés creux, méthode « platine rigide » : inchangés.</td></tr>
@@ -729,6 +746,18 @@ function tests(){
   if(typeof LIBERTES!=='undefined'){ const E=(f,F)=>LIBERTES.efforts(f,10,0.3,F).join('/'), F={x:-4,y:2,z:1};
     ajout('S1 – libertés CAESAR II : +Vr, GUI, LIM, ANC (G = 10 kN, μ = 0,3, F = (−4 ; 2 ; 1) kN)','[3/0/0] ; [3/2/0] ; [−4/0/0] ; [−4/2/1] (1 = conforme)',E('glissant',F)==='3/0/0'&&E('guide',F)==='3/2/0'&&E('lim',F)==='-4/0/0'&&E('fixe',F)==='-4/2/1'?1:0,1,'',0);
     ajout('S1 – butée un sens : +LIM reprend F_x < 0, −LIM glisse (frottement −μ·G) ; Vr bilatéral reprend F_z','[−4/0/0] ; [−3/0/0] ; [3/0/1] (1 = conforme)',E('limp',F)==='-4/0/0'&&E('limm',F)==='-3/0/0'&&E('bilat',F)==='3/0/1'?1:0,1,'',0); }
+  if(typeof FIPSUP!=='undefined'){ const p3=(g,tag,x,ex)=>({PnPGuid:'g-'+g,Tag:tag,LineNumberTag:'L-50-001','Position X':x,'Position Y':0,'Position Z':3500,PartFamilyLongDesc:'Collier',NominalDiameter:'1 1/2',NominalUnit:'in',tuyau:{NominalDiameter:'2',NominalUnit:'in',dir:{x:1,y:0,z:0}},...(ex||{})}), uid=(()=>{ let n=0; return ()=>'u'+(++n); })();
+    const i1=FIPSUP.lire(JSON.stringify({drawing:'D',supports:[p3(1,'?',1000),p3(2,'?',4000),p3(3,'?',7000)]})), s0=i1.supports[0];
+    ajout('FIP-SUP – lecture d\'un export Plant 3D : repère « ? » vide, DN du tuyau porteur (2") et non du support (1"1/2), position et direction','"" ; 2" (tuyau) ; 1000 ; [1,0,0] (1 = conforme)',s0.repere===''&&s0.dn==='2"'&&s0.dnSource==='tuyau'&&s0.x===1000&&JSON.stringify(s0.dir)==='[1,0,0]'?1:0,1,'',0);
+    let r=FIPSUP.fusionner([],i1,uid); const L=r.liste; L[0].typeId='T1'; L[0].confId='C1'; L[0].type='ST-01'; L[0].fonction='glissant'; L[1].typeId='T1'; L[1].confId='C1'; L[1].fonction='fixe';
+    r=FIPSUP.fusionner(L,FIPSUP.lire(JSON.stringify({drawing:'D',supports:[p3(1,'S-1',1000),p3(2,'S-2',4100,{SupportType:'ST-09'})]})),uid);
+    ajout('FIP-SUP – réimport : repères attribués et position mise à jour, affectations du cahier conservées, écart signalé, support disparu du dessin marqué absent','S-1, S-2 ; x = 4100 ; ST-01 / fixe ; 1 écart ; 1 absent (1 = conforme)',r.liste[0].repere==='S-1'&&r.liste[1].x===4100&&r.liste[1].typeId==='T1'&&r.liste[1].fonction==='fixe'&&r.rapport.ecarts.length===1&&r.rapport.absents===1&&r.liste[2].absent?1:0,1,'',0);
+    const pc=FIPSUP.parConfig(r.liste).get('T1|C1');
+    ajout('FIP-SUP – report dans la configuration : quantité, repères, lignes','2 ; « S-1, S-2 » ; « L-50-001 » (1 = conforme)',pc&&pc.qte===2&&pc.reperes==='S-1, S-2'&&pc.lignes==='L-50-001'?1:0,1,'',0);
+    const ex=FIPSUP.exporter(r.liste,[{id:'T1',nom:'ST-01',configs:[{id:'C1',n:1}]}]), b=FIPSUP.lire(JSON.stringify(ex));
+    ajout('FIP-SUP – export puis relecture : propriétés de retour vers la maquette et aller-retour sans perte','SupportType ST-01, SupportDetail ST-01.1, Fixed ANC ; relecture fixe (1 = conforme)',ex.format==='FIP-SUP'&&ex.supports[1].maquette.SupportDetail==='ST-01.1'&&ex.supports[1].maquette.Fixed==='ANC'&&b.fip&&b.supports[1].fonction==='fixe'&&b.supports[1].config==='ST-01.1'?1:0,1,'',0);
+    const c=FIPSUP.lire('\uFEFFPnPGuid;Tag;Position X;Fixed\ng-9;S-9;"1 234,5";+Vr GUI\n').supports[0];
+    ajout('FIP-SUP – lecture CSV (;, virgule décimale, guillemets) et code CAESAR II','x = 1234,5 ; fonction guide (1 = conforme)',c.x===1234.5&&c.fonction==='guide'&&c.repere==='S-9'?1:0,1,'',0); }
   if(typeof PROJET!=='undefined'&&PROJET.filtrer){ const id=o=>JSON.stringify(o), L=[{id:'a',nom:'24-001 – Dépôt Est',cles:{'fip.projet.ident':id({num:'24-001',intitule:'Dépôt Est',client:'Client A',site:'Lyon'})}},{id:'b',nom:'25-010 – Réservoirs',cles:{'fip.projet.ident':id({num:'25-010',client:'Client B',site:'Le Havre',phase:'APD'})}}];
     const r=q=>PROJET.filtrer(L,q).map(p=>p.id).join();
     ajout('Projets – recherche par mot clé (sans accents ni casse, tous les mots)','« depot » → a ; « havre apd » → b ; « client » → a,b ; « lyon apd » → aucun (1 = conforme)',r('depot')==='a'&&r('havre apd')==='b'&&r('client')==='a,b'&&r('lyon apd')===''&&r('')==='a,b'?1:0,1,'',0); }
@@ -738,6 +767,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.15"></script>
+<script src="../commun/replier.js?v=3.16"></script>
 </body>
 </html>

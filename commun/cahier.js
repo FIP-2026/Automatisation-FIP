@@ -15,10 +15,12 @@ const CAHIER = (() => {
     ["rConsole", "Porte-à-faux sans jambe de force ≤ (m)", 1.2], ["rMontant", "Montant / suspente ≤ (m)", 2.5], ["rBerceau", "Étrier jusqu'au DN", 250],
     ["rBord", "Distance mini tuyau – bord (mm)", 50], ["rTors", "Alerte torsion (% fy/√3)", 30]];
   /* Modèle (version 2) : types[] = { id, nom (ST-01 / SPE-1), kind 's1'|'spe', designation, etat (S1), cotesDef, cotes0, vues,
-       plan, masse (spe), ddc (spe), configs: [{ id, n, qte, reperes, lignes, cotes (écarts / cotes0), resume }] } */
+       plan, masse (spe), ddc (spe), configs: [{ id, n, qte, reperes, lignes, cotes (écarts / cotes0), resume }] } ;
+     nomenclature (3.16) = { items: [support posé au format FIP-SUP (commun/fipsup.js) + id, typeId, confId, origine 'maquette'|'manuel'|'fichier', absent],
+       imports: [{ fichier, date, n, auteur }] } */
   const REGLAGES = { prefST: "ST-", prefSPE: "SPE-", chev: 4, majo: 10, trait: "galva", docsRef: "", notesGen: "" };
   const vide = () => ({ version: 2, reglages: { ...REGLAGES }, rapport: { niveau: "simple" }, affaire: { num: "", intitule: "", client: "", site: "", doc: "", indice: "A", date: new Date().toISOString().slice(0, 10), phase: "APS", realise: "", controle: "", approuve: "", logo: "" },
-    params: Object.fromEntries(PARAMS.map(([k, , d]) => [k, d])), climat: null, types: [] });
+    params: Object.fromEntries(PARAMS.map(([k, , d]) => [k, d])), climat: null, types: [], nomenclature: { items: [], imports: [] } });
   function migrer(o) {                                         // version 1 (supports[]) → version 2 (types[] + configurations)
     if (o.version === 1) {
       o.types = (o.supports || []).map((s) => ({ id: s.id, nom: s.nom, kind: "s1", designation: "", etat: s.etat, resume: s.resume,
@@ -26,6 +28,7 @@ const CAHIER = (() => {
       o.reglages = { ...REGLAGES, majo: o.majo ?? 10 }; delete o.supports; delete o.majo; o.version = 2;
     }
     o.reglages = { ...REGLAGES, ...(o.reglages || {}) }; o.rapport = o.rapport || { niveau: "simple" }; o.types = o.types || [];
+    o.nomenclature = o.nomenclature && Array.isArray(o.nomenclature.items) ? o.nomenclature : { items: [], imports: [] }; o.nomenclature.imports = o.nomenclature.imports || [];
     return o;
   }
   /* identification globale du projet (commun/suivi.js) : appliquée à l'affaire à la lecture, mise à jour à l'écriture */
