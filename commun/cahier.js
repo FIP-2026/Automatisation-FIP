@@ -18,7 +18,10 @@ const CAHIER = (() => {
        plan, masse (spe), ddc (spe), configs: [{ id, n, qte, reperes, lignes, cotes (écarts / cotes0), resume }] } ;
      nomenclature (3.16) = { items: [support posé au format FIP-SUP (commun/fipsup.js) + id, typeId, confId, origine 'maquette'|'manuel'|'fichier', absent],
        imports: [{ fichier, date, n, auteur }] } */
-  const REGLAGES = { prefST: "ST-", prefSPE: "SPE-", chev: 4, majo: 10, trait: "galva", docsRef: "", notesGen: "" };
+  const REGLAGES = { prefST: "ST-", prefSPE: "SPE-", chev: 4, majo: 10, trait: "galva", docsRef: "", notesGen: "",
+    /* notes de soudure des plans (3.17) : gorge a ≥ sdK × min(e1 ; e2) et ≥ sdAmin ; cordons discontinus (sdDisc : auto = seulement si peint, oui, non)
+       pour sdLc < L ≤ sdLmax, cordons de sdLw au pas de sdPas ; classe d'exécution sdExc ; sdTexte : texte libre remplaçant les notes automatiques */
+    sdK: 0.7, sdAmin: 3, sdDisc: "auto", sdLc: 200, sdLmax: 1000, sdLw: 100, sdPas: 200, sdExc: "EXC2", sdTexte: "" };
   const vide = () => ({ version: 2, reglages: { ...REGLAGES }, rapport: { niveau: "simple" }, affaire: { num: "", intitule: "", client: "", site: "", doc: "", indice: "A", date: new Date().toISOString().slice(0, 10), phase: "APS", realise: "", controle: "", approuve: "", logo: "" },
     params: Object.fromEntries(PARAMS.map(([k, , d]) => [k, d])), climat: null, types: [], nomenclature: { items: [], imports: [] } });
   function migrer(o) {                                         // version 1 (supports[]) → version 2 (types[] + configurations)
@@ -53,5 +56,17 @@ const CAHIER = (() => {
       if (v) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
     });
   }
-  return { CLE, PARAMS, REGLAGES, vide, migrer, repere, lire, ecrire, existe, affaire, uid, libAffaire, remplir };
+  /* notes de soudure (3.17), une phrase par ligne ; r : réglages du cahier, trait : 'galva' | 'peinture' (traitement du support).
+     Règles d'atelier paramétrables (convention du bureau d'études, à valider) + rappels NF EN 1993-1-8 §4.3.2.2 / §4.5.2 et NF EN ISO 14713-2 (à vérifier sur le texte). */
+  function notesSoudure(r, trait) {
+    r = { ...REGLAGES, ...(r || {}) }; const fr = (v) => String(+v).replace(".", ","), L = [];
+    const libre = String(r.sdTexte || "").split("\n").map((x) => x.trim()).filter(Boolean); if (libre.length) return libre;
+    L.push(`Soudures, sauf indication contraire : cordons d'angle de gorge a ≥ ${fr(r.sdK)} × min(e1 ; e2) et a ≥ ${fr(r.sdAmin)} mm (e1, e2 : épaisseurs des pièces assemblées ; NF EN 1993-1-8 §4.5.2).`);
+    const disc = r.sdDisc === "oui" || (r.sdDisc === "auto" && trait === "peinture");
+    if (disc) L.push(`Longueur des cordons : L ≤ ${fr(r.sdLc)} mm : continu ; ${fr(r.sdLc)} < L ≤ ${fr(r.sdLmax)} mm : discontinu alterné (quinconce), cordons de ${fr(r.sdLw)} mm au pas de ${fr(r.sdPas)} mm, continu aux extrémités sur au moins 0,75·b ; intervalle ≤ min(12·t ; 0,25·b ; 200 mm) en traction, ≤ min(16·t ; 200 mm) en compression (NF EN 1993-1-8 §4.3.2.2) ; L > ${fr(r.sdLmax)} mm : selon plan. Pas de soudure discontinue en ambiance corrosive.`);
+    else L.push(`Cordons continus sur toute la longueur des assemblages${trait === "galva" ? " (pièces galvanisées : cordons étanches, pas de soudure discontinue ni de recouvrement non soudé – NF EN ISO 14713-2 ; profils creux : trous d'évent et de vidange)" : ""}.`);
+    if (String(r.sdExc || "").trim()) L.push(`Exécution selon NF EN 1090-2, classe ${String(r.sdExc).trim()} ; soudeurs qualifiés selon NF EN ISO 9606-1 ; laitier et projections éliminés avant traitement de surface.`);
+    return L;
+  }
+  return { CLE, PARAMS, REGLAGES, vide, migrer, repere, lire, ecrire, existe, affaire, uid, libAffaire, remplir, notesSoudure };
 })();

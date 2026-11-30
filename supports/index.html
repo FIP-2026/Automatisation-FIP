@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.16"></script>
-<script src="../commun/suivi.js?v=3.16"></script>
-<script src="../commun/projet.js?v=3.16"></script>
+<script src="../commun/auth.js?v=3.17"></script>
+<script src="../commun/suivi.js?v=3.17"></script>
+<script src="../commun/projet.js?v=3.17"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.16">
+<link rel="stylesheet" href="../commun/calc.css?v=3.17">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=3.16"></script>
-<script src="../commun/data/tuyauterie.js?v=3.16"></script>
-<script src="../commun/libertes.js?v=3.16"></script>
-<script src="../commun/acier.js?v=3.16"></script>
-<script src="../commun/barres3d.js?v=3.16"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.16"></script>
-<script src="../commun/data/gabarit-a2.js?v=3.16"></script>
-<script src="../commun/dessin.js?v=3.16"></script>
-<script src="../commun/zip.js?v=3.16"></script>
-<script src="../commun/coefvent.js?v=3.16"></script>
-<script src="../commun/cahier.js?v=3.16"></script>
-<script src="../commun/chevilles.js?v=3.16"></script>
-<script src="../commun/topo.js?v=3.16"></script>
+<script src="../commun/data/profils.js?v=3.17"></script>
+<script src="../commun/data/tuyauterie.js?v=3.17"></script>
+<script src="../commun/libertes.js?v=3.17"></script>
+<script src="../commun/acier.js?v=3.17"></script>
+<script src="../commun/barres3d.js?v=3.17"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.17"></script>
+<script src="../commun/data/gabarit-a2.js?v=3.17"></script>
+<script src="../commun/dessin.js?v=3.17"></script>
+<script src="../commun/zip.js?v=3.17"></script>
+<script src="../commun/coefvent.js?v=3.17"></script>
+<script src="../commun/cahier.js?v=3.17"></script>
+<script src="../commun/chevilles.js?v=3.17"></script>
+<script src="../commun/topo.js?v=3.17"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -1432,7 +1432,7 @@ function specDessin(D,V,opt={}){
   const phase=opt.phase||(CAHIER.affaire().phase||(CAHIER.existe()?'APS':'APS/APD'));
   const TRN={galva:'Traitement de surface : galvanisation à chaud après fabrication (NF EN ISO 1461).',peinture:'Traitement de surface : peinture (système à préciser selon NF EN ISO 12944, catégorie de corrosivité du site).'};
   return {repSupport:opt.repSupport||'',format:opt.format||formatIndus,statut:opt.exec?null:{phase},vues,solides:S,tableaux,scu:!!opt.ddc||!!opt.scu,appuis:appuisL||[],interruptions:opt.interrompre===false?[]:interruptions,iso:opt.perspective===false?null:iso,aides,cercles,sols,murs,cotes,reperes,etiquettes:etiq,nomenclature:nom,cartouche:K,
-    notes:[`Cotes en mm${lettres?' (valeurs : tableau des configurations)':''} : a = positionnement des tuyauteries (axe), autres cotes = géométrie du support. ${opt.exec?'Platines, trous et chevilles : dimensions de la nomenclature (platines vérifiées dans AN1 – NF EN 1992-4) ; fichiers de découpe laser fournis par ailleurs.':'Platines et fixations représentées à titre indicatif : dimensions, épaisseurs, entraxes et chevilles selon la note de chevillage.'}`,`Longueurs entre axes du modèle de calcul : longueurs de débit à confirmer en fabrication.`,`Acier ${$('nuance').value} — masse acier ≈ ${f(masse,1)} kg${varie?' (configuration '+opt.tableau.rows[0][0]+')':''} (profilés seuls, hors platines et visserie). Tuyauteries représentées sur ±${Lp*1000} mm.`,...(opt.traitement&&TRN[opt.traitement]?[TRN[opt.traitement]]:[]),...(Gm.T.some(t=>['t1','t2','t2a','t3'].includes(liaisonT(t)))?['Tôles intermédiaires de même nature que la tuyauterie, soudées en continu, avec un perçage Ø8 sur la génératrice inférieure (spécification client §11.4).']:[])]};
+    notes:[`Cotes en mm${lettres?' (valeurs : tableau des configurations)':''} : a = positionnement des tuyauteries (axe), autres cotes = géométrie du support. ${opt.exec?'Platines, trous et chevilles : dimensions de la nomenclature (platines vérifiées dans AN1 – NF EN 1992-4) ; fichiers de découpe laser fournis par ailleurs.':'Platines et fixations représentées à titre indicatif : dimensions, épaisseurs, entraxes et chevilles selon la note de chevillage.'}`,`Longueurs entre axes du modèle de calcul : longueurs de débit à confirmer en fabrication.`,`Acier ${$('nuance').value} — masse acier ≈ ${f(masse,1)} kg${varie?' (configuration '+opt.tableau.rows[0][0]+')':''} (profilés seuls, hors platines et visserie). Tuyauteries représentées sur ±${Lp*1000} mm.`,...(opt.traitement&&TRN[opt.traitement]?[TRN[opt.traitement]]:[]),...(typeof CAHIER!=='undefined'&&CAHIER.notesSoudure?CAHIER.notesSoudure(CAHIER.existe()?CAHIER.lire().reglages:null,opt.traitement||(CAHIER.existe()?CAHIER.lire().reglages.trait:'galva')):[]),...(Gm.T.some(t=>['t1','t2','t2a','t3'].includes(liaisonT(t)))?['Tôles intermédiaires de même nature que la tuyauterie, soudées en continu, avec un perçage Ø8 sur la génératrice inférieure (spécification client §11.4).']:[])]};
 }
 function planIndus(D,V,opt){ return DESSIN.planche(specDessin(D,V,opt)); }
 function majIndus(){ if(!modeIndus||!dernier) return; try{ const P=planIndus(dernier.D,dernier.V,{format:formatIndus,ddc:$('ddcInd').checked}); $('vInd').innerHTML=P.svg; $('nInd').innerHTML=`Échelle 1:${P.echelle} sur ${P.format} paysage · projection européenne · faces cachées supprimées. ${P.format==='A3'?'Gabarit et cartouche FIP A3 (blocs à attributs dans le DXF).':'Cartouche simplifié en A4 (le gabarit FIP est en A3).'}`+(P.format==='A4'&&P.echelle>20?' <b style="color:#b26a00">⚠ Format A4 trop petit pour ce contenu (échelle réduite) : préférer l\'A3.</b>':''); dernier.planche=P; }
@@ -1722,13 +1722,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=3.16"></script>
-<script src="../commun/aide.js?v=3.16"></script>
-<script src="../commun/notes.js?v=3.16"></script>
-<script src="ndc-s1.js?v=3.16"></script>
+<script src="../commun/replier.js?v=3.17"></script>
+<script src="../commun/aide.js?v=3.17"></script>
+<script src="../commun/notes.js?v=3.17"></script>
+<script src="ndc-s1.js?v=3.17"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=3.16"></script>
-<script src="../commun/export.js?v=3.16"></script>
+<script src="aide-s1.js?v=3.17"></script>
+<script src="../commun/export.js?v=3.17"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>

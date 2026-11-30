@@ -220,7 +220,8 @@ const FICHES = [
   <ul><li><b>A<sub>s</sub></b> : section résistante filetée (M12 : 84,3 mm² ; M16 : 157 mm²).</li>
   <li><b>Groupe de 4 fixations</b> : la traction la plus forte = N/4 + M<sub>1</sub>/(2·a<sub>2</sub>) + M<sub>2</sub>/(2·a<sub>1</sub>) (prudent).</li>
   <li><b>Chevilles</b> : leur résistance dépend du béton, des distances aux bords et de l'entraxe : vérification par le logiciel du fabricant (Hilti PROFIS, Fischer).</li>
-  <li><b>Crapauds</b> (pince-poutre) : ils tiennent par serrage ; le glissement le long de la poutre est souvent la limite.</li></ul>`,
+  <li><b>Crapauds</b> (pince-poutre) : ils tiennent par serrage ; le glissement le long de la poutre est souvent la limite.</li>
+  <li><b>Soudures des plans</b> : sauf indication contraire, gorge des cordons d'angle a ≥ 0,7 × min(e1 ; e2) (règle d'atelier courante : cordon au moins aussi résistant que la pièce la plus mince) et a ≥ 3 mm (NF EN 1993-1-8 §4.5.2). Cordons discontinus possibles sur pièces peintes à l'intérieur (intervalles limités, NF EN 1993-1-8 §4.3.2.2), jamais sur pièces galvanisées ni en ambiance corrosive : les interstices retiennent l'acide du bain de galvanisation et rouillent (NF EN ISO 14713-2).</li></ul>`,
   refs: "NF EN 1993-1-8 §3.6, Tab. 3.3 (pinces), Tab. 3.4 (résistances), Tab. 2.1 + AN (γ<sub>M2</sub> = 1,25).", calc: "S1" },
 { id: "platines", theme: "Calcul acier", titre: "Platines : encastrement parfait ou semi-rigide ?",
   bref: "Une platine chevillée n'empêche jamais totalement la rotation : la platine fléchit, les chevilles s'allongent. On la modélise par un ressort.",
