@@ -23,7 +23,6 @@ outils/proprietes_cornieres.py ← caractéristiques des cornières (axes princi
 outils/extraire_excel.py   ← régénère climat/data/ à partir du classeur Excel
 outils/deja-fait.sh        ← avant une modification : déjà faite ou en cours ? (main, branches, journal)
 commun/
-  utilisateurs.js          ← comptes autorisés (identifiant + empreinte du mot de passe)
   apps.js                  ← liste des calculettes affichées sur l'accueil
   auth.js                  ← logique de connexion / protection des pages
   style.css                ← style commun (charte FIP)
@@ -42,16 +41,11 @@ commun/
   lib/xlsx/                ← SheetJS 0.18.5 (Apache-2.0), chargée au clic
   lib/three/               ← Three.js 0.160.1 (MIT), vue 3D chargée à la demande
   lib/leaflet/             ← bibliothèque de carte Leaflet 1.9.4 (licence BSD-2)
-  empreinte.html           ← outil pour générer la ligne d'un compte
 robots.txt                 ← demande aux moteurs de recherche de ne pas indexer
 ```
 
-## Comptes
-Compte provisoire : `admin` / `Calculettes2026!`, **à remplacer dès la mise en ligne**.
-
-1. Se connecter, puis cliquer sur « Gérer les comptes » en bas de l'accueil.
-2. Générer la ligne de son compte et la copier.
-3. Sur GitHub, ouvrir `commun/utilisateurs.js` → ✏️ Edit, coller la ligne, supprimer la ligne `admin` → Commit.
+## Utilisateurs
+Pas de comptes ni de mots de passe (retirés en 3.14 à la demande du service informatique : aucune donnée d'authentification dans le dépôt). La page d'entrée demande seulement le nom de l'utilisateur, repris dans l'état du projet (« Modifié par ») ; il est gardé dans le navigateur.
 
 ## Ajouter une calculette
 1. Créer un dossier (ex. `poutre-acier/index.html`).
@@ -64,7 +58,7 @@ Compte provisoire : `admin` / `Calculettes2026!`, **à remplacer dès la mise en
 3. Ajouter une entrée dans `commun/apps.js`.
 
 ## Sécurité : à savoir
-La connexion protège contre l'**accès fortuit**, pas contre une personne déterminée. Un site statique n'a pas de serveur pour contrôler l'accès, et le dépôt public est lisible par tous. Les mots de passe ne sont pas stockés en clair (seule leur empreinte SHA-256 l'est). Malgré cela, ne pas réutiliser un mot de passe important et ne pas publier de données confidentielles. Pour une vraie protection, passer à Cloudflare Pages + Cloudflare Access (gratuit), sans réécrire les calculettes.
+Le site et son dépôt sont **publics** : tout le code est lisible par tous et il n'y a **aucun contrôle d'accès** (un site statique n'a pas de serveur pour en faire). Ne jamais mettre dans le dépôt de mot de passe, d'empreinte de mot de passe, de clé ou de jeton, ni de données confidentielles (voir les consignes). Pour réserver l'accès au personnel FIP, il faut un hébergement protégé, à décider avec le service informatique : par exemple Cloudflare Pages + Cloudflare Access, Azure Static Web Apps avec authentification Entra ID, ou un serveur interne. Un dépôt privé seul ne suffit pas : avec l'offre GitHub Team, un site GitHub Pages publié depuis un dépôt privé reste public (le contrôle d'accès aux sites Pages est réservé à GitHub Enterprise Cloud).
 
 ## Mise en ligne
 Settings → Pages → Deploy from a branch → `main` / `(root)`. Adresse : `https://<utilisateur>.github.io/Calculettes/`.

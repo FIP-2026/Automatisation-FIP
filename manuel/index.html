@@ -4,31 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.13"></script>
-<script src="../commun/suivi.js?v=3.13"></script>
-<script src="../commun/projet.js?v=3.13"></script>
+<script src="../commun/auth.js?v=3.14"></script>
+<script src="../commun/suivi.js?v=3.14"></script>
+<script src="../commun/projet.js?v=3.14"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.13">
-<script src="../commun/apps.js?v=3.13"></script>
-<script src="../commun/data/profils.js?v=3.13"></script>
-<script src="../commun/barres3d.js?v=3.13"></script>
-<script src="../commun/acier.js?v=3.13"></script>
-<script src="../commun/data/tuyauterie.js?v=3.13"></script>
-<script src="../commun/charges.js?v=3.13"></script>
-<script src="../commun/coefvent.js?v=3.13"></script>
-<script src="../commun/tendues.js?v=3.13"></script>
-<script src="../commun/portique.js?v=3.13"></script>
-<script src="../commun/chevilles.js?v=3.13"></script>
-<script src="../commun/cbfem.js?v=3.13"></script>
-<script src="../commun/topo.js?v=3.13"></script>
-<script src="../commun/zip.js?v=3.13"></script>
-<script src="../commun/laser.js?v=3.13"></script>
-<script src="../commun/fluides.js?v=3.13"></script>
-<script src="../commun/libertes.js?v=3.13"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.14">
+<script src="../commun/apps.js?v=3.14"></script>
+<script src="../commun/data/profils.js?v=3.14"></script>
+<script src="../commun/barres3d.js?v=3.14"></script>
+<script src="../commun/acier.js?v=3.14"></script>
+<script src="../commun/data/tuyauterie.js?v=3.14"></script>
+<script src="../commun/charges.js?v=3.14"></script>
+<script src="../commun/coefvent.js?v=3.14"></script>
+<script src="../commun/tendues.js?v=3.14"></script>
+<script src="../commun/portique.js?v=3.14"></script>
+<script src="../commun/chevilles.js?v=3.14"></script>
+<script src="../commun/cbfem.js?v=3.14"></script>
+<script src="../commun/topo.js?v=3.14"></script>
+<script src="../commun/zip.js?v=3.14"></script>
+<script src="../commun/laser.js?v=3.14"></script>
+<script src="../commun/fluides.js?v=3.14"></script>
+<script src="../commun/libertes.js?v=3.14"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -406,6 +406,7 @@ Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.14</td><td>Tous (accès)</td><td>Connexion par mot de passe retirée à la demande du service informatique : fichier des comptes (commun/utilisateurs.js, empreintes des mots de passe), page de génération des empreintes et mot de passe provisoire du README supprimés du dépôt public. La page d'entrée demande seulement le nom de l'utilisateur (« Modifié par » de l'état du projet) ; aucun contrôle d'accès tant que le site est publié publiquement.</td><td>Aucun sur les calculs.</td></tr>
 <tr><td>3.13</td><td>AN1 (CBFEM)</td><td>Torsion M<sub>z</sub> d'un profilé en I ou H : gauchissement des ailes en pied (bimoment) pris en compte dans le calcul de la platine flexible – option « barre longue, gauchissement empêché » par défaut (B = M<sub>z</sub>·a, réduit par la souplesse de la platine), « tronçon court » (B = M<sub>z</sub> × 1,5·h, calé sur la note R7) ou « négligé » ; ligne « Profilé : torsion » (B / B<sub>pl</sub>) et alertes (I en platine rigide, profilés ouverts non modélisés). 6 tests ajoutés.</td><td><b>Tractions des chevilles augmentées dès que M<sub>z</sub> ≠ 0 sur un profilé en I ou H en méthode CBFEM</b> (note R7 : 1 150 → 2 903 daN en tronçon court, 5 298 daN en barre longue ; note 2 998). Sans torsion, profilés creux, méthode « platine rigide » : inchangés.</td></tr>
 <tr><td>3.12</td><td>AN1 (CBFEM)</td><td>Calage sur une cinquième note détaillée (R5, HEA 180 à 2 raidisseurs soudés d'un seul côté). Effort transmis par un raidisseur plafonné par la résistance de ses cordons sur la platine (liaison élasto-plastique ; cordon « plastifié sur x % », capacité épuisée à 100 %). Contrainte au pied du raidisseur le long du cordon ajoutée à sa vérification. Paroi du profilé soulagée par ses raidisseurs seulement à moins de 5·t<sub>p</sub> d'un pied de raidisseur. 9 tests ajoutés.</td><td>Raidisseurs à cordons faibles (un seul côté, petite gorge) : moins efficaces, chevilles plus chargées (R5 : −14 % → −5 % par rapport à la note). Taux des raidisseurs augmenté quand le pied gouverne (R1 : 187 → 232 N/mm²). Soudures des ailes larges à un seul raidisseur augmentées (R5 : 60 → 189 N/mm²). Cordons loin de leur résistance : chevilles et platine inchangées (moins de 0,5 %).</td></tr>
 <tr><td>3.11</td><td>AN1 (affichage)</td><td>Carte « Soudures » (vue 3D, plan 2D, note) : un cordon dessiné par côté soudé – un seul pour « cordon d'angle d'un seul côté » (deux étaient toujours dessinés), bande dans l'épaisseur pour la pleine pénétration.</td><td>Aucun sur les vérifications : le calcul tenait déjà compte du nombre de cordons. Ligne d'information « Profilé : contrainte en pied de paroi » d'un tube : valeur de la carte de couleurs (répartition linéaire) au lieu du pic local de jonction (exemple : 81 au lieu de 3 602 N/mm²).</td></tr>
@@ -736,6 +737,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.13"></script>
+<script src="../commun/replier.js?v=3.14"></script>
 </body>
 </html>

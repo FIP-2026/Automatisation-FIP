@@ -1,23 +1,20 @@
 /* =====================================================================
-   CONNEXION « BARRIÈRE DE POLITESSE »
+   IDENTIFICATION DE L'UTILISATEUR (sans mot de passe) — 3.14
    ---------------------------------------------------------------------
-   Site statique (GitHub Pages) : cette connexion évite l'accès fortuit
-   mais n'est PAS une sécurité forte (pas de serveur). Ne pas y mettre
-   de données confidentielles et ne pas réutiliser un vrai mot de passe.
-   Pour une vraie protection : Cloudflare Pages + Cloudflare Access.
+   Site statique public (GitHub Pages) : aucun contrôle d'accès n'est
+   possible sans serveur, et tout fichier du dépôt est lisible par tous.
+   L'ancienne connexion par mot de passe (comptes et empreintes dans
+   commun/utilisateurs.js) a été retirée à la demande du service
+   informatique : aucune donnée d'authentification ne doit figurer dans
+   le dépôt. On demande seulement le nom de l'utilisateur, pour
+   l'« État du projet » (colonne « Modifié par », journal).
+   Pour un vrai contrôle d'accès : hébergement protégé (voir README).
    ===================================================================== */
-const CALC_SEL = "calculettes|";
 const CALC_CLE = "calculettes.session";
-const CALC_DUREE_H = 12;          // durée de session (« Rester connecté » : 30 jours)
-
-async function calcEmpreinte(u, p) {
-  const d = new TextEncoder().encode(CALC_SEL + String(u).trim().toLowerCase() + "|" + p);
-  const b = await crypto.subtle.digest("SHA-256", d);
-  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
+const CALC_DUREE_H = 12;          // durée de session (« Se souvenir de moi » : 30 jours)
 
 function calcLire(store) {
-  try { const s = JSON.parse(store.getItem(CALC_CLE)); return s && s.exp > Date.now() ? s : null; }
+  try { const s = JSON.parse(store.getItem(CALC_CLE)); return s && s.u && s.exp > Date.now() ? s : null; }
   catch (e) { return null; }
 }
 
@@ -27,13 +24,11 @@ function calcSession() {
   return s;
 }
 
-async function calcConnexion(u, p, memoriser) {
-  const h = await calcEmpreinte(u, p);
-  const ok = (typeof CALC_UTILISATEURS !== "undefined" ? CALC_UTILISATEURS : [])
-    .find(x => x.u.toLowerCase() === String(u).trim().toLowerCase() && x.h === h);
-  if (!ok) return false;
-  const duree = (memoriser ? 30 * 24 : CALC_DUREE_H) * 3600e3;
-  const s = JSON.stringify({ u: ok.u, exp: Date.now() + duree });
+/* enregistre le nom de l'utilisateur (aucune vérification : identification, pas authentification) */
+function calcConnexion(u, memoriser) {
+  const nom = String(u || "").trim().replace(/\s+/g, " ").slice(0, 60);
+  if (!nom) return false;
+  const s = JSON.stringify({ u: nom, exp: Date.now() + (memoriser ? 30 * 24 : CALC_DUREE_H) * 3600e3 });
   try { (memoriser ? localStorage : sessionStorage).setItem(CALC_CLE, s); } catch (e) {}
   return true;
 }
@@ -44,7 +39,7 @@ function calcDeconnexion(racine) {
   location.href = (racine || "") + "index.html";
 }
 
-/* À appeler en tête de chaque page protégée : calcProteger("../") */
+/* À appeler en tête de chaque page : calcProteger("../") — renvoie vers la saisie du nom si elle n'a pas été faite */
 function calcProteger(racine) {
   if (calcSession()) return;
   document.documentElement.style.visibility = "hidden";
