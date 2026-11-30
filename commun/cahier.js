@@ -57,13 +57,13 @@ const CAHIER = (() => {
     });
   }
   /* notes de soudure (3.17), une phrase par ligne ; r : réglages du cahier, trait : 'galva' | 'peinture' (traitement du support).
-     Règles d'atelier paramétrables (convention du bureau d'études, à valider) + rappels NF EN 1993-1-8 §4.3.2.2 / §4.5.2 et NF EN ISO 14713-2 (à vérifier sur le texte). */
+     Règles d'atelier paramétrables (convention du bureau d'études, à valider) + rappels NF EN 1993-1-8 §4.3.2.2 et Fig. 4.1 (vérifiés sur le texte en 3.18), §4.5.2 et NF EN ISO 14713-2. */
   function notesSoudure(r, trait) {
     r = { ...REGLAGES, ...(r || {}) }; const fr = (v) => String(+v).replace(".", ","), L = [];
     const libre = String(r.sdTexte || "").split("\n").map((x) => x.trim()).filter(Boolean); if (libre.length) return libre;
     L.push(`Soudures, sauf indication contraire : cordons d'angle de gorge a ≥ ${fr(r.sdK)} × min(e1 ; e2) et a ≥ ${fr(r.sdAmin)} mm (e1, e2 : épaisseurs des pièces assemblées ; NF EN 1993-1-8 §4.5.2).`);
     const disc = r.sdDisc === "oui" || (r.sdDisc === "auto" && trait === "peinture");
-    if (disc) L.push(`Longueur des cordons : L ≤ ${fr(r.sdLc)} mm : continu ; ${fr(r.sdLc)} < L ≤ ${fr(r.sdLmax)} mm : discontinu alterné (quinconce), cordons de ${fr(r.sdLw)} mm au pas de ${fr(r.sdPas)} mm, continu aux extrémités sur au moins 0,75·b ; intervalle ≤ min(12·t ; 0,25·b ; 200 mm) en traction, ≤ min(16·t ; 200 mm) en compression (NF EN 1993-1-8 §4.3.2.2) ; L > ${fr(r.sdLmax)} mm : selon plan. Pas de soudure discontinue en ambiance corrosive.`);
+    if (disc) L.push(`Longueur des cordons : L ≤ ${fr(r.sdLc)} mm : continu ; ${fr(r.sdLc)} < L ≤ ${fr(r.sdLmax)} mm : discontinu alterné (quinconce), cordons de ${fr(r.sdLw)} mm au pas de ${fr(r.sdPas)} mm, avec un cordon à chaque extrémité de la pièce attachée, Lwe ≥ min(0,75·b ; 0,75·b1) ; espacement entre extrémités de cordons (même côté ou côtés opposés) L1 ≤ min(16·t ; 16·t1 ; 200 mm) en traction, L2 ≤ min(12·t ; 12·t1 ; 0,25·b ; 200 mm) en compression ou cisaillement (NF EN 1993-1-8 §4.3.2.2 et Fig. 4.1) ; L > ${fr(r.sdLmax)} mm : selon plan. Pas de soudure discontinue en ambiance corrosive.`);
     else L.push(`Cordons continus sur toute la longueur des assemblages${trait === "galva" ? " (pièces galvanisées : cordons étanches, pas de soudure discontinue ni de recouvrement non soudé – NF EN ISO 14713-2 ; profils creux : trous d'évent et de vidange)" : ""}.`);
     if (String(r.sdExc || "").trim()) L.push(`Exécution selon NF EN 1090-2, classe ${String(r.sdExc).trim()} ; soudeurs qualifiés selon NF EN ISO 9606-1 ; laitier et projections éliminés avant traitement de surface.`);
     return L;

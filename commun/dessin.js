@@ -97,6 +97,9 @@ const DESSIN = (() => {
   const CAL = { fort: "CONTOUR", fin: "FIN", axe: "AXES", tirets: "CACHE", cache: "CACHE", fantome: "PIECES_VOISINES" };   // calques DXF
   const STY = { fort: `stroke="#000" stroke-width="${TF}"`, fin: `stroke="#000" stroke-width="${TFin}"`, axe: `stroke="#000" stroke-width="${TFin}" stroke-dasharray="8 1.5 1 1.5"`,
     tirets: `stroke="#000" stroke-width="${TFin}" stroke-dasharray="3 1.5"`, fantome: `stroke="#000" stroke-width="${TFin}" stroke-dasharray="10 1.5 1 1.5 1 1.5"`, cache: `stroke="#000" stroke-width="${TFin}" stroke-dasharray="3 1.5"` };
+  /* coupure d'un texte en lignes de n caractères au plus, aux espaces, sans couper une formule « min(…) » / « max(…) » (3.18) */
+  const couperTexte = (t, n) => { const P = String(t).replace(/\b(min|max)\([^)]*\)/g, (m) => m.replace(/ /g, "\u0001")).split(" "), R = []; let l = "";
+    P.forEach((m) => { if (l && (l + " " + m).length > n) { R.push(l); l = m; } else l = l ? l + " " + m : m; }); if (l) R.push(l); return (R.length ? R : [""]).map((x) => x.replace(/\u0001/g, " ")); };
   const txt = (x, y, s, o = {}) => `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-family="${F}" font-size="${o.h || 3.5}" ${o.b ? 'font-weight="700"' : ""} text-anchor="${o.a || "start"}" ${o.rot ? `transform="rotate(${o.rot} ${x.toFixed(2)} ${y.toFixed(2)})"` : ""} fill="#000">${esc(s)}</text>`;
   const fleche = (x, y, dx, dy) => { const L = 3, l = 0.75, n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n; return `<path d="M${x},${y} L${x - ux * L - uy * l},${y - uy * L + ux * l} L${x - ux * L + uy * l},${y - uy * L - ux * l}Z" fill="#000"/>`; };
   /* cote linéaire ISO : points a, b (planche), direction 'h' ou 'v', ligne de cote à la coordonnée c (y pour 'h', x pour 'v') */
@@ -198,7 +201,7 @@ const DESSIN = (() => {
     const bloc = { x0: zx1 - wB, y0: zy1 - hB, x1: zx1, y1: zy1 };
     const coupeR = (R, B) => B && R[0] < B.x1 && R[2] > B.x0 && R[1] < B.y1 && R[3] > B.y0;
     const lignesNotes = [], ncN = Math.max(30, Math.floor((bloc.x0 - zx0 - 6) / 1.35));      // notes coupées à la largeur disponible
-    (spec.notes || []).forEach((n) => { let l = ""; String(n).split(" ").forEach((m) => { if ((l + " " + m).trim().length > ncN) { lignesNotes.push(l.trim()); l = m; } else l += " " + m; }); if (l.trim()) lignesNotes.push(l.trim()); });
+    (spec.notes || []).forEach((n) => { couperTexte(n, ncN).forEach((l) => lignesNotes.push(l)); });
     const hNotes = lignesNotes.length ? lignesNotes.length * 3.4 + 4 : 0;
     /* deux dispositions du bloc : « pile » (bandeau + tableaux au-dessus de la nomenclature) ou « côte » (bandeau + tableaux à gauche de la nomenclature, si la largeur le permet) */
     const hPile = hTab + (tabs.length ? 1 : 0) + hTp, blocA = { x0: zx1 - wB, y0: zy1 - hCart - hNom, x1: zx1, y1: zy1 };
@@ -387,11 +390,13 @@ const DESSIN = (() => {
       B.forEach((r, j) => { const yy = y0 + hl * (j + 1); s += ligne(x0, yy, x0 + wT, yy); r.forEach((c, i) => { s += txt(x0 + xs[i] + lw[i] / sw * wT / 2, yy + hl * 0.68, c, { a: "middle", h: 2.8 * kA }); }); }); });
     s += "</g>";
     // documents de référence et notes générales (au-dessus du cartouche, partie droite)
-    const T = [], tit = (t) => T.push({ t, b: 1 }), puce = (t) => T.push({ t: "•  " + t });
-    if ((spec.docsRef || []).length) { tit("DOCUMENTS PROJET DE REFERENCE :"); spec.docsRef.forEach((d) => T.push({ t: d })); T.push({ t: "" }); }
+    /* 3.18 : textes coupés à la largeur disponible jusqu'au bord du cadre (largeur moyenne d'un caractère ≈ 0,54·h), retrait sous la puce */
+    const x1 = Math.max(zx0 + 8 + blocs.length * (wT + 4), PW * 0.55), ncT = Math.max(30, Math.floor((PW - 10 - 6 - x1) / (0.54 * 3.5)));
+    const T = [], tit = (t) => T.push({ t, b: 1 }), puce = (t) => couperTexte(t, ncT - 3).forEach((l, i) => T.push(i ? { t: l, dx: 3.2 } : { t: "•  " + l }));      // lignes de suite alignées sous le texte de la puce
+    if ((spec.docsRef || []).length) { tit("DOCUMENTS PROJET DE REFERENCE :"); spec.docsRef.forEach((d) => couperTexte(d, ncT).forEach((l) => T.push({ t: l }))); T.push({ t: "" }); }
     if ((spec.notes || []).length) { tit("NOTES GENERALES :"); spec.notes.forEach(puce); }
-    const x1 = Math.max(zx0 + 8 + blocs.length * (wT + 4), PW * 0.55), y1 = zy1 - 144 - 14 - T.length * 5.2;
-    s += `<g data-c="TEXTE">` + T.map((l, i) => txt(x1, y1 + i * 5.2, l.t, { h: 3.5, b: l.b }) + (l.b ? ligne(x1, y1 + i * 5.2 + 1, x1 + l.t.length * 2.6, y1 + i * 5.2 + 1) : "")).join("") + "</g>";
+    const y1 = Math.max(zy0 + 8, zy1 - 144 - 14 - T.length * 5.2);
+    s += `<g data-c="TEXTE">` + T.map((l, i) => txt(x1 + (l.dx || 0), y1 + i * 5.2, l.t, { h: 3.5, b: l.b }) + (l.b ? ligne(x1, y1 + i * 5.2 + 1, x1 + l.t.length * 2.6, y1 + i * 5.2 + 1) : "")).join("") + "</g>";
     const V = valeursGabarit(K, null, spec.format || "A3");
     s += gabaritSVG(V, PH, spec.format || "A3", K.logo);
     return { svg: s + "</svg>", echelle: 1, format: spec.format || "A3" };
