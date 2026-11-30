@@ -4,33 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.17"></script>
-<script src="../commun/suivi.js?v=3.17"></script>
-<script src="../commun/projet.js?v=3.17"></script>
+<script src="../commun/auth.js?v=3.18"></script>
+<script src="../commun/suivi.js?v=3.18"></script>
+<script src="../commun/projet.js?v=3.18"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.17">
-<script src="../commun/apps.js?v=3.17"></script>
-<script src="../commun/data/profils.js?v=3.17"></script>
-<script src="../commun/barres3d.js?v=3.17"></script>
-<script src="../commun/acier.js?v=3.17"></script>
-<script src="../commun/data/tuyauterie.js?v=3.17"></script>
-<script src="../commun/charges.js?v=3.17"></script>
-<script src="../commun/coefvent.js?v=3.17"></script>
-<script src="../commun/tendues.js?v=3.17"></script>
-<script src="../commun/portique.js?v=3.17"></script>
-<script src="../commun/chevilles.js?v=3.17"></script>
-<script src="../commun/cbfem.js?v=3.17"></script>
-<script src="../commun/topo.js?v=3.17"></script>
-<script src="../commun/zip.js?v=3.17"></script>
-<script src="../commun/laser.js?v=3.17"></script>
-<script src="../commun/fluides.js?v=3.17"></script>
-<script src="../commun/libertes.js?v=3.17"></script>
-<script src="../commun/fipsup.js?v=3.17"></script>
-<script src="../commun/cahier.js?v=3.17"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.18">
+<script src="../commun/apps.js?v=3.18"></script>
+<script src="../commun/data/profils.js?v=3.18"></script>
+<script src="../commun/barres3d.js?v=3.18"></script>
+<script src="../commun/acier.js?v=3.18"></script>
+<script src="../commun/data/tuyauterie.js?v=3.18"></script>
+<script src="../commun/charges.js?v=3.18"></script>
+<script src="../commun/coefvent.js?v=3.18"></script>
+<script src="../commun/tendues.js?v=3.18"></script>
+<script src="../commun/portique.js?v=3.18"></script>
+<script src="../commun/chevilles.js?v=3.18"></script>
+<script src="../commun/cbfem.js?v=3.18"></script>
+<script src="../commun/topo.js?v=3.18"></script>
+<script src="../commun/zip.js?v=3.18"></script>
+<script src="../commun/laser.js?v=3.18"></script>
+<script src="../commun/fluides.js?v=3.18"></script>
+<script src="../commun/libertes.js?v=3.18"></script>
+<script src="../commun/fipsup.js?v=3.18"></script>
+<script src="../commun/cahier.js?v=3.18"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -376,7 +376,7 @@ Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</
 <tr><td>fonction (clé des libertés) et fonctionCode (code CAESAR II)</td><td>Fixed (retour)</td><td>cahier</td></tr>
 <tr><td>statut, indice, commentaire</td><td>—</td><td>cahier</td></tr></table>
 Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des propriétés, objets imbriqués aplatis, ou fichier FIP-SUP) : champs « maquette » mis à jour, champs du cahier conservés (repris de la maquette seulement s'ils sont vides ; écart signalé sinon) ; support d'un dessin réimporté absent du nouvel export : barré « absent de la maquette », non supprimé. Export : fichier FIP-SUP JSON (<code>{format: "FIP-SUP", version: 1, source, date, auteur, projet, supports: […]}</code>, chaque support portant aussi <code>maquette: {SupportType, SupportDetail, Fixed}</code>, valeurs à écrire dans la maquette au retour) ou Excel (mêmes colonnes, libellés français, relu à l'import). « Reporter dans les configurations » : quantité = nombre de supports affectés (hors absents), repères et lignes triés. Contrôles : supports sans repère, repères en double, sans type, sans fonction, DN pris sur le support, absents, quantités du cahier différentes de la nomenclature. Calage sur un premier export réel (15 supports, Plant 3D 2027) : classe AcPpDb3dSupport / Support, 76 propriétés, repères non encore attribués. Les fichiers d'échange sont des données du projet : jamais dans le dépôt.</li>
-<li><b>Notes de soudure des plans (3.17, <code>CAHIER.notesSoudure</code>)</b> : réglages du cahier (« Soudures (notes des plans) ») repris sur la page de garde et sur chaque planche (plans du cahier, DXF, plan industriel de S1) : (1) gorge par défaut a ≥ k × min(e1 ; e2) et a ≥ a<sub>min</sub> (k = 0,7, a<sub>min</sub> = 3 mm par défaut ; NF EN 1993-1-8 §4.5.2 pour le minimum de 3 mm) ; (2) longueur des cordons : continus jusqu'à L<sub>c</sub> (200 mm), puis discontinus alternés (quinconce) de l<sub>w</sub> (100 mm) au pas e (200 mm) jusqu'à L<sub>max</sub> (1 000 mm), continus aux extrémités sur au moins 0,75·b, intervalle ≤ min(12·t ; 0,25·b ; 200 mm) en traction et ≤ min(16·t ; 200 mm) en compression (NF EN 1993-1-8 §4.3.2.2 et Fig. 4.1 – <b>à vérifier sur le texte</b>), pas de discontinu en ambiance corrosive ; par défaut (« seulement sur supports peints ») les supports galvanisés reçoivent des cordons continus étanches (NF EN ISO 14713-2 : pas d'interstice ni de recouvrement non soudé ; profils creux : évents et vidanges) ; (3) exécution NF EN 1090-2, classe EXC2 par défaut (à confirmer par projet), soudeurs qualifiés NF EN ISO 9606-1. Les valeurs k, L<sub>c</sub>, l<sub>w</sub>, e, L<sub>max</sub> sont des <b>règles d'atelier (convention du bureau d'études, à valider)</b>, pas des exigences normatives ; un texte libre peut les remplacer. Avec l<sub>w</sub> = 100 et e = 200 (intervalle 100 mm), la limite en traction 12·t n'est respectée qu'à partir de t ≈ 8,5 mm : pour des pièces plus minces, réduire le pas.</li>
+<li><b>Notes de soudure des plans (3.17, <code>CAHIER.notesSoudure</code>)</b> : réglages du cahier (« Soudures (notes des plans) ») repris sur la page de garde et sur chaque planche (plans du cahier, DXF, plan industriel de S1) : (1) gorge par défaut a ≥ k × min(e1 ; e2) et a ≥ a<sub>min</sub> (k = 0,7, a<sub>min</sub> = 3 mm par défaut ; NF EN 1993-1-8 §4.5.2 pour le minimum de 3 mm) ; (2) longueur des cordons : continus jusqu'à L<sub>c</sub> (200 mm), puis discontinus alternés (quinconce) de l<sub>w</sub> (100 mm) au pas e (200 mm) jusqu'à L<sub>max</sub> (1 000 mm), un cordon à chaque extrémité de la pièce attachée, L<sub>we</sub> ≥ min(0,75·b ; 0,75·b<sub>1</sub>), espacement entre extrémités de cordons L<sub>1</sub> ≤ min(16·t ; 16·t<sub>1</sub> ; 200 mm) en traction et L<sub>2</sub> ≤ min(12·t ; 12·t<sub>1</sub> ; 0,25·b ; 200 mm) en compression ou cisaillement, pas de soudure discontinue en ambiance corrosive (NF EN 1993-1-8 §4.3.2.2 (1) à (5) et Fig. 4.1, vérifiés sur le texte en 3.18 ; la 3.17 inversait par erreur les limites de traction et de compression) ; par défaut (« seulement sur supports peints ») les supports galvanisés reçoivent des cordons continus étanches (NF EN ISO 14713-2 : pas d'interstice ni de recouvrement non soudé ; profils creux : évents et vidanges) ; (3) exécution NF EN 1090-2, classe EXC2 par défaut (à confirmer par projet), soudeurs qualifiés NF EN ISO 9606-1. Les valeurs k, L<sub>c</sub>, l<sub>w</sub>, e, L<sub>max</sub> sont des <b>règles d'atelier (convention du bureau d'études, à valider)</b>, pas des exigences normatives ; un texte libre peut les remplacer. L'espacement à comparer est la plus faible distance entre extrémités de cordons, d'un même côté ou de côtés opposés (§4.3.2.2 (3)) : en quinconce sur deux côtés (l<sub>w</sub> = 100 au pas de 200, décalés d'un demi-pas), les extrémités se font face et l'espacement est nul, les limites sont satisfaites ; d'un seul côté, l'espacement de 100 mm demande t ≥ 6,25 mm en traction (16·t) et t ≥ 8,4 mm et b ≥ 400 mm en compression ou cisaillement (12·t ; 0,25·b). Présentation (3.18) : notes en minuscules avec majuscule initiale (formules lisibles), coupées à la largeur disponible sur la page de garde comme sur les planches, sans couper une formule « min(…) ».</li>
 <li><b>Descentes de charges (retirées du cahier en 2.81)</b> : le cahier ne porte plus ni DDC, ni SCU, ni repérage d'appuis ; la DDC sert uniquement au plan d'implantation génie civil, issue de S1 ou de Robot.</li>
 <li><b>Cotes fonctionnelles (2.88)</b> : sur les plans et dans les tableaux imprimés, les positions des tuyauteries (supports sur sol, au plafond, consoles murales) et la hauteur du montant (sol, plafond, L, U, T, L mural) sont comptées depuis le sol, le plafond ou le mur fini : a<sub>i</sub> = valeur saisie (depuis la platine) + épaisseur de platine e<sub>p</sub> ; H = hauteur du montant + e<sub>p</sub>. e<sub>p</sub> = épaisseur de la platine vérifiée dans AN1 (retour AN1 : <code>tp</code>), 12 mm à défaut ; la platine est dessinée à cette épaisseur. Les positions horizontales sur traverse (U, T, L) restent comptées depuis le montant. Un changement d'épaisseur dans AN1 marque les configurations « à recalculer ».</li>
 <li><b>Format A2 et sommaire (2.82)</b> : gabarit A2 (<code>commun/data/gabarit-a2.js</code>, cadre extrait du DXF FIP, cartouche et révisions identiques à l'A3, insérés à 584 ; 10 et 584 ; 80) ; le DXF reprend le bloc « FIP - FORMAT A2 » et la présentation ISO A2 ; la page de garde (<code>DESSIN.sommaire</code>) est le 1<sup>er</sup> folio. Symbole de coupe de tuyau : ligne en S et demi-section hachurée à 45°, en segments.</li>
@@ -424,6 +424,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.18</td><td>CS, S1</td><td>Notes des plans : soudures discontinues conformes au texte de la NF EN 1993-1-8 §4.3.2.2 et Fig. 4.1 (correction : L<sub>1</sub> ≤ min(16·t ; 16·t<sub>1</sub> ; 200 mm) en traction, L<sub>2</sub> ≤ min(12·t ; 12·t<sub>1</sub> ; 0,25·b ; 200 mm) en compression ou cisaillement, L<sub>we</sub> ≥ min(0,75·b ; 0,75·b<sub>1</sub>), cordon à chaque extrémité) ; notes générales en minuscules avec majuscule initiale ; notes de la page de garde coupées à la largeur disponible (elles dépassaient sur le cartouche), retrait sous les puces, formules « min(…) » jamais coupées. Test des notes de soudure complété.</td><td>Aucun sur les calculs ; plans et DXF (page de garde, planches) à régénérer.</td></tr>
 <tr><td>3.17</td><td>CS, S1</td><td>Notes de soudure sur les plans (page de garde du cahier, chaque planche, DXF, plan industriel S1) : gorge par défaut a ≥ 0,7 × min(e1 ; e2) et ≥ 3 mm, cordons continus jusqu'à 200 mm puis discontinus alternés 100 au pas de 200 jusqu'à 1 000 mm (supports peints seulement par défaut ; galvanisés : continus étanches), classe d'exécution EXC2 ; valeurs réglables dans le cahier, texte libre possible. 1 test ajouté.</td><td>Aucun sur les calculs ; plans et DXF complétés (planches à régénérer).</td></tr>
 <tr><td>3.16</td><td>CS</td><td>Nomenclature des supports posés (une ligne par support réel) et format d'échange FIP-SUP avec la maquette 3D (Plant 3D) : import de l'export de la maquette (JSON, CSV, Excel, noms exacts des propriétés Plant 3D) ou d'un fichier FIP-SUP, fusion avec un maître par donnée (maquette : repère, ligne, DN du tuyau porteur, position… ; cahier : type, configuration, fonction, statut, indice), supports disparus signalés, saisie manuelle, export FIP-SUP (JSON, Excel) avec les valeurs de retour SupportType / SupportDetail / Fixed, report des quantités, repères et lignes dans les configurations, contrôles. 5 tests ajoutés.</td><td>Aucun sur les calculs. Les quantités, repères et lignes des configurations ne changent que sur « Reporter dans les configurations ».</td></tr>
 <tr><td>3.15</td><td>AN1 (CBFEM)</td><td>Taux unique « contrainte de von Mises / déformation plastique » pour la platine, les raidisseurs et le profilé : σ/f<sub>y</sub> tant que l'acier est élastique ; plastifié : 100 % tant que ε<sub>pl</sub> ≤ ε<sub>lim</sub> = 5 %, puis ε<sub>pl</sub>/ε<sub>lim</sub> (règle déjà appliquée aux raidisseurs depuis la 3.06). Profilé : taux σ/f<sub>y</sub> en pied de paroi, indicatif et hors taux maxi (ε<sub>pl</sub> non calculée). Option de méthode « hors périmètre » retirée de la liste. Panneau de saisie élargi (300 → 380 px) ; tableau des raidisseurs sur deux lignes par raidisseur (face du profilé et forme lisibles en entier).</td><td><b>Taux de la platine</b> : auparavant ε<sub>pl</sub>/ε<sub>lim</sub> (quelques %) ; désormais σ/f<sub>y</sub>, soit 100 % dès que la platine plastifie localement : le taux maxi d'AN1 (et le taux renvoyé à S1) peut passer à 100 % (affiché en jaune, vérifié). Chevilles, soudures et raidisseurs inchangés.</td></tr>
@@ -750,7 +751,7 @@ function tests(){
     ajout('S1 – libertés CAESAR II : +Vr, GUI, LIM, ANC (G = 10 kN, μ = 0,3, F = (−4 ; 2 ; 1) kN)','[3/0/0] ; [3/2/0] ; [−4/0/0] ; [−4/2/1] (1 = conforme)',E('glissant',F)==='3/0/0'&&E('guide',F)==='3/2/0'&&E('lim',F)==='-4/0/0'&&E('fixe',F)==='-4/2/1'?1:0,1,'',0);
     ajout('S1 – butée un sens : +LIM reprend F_x < 0, −LIM glisse (frottement −μ·G) ; Vr bilatéral reprend F_z','[−4/0/0] ; [−3/0/0] ; [3/0/1] (1 = conforme)',E('limp',F)==='-4/0/0'&&E('limm',F)==='-3/0/0'&&E('bilat',F)==='3/0/1'?1:0,1,'',0); }
   if(typeof CAHIER!=='undefined'&&CAHIER.notesSoudure){ const g=CAHIER.notesSoudure({},'galva'), p=CAHIER.notesSoudure({},'peinture'), l=CAHIER.notesSoudure({sdTexte:'A\nB'},'galva');
-    ajout('CS – notes de soudure : gorge par défaut, cordons continus sur pièce galvanisée, discontinus (quinconce, 100 au pas de 200) sur pièce peinte, texte libre prioritaire','a ≥ 0,7 × min(e1 ; e2) ; continu / quinconce ; [A, B] (1 = conforme)',/a ≥ 0,7 × min\(e1 ; e2\) et a ≥ 3 mm/.test(g[0])&&/Cordons continus/.test(g[1])&&!g.some(x=>/quinconce/.test(x))&&p.some(x=>/quinconce\), cordons de 100 mm au pas de 200 mm/.test(x))&&l.join()==='A,B'?1:0,1,'',0); }
+    ajout('CS – notes de soudure : gorge par défaut, cordons continus sur pièce galvanisée, discontinus (quinconce, 100 au pas de 200) sur pièce peinte avec les limites de la Fig. 4.1 (16·t en traction, 12·t et 0,25·b en compression), texte libre prioritaire','a ≥ 0,7 × min(e1 ; e2) ; continu / quinconce ; L1 ≤ min(16·t ; 16·t1 ; 200 mm) ; [A, B] (1 = conforme)',/a ≥ 0,7 × min\(e1 ; e2\) et a ≥ 3 mm/.test(g[0])&&/Cordons continus/.test(g[1])&&!g.some(x=>/quinconce/.test(x))&&p.some(x=>/quinconce\), cordons de 100 mm au pas de 200 mm/.test(x)&&/L1 ≤ min\(16·t ; 16·t1 ; 200 mm\) en traction, L2 ≤ min\(12·t ; 12·t1 ; 0,25·b ; 200 mm\) en compression/.test(x))&&l.join()==='A,B'?1:0,1,'',0); }
   if(typeof FIPSUP!=='undefined'){ const p3=(g,tag,x,ex)=>({PnPGuid:'g-'+g,Tag:tag,LineNumberTag:'L-50-001','Position X':x,'Position Y':0,'Position Z':3500,PartFamilyLongDesc:'Collier',NominalDiameter:'1 1/2',NominalUnit:'in',tuyau:{NominalDiameter:'2',NominalUnit:'in',dir:{x:1,y:0,z:0}},...(ex||{})}), uid=(()=>{ let n=0; return ()=>'u'+(++n); })();
     const i1=FIPSUP.lire(JSON.stringify({drawing:'D',supports:[p3(1,'?',1000),p3(2,'?',4000),p3(3,'?',7000)]})), s0=i1.supports[0];
     ajout('FIP-SUP – lecture d\'un export Plant 3D : repère « ? » vide, DN du tuyau porteur (2") et non du support (1"1/2), position et direction','"" ; 2" (tuyau) ; 1000 ; [1,0,0] (1 = conforme)',s0.repere===''&&s0.dn==='2"'&&s0.dnSource==='tuyau'&&s0.x===1000&&JSON.stringify(s0.dir)==='[1,0,0]'?1:0,1,'',0);
@@ -772,6 +773,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.17"></script>
+<script src="../commun/replier.js?v=3.18"></script>
 </body>
 </html>
