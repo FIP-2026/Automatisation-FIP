@@ -64,7 +64,7 @@ const FIPSUP = (() => {
     const dnT = g([new RegExp("^" + TUY + "\\.?(nominaldiameter|dn)$", "i")]), dnTu = g([new RegExp("^" + TUY + "\\.?nominalunit$", "i")]);
     const s = {
       guid: t(["guid", "PnPGuid", /\.pnpguid$/i]), pnpid: t(["pnpid", "PnPID"]), handle: t(["handle", "Handle"]), dessin: t(["dessin", "drawing", "dwg", "dwgName", "DrawingName", "fichier"]),
-      repere: t(["repere", "Tag", "repère"]), support: t(["support", "FIP_Support", "FIPSupport", "RepereSupport", "supportCharpente"]), ligne: t(["ligne", "LineNumberTag", "LineNumber", /^(ligne|line)\.(number|tag)$/i]), iso: t(["iso", "IsoNumber", "Iso", "IsoSheet", "Isometric"]),
+      repere: t(["repere", "Tag", "repère"]), support: t(["support", "FIP_Support", "FIPSupport", "RepereSupport", "supportCharpente"]), ensemble: t(["ensemble"]), ligne: t(["ligne", "LineNumberTag", "LineNumber", /^(ligne|line)\.(number|tag)$/i]), iso: t(["iso", "IsoNumber", "Iso", "IsoSheet", "Isometric"]),
       dn: "", dnSource: "", od: num(g(["od", new RegExp("^" + TUY + "\\.?(od|outsidediameter|matchingpipeod)$", "i"), "MatchingPipeOd"])),
       fluide: t(["fluide", "Service", /^(ligne|line)\.service$/i]), isolType: t(["isolType", "InsulationType"]), isolEp: num(g(["isolEp", "InsulationThickness"])),
       x: num(g(["x", "Position X", "position.x", "PositionX"])), y: num(g(["y", "Position Y", "position.y", "PositionY"])), z: num(g(["z", "Position Z", "position.z", "PositionZ"])),
@@ -87,10 +87,10 @@ const FIPSUP = (() => {
     const H = (L.shift() || []).map((x) => x.trim()); return L.filter((r) => r.some((x) => x.trim() !== "")).map((r) => Object.fromEntries(H.map((h, i) => [h, r[i] == null ? "" : r[i]]))); }
   /* contenu d'un fichier → { source, meta, supports[] } ; json : texte ou objet ; lignes : tableau d'objets (Excel déjà lu) */
   function lire(contenu, nom) {
-    let o = contenu, meta = {}, rows;
+    let o = contenu, meta = {}, rows, ch = null;
     if (Array.isArray(o) && o.length && typeof o[0] === "object") rows = o;
     else { if (typeof o === "string") { const s = o.trim(); if (/^[\[{]/.test(s)) o = JSON.parse(s); else rows = csv(s); }
-      if (!rows) { if (Array.isArray(o)) rows = o; else { meta = { format: o.format, version: o.version, source: o.source, date: o.date, auteur: o.auteur, dessin: o.dessin || o.drawing };
+        if (!rows) { if (Array.isArray(o)) rows = o; else { ch = Array.isArray(o.charpente) ? o.charpente : null; meta = { format: o.format, version: o.version, source: o.source, date: o.date, auteur: o.auteur, dessin: o.dessin || o.drawing };
           rows = o.supports || o.Supports || o.items || o.rows || o.data || []; } } }
     if (!Array.isArray(rows)) throw new Error("Fichier non reconnu : aucune liste de supports.");
     /* tableau Excel / CSV exporté par FIP Études (en-têtes = libellés des champs) : renommage vers les clés FIP-SUP */
@@ -104,7 +104,31 @@ const FIPSUP = (() => {
     const supports = rows.map((r) => { const s = normaliser(r); if (!s.dessin && meta.dessin) s.dessin = String(meta.dessin); return s; })
       .filter((s) => s.guid || s.repere || s.x != null || s.ligne);
     if (!supports.length) throw new Error("Aucun support reconnu dans « " + (nom || "le fichier") + " » (propriétés attendues : PnPGuid, Tag, LineNumberTag, Position X/Y/Z… ou format FIP-SUP).");
-    return { source, fip, maquette: !fip, meta, supports }; }
+    const charpente = ch ? ch.map(membre).filter((m) => m.guid || m.profil) : null;      // null : fichier sans liste de charpente
+    return { source, fip, maquette: !fip, meta, supports, charpente }; }
+
+  /* ---------- charpente de la maquette (3.22) ----------
+     Membrure (StructureMember de Plant 3D, xref « supportage ») : guid, dessin, support (FIP_Support : repère unique du support charpente,
+     le même sur les membrures d'un ensemble et sur ses accessoires), ensemble (membrures assemblées, calculé par le plugin), type (FIP_Type :
+     type de support proposé par la maquette, ex. SST-001 ; le cahier reste maître du type), profil (Size), materiau, longueur, debut, fin (mm). */
+  function membre(m) { const F = aplatir(m), g = (c) => chercher(F, c), t = (c) => { const v = g(c); return v == null ? "" : String(v).trim(); }, pt = (k) => { const v = F[k] != null ? F[k] : m[k]; return Array.isArray(v) && v.length === 3 ? v.map(Number) : null; };
+    return { guid: t(["guid", "PnPGuid"]), pnpid: t(["pnpid", "PnPID"]), handle: t(["handle"]), dessin: t(["dessin"]), support: t(["support", "FIP_Support"]), ensemble: t(["ensemble"]),
+      type: t(["type", "FIP_Type"]), profil: t(["profil", "Size"]), materiau: t(["materiau", "Materialcode"]), longueur: num(g(["longueur", "Length"])), debut: pt("debut"), fin: pt("fin") }; }
+  /* clé de comparaison d'un profilé : « UPE-120 » = « UPE 120 » */
+  const profilCle = (p) => String(p || "").toUpperCase().replace(/[\s\-_.×X]+/g, "");
+  /* nouvelle charpente après import : membrures des dessins présents dans l'import remplacées, autres conservées */
+  function majCharpente(ancienne, imp) { if (!imp.charpente) return ancienne || []; const D = new Set(imp.charpente.map((m) => m.dessin)), G = new Set(imp.charpente.map((m) => m.guid).filter(Boolean));
+    return (ancienne || []).filter((m) => !D.has(m.dessin) && !G.has(m.guid)).concat(imp.charpente); }
+  /* membrures par support charpente (repère en majuscules) */
+  function charpenteParSupport(ch) { const M = new Map(); (ch || []).forEach((m) => { if (!m.support) return; const k = m.support.toUpperCase(); (M.get(k) || M.set(k, []).get(k)).push(m); }); return M; }
+  /* types proposés par la maquette (FIP_Type des membrures) pour les supports charpente sans type au cahier ; types : [{ id, nom }] */
+  function typesProposes(liste, ch, types) { const M = charpenteParSupport(ch), G = groupes(liste), R = { affectes: [], inconnus: new Set(), ecarts: [] };
+    G.forEach((acc, k) => { const prop = [...new Set((M.get(k) || []).map((m) => m.type).filter(Boolean).map((x) => x.toUpperCase()))]; if (prop.length !== 1) return;
+      const T = (types || []).find((t) => t.nom.toUpperCase() === prop[0]), sans = acc.filter((s) => !s.typeId);
+      if (!T) { R.inconnus.add(prop[0]); return; }
+      if (sans.length === acc.length) R.affectes.push({ support: acc[0].support, typeId: T.id, nom: T.nom, acc: sans });
+      else if (acc.some((s) => s.typeId && s.typeId !== T.id)) R.ecarts.push({ support: acc[0].support, maquette: T.nom }); });
+    R.inconnus = [...R.inconnus]; return R; }
 
   /* ---------- fusion ---------- */
   const cle = (s) => (s.guid ? "g:" + s.guid.toLowerCase() : s.repere ? "r:" + s.repere.toUpperCase() : null);
@@ -140,7 +164,11 @@ const FIPSUP = (() => {
       o.type = nomType(s, types); o.config = nomConfig(s, types); o.fonctionCode = CODES[s.fonction] || ""; o.origine = s.origine || ""; o.absent = !!s.absent;
       o.maquette = { SupportType: o.type, SupportDetail: o.config, FIP_Support: o.support, FIP_Fonction: o.fonctionCode, Fixed: s.fonction ? s.fonction === "fixe" : null };      // valeurs à écrire dans les propriétés Plant 3D (retour) ; Fixed booléen (null : ne pas écrire)
       return o; });
-    return { format: "FIP-SUP", version: VERSION, source: "FIP Études", date: new Date().toISOString(), ...(meta || {}), supports }; }
+    /* charpente (3.22) : retour du repère et du type du support charpente vers les membrures (FIP_Support, FIP_Type) */
+    const G = groupes(liste), ch = (meta && meta.charpente) || [], charpente = ch.map((m) => { const acc = m.support ? G.get(m.support.toUpperCase()) || [] : [], ty = acc.length ? nomType(acc[0], types) : "";
+      return { ...m, maquette: { FIP_Support: m.support || "", FIP_Type: ty || m.type || "" } }; });
+    const M = { ...(meta || {}) }; delete M.charpente;
+    return { format: "FIP-SUP", version: VERSION, source: "FIP Études", date: new Date().toISOString(), ...M, supports, ...(charpente.length ? { charpente } : {}) }; }
   /* tableau pour Excel / CSV : en-têtes lisibles */
   function tableau(liste, types) { const E = exporter(liste, types).supports, C = CHAMPS.concat([["fonctionCode", "Code CAESAR II", "fip"]]);
     return [C.map((c) => c[1])].concat(E.map((o) => C.map(([k]) => (Array.isArray(o[k]) ? o[k].map((v) => +(+v).toFixed(4)).join(" ; ") : o[k])))); }
@@ -156,7 +184,7 @@ const FIPSUP = (() => {
   function groupes(liste) { const G = new Map(); (liste || []).forEach((s) => { if (!s.support || s.absent) return; const k = s.support.toUpperCase(); (G.get(k) || G.set(k, []).get(k)).push(s); }); return G; }
 
   /* ---------- contrôles ---------- */
-  function alertes(liste) { const A = [], L = (liste || []).filter((s) => !s.absent), n = (f) => L.filter(f).length;
+  function alertes(liste, ch) { const A = [], L = (liste || []).filter((s) => !s.absent), n = (f) => L.filter(f).length;
     const sansRep = n((s) => !s.repere), sansType = n((s) => !s.typeId), sansFct = n((s) => !s.fonction), dnSup = n((s) => s.dnSource === "support"), abs = (liste || []).filter((s) => s.absent).length;
     const R = new Map(); L.forEach((s) => { if (s.repere) R.set(s.repere.toUpperCase(), (R.get(s.repere.toUpperCase()) || 0) + 1); }); const dbl = [...R].filter(([, c]) => c > 1).map(([r]) => r);
     if (sansRep) A.push(["warn", `${sansRep} support(s) sans repère : repères à attribuer dans la maquette (propriété Tag), puis réimporter.`]);
@@ -171,9 +199,22 @@ const FIPSUP = (() => {
     if (inc.length) A.push(["warn", `Support(s) charpente dont les accessoires n'ont pas le même type / configuration : ${inc.slice(0, 8).join(", ")}${inc.length > 8 ? "…" : ""}.`]);
     /* accessoires d'un même support éloignés en plan (> DIST_SUPPORT) : rattachement à vérifier */
     const loin = [...G].map(([k, L2]) => { const P = L2.filter((s) => s.x != null && s.y != null); let d = 0; P.forEach((a, i) => P.slice(i + 1).forEach((b) => { d = Math.max(d, Math.hypot(a.x - b.x, a.y - b.y)); })); return [k, d]; }).filter(([, d]) => d > DIST_SUPPORT);
+    /* charpente de la maquette (3.22) */
+    if (ch && ch.length) { const M = charpenteParSupport(ch), E = new Map(); ch.forEach((m) => { if (!m.ensemble) return; (E.get(m.ensemble) || E.set(m.ensemble, []).get(m.ensemble)).push(m); });
+      const multi = [...M].filter(([, ms]) => new Set(ms.map((m) => m.ensemble).filter(Boolean)).size > 1).map(([k, ms]) => `${ms[0].support} (${new Set(ms.map((m) => m.ensemble)).size} ensembles)`);
+      if (multi.length) A.push(["warn", `Repère de support charpente porté par plusieurs ensembles de membrures : ${multi.slice(0, 6).join(", ")} — FIP_Support doit être unique par support (le type U, L… va dans FIP_Type).`]);
+      const mixte = [...E].filter(([, ms]) => new Set(ms.map((m) => (m.support || "").toUpperCase())).size > 1).map(([e]) => e);
+      if (mixte.length) A.push(["warn", `Ensemble(s) de membrures avec des repères FIP_Support différents : ${mixte.slice(0, 6).join(", ")}.`]);
+      const sansRepM = ch.filter((m) => !m.support).length; if (sansRepM) A.push(["info", `${sansRepM} membrure(s) sans FIP_Support dans la maquette.`]);
+      const nonDessines = [...G.keys()].filter((k) => !M.has(k)); if (nonDessines.length) A.push(["info", `${nonDessines.length} support(s) charpente sans membrure dans la maquette (charpente non dessinée ou repère différent) : ${nonDessines.slice(0, 8).join(", ")}${nonDessines.length > 8 ? "…" : ""}.`]);
+      const orphelins = [...M.keys()].filter((k) => !G.has(k)); if (orphelins.length) A.push(["info", `Repère(s) de charpente sans accessoire de tuyauterie correspondant : ${orphelins.slice(0, 8).join(", ")}${orphelins.length > 8 ? "…" : ""}.`]);
+      /* accessoire rattaché par la géométrie (ensemble proposé par le plugin) à un autre support que son FIP_Support */
+      const desacc = L.filter((s) => s.ensemble && s.support && (E.get(s.ensemble) || []).some((m) => m.support && m.support.toUpperCase() !== s.support.toUpperCase())).length;
+      if (desacc) A.push(["warn", `${desacc} accessoire(s) posé(s) sur un ensemble de membrures dont le FIP_Support est différent du leur.`]); }
     if (loin.length) A.push(["warn", `Support(s) charpente dont les accessoires sont distants de plus de ${DIST_SUPPORT / 1000} m en plan : ${loin.slice(0, 6).map(([k, d]) => `${k} (${(d / 1000).toFixed(1).replace(".", ",")} m)`).join(", ")} — rattachement (FIP_Support) à vérifier.`]);
     return A; }
 
-  return { VERSION, CHAMPS, MAQ, FIP, STATUTS, CODES, fonctionDe, normaliser, csv, lire, fusionner, exporter, tableau, parConfig, groupes, alertes, nomType, nomConfig, dnTexte };
+  return { VERSION, CHAMPS, MAQ, FIP, STATUTS, CODES, fonctionDe, normaliser, csv, lire, fusionner, exporter, tableau, parConfig, groupes, alertes, nomType, nomConfig, dnTexte,
+    membre, profilCle, majCharpente, charpenteParSupport, typesProposes };
 })();
 if (typeof module !== "undefined") module.exports = FIPSUP;
