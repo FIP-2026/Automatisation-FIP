@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.24"></script>
-<script src="../commun/suivi.js?v=3.24"></script>
-<script src="../commun/projet.js?v=3.24"></script>
+<script src="../commun/auth.js?v=3.25"></script>
+<script src="../commun/suivi.js?v=3.25"></script>
+<script src="../commun/projet.js?v=3.25"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — NH Note d'hypothèses</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.24">
-<script src="../commun/apps.js?v=3.24"></script>
-<script src="../commun/cahier.js?v=3.24"></script>
-<script src="../climat/data/zonage.js?v=3.24"></script>
-<script src="../commun/data/tuyauterie.js?v=3.24"></script>
-<script src="../commun/charges.js?v=3.24"></script>
-<script src="../commun/notes.js?v=3.24"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.25">
+<script src="../commun/apps.js?v=3.25"></script>
+<script src="../commun/cahier.js?v=3.25"></script>
+<script src="../climat/data/zonage.js?v=3.25"></script>
+<script src="../commun/data/tuyauterie.js?v=3.25"></script>
+<script src="../commun/charges.js?v=3.25"></script>
+<script src="../commun/notes.js?v=3.25"></script>
 <style>
   main{grid-template-columns:minmax(300px,380px) 1fr}
   .src{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:13px}
@@ -108,7 +108,7 @@ function rendre(){
   if(S.C){ x+=T2('Charges climatiques et sismiques');
     if(!C) x+='<p><i>Non renseignées : ouvrir l\'outil C1 pour le site du projet.</i></p>';
     else if(niv==='simple'){ const r=C.res; x+=`<p>Site : ${h(r.lieu)}${r.adr?' ('+h(r.adr)+')':''}, altitude ${f(r.alt,0)} m.</p><ul>`+
-      (r.vent?`<li><b>Vent</b> (NF EN 1991-1-4 + AN) : zone ${h(r.vent.zone)}, v<sub>b,0</sub> = ${f(r.vent.vb0,0)} m/s, ${h(r.vent.cat)}, c<sub>o</sub> = ${f(r.vent.co,2)} ; q<sub>p</sub>(z<sub>e</sub> = ${f(r.vent.ze,1)} m) = <b>${f(r.vent.qp,3)} kN/m²</b>.</li>`:'')+
+      (r.vent?`<li><b>Vent</b> (NF EN 1991-1-4 + AN) : zone ${h(r.vent.zone)}, v<sub>b,0</sub> = ${r.vent.vb0.toLocaleString('fr-FR',{maximumFractionDigits:2})} m/s${r.vent.vb0imp?' (valeur imposée par le projet)':''}, ${h(r.vent.cat)}, c<sub>o</sub> = ${f(r.vent.co,2)} ; q<sub>p</sub>(z<sub>e</sub> = ${f(r.vent.ze,1)} m) = <b>${f(r.vent.qp,3)} kN/m²</b>.</li>`:'')+
       ventInt(r.vent,'li')+
       (r.neige?`<li><b>Neige</b> (NF EN 1991-1-3 + AN) : région ${h(r.neige.zone)}, altitude ${f(r.neige.A,0)} m : s<sub>k</sub> = <b>${f(r.neige.sk,2)} kN/m²</b>${r.neige.sAd?`, s<sub>Ad</sub> = ${f(r.neige.sAd,2)} kN/m²`:''} ; C<sub>e</sub> = ${f(r.neige.Ce,2)}, C<sub>t</sub> = ${f(r.neige.Ct,2)}.</li>`:'')+
       (r.seisme?`<li><b>Séisme</b> (NF EN 1998-1 + AN, arrêté du 22/10/2010) : zone ${r.seisme.zone}, catégorie d'importance ${h(r.seisme.cat)} (γ<sub>I</sub> = ${f(r.seisme.gI,1)}), a<sub>g</sub> = ${f(r.seisme.ag,2)} m/s², sol ${h(r.seisme.sol)} (S = ${f(r.seisme.S,2)}), q = ${f(r.seisme.q,1)} ; plateau S<sub>d</sub> = ${f(r.seisme.Sdpal,2)} m/s². ${h(r.seisme.exig)}.</li>`:'')+'</ul>'; }
@@ -136,10 +136,10 @@ function imprimerNH(){ rendre(); const w=window.open('','_blank'); if(!w) return
 /* export Word : bouton « Word » de l'en-tête (EXPORT.init) */
 rendre();
 </script>
-<script src="../commun/replier.js?v=3.24"></script>
-<script src="../commun/export.js?v=3.24"></script>
+<script src="../commun/replier.js?v=3.25"></script>
+<script src="../commun/export.js?v=3.25"></script>
 <script>EXPORT.init({code:'NH',titre:'Note d\'hypothèses',excel:false,avant:()=>rendre(),zones:()=>[document.getElementById('nh')],nom:()=>{ const K=CAHIER.affaire(); return K.doc||K.num||'affaire'; }});</script>
-<script src="../commun/aide.js?v=3.24"></script>
+<script src="../commun/aide.js?v=3.25"></script>
 <script>AIDE.init({titre:"Aide – NH Note d'hypothèses",manuel:"nh",intro:"NH rassemble les hypothèses saisies dans C1 (climat, séisme), G1 (charges permanentes) et Q1 (charges d'exploitation), complétées des hypothèses générales, et produit la note d'hypothèses de l'affaire.",
   etapes:[{t:"Vérifier les sources",html:"Le tableau « Sources » indique si C1, G1 et Q1 sont renseignés (date de dernière mise à jour). Cliquer pour compléter.",cible:"#src"},
     {t:"Hypothèses générales",html:"Objet, durée d'utilisation, classe de conséquences, matériaux, limites de déformation, remarques.",cible:"#cGen"},
