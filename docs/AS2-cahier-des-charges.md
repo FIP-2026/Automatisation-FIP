@@ -159,6 +159,7 @@ Nouveau « type d'ancrage » d'AN1, analytique, sans ETE :
 - **Référence de recoupement** : logiciel du CTICM pour les pieds de poteaux et prescellements, ou calcul manuel publié ; deux ou trois cas à fournir par l'utilisateur.
 - **Pratique FIP et limites de Robot (utilisateur, 01/12/2026)** :
   - Robot ne permet pas de modéliser la platine de prescellement ni de raidir un pied de poteau ; les raidisseurs deviennent nécessaires quand les critères de Lescouarc'h (« Les pieds de poteaux articulés », CTICM) ne sont pas respectés : longueur de platine supérieure à 300 mm, critère sur N et la rotation (déplacement angulaire). Le BE fait donc **une première passe à l'Eurocode puis une seconde aux règles CM66** (méthode de Lescouarc'h dans Robot). AN1 devra couvrir le pied raidi (le CBFEM d'AN1 sait déjà raidir une platine) et proposer la vérification selon Lescouarc'h / CM66 au moins comme **recoupement informatif** (règles retirées : à trancher avec l'utilisateur).
+  - **Critère d'articulation normatif** : la NF EN 1993-1-8/NA, clause 5.2.1(2), reprend le critère de Lescouarc'h. Pied sous effort normal seul considéré articulé si h_p ≤ 300 mm (longueur hors tout de la platine), ou si simultanément 300 ≤ h_p ≤ 600 mm, θ·h_p ≤ 3 mm et N_Ed·θ·h_c ≤ 1,5·10⁶ N·mm (θ : rotation locale du pied, N_Ed : effort normal, sous charges non pondérées ; h_c : hauteur de la section du poteau). **Décision du 01/12/2026** : ce critère est vérifié dans AN1 comme une vérification à part entière (carte « Règles de conception et alertes », θ repris du modèle A1 / S1 ou saisi) ; les formules de Lescouarc'h / CM66 ne sont qu'un **recoupement informatif**. La **bêche** est traitée dès la phase 1.
   - **Non vérifiés par Robot**, à intégrer : la **flexion des tiges** (jeu, calage) et la **rondelle soudée sur la platine** (flexion et soudures), en particulier en soulèvement sous le vent.
   - Note Robot Eurocode reçue : le béton y est vérifié selon le guide CEB « Design of fastenings in concrete » (γ_Mc = 2,16, adhérence NF EN 1992-1-1 §8.4.2, F_t,Rd,s = min(0,85·0,9·f_ub·A_s/γ_M2 ; f_yb·A_s/γ_Ms)), et non selon la NF EN 1992-4 : écarts attendus avec AN1, à documenter au manuel.
 - **Numéros de paragraphe à vérifier** sur les éditions en vigueur.
@@ -247,7 +248,8 @@ L'ordre est à ajuster selon la liste des nœuds récurrents.
 - Liste des nœuds récurrents (croquis ou captures, efforts dominants).
 - Règle de calcul des crapauds et sandwichs (§ 6.5).
 - Notes Robot d'assemblages (§ 8.1 ; premières notes reçues le 01/12/2026 : pied de poteau EC et CM66, faîtage, jarret), version de Robot et un export anonymisé de ses tableaux d'efforts ; notes IDEA StatiCa au fur et à mesure.
-- Choix pour la vérification selon Lescouarc'h / CM66 dans AN1 (recoupement informatif ou vérification à part entière).
+- ~~Choix Lescouarc'h / CM66~~ : recoupement informatif (01/12/2026) ; critère d'articulation de l'AN 5.2.1(2) vérifié ; bêche en phase 1.
+- Coefficient γ_M3 : la NF EN 1993-1-8/NA clause 2.2(2) donne γ_M3 = 1,1 et γ_M3,ser = 1,25 (texte fourni le 01/12/2026) ; le socle `ASM` les applique, S1 garde 1,25 pour le crapaud « maison » en attendant l'accord de l'utilisateur.
 - Deux ou trois cas de prescellements avec résultats de référence (phase 1).
 - Version d'Inventor Nastran, lancement en ligne de commande possible ou non, un petit modèle exemple (`.nas` + `.f06`).
 - Statut des oreilles de levage (structure ou accessoire de levage).

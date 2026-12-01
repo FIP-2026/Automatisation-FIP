@@ -831,7 +831,7 @@ function fixations(D,V){
       const Vb=Math.hypot(dot(Fv,u1),dot(Fv,u2))/4+Mt/(4*r), Sl=Math.abs(dot(Fv,u1))/4+Mt/(4*r);
       if(T>w.T.v) w.T={v:T,c:rc.c.nom,Vc:Vb}; if(Vb>w.V.v) w.V={v:Vb,c:rc.c.nom,Tc:T}; if(Sl>w.S.v) w.S={v:Sl,c:rc.c.nom};
       if(mode==='crap'&&$('crType').value==='maison'){ const d=+$('crD').value, cl=$('crCl').value, FpC=ASM.FpC(d,cl)/1000, FtRd=ASM.FtRd(d,cl)/1000, mu=+$('crMu').value;
-        const FsRd=Math.max(ASM.FsRd({b:d,cl,mu,FtEd:T*1000})/1000,1e-6), rs=Sl/FsRd, rt=T/FtRd;       // §3.9.1 : k_s = 1, n = 1 (prudent), γ_M3 = 1,25
+        const FsRd=Math.max(ASM.FsRd({b:d,cl,mu,FtEd:T*1000,gM:1.25})/1000,1e-6), rs=Sl/FsRd, rt=T/FtRd;   // §3.9.1 : k_s = 1, n = 1 (prudent) ; γ_M3 = 1,25 conservé (AN : 1,1, correction en attente)
         if(!w.M||Math.max(rs,rt)>Math.max(w.M.rs,w.M.rt)) w.M={rs,rt,FsRd,FtRd,FpC,mu,d,c:rc.c.nom,T,Sl}; }
       if(mode==='tige'||mode==='sand'){ const d=+$('tD').value, cl=$('tCl').value, FtRd=ASM.FtRd(d,cl)/1000, FvRd=ASM.FvRd(d,cl,true)/1000, I=Vb/FvRd+T/(1.4*FtRd);
         if(I>w.I.v) w.I={v:I,c:rc.c.nom,FtRd,FvRd,rt:T/FtRd,rv:Vb/FvRd}; } });

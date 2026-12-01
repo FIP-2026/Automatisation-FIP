@@ -13,8 +13,9 @@ const ASM = (() => {
     M20: [20, 22, 314, 245], M22: [22, 24, 380, 303], M24: [24, 26, 452, 353], M27: [27, 30, 573, 459], M30: [30, 33, 707, 561], M33: [33, 36, 855, 694], M36: [36, 39, 1018, 817] };
   /* classes de qualité : f_yb, f_ub (MPa), NF EN 1993-1-8 Tab. 3.1 */
   const CLASSES = { "4.6": [240, 400], "4.8": [320, 400], "5.6": [300, 500], "5.8": [400, 500], "6.8": [480, 600], "8.8": [640, 800], "10.9": [900, 1000] };
-  /* coefficients partiels (NF EN 1993-1-1 et 1-8 + AN françaises) ; γ_M3,ser à vérifier sur l'AN */
-  const GAMMA = { M0: 1.0, M1: 1.0, M2: 1.25, M3: 1.25, M3ser: 1.1 };
+  /* coefficients partiels : γ_M0 = γ_M1 = 1,0 (NF EN 1993-1-1/NA) ; NF EN 1993-1-8/NA clause 2.2(2) (vérifiée sur le texte) :
+     γ_M2 = 1,25 ; γ_M3 = 1,1 ; γ_M3,ser = 1,25 ; γ_M4 = γ_M5 = γ_M6,ser = 1,0 ; γ_M7 = 1,1 */
+  const GAMMA = { M0: 1.0, M1: 1.0, M2: 1.25, M3: 1.1, M3ser: 1.25, M4: 1.0, M5: 1.0, M6ser: 1.0, M7: 1.1 };
   /* facteur de corrélation des soudures d'angle, NF EN 1993-1-8 Tab. 4.1 */
   const BETA_W = { S235: 0.8, S275: 0.85, S355: 0.9 };
   const gM0 = GAMMA.M0, gM2 = GAMMA.M2, gM3 = GAMMA.M3;
