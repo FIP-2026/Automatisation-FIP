@@ -1,0 +1,246 @@
+# AS2 – Assemblages des supports et ossatures : cahier des charges
+
+*Version de travail du 01/12/2026, établie à partir des orientations de l'utilisateur (ingénieur structure FIP, 30/11–01/12/2026). Rien n'est encore développé. Ce document sert de référence aux sessions qui développeront AS2 : le relire avant toute modification (règle « déjà fait ? » du `CLAUDE.md`), le tenir à jour à chaque phase livrée.*
+
+*Les numéros de paragraphe et valeurs normatives cités ici sont de mémoire, sauf mention contraire : **à vérifier sur les textes en vigueur** avant de les coder (règle du `CLAUDE.md`) et à marquer « à vérifier » dans l'outil tant qu'ils ne l'ont pas été.*
+
+---
+
+## 1. Objet et périmètre
+
+Calculer dans FIP Études les **nœuds d'assemblage courants** des supports de tuyauterie (S1, cahier CS) et des ossatures (A1, futur portique fermé), **automatiquement pour toutes les configurations et toutes les combinaisons**, là où les outils du commerce imposent une saisie nœud par nœud :
+
+- **catalogue fermé d'assemblages types FIP**, paramétriques — ce n'est pas un logiciel d'assemblage généraliste ;
+- trois niveaux de méthode (§ 4) : composantes NF EN 1993-1-8, modèle en plaques maison (extension du CBFEM d'AN1), modèle Nastran généré pour les cas hors catalogue ;
+- le cahier d'exécution ne sort (plans exe, nomenclature, DXF laser) qu'avec des **nœuds vérifiés**, comme il le fait déjà pour les platines chevillées vérifiées dans AN1.
+
+Hors périmètre (renvoyé vers un logiciel dédié ou Nastran par la carte d'alertes) : géométries libres, nœuds tridimensionnels non répertoriés, fatigue (sauf mode expert du niveau 3), assemblages bois (phase 7, à la demande).
+
+## 2. Existant réutilisable (inventaire du code au 01/12/2026)
+
+### 2.1 Ce qui est déjà calculé
+
+| Module | Assemblage | Vérifié | Non vérifié |
+|---|---|---|---|
+| **AS1** (`barres-tendues/`, `commun/tendues.js`) | Attache boulonnée d'une barre tendue (cornière, UPN) sur gousset | Boulons en cisaillement §3.6.1 (α_v, M12/M14, réduction d'excentricité CTICM), section brute et nette (§3.10.3, UPN 0,9·A_net), pression diamétrale Tab. 3.4 (`fb()`), cisaillement de bloc §3.10.2 (centré et excentré), gousset (diffusion de Whitmore à 30°, section nette, bloc) ; validé sur le classeur BE à 0,1 % | Boulons en traction, poinçonnement, soudures ; pinces et entraxes Tab. 3.3 en alertes seulement |
+| **S1** (`supports/index.html`, `fixations()`) | Fixation de la platine : chevilles, **tiges traversantes + contre-plaque**, **sandwich**, **crapaud** (« maison » ou du commerce) | Efforts par fixation (platine rigide, 4 fixations : T = N/4 + M/(2a), V = V/4 + M_t/(4r)) ; tiges et sandwich : F_t,Rd, F_v,Rd, interaction Tab. 3.4 ; crapaud « maison » : glissement §3.9.1, F_s,Rd = μ·(F_p,C − 0,8·T)/γ_M3 (k_s = 1, n = 1), μ selon la classe de surface ; crapaud du commerce : résistances saisies | Platine, contre-plaque, soudures, mur (écrasement sous la contre-plaque), profil existant ; sabot (envoyé à AN1 comme parois du CBFEM) ; S_j non calculée (§6.3) : platines rigides, semi-rigides S_j = 10·EI/L ou saisie |
+| **A1** (`auvent/`) | Pieds (articulés), jarrets, faîtage, contreventement | Diagonale de contreventement avec l'attache AS1 par défaut (2 M16 8.8, gousset 8 mm) ; pieds envoyés à AN1 (M = 0) | Jarret, faîtage, pieds de poteau (hors chevilles), ancrages autres que chevilles (déclarés « non traités ») |
+| **AN1** (`ancrages/`, `commun/chevilles.js`, `commun/cbfem.js`) | Platine chevillée sur béton | Chevilles HAS (chimiques) et HST4 (expansion) : tous les modes NF EN 1992-4 + séisme ; platine rigide ou CBFEM (von Mises / ε_pl 5 %, f_jd §6.2.5, soudures méthode directionnelle, raidisseurs, gauchissement des I) | Prescellements (tête, crosse, plaque d'ancrage, rondelle soudée) : aucun ; tronçon en T §6.2.4 / §6.2.6 : aucun ; en platine rigide, pas de flexion de la platine |
+| **CS** (`cahier/exec.js` `collecter()`) | Porte du cahier d'exécution | Platine marquée AN1 sans retour, périmée, taux > 1 ou sans disposition des chevilles → bloque les plans exe et le ZIP laser | Platines crapautées ou non chevillées : simple avertissement « 12 mm à justifier » ; tiges et crapauds comptés seulement en nomenclature |
+| **RC** (`rapport-calcul/`) | Note | Section « Assemblages AS1 » (tableau + instantanés) | AN1 n'apparaît pas dans le rapport |
+
+### 2.2 Briques réutilisables
+
+- `CBFEM.calculer({plaque, A, ka, kc, parois, raid, comb:{N, Mx, My}, h, plastique, gauch})` : plaque MITC4 élasto-plastique, Winkler unilatéral, ressorts de chevilles en traction seule, parois du profil rigides ou plats libres (sabot), raidisseurs, tubes, gauchissement ; `cordons`, `sigmaSoudure`, `effortCordon`. Ne prend que N, M_x, M_y (V et M_z traités à part) ; **pas** de boulon en cisaillement, de contre-plaque ni de contact acier / acier.
+- `CHEV.verifier`, `repartition`, `effortsPlatine`, `axesPlatine` (`commun/chevilles.js`) : ajouter un type d'ancrage = une entrée `PROD` + le traitement du drapeau de famille dans `verifier` et `raideurCheville`.
+- `ACIER`, `NUANCES`, `profil()`, `classeSection` (`commun/acier.js`) ; profils `commun/data/profils.js` (h, b, tw, tf, r, A, I, W, I_t, I_w ; pente des ailes IPN / UPN / UPE ; cornières : t, e_y, e_z, I_u, I_v, α).
+- `commun/barres3d.js` : efforts d'extrémité des barres (`el.f`, `interne()`) pour S1, A1.
+- `commun/topo.js` : numérotation type Robot, export `.str` et Excel, empreinte et retour entre modules (`TOPO.retour`, `badge`) — modèle à suivre pour S1 / CS → AS2.
+- Liens existants : `fip.as1.pre` (A1 → AS1), `fip.an1.pre` et `fip.an1.retour` (S1, A1 → AN1), `fip.rc.as1` (AS1 → RC).
+
+### 2.3 Incohérences à résorber avant AS2 (phase 0)
+
+- Tables de boulons et de matériaux **en triple** : `TENDUES.BOULONS` / `CLASSES` (M10–M36, 4.6 à 10.9, γ_M2), S1 `AS_T` / `FUB` (M10–M24, 4.6 / 5.6 / 8.8 seulement, repli `|| 1000` pour 10.9), AN1 `FY` / `FU` / `BW` (β_w). À regrouper dans `commun/assemblages.js` (boulons, classes, γ_M2, γ_M3, β_w, f_y / f_u par nuance et épaisseur), avec tests de non-régression d'AS1 (classeur BE), de S1 et d'AN1.
+- Unités : AN1 en daN / daN·m, AS1 en kN. AS2 calcule en N / mm en interne et affiche en daN / daN·m comme AN1 et S1 (convention du cahier).
+- Import des résultats de Robot (efforts d'extrémité par combinaison) : **inexistant**, à créer (phase 4).
+
+## 3. Catalogue initial des nœuds
+
+Classement provisoire, **à compléter avec la liste des nœuds récurrents de l'utilisateur** (croquis ou captures : profil, attache, efforts dominants).
+
+| Code | Nœud | Où il apparaît | Niveau | Méthode / références (à vérifier) |
+|---|---|---|---|---|
+| N-PS | Pied de montant ou de poteau sur platine chevillée | S1 (montant, T, U), A1 | AN1 (existant) | NF EN 1992-4, CBFEM d'AN1 |
+| N-PP | Pied de poteau sur **prescellements** (tiges à tête, à crosse ou plaque d'ancrage, rondelles carrées soudées) | S1, A1, ossatures | 1 (phase 1) | NF EN 1993-1-8 §6.2.5, §6.2.6.12, §6.2.2(7) ; NF EN 1992-4 (cisaillement avec bras de levier, tête / plaque d'ancrage) ; NF EN 1992-1-1 §8.4 (crosse) |
+| N-TV | Platine sur voile avec **tiges traversantes et contre-plaque** | S1 (console murale, L mural) | 1 (phase 2) | NF EN 1993-1-8 §3.6.1, §6.2.5 ; NF EN 1992-1-1 §6.7, §6.4 (poinçonnement) |
+| N-OL | **Oreille de levage** | équipements, supports préfabriqués | 1 (phase 3) | NF EN 1993-1-8 §3.13, Tab. 3.9 et 3.10 ; soudures §4.5 ; coefficients de levage (statut « accessoire de levage » à vérifier) |
+| N-AP | Platine d'about boulonnée poutre – poteau, faîtage, jarret (I / H) | A1, portique fermé | 1 (phase 4) | §6.2.4 (tronçon en T), §6.2.6, §6.2.7, §6.3, §5.2.2 |
+| N-GC | Gousset de contreventement (cornières, UPN, plats) | A1, palées | 1 | AS1 existant + gousset (Whitmore, flambement du gousset), §3.10.2 |
+| N-EC | Éclissage (couvre-joints d'âme et d'ailes) | poutres longues, traverses | 1 | §3.6, §3.10.2, §6.2.6 |
+| N-DC | Double cornière d'âme (articulation) | pannes, solives, chevêtres | 1 | §3.6, §3.10.2, §3.10.3 |
+| N-AU | Platine d'about sur **UPN**, cornière ou tube | S1 (consoles, traverses en UPN) | 2 (phase 5) | Tronçon en T pour la platine + modèle en plaques (torsion : effort tranchant hors du centre de cisaillement) |
+| N-CS | **Console soudée** sur platine (murale ou au plafond) | S1 (console murale, suspente, L plafonnier) | 2 | Soudures §4.5 + platine (AN1 ou contre-plaque) |
+| N-TM | Traverse sur montant (soudée ou boulonnée) | S1 (T, U, L, L mural) | 1 ou 2 selon profils | §4.5, §6.2.6 ; UPN : niveau 2 |
+| N-JF | Attache de **jambe de force** (pied articulé, tête sur console) | S1 (console + jambe de force) | 1 | §3.6 (boulon unique : articulation déclarée), §3.10.2 |
+| N-CR | **Crapaud** (pince-poutre) sur poutre existante | S1 (sabot, fixation sur charpente existante) | 2 | Règle à trancher (§ 6.3) : frottement §3.9 ou butée ; crapauds du commerce : valeurs du fabricant |
+| N-SW | **Sandwich** avec contre-plaque autour d'une aile existante | S1 | 2 | Idem crapaud + flexion des plaques (tronçon en T), boulons §3.6 |
+| N-SB | **Sabot** (S1) : platine sur aile de poutre existante | S1 (sabot gauche / droit) | 1 ou 2 | §6.2.6.4 (aile en flexion), boulons §3.6 |
+| N-NX | Hors catalogue | — | 3 | Inventor Nastran (fichier `.nas` généré) ou logiciel dédié |
+
+## 4. Architecture en trois niveaux
+
+| Niveau | Cas | Méthode |
+|---|---|---|
+| **1. Courant standard** | Nœuds en I / H du bâtiment, pieds de poteaux, goussets, éclissages, cornières d'âme ; prescellements, tiges traversantes, oreilles de levage | Analytique : méthode des composantes NF EN 1993-1-8 + AN, NF EN 1992-4 / 1992-1-1 pour le béton |
+| **2. Courant FIP hors Robot** | Platine d'about sur UPN / cornière / tube, console soudée, crapaud, sandwich | Composantes là où elles s'appliquent **et** modèle en plaques maison (extension de `commun/cbfem.js`), avec recoupement des deux méthodes et alerte si l'écart dépasse un seuil (à fixer, ex. 15 %) |
+| **3. Complexe** | Géométrie libre, volumes, contact avec frottement, voile béton, imperfections, fatigue | Inventor Nastran : FIP Études génère le `.nas`, relit le `.f06` / `.pch`, vérifie boulons et soudures et rédige la note |
+
+### 4.1 Niveau 2 : extensions nécessaires du modèle en plaques d'AN1
+
+Le CBFEM d'AN1 modélise une **platine** (plaque MITC4 élasto-plastique), le **béton** (Winkler unilatéral), des **chevilles** (ressorts en traction seule), des **raidisseurs** (poutres de Timoshenko en T) et des **parois du profilé indéformables** (corps rigide). Pour le niveau 2 il faut, dans cet ordre :
+
+1. **Contact plaque / plaque** unilatéral (platine sur aile, contre-plaque, crapaud) : réutiliser la logique du Winkler unilatéral avec une raideur de contact élevée et un frottement optionnel (μ, §3.9) ; glissant et articulation déclarée (tableau § 7.2).
+2. **Boulons** : ressorts en traction seule (raideur §6.3, Tab. 6.11 : k₁₀ = 1,6·A_s/L_b, à vérifier) + cisaillement (raideur Tab. 6.11 k₁₁ / k₁₂) ; précontrainte optionnelle.
+3. **Profil déformable** : parois du profil en plaques (âme et ailes d'un UPN, d'une cornière), nécessaire pour la torsion des sections dissymétriques. C'est l'extension la plus lourde : à faire après validation de 1 et 2 sur des cas symétriques.
+4. **Charges appliquées sur une plaque ou un trou** (oreille, patte), sans barre fictive.
+5. **Stabilisation** d'un modèle instable par un ressort de faible raideur dont la **réaction est affichée** (alerte si > 1 % de l'effort).
+
+Critère : déformation plastique ε_pl ≤ 5 % (NF EN 1993-1-5 annexe C.8), même règle de taux « contrainte / déformation plastique » qu'AN1 (3.15).
+
+### 4.2 Niveau 3 : Inventor Nastran
+
+- Phase d'échange de fichiers seulement au départ : export `.nas` (CQUAD4 / CTRIA3, CHEXA / CTETRA si volumes, boulons CBUSH / CBAR, RBE2 / RBE3, un sous-cas par combinaison, non linéaire matériau, flambement), calcul manuel par l'utilisateur, import du `.f06` / `.pch`.
+- **Cartes de contact et options non linéaires propres à Autodesk Nastran : à caler sur la version installée** à partir d'un petit modèle exemple fourni par l'utilisateur (plaque non linéaire, `.nas` + `.f06`).
+- Couplage coque / volume : coque prolongée ou RBE3.
+- Mode standard (plaques, mêmes critères que le niveau 2) par défaut ; mode expert (volumes, contact frottant, sous-modèle, imperfections, points chauds NF EN 1993-1-9 annexe B) activé volontairement, tracé dans la note, comparé automatiquement au mode standard.
+- Lanceur local en ligne de commande seulement si le solveur l'accepte **et** si le service informatique est d'accord.
+
+## 5. Module AS2 : organisation
+
+### 5.1 Page et données
+
+- Page `assemblages/` (code **AS2**), famille « Assemblages et ancrages » de l'accueil (relire `nom` / `sousTitre` de la famille, `commun/apps.js`).
+- Données du projet dans `localStorage` `fip.as2` (déclarées dans `SUIVI.MODULES`) :
+  - `types[]` : assemblages types (code du catalogue, paramètres, matériaux, boulons, soudures) ;
+  - `groupes[]` : un type appliqué à une famille de nœuds (« tous les pieds de ST-03 ») ;
+  - `noeuds[]` : nœud réel = source (S1 / CS / A1 / Robot), repère, combinaisons d'efforts, type affecté, résultat ;
+  - envoi ponctuel `fip.as2.pre` (avec lien de retour), retour `fip.as2.retour[clé]` (taux, mode déterminant, S_j), comme S1 ↔ AN1.
+- Identification : carte `IDENT.init` (n° de document, indice, repère) ; projet repris de l'accueil.
+
+### 5.2 Saisie pensée pour le dessinateur (exigences de l'utilisateur)
+
+- **Paramétrique** comme S1 : on choisit un type du catalogue et on renseigne ses paramètres, jamais d'opération par opération.
+- **Symétrie native** (gauche / droite, haut / bas), **répétitions** de boulons, raidisseurs et goussets avec entraxes calculés et arrondis à 10 mm.
+- **Paramètres pilotants** : changer le profil ou la platine met à jour pinces, entraxes et gorges ; la carte d'alertes signale ce qui ne passe plus.
+- **Groupes** : un type appliqué à tous les nœuds d'une famille du cahier, vérifié nœud par nœud avec ses efforts, modifié une seule fois.
+- Copie entre configurations ; vue 3D cotée et vues 2D cotées immédiates ; carte « Règles de conception et alertes » (pinces et entraxes §3.5, ductilité de la platine, accessibilité des boulons et des soudures, domaine du type).
+- Saisie assistée par l'IA (description → paramètres) éventuellement plus tard, toujours avec contrôle visuel (vue 3D cotée, liste des hypothèses).
+
+### 5.3 Efforts
+
+- Sources : S1 (réactions et efforts d'extrémité par combinaison), A1 et futur portique fermé, **import Robot** (tableau des efforts d'extrémité des barres par combinaison, export Excel ou CSV de Robot).
+- **Efforts concomitants** : chaque combinaison vérifiée avec ses propres N, V, M ; jamais de mélange de maxima de combinaisons différentes. La note retient la combinaison déterminante par vérification.
+- Repères d'efforts explicites (axes de la barre, du nœud, de la platine), avec schéma, comme AN1 (axes de la platine, z sortant).
+- Retour de la **raideur en rotation S_j** et de la classification (§5.2.2) vers le modèle global ; export d'un ressort d'extrémité vers Robot (`.str`, `commun/topo.js`).
+
+### 5.4 Sorties
+
+- Pas de note dans le module (règle du `CLAUDE.md`) : la note est produite par **RC – Rapport de calcul** (simplifiée / complète), avec chaque hypothèse de modélisation (contacts, μ, stabilisation).
+- Cahier : taux et statut de chaque nœud dans la synthèse ; **porte du cahier d'exécution étendue** aux assemblages boulonnés et soudés.
+- Plans : détails d'assemblage cotés (planches et DXF du cahier), mention « non valable pour exécution » en APS/APD.
+
+## 6. Méthodes de calcul par nœud (premier niveau de détail)
+
+### 6.1 Briques communes (`commun/assemblages.js`, à créer)
+
+- **Boulons** (NF EN 1993-1-8 Tab. 3.4, à vérifier) : F_v,Rd = α_v·f_ub·A/γ_M2 ; F_t,Rd = k₂·f_ub·A_s/γ_M2 (k₂ = 0,9) ; F_b,Rd = k₁·α_b·f_u·d·t/γ_M2 ; B_p,Rd = 0,6·π·d_m·t_p·f_u/γ_M2 ; interaction F_v,Ed/F_v,Rd + F_t,Ed/(1,4·F_t,Rd) ≤ 1. Réutiliser ce qu'AS1 a déjà codé et validé plutôt que de le réécrire (voir § 2).
+- **Pinces et entraxes** Tab. 3.3 ; trous surdimensionnés.
+- **Résistance au glissement** §3.9 : F_s,Rd = k_s·n·μ·F_p,C/γ_M3, F_p,C = 0,7·f_ub·A_s ; classes de surface (μ) Tab. 3.7.
+- **Cisaillement de bloc** §3.10.2 ; cornières attachées par une aile §3.10.3.
+- **Soudures** §4.5 (méthode directionnelle, déjà codée dans AN1 : `CBFEM.sigmaSoudure`) ; notes de soudure des plans (3.17) cohérentes avec les gorges calculées.
+- **Tronçon en T** §6.2.4 Tab. 6.2 (modes 1, 2, 3, avec et sans effet de levier), longueurs efficaces Tab. 6.4 à 6.6 ; c = t·√(f_y/(3·f_jd·γ_M0)) en compression sur béton (§6.2.5).
+
+### 6.2 Phase 1 – Prescellements (extension d'AN1)
+
+Nouveau « type d'ancrage » d'AN1, analytique, sans ETE :
+
+- **Données** : tige (diamètre, classe ou nuance, longueur d'ancrage), extrémité (tête, plaque d'ancrage, crosse), rondelle carrée soudée sur la platine (côté, épaisseur, gorge), épaisseur de calage ou de mortier et jeu dans le trou de la platine, béton (repris d'AN1).
+- **Vérifications** :
+  - tiges en traction : §6.2.6.12 (F_t,Rd) ;
+  - tiges en cisaillement : §6.2.2(7), F_vb,Rd = α_bc·f_ub·A_s/γ_M2, α_bc = 0,44 − 0,0003·f_yb ; ou frottement sous la platine C_f,d·N_c,Ed (§6.2.2(6)) ;
+  - **flexion des tiges avec jeu ou calage** : cisaillement avec bras de levier (NF EN 1992-4, M_Rk,s = M⁰_Rk,s·(1 − N_Ed/N_Rd,s), M⁰_Rk,s = 1,2·W_el·f_uk, bras de levier selon l'épaisseur de calage) ;
+  - **rondelle soudée** : flexion de la rondelle au soulèvement (plaque appuyée sur ses bords, chargée par la tige) et ses soudures (§4.5) ;
+  - ancrage dans le béton : tige à tête ou plaque d'ancrage par la NF EN 1992-4 (rupture du cône, extraction, éclatement : moteur `commun/chevilles.js` d'AN1 avec les données géométriques de la tête au lieu de l'ETE) ; tige à crosse par adhérence NF EN 1992-1-1 §8.4 (l_bd) ;
+  - compression de la platine sur le mortier et le béton : §6.2.5 (f_jd), déjà dans AN1.
+- **Référence de recoupement** : logiciel du CTICM pour les pieds de poteaux et prescellements, ou calcul manuel publié ; deux ou trois cas à fournir par l'utilisateur.
+- **Numéros de paragraphe à vérifier** sur les éditions en vigueur.
+
+### 6.3 Phase 2 – Tiges traversantes avec contre-plaque sur voile
+
+Ce ne sont pas des chevilles : la NF EN 1992-4 ne s'applique pas telle quelle. Nouveau mode d'AN1 :
+
+- compression de la platine sur le béton (§6.2.5, f_jd) ;
+- tiges en traction et en cisaillement (§3.6.1) ;
+- pression localisée sous la contre-plaque (NF EN 1992-1-1 §6.7) ;
+- contre-plaque en flexion (tronçon en T) ;
+- voile : flexion locale, effort tranchant, poinçonnement (NF EN 1992-1-1 §6.4) — épaisseur et ferraillage du voile à saisir, sinon alerte « voile à vérifier par le BET béton ».
+
+### 6.4 Phase 3 – Oreille de levage
+
+- Géométrie type A / B : §3.13, Tab. 3.9 ; axe : Tab. 3.10 (cisaillement, flexion, pression diamétrale, axe démontable §3.13.2) ;
+- soudures de l'oreille sur la paroi (§4.5) et paroi porteuse (flexion locale) ;
+- coefficients dynamique et de levage, angle des élingues : **statut de la pièce à trancher** (élément de structure ou accessoire de levage au sens de la Directive Machines : coefficients et épreuves différents).
+
+### 6.5 Crapauds et sandwichs – règle à confirmer avec l'utilisateur
+
+S1 applique déjà l'option A pour le crapaud « maison » (F_s,Rd = μ·(F_p,C − 0,8·T)/γ_M3, k_s = 1, n = 1) et vérifie les boulons du sandwich en cisaillement et traction. AS2 complète la flexion des plaques et la vérification du profil existant ; la règle reste à confirmer :
+
+- **Option A (frottement)** : boulons précontraints, résistance au glissement §3.9 avec μ selon la classe de surface ; exige une précontrainte contrôlée à la pose.
+- **Option B (butée mécanique, sans frottement)** : plus prudent, l'effort parallèle à l'aile passe par butée (cale soudée, talon) ; à défaut, le crapaud ne reprend que des efforts perpendiculaires.
+- Crapauds du commerce : valeurs d'agrément du fabricant (non publiées dans le dépôt).
+
+## 7. Interface et liaisons
+
+### 7.1 Liens entre modules
+
+S1 / CS → AS2 (nœuds des supports types, efforts de toutes les configurations) avec retour du taux ; A1 → AS2 ; AS2 → AN1 pour les pieds et platines chevillées (AN1 reste maître des chevilles) ; AS2 → RC (note) ; AS2 → CS (porte du cahier d'exécution, détails cotés) ; AS2 → Robot (S_j).
+
+### 7.2 Liaisons explicites (niveaux 2 et 3), sans soudure fictive
+
+| Type | Comportement | Usage |
+|---|---|---|
+| Contact sans pénétration | Compression seule, décollement possible, frottement optionnel (μ, §3.9) | Platine sur semelle, contre-plaque sur béton, crapaud |
+| Solidaire (collé) | Surfaces liées | Petite surface réellement solidaire |
+| Glissant | Sans pénétration et sans frottement | Appuis glissants, cale PTFE |
+| Articulation explicite | Rotation libérée, déclarée | Boulon unique, axe d'oreille de levage |
+
+Chaque hypothèse (contact, μ, stabilisation) figure dans la note et dans la carte d'alertes.
+
+## 8. Qualification
+
+- Chaque type est comparé à une référence **avant usage** : calcul manuel, exemple publié, note Robot ou IDEA anonymisée ; résultats et écarts au manuel (chapitre AS2), sur le modèle de la qualification d'AN1.
+- Tests en direct dans `manuel/index.html` (`tests()`) pour chaque type livré.
+- Analyse des logiciels tiers **en boîte noire uniquement** (comparaison des notes et du comportement) ; documentation publique des éditeurs citée sans reprise de textes, d'interfaces ou de bases ; pas de décompilation.
+- Notes, modèles et fichiers clients hors dépôt ; seules des valeurs anonymisées vont dans les tests.
+
+### 8.1 Notes Robot à fournir (niveau 1)
+
+Le module d'assemblages de Robot couvre les nœuds en I / H du bâtiment : ces notes qualifient le **niveau 1**. Pour chaque type, **deux cas** si possible (l'un gouverné par les boulons, l'autre par la platine ou le poteau), note **complète** (valeurs intermédiaires de chaque composante), anonymisée, avec les efforts appliqués :
+
+1. platine d'about poutre – poteau encastrée (boulons en traction, 2 ou 4 rangées) ;
+2. pied de poteau encastré et pied articulé sur tiges ;
+3. gousset de contreventement (cornière ou UPN) ;
+4. éclissage de poutre ;
+5. double cornière d'âme (articulation poutre – poutre ou poutre – poteau) ;
+6. faîtage par platines d'about.
+
+Pour le niveau 2 (UPN, crapaud, sandwich, console soudée), Robot ne s'applique pas : notes IDEA anonymisées ou calculs manuels.
+
+## 9. Phases
+
+| Priorité | Sujet | Méthode | Où |
+|---|---|---|---|
+| 0 | Socle commun : tables de boulons et de matériaux uniques, briques boulons / glissement / bloc / tronçon en T | Refactorisation + tests de non-régression | `commun/assemblages.js`, AS1, S1, AN1 |
+| 1 | Prescellements | Analytique | AN1 (nouveau type d'ancrage) |
+| 2 | Tiges traversantes + contre-plaque sur voile (S1 vérifie déjà les tiges : compléter contre-plaque, platine et voile) | Analytique | AN1 (nouveau mode) |
+| 3 | Oreille de levage | Analytique | AS2 (premier type du catalogue) |
+| 4 | AS2 niveau 1 + import des efforts Robot | Composantes | AS2 |
+| 5 | AS2 niveau 2 (UPN, console, crapaud, sandwich) | Composantes + plaques | AS2 + `commun/cbfem.js` |
+| 6 | Niveau 3 Inventor Nastran (standard puis expert) | `.nas` / `.f06` | AS2 |
+| 7 | Bois / métal | NF EN 1995-1-1 §8 + AN | à la demande |
+
+L'ordre est à ajuster selon la liste des nœuds récurrents.
+
+## 10. À obtenir de l'utilisateur
+
+- Accord sur la phase 0 (tables communes) avant la phase 1.
+- Liste des nœuds récurrents (croquis ou captures, efforts dominants).
+- Règle de calcul des crapauds et sandwichs (§ 6.5).
+- Notes Robot d'assemblages (§ 8.1), version de Robot et un export anonymisé de ses tableaux d'efforts.
+- Deux ou trois cas de prescellements avec résultats de référence (phase 1).
+- Version d'Inventor Nastran, lancement en ligne de commande possible ou non, un petit modèle exemple (`.nas` + `.f06`).
+- Statut des oreilles de levage (structure ou accessoire de levage).
+
+## 11. Veille normative
+
+La nouvelle génération d'Eurocodes (NF EN 1993-1-8 et NF EN 1995 révisées) changera formules et numéros de paragraphes à l'entrée en vigueur des nouvelles annexes nationales : prévoir la référence d'édition dans chaque vérification et dans la note.

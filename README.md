@@ -42,6 +42,7 @@ commun/
   lib/three/               ← Three.js 0.160.1 (MIT), vue 3D chargée à la demande
   lib/leaflet/             ← bibliothèque de carte Leaflet 1.9.4 (licence BSD-2)
 robots.txt                 ← demande aux moteurs de recherche de ne pas indexer
+docs/                      ← cahiers des charges des modules en préparation (ex. AS2-cahier-des-charges.md)
 ```
 
 ## Utilisateurs
