@@ -146,6 +146,8 @@ Existe : `ASM.BOULONS` (M8–M36), `CLASSES`, `GAMMA`, `BETA_W`, `acier(nuance, 
 
 ### 6.2 Phase 1 – Prescellements (extension d'AN1)
 
+> **Phase 1 livrée en v3.24 (première version, à qualifier davantage)** : famille « Tige d'ancrage préscellée » dans AN1 (`commun/prescellements.js`, objet `PRESC`, branchée dans `CHEV.verifier` par le drapeau `coule`). Livré : acier (NF EN 1992-4 et 1993-1-8), cône avec h'_ef, extraction sous tête ou plaque, éclatement latéral, crosse par adhérence, flexion de la tige (bras de levier), règle §6.2.2 (7), pression diamétrale, frottement, rondelle soudée (méthode FIP : mécanisme conique, à valider), bêche (mécanique de Lescouarc'h, résistances Eurocode), critère d'articulation de l'AN 5.2.1 (2), recoupement informatif Lescouarc'h / CM66, raideur des tiges pour le CBFEM. Qualifié sur le cas P1 (notes Eurocode et CM66 d'un même pied) : manuel, chapitre AN1. **Reste à faire** : vérifier sur les textes les paragraphes des NF EN 1992-4, 1992-1-1 et 1993-1-8 (extraits à fournir, ainsi que les recommandations CNC2M pour les ronds lisses et les crosses) ; deux cas de qualification (quatre tiges avec rondelles soudées en soulèvement, tige à crosse) ; tronçon en T de la platine en platine rigide ; séisme ; dessin de la tige (plaque, crosse) dans le schéma et la vue 3D ; pages 110 à 119 du livre de Lescouarc'h absentes du PDF fourni ; règle absente pour les chevilles : h'_ef (§7.2.1.4 (8)) n'est appliquée qu'aux tiges préscellées.
+
 Nouveau « type d'ancrage » d'AN1, analytique, sans ETE :
 
 - **Données** : tige (diamètre, classe ou nuance, longueur d'ancrage), extrémité (tête, plaque d'ancrage, crosse), rondelle carrée soudée sur la platine (côté, épaisseur, gorge), épaisseur de calage ou de mortier et jeu dans le trou de la platine, béton (repris d'AN1).
@@ -232,7 +234,7 @@ Pour le niveau 2 (UPN, crapaud, sandwich, console soudée), Robot ne s'applique 
 | Priorité | Sujet | Méthode | Où |
 |---|---|---|---|
 | 0 | Socle commun : tables de boulons et de matériaux uniques, briques boulons / glissement / bloc (**livré v3.23**) ; tronçon en T et soudures à ajouter avec les phases 1 et 4 | Refactorisation + tests de non-régression | `commun/assemblages.js`, AS1, S1, AN1 |
-| 1 | Prescellements | Analytique | AN1 (nouveau type d'ancrage) |
+| 1 | Prescellements (**première version livrée v3.24**, qualification à compléter) | Analytique | AN1 (nouveau type d'ancrage) |
 | 2 | Tiges traversantes + contre-plaque sur voile (S1 vérifie déjà les tiges : compléter contre-plaque, platine et voile) | Analytique | AN1 (nouveau mode) |
 | 3 | Oreille de levage | Analytique | AS2 (premier type du catalogue) |
 | 4 | AS2 niveau 1 + import des efforts Robot | Composantes | AS2 |
@@ -250,7 +252,8 @@ L'ordre est à ajuster selon la liste des nœuds récurrents.
 - Notes Robot d'assemblages (§ 8.1 ; premières notes reçues le 01/12/2026 : pied de poteau EC et CM66, faîtage, jarret), version de Robot et un export anonymisé de ses tableaux d'efforts ; notes IDEA StatiCa au fur et à mesure.
 - ~~Choix Lescouarc'h / CM66~~ : recoupement informatif (01/12/2026) ; critère d'articulation de l'AN 5.2.1(2) vérifié ; bêche en phase 1.
 - Coefficient γ_M3 : la NF EN 1993-1-8/NA clause 2.2(2) donne γ_M3 = 1,1 et γ_M3,ser = 1,25 (texte fourni le 01/12/2026) ; le socle `ASM` les applique, S1 garde 1,25 pour le crapaud « maison » en attendant l'accord de l'utilisateur.
-- Deux ou trois cas de prescellements avec résultats de référence (phase 1).
+- Prescellements : cas P1 reçu (01/12/2026) ; restent un pied sur quatre tiges avec rondelles soudées en soulèvement et une tige à crosse, si possible avec une seconde source (IDEA StatiCa, calcul manuel).
+- Extraits des NF EN 1992-4 (§6.2.2.3, §7.2.1.3 à 7.2.1.8, §7.2.2.3) et NF EN 1993-1-8 (§6.2.2, §6.2.6.12) ; recommandations CNC2M (ronds lisses, crosses) ; validation de la méthode de la rondelle soudée.
 - Version d'Inventor Nastran, lancement en ligne de commande possible ou non, un petit modèle exemple (`.nas` + `.f06`).
 - Statut des oreilles de levage (structure ou accessoire de levage).
 
