@@ -116,6 +116,13 @@ const CHEV = (() => {
     let T, V, Cres;
     if (inp.forces) { T = inp.forces.map((f) => Math.max(0, f.N)); V = inp.forces.map((f) => ({ x: f.Vx, y: f.Vy })); Cres = inp.Cres || { C: 0, x: 0, y: 0 }; }
     else { const r = repartition(inp.A, inp.plaque, d, B.Ecm * 1000, { N: S.N * amp, Vx: S.Vx * amp, Vy: S.Vy * amp, Mx: S.Mx * amp, My: S.My * amp, Mz: S.Mz * amp }); T = r.T; V = r.V; Cres = { C: r.C, x: r.Cx, y: r.Cy }; }
+    // tiges préscellées (commun/prescellements.js) : effort tranchant d'ensemble repris par la bêche (en totalité) ou réduit du frottement C_f,d·N_c (NF EN 1993-1-8 §6.2.2 (6)) ; la torsion reste sur les tiges
+    const pc = P.coule && typeof PRESC !== "undefined" ? { ...PRESC.defaut(), ...(inp.presc || {}) } : null;
+    if (pc && inp.forces && inp.prescRep) out.presc = inp.prescRep;   // efforts imposés (platine flexible) : répartition déjà faite au passage en platine rigide
+    else if (pc) { const n = inp.A.length, vx = V.reduce((s, v) => s + v.x, 0), vy = V.reduce((s, v) => s + v.y, 0), vt = Math.hypot(vx, vy), Ff = pc.beche ? 0 : Math.min(vt, (pc.cf || 0) * Cres.C);
+      const phi = pc.beche ? 0 : vt > 1e-9 ? 1 - Ff / vt : 1;
+      if (phi < 1) V = V.map((v) => ({ x: v.x - (1 - phi) * vx / n, y: v.y - (1 - phi) * vy / n }));
+      out.presc = { phi, Vtot: vt, Ff, Vbeche: pc.beche ? { x: vx, y: vy } : null }; }
     out.T = T; out.V = V; out.Cres = Cres;
     const A = inp.A, ten = A.map((a, k) => ({ ...a, k, N: T[k] })).filter((a) => a.N > 1e-6), NEd = ten.reduce((s, a) => s + a.N, 0);
     // séisme : α_eq (Tab. C.3), α_gap, réduction DLS (§C.6)
@@ -130,18 +137,20 @@ const CHEV = (() => {
     if (NEd > 0) {
       const iMax = ten.reduce((m, a) => (a.N > m.N ? a : m), ten[0]);
       ajout({ id: "Ns", t: "N", lib: "Rupture de l'acier", ref: "§7.2.1.3" + (sis ? ", §C.5" : ""), Ed: iMax.N, Rd: nrks * aeq("s") / G.gMsN * rN, det: { NRk_s: nrks, gMs: G.gMsN, cheville: iMax.k + 1, rN } });
+      if (pc) ajout({ id: "Ns3", t: "N", lib: "Tige d'ancrage en traction (assemblage acier)", ref: "NF EN 1993-1-8 §6.2.6.12, Tab. 3.4 : 0,9·f_ub·A_s/γ_M2" + (pc.usine ? " × 0,85 (filetage usiné, §3.6.1 (3))" : ""), Ed: iMax.N, Rd: (pc.usine ? 0.85 : 1) * ASM.FtRd(inp.diam, cl), det: { cheville: iMax.k + 1 } });
       // excentricité de la résultante de traction / centre des chevilles tendues
       const gx = ten.reduce((s, a) => s + a.x, 0) / ten.length, gy = ten.reduce((s, a) => s + a.y, 0) / ten.length;
       const tx = ten.reduce((s, a) => s + a.N * a.x, 0) / NEd, ty = ten.reduce((s, a) => s + a.N * a.y, 0) / NEd, eN1 = Math.abs(tx - gx), eN2 = Math.abs(ty - gy);
-      const ccr = P.ccrN(hef), scr = 2 * ccr, k1 = Array.isArray(P.k1[cr ? "cr" : "ucr"]) ? P.k1[cr ? "cr" : "ucr"][i] : P.k1[cr ? "cr" : "ucr"];
+      const hN = pc ? PRESC.hefReduit(ten, bornes(E), hef) : hef;   // tiges préscellées : h'_ef si au moins 3 bords à moins de c_cr,N (§7.2.1.4 (8))
+      const ccr = P.ccrN(hN), scr = 2 * ccr, k1 = Array.isArray(P.k1[cr ? "cr" : "ucr"]) ? P.k1[cr ? "cr" : "ucr"][i] : P.k1[cr ? "cr" : "ucr"];
       const AcN = aireUnion(ten.map((a) => [a.x - ccr, a.y - ccr, a.x + ccr, a.y + ccr]), bornes(E)), Ac0 = scr * scr;
       const cm = Math.min(...ten.map((a) => cMin(a, E))), psiS = Math.min(1, 0.7 + 0.3 * cm / ccr), psiRe = po.reRe || hef >= 100 ? 1 : Math.min(1, 0.5 + hef / 200);
       const psiEc = (e, s) => Math.min(1, 1 / (1 + 2 * e / s)), pE = psiEc(eN1, scr) * psiEc(eN2, scr);
       const z = Cres.C > 0 ? Math.hypot(tx - Cres.x, ty - Cres.y) : 0;
       let psiM = 1; if (Cres.C > 0 && cm >= 1.5 * hef && Cres.C / NEd > 0.8 && z / hef < 1.5) psiM = Math.max(1, 2 - z / (1.5 * hef));
-      const N0c = k1 * Math.sqrt(fck) * Math.pow(hef, 1.5), NRkc = N0c * AcN / Ac0 * psiS * psiRe * pE * psiM;
+      const N0c = k1 * Math.sqrt(fck) * Math.pow(hN, 1.5), NRkc = N0c * AcN / Ac0 * psiS * psiRe * pE * psiM;
       ajout({ id: "Nc", t: "N", lib: "Rupture par cône de béton", ref: "§7.2.1.4, éq. (7.1) à (7.7)" + (sis ? ", §C.5" : ""), Ed: NEd, Rd: NRkc * aeq("c") / G.gMc * rN,
-        det: { N0Rk_c: N0c, k1, AcN, Ac0, ccr, scr, psiS, psiRe, eN1, eN2, psiEc: pE, z, psiM, NRk_c: NRkc, gMc: G.gMc, aeq: aeq("c"), rN } });
+        det: { N0Rk_c: N0c, k1, AcN, Ac0, ccr, scr, psiS, psiRe, eN1, eN2, psiEc: pE, z, psiM, NRk_c: NRkc, gMc: G.gMc, aeq: aeq("c"), rN, ...(pc && hN < hef ? { hefRed: hN } : {}) } });
       out.NRk_c_ten = NRkc;
       if (P.chimique) {
         const psi0 = P.psiSus0[po.vie || 50][po.temp || "I"], aSus = po.aSus || 0, psiSus = aSus <= psi0 ? 1 : psi0 + 1 - aSus;
@@ -158,13 +167,29 @@ const CHEV = (() => {
         ajout({ id: "Np", t: "N", lib: "Rupture combinée extraction-glissement et cône de béton", ref: "§7.2.1.6, éq. (7.13) à (7.21)" + (sis ? ", §C.5" : ""), Ed: NEd, Rd: NRkp * aeq("p") / G.gMp * rN,
           det: { tauRk: tau, psiC: P.psiC(fck), psiSus, scrNp, ccrNp, ApN, Ap0, tauRkc, psiG0, psiG, sMoy, psiSp, psiEc: pEp, N0Rk_p: N0p, NRk_p: NRkp, gMp: G.gMp, aeq: aeq("p"), rN } });
         out.NRk_p_ten = NRkp;
+      } else if (pc) {
+        const iM = ten.reduce((m, a) => (a.N > m.N ? a : m), ten[0]);
+        if (pc.ext === "crosse") { const Leq = PRESC.longueurCrosse(pc, d), fb = PRESC.fbd(fck, d, pc.lisse !== false, G.gc);
+          ajout({ id: "Np", t: "N", lib: "Ancrage par adhérence (tige à crosse)", ref: "NF EN 1992-1-1 §8.4.2 ; longueur équivalente l_1 + 6,4·r + 3,5·l_2 (CTICM) – à vérifier", Ed: iM.N, Rd: Math.PI * d * fb * Leq, det: { fbd: fb, Leq, cheville: iM.k + 1 } }); }
+        else { const Ah = PRESC.aireTete(pc, d), k2 = cr ? 7.5 : 10.5, nrkp = k2 * Ah * fck;
+          ajout({ id: "Np", t: "N", lib: "Rupture par extraction (pression sous la tête ou la plaque d'ancrage)", ref: "§7.2.1.5, éq. (7.11) : N_Rk,p = k_2·A_h·f_ck", Ed: iM.N, Rd: nrkp * aeq("p") / G.gMp * rN, det: { NRk_p: nrkp, k2, Ah, gMp: G.gMp, cheville: iM.k + 1 } });
+          // éclatement latéral du béton (§7.2.1.8) : bords à c_1 ≤ 0,5·h_ef
+          [["+X", "xp", 1], ["−X", "xm", 1], ["+Y", "yp", 0], ["−Y", "ym", 0]].forEach(([lab, k, ux]) => { if (!isFinite(E[k])) return;
+            const cOf = (a) => (k === "xp" ? E.xp - a.x : k === "xm" ? a.x + E.xm : k === "yp" ? E.yp - a.y : a.y + E.ym), c1 = Math.min(...ten.map(cOf)); if (c1 > 0.5 * hef) return;
+            const row = ten.filter((a) => cOf(a) <= c1 + 1), par = (a) => (ux ? a.y : a.x), lo = ux ? -E.ym : -E.xm, hi = ux ? E.yp : E.xp, n = row.length, Hh = Math.min(2 * c1, hef) + Math.min(2 * c1, Math.max(0, h - hef));
+            const Ab = aireUnion(row.map((a) => [par(a) - 2 * c1, 0, par(a) + 2 * c1, Hh]), [lo, 0, hi, Infinity]), c2 = Math.min(...row.map((a) => Math.min(par(a) - lo, hi - par(a))));
+            const s2 = n > 1 ? Math.min(4 * c1, (Math.max(...row.map(par)) - Math.min(...row.map(par))) / (n - 1)) : 0, psiG = n > 1 ? Math.max(1, Math.sqrt(n) + (1 - Math.sqrt(n)) * s2 / (4 * c1)) : 1;
+            const N0 = (cr ? 8.7 : 12.2) * c1 * Math.sqrt(Ah) * Math.sqrt(fck), NRk = N0 * Ab / (16 * c1 * c1) * Math.min(1, 0.7 + 0.3 * c2 / (2 * c1)) * psiG;
+            ajout({ id: "Ncb" + k, t: "N", lib: `Éclatement latéral du béton (${lab})`, ref: "§7.2.1.8, éq. (7.25) à (7.30) – à vérifier", Ed: row.reduce((s2_, a) => s2_ + a.N, 0), Rd: NRk * aeq("c") / G.gMc * rN, det: { c1, N0Rk_cb: N0, Ab, psiG, NRk_cb: NRk, n } }); }); }
       } else {
         const nrkp = P.nrkp[cr ? "cr" : "ucr"][i] * 1000 * P.psiC(fck), iM = ten.reduce((m, a) => (a.N > m.N ? a : m), ten[0]);
         ajout({ id: "Np", t: "N", lib: "Rupture par extraction-glissement", ref: "§7.2.1.5 (N_Rk,p de l'ETE · ψ_c)" + (sis ? ", §C.5" : ""), Ed: iM.N, Rd: nrkp * aeq("p") / G.gMp * rN, det: { NRk_p: nrkp, psiC: P.psiC(fck), gMp: G.gMp, cheville: iM.k + 1 } });
       }
       // fendage (§7.2.1.7)
-      const ccrsp = P.ccrsp(hef, h), hmin = P.hmin(i, hef), lim = A.length > 1 ? 1.2 * ccrsp : ccrsp;
-      if (po.spRe && cr) ajout({ id: "Nsp", t: "N", lib: "Rupture par fendage", ref: "§7.2.1.7 (2) b) 2) : armature limitant w_k ≤ 0,3 mm", Ed: 0, Rd: 1, sans: true });
+      const ccrsp = P.ccrsp ? P.ccrsp(hef, h) : NaN, hmin = P.hmin(i, hef), lim = A.length > 1 ? 1.2 * ccrsp : ccrsp;
+      if (pc && !(po.spRe && cr)) { ajout({ id: "Nsp", t: "N", lib: "Rupture par fendage : non vérifiée (pas d'ETE)", ref: "§7.2.1.7 (2) b) : béton fissuré et armature reprenant les efforts de fendage à prévoir", Ed: 0, Rd: 1, sans: true });
+        out.alertes.push("Fendage du béton non vérifié (tige préscellée sans ETE : c_cr,sp inconnu) : calculer en béton fissuré avec une armature limitant les fissures à 0,3 mm (case « Armature limitant les fissures »), NF EN 1992-4 §7.2.1.7 (2) b)."); }
+      else if (po.spRe && cr) ajout({ id: "Nsp", t: "N", lib: "Rupture par fendage", ref: "§7.2.1.7 (2) b) 2) : armature limitant w_k ≤ 0,3 mm", Ed: 0, Rd: 1, sans: true });
       else if (Math.min(...A.map((a) => cMin(a, E))) >= lim && h >= hmin) ajout({ id: "Nsp", t: "N", lib: "Rupture par fendage", ref: `§7.2.1.7 (2) b) 1) : c ≥ ${A.length > 1 ? "1,2·" : ""}c_cr,sp = ${Math.round(lim)} mm et h ≥ h_min = ${Math.round(hmin)} mm, sans objet`, Ed: 0, Rd: 1, sans: true });
       else {
         const scrsp = 2 * ccrsp, Asp = aireUnion(ten.map((a) => [a.x - ccrsp, a.y - ccrsp, a.x + ccrsp, a.y + ccrsp]), bornes(E)), A0sp = scrsp * scrsp;
@@ -178,9 +203,18 @@ const CHEV = (() => {
     const Vi = V.map((v) => Math.hypot(v.x, v.y)), VxT = V.reduce((s, v) => s + v.x, 0), VyT = V.reduce((s, v) => s + v.y, 0), VT = Math.hypot(VxT, VyT);
     if (VT > 1e-6 || Vi.some((v) => v > 1e-6)) {
       const kV = Vi.indexOf(Math.max(...Vi));
-      const v0 = P.chimique ? (sis && SI ? SI.vrks(i, cl, P, po.annul) : C0.k6 * nrks) : (P.v0rks(i, hef));
-      const v0eq = v0;
+      const v0 = P.chimique ? (sis && SI ? SI.vrks(i, cl, P, po.annul) : C0.k6 * nrks) : P.coule ? C0.k6 * nrks : (P.v0rks(i, hef));
+      const v0eq = v0, bl = pc ? PRESC.brasLevier(pc, d) : { la: 0 };
+      if (bl.la > 0) {   // tige préscellée avec mortier épais, calage ou rondelle soudée : cisaillement avec bras de levier (flexion de la tige), par tige
+        const M0 = C0.m0[i] * 1000, NRds = nrks / G.gMsN, aM = pc.aM || 2; let w = { u: -1 };
+        A.forEach((_, k) => { const MRk = M0 * Math.max(0, 1 - T[k] / NRds), VRd = aM * MRk / bl.la / G.gMsV, u = VRd > 0 ? Vi[k] / VRd : (Vi[k] > 1e-6 ? Infinity : 0); if (u > w.u) w = { u, k, VRd, MRk }; });
+        ajout({ id: "VsM", t: "V", lib: "Rupture de l'acier avec bras de levier (flexion de la tige)", ref: "§7.2.2.3.2, éq. (7.37), (7.38) ; bras de levier §6.2.2.3 – à vérifier", Ed: Vi[w.k], Rd: w.VRd, det: { M0Rk_s: M0, MRk_s: w.MRk, la: bl.la, e1: bl.e1, a3: bl.a3, aM, gMs: G.gMsV, cheville: w.k + 1 } });
+      } else
       ajout({ id: "Vs", t: "V", lib: "Rupture de l'acier sans bras de levier", ref: "§7.2.2.3.1, éq. (7.35)" + (sis ? ", §C.5" : ""), Ed: Vi[kV], Rd: P.k7 * v0eq * agap * aeq("vs") / G.gMsV * rV, det: { V0Rk_s: v0eq, k7: P.k7, gMs: G.gMsV, agap, aeq: aeq("vs"), cheville: kV + 1, rV } });
+      if (pc) { const abc = 0.44 - 0.0003 * C0.fyk;
+        ajout({ id: "Vs3", t: "V", lib: "Tige d'ancrage en cisaillement (pied de poteau)", ref: "NF EN 1993-1-8 §6.2.2 (7) : α_bc·f_ub·A_s/γ_M2, α_bc = 0,44 − 0,0003·f_yb", Ed: Vi[kV], Rd: abc * C0.fuk * nrks / C0.fuk / ASM.GAMMA.M2, det: { abc, cheville: kV + 1 } });
+        if (!pc.rond && inp.plaque) { const a = A[kV], e = Math.min(inp.plaque.lx / 2 - Math.abs(a.x), inp.plaque.ly / 2 - Math.abs(a.y)), d0p = d + (d <= 24 ? 2 : 3), ac = ASM.acier(pc.nuP, pc.tp), Fb = ASM.FbRd({ e1: e, p1: 1e9, e2: e, d0: d0p, d, t: pc.tp, fu: ac.fu, fub: C0.fuk, kt: 1 });
+          ajout({ id: "Vb", t: "P", lib: "Pression diamétrale de la tige sur la platine", ref: "NF EN 1993-1-8 §6.2.2 (7), Tab. 3.4 (pince = distance au bord de la platine)", Ed: Vi[kV], Rd: Fb.vR, det: { e, k1: Fb.k1r, ab: Fb.abr, cheville: kV + 1 } }); } }
       // effet de levier : toutes les chevilles cisaillées
       const ccr = P.ccrN(hef), scr = 2 * ccr, k1 = Array.isArray(P.k1[cr ? "cr" : "ucr"]) ? P.k1[cr ? "cr" : "ucr"][i] : P.k1[cr ? "cr" : "ucr"];
       const AcN = aireUnion(A.map((a) => [a.x - ccr, a.y - ccr, a.x + ccr, a.y + ccr]), bornes(E)), cmA = Math.min(...A.map((a) => cMin(a, E)));
@@ -223,13 +257,18 @@ const CHEV = (() => {
           det: { c1, k9, lf, alpha: al, beta: be, V0Rk_c: V0, AcV, Ac0V, psiS, psiH, psiA, psiEc: psiEcV, alphaV: alphaV * 180 / Math.PI, n: front.length } });
       });
     }
+    // --- TIGES PRÉSCELLÉES : rondelle soudée sur la platine (tige la plus sollicitée par vérification) et bêche ---
+    if (pc && pc.rond) { const pire = {}; A.forEach((_, k) => PRESC.rondelle(pc.rond, inp.diam, cl, pc.nuP, T[k], Vi[k]).forEach((l) => { const u = l.Rd > 0 ? l.Ed / l.Rd : 0; if (!pire[l.id] || u > pire[l.id].u0) pire[l.id] = { ...l, u0: u, det: { ...l.det, cheville: k + 1 } }; }));
+      Object.values(pire).forEach((l) => { delete l.u0; if (l.Ed > 1e-9) ajout(l); }); }
+    if (pc && pc.beche && out.presc.Vbeche) { const q = pc.beche, vb = out.presc.Vbeche, selonX = q.ame === "x";
+      PRESC.beche(q, fck, selonX ? vb.x : vb.y, selonX ? vb.y : vb.x).forEach((l) => ajout(l)); }
     // --- INTERACTION (Tab. 7.3 ; séisme éq. C.9, k15 = 1) ---
     const Ms = out.modes.filter((m) => !m.sans);
     const bNs = (k) => { const m = Ms.find((x) => x.id === "Ns"); return m ? T[k] / m.Rd : 0; }, bVs = (k) => { const m = Ms.find((x) => x.id === "Vs"); return m ? Vi[k] / m.Rd : 0; };
     if (Ms.some((m) => m.t === "N") && Ms.some((m) => m.t === "V")) {
       let us = 0; A.forEach((_, k) => { us = Math.max(us, sis ? bNs(k) + bVs(k) : bNs(k) ** 2 + bVs(k) ** 2); });
       out.inter = { acier: { u: us, ref: sis ? "§C.5 (3), éq. (C.9), k15 = 1" : "Tab. 7.3, éq. (7.54)" } };
-      const bN = Math.max(0, ...Ms.filter((m) => m.t === "N" && m.id !== "Ns").map((m) => m.u)), bV = Math.max(0, ...Ms.filter((m) => m.t === "V" && m.id !== "Vs").map((m) => m.u));
+      const bN = Math.max(0, ...Ms.filter((m) => m.t === "N" && !/^Ns/.test(m.id)).map((m) => m.u)), bV = Math.max(0, ...Ms.filter((m) => m.t === "V" && !/^Vs/.test(m.id)).map((m) => m.u));
       const e55 = Math.pow(bN, 1.5) + Math.pow(bV, 1.5), e56 = (bN + bV) / 1.2;
       out.inter.beton = sis ? { u: bN + bV, ref: "§C.5 (3), éq. (C.9), k15 = 1", bN, bV } : (bN > 1 || bV > 1 ? { u: Math.max(bN, bV, e55), ref: "Tab. 7.3 : β ≤ 1 non respecté", bN, bV } : { u: Math.min(e55, e56), ref: e55 <= e56 ? "Tab. 7.3, éq. (7.55)" : "Tab. 7.3, éq. (7.56)", bN, bV, e55, e56 });
     }
