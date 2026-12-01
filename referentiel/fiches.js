@@ -88,6 +88,7 @@ const FICHES = [
   <ul><li><b>Rugosité</b> (catégories 0 à IV) : plus le terrain est lisse (mer, plaine), plus le vent est fort au sol. On prend la plus lisse rencontrée autour du site.</li>
   <li><b>Hauteur z</b> : le vent augmente avec la hauteur (profil logarithmique). En dessous de z<sub>min</sub>, la valeur est constante.</li>
   <li><b>Turbulence I<sub>v</sub></b> : les rafales ; le terme 7·I<sub>v</sub> transforme le vent moyen en vent de pointe.</li>
+  <li><b>v<sub>b,0</sub> imposé</b> : quand le cahier des charges ou une étude de vent fixe la vitesse de base de référence (site cyclonique, par exemple), C1 permet de la saisir à la place de la valeur de zone. Vérifier qu'il s'agit bien d'une vitesse moyenne sur 10 min à 10 m en catégorie II (et non d'une rafale).</li>
   <li><b>Relief c<sub>o</sub></b> : 1 en terrain sans relief marqué ; procédure 1 de l'AN (altitude du site par rapport aux points à 500 m et 1 000 m) ; au-delà de 1,15, étude spécifique.</li></ul>
   <p><b>Ordres de grandeur</b> : à 10 m de hauteur, q<sub>p</sub> ≈ 0,5 kN/m² (zone 1, terrain bocager) à 1,5 kN/m² (zone 4, bord de mer).</p>`,
   refs: "NF EN 1991-1-4 §4.2 à §4.5 + AN (Tab. 4.1 NA, 4.12 à 4.14-NA, 4.20-NA).", calc: "C1 → S1, P1, P2" },

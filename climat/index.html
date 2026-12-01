@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.24"></script>
-<script src="../commun/suivi.js?v=3.24"></script>
-<script src="../commun/projet.js?v=3.24"></script>
+<script src="../commun/auth.js?v=3.25"></script>
+<script src="../commun/suivi.js?v=3.25"></script>
+<script src="../commun/projet.js?v=3.25"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — C1 Charges climatiques et sismiques</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
@@ -14,11 +14,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../commun/lib/leaflet/leaflet.css">
 <script src="../commun/lib/leaflet/leaflet.js"></script>
-<script src="data/zonage.js?v=3.24"></script>
-<script src="data/communes.js?v=3.24"></script>
-<script src="data/departements.js?v=3.24"></script>
-<script src="../commun/coefvent.js?v=3.24"></script>
-<script src="../commun/charges.js?v=3.24"></script>
+<script src="data/zonage.js?v=3.25"></script>
+<script src="data/communes.js?v=3.25"></script>
+<script src="data/departements.js?v=3.25"></script>
+<script src="../commun/coefvent.js?v=3.25"></script>
+<script src="../commun/charges.js?v=3.25"></script>
 <style>
 :root{
   --fip-bleu:#114088; --fip-bleu-fonce:#0b2d63; --fip-rouge:#e30009; --fip-ciel:#0098db;
@@ -233,6 +233,8 @@ svg text{font-family:inherit}
       <div id="coSaisie" hidden><label>c<sub>o</sub> saisi</label><input id="co" type="number" step="0.01" value="1"></div>
       <div id="coP1" hidden><div class="note" id="coInfo"></div><button type="button" class="sec" id="coCalc" style="margin-top:4px">↻ Relire les altitudes IGN</button></div>
       <label>Forçage de la zone de vent (facultatif)</label><select id="fVent"></select>
+      <label>v<sub>b,0</sub> imposé par le projet (m/s) — facultatif</label><input id="vb0i" type="number" step="0.5" min="0" placeholder="vide : valeur de la zone (AN)">
+      <div class="note">À renseigner lorsque le cahier des charges ou une étude de vent fixe la vitesse de base de référence (ex. site cyclonique) : la valeur saisie remplace celle de la zone ; c<sub>dir</sub>, c<sub>season</sub>, rugosité et orographie restent appliqués. Source à citer dans la note.</div>
       <div class="msg info small">Sur le littoral méditerranéen (hors Corse, zones 2 et 3), les vents forts viennent de l'intérieur des terres : prendre la catégorie II et non 0 (Fiche CSTB n°45). DROM : c<sub>dir</sub> et c<sub>season</sub> spécifiques à relever dans l'AN.</div>
     </div>
     <div>
@@ -376,6 +378,8 @@ const g=9.81;
    ===================================================================== */
 const $=id=>document.getElementById(id);
 const num=(id,d=0)=>{const el=$(id);if(!el)return d;const v=parseFloat(String(el.value).replace(',','.'));return isFinite(v)?v:d};
+const fvb=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:2});      // v_b,0 : entier pour les zones, décimales d'une valeur imposée
+const refVb0=V=>V.imp?'Donnée du projet (valeur imposée)'+(V.vb0z!=null?' – zone de l\'AN : '+V.vb0z+' m/s':''):'§4.2(2) + AN';
 const f=(x,d=2)=>typeof x==='number'&&isFinite(x)?x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}):(x??'—');
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/^(LE|LA|LES|L)[ '-]/,'').replace(/[^A-Z0-9]/g,'').replace(/^SAINTE/,'STE').replace(/^SAINT/,'ST');
@@ -416,6 +420,10 @@ function zones(){
     else{zv=String(Math.max(...gv.map(x=>+x.z||0)));sv='⚠ Plusieurs zones dans le département : groupe non choisi → zone la plus défavorable';}}
   if(zv&&!(zv in VB0)){sv='⚠ Zone non déterminée ('+zv+') : saisir un forçage';zv='';}
   if(!zv&&!sv) sv='⚠ Zone non déterminée : choisir une localisation ou saisir un forçage';
+  // v_b,0 imposé par le projet (cahier des charges, étude cyclonique) : remplace la valeur de zone
+  const vi=num('vb0i',0);
+  if(vi>0){ const vz=zv?VB0[zv]:null, bas=vz!=null&&vi<vz; out.vb0i=vi;
+    sv=(bas||vi>70?'⚠ ':'')+'vb,0 imposé par le projet : '+fvb(vi)+' m/s'+(vz!=null?' (zone '+zv+' de l\'AN : '+vz+' m/s'+(bas?' – valeur imposée inférieure à celle de l\'AN, à justifier':'')+')':' (zone de vent non déterminée)')+(vi>70?' – valeur inhabituelle, vérifier l\'unité (m/s)':'')+' – citer la source (cahier des charges, étude de vent)'; }
   // --- neige
   let zn='',sn='';
   if($('fNeige').value){zn=$('fNeige').value;sn='Forçage manuel – justifier la source';}
@@ -437,15 +445,15 @@ function zones(){
 /* =====================================================================
    CALCULS
    ===================================================================== */
-function calcVent(zv){
+function calcVent(zv,vb0i){
   const t=TERRAINS.find(x=>x.id===$('terrain').value), kr=.19*Math.pow(t.z0/.05,.07);
-  const vb0=VB0[zv], cdir=num('cdir',1), cse=num('cseason',1), rho=1.225, H=num('H'), ze=num('ze'), coZ=coOro, co=coZ(ze);
+  const vb0z=zv?VB0[zv]:null, vb0=vb0i||vb0z, imp=!!vb0i, cdir=num('cdir',1), cse=num('cseason',1), rho=1.225, H=num('H'), ze=num('ze'), coZ=coOro, co=coZ(ze);
   const vb=cdir*cse*vb0, qb=.5*rho*vb*vb;
   const R=(RAYON.find(r=>H<=r[0])||[0,null])[1];
   const prof=z=>{const zz=Math.max(z,t.zmin), co=coZ(z), cr=kr*Math.log(zz/t.z0), vm=cr*co*vb, Iv=t.kI/Math.log(zz/t.z0), qp=(1+7*Iv)*.5*rho*vm*vm;return{zz,cr,vm,Iv,qp,ce:qp/qb}};
   const p=prof(ze);
   const ctrl=ze>200?'ze > zmax = 200 m : hors domaine':ze<=0?'ze invalide':'OK';
-  return{t,kr,vb0,cdir,cse,co,rho,H,ze,vb,qb,R,p,prof,ctrl};
+  return{t,kr,vb0,vb0z,imp,cdir,cse,co,rho,H,ze,vb,qb,R,p,prof,ctrl};
 }
 /* ---------- orographie : NF EN 1991-1-4 §4.3.3 + AN, procédure 1 (relief général) ----------
    A_m = (2·A_C + A_N1 + A_N2 + A_E1 + A_E2 + A_S1 + A_S2 + A_O1 + A_O2)/10 (4.12-NA) ; ΔA_C = A_C − A_m (4.13-NA)
@@ -515,7 +523,7 @@ const msgStatut=s=>s.startsWith('⚠')?`<div class="msg warn">${esc(s)}</div>`:`
 function render(){
   const Z=zones();
   const cc=calcComplexe('couv'), cb=calcComplexe('bard'), cp=calcComplexe('plan');
-  const V=Z.zv?calcVent(Z.zv):null, N=Z.zn?calcNeige(Z.zn):null, E=Z.zs?calcSeisme(Z.zs,cc.tot,cb.tot):null;
+  const V=Z.zv||Z.vb0i?calcVent(Z.zv,Z.vb0i):null, N=Z.zn?calcNeige(Z.zn):null, E=Z.zs?calcSeisme(Z.zs,cc.tot,cb.tot):null;
   window.__R={Z,V,N,E,cc,cb};
   renderPanneau(Z,V,N,E); renderVent(Z,V); renderNeige(Z,N); renderSeisme(Z,E); renderCpxG1(cc,cb); const CVH=renderCV(V); renderSyn(Z,V,N,E,cc,cb,CVH,cp); colorerCarte(Z);
   sauverNH(Z,V,N,E); ecrireClimat(Z,V,N,E);
@@ -524,7 +532,7 @@ function render(){
 function sauverNH(Z,V,N,E){
   const c=S.commune, carte=id=>{ const el=$(id); const cd=el&&el.closest('.card'); return cd?cd.outerHTML:''; };
   const res={lieu:c?`${c.n} (${c.d}) – INSEE ${c.i}`:'', alt:num('alt'), adr:S.adr||'',
-    vent:V?{zone:Z.zv,vb0:V.vb0,vb:V.vb,cat:V.t.id,z0:V.t.z0,ze:V.ze,co:V.co,qp:V.p.qp/1000,ce:V.p.ce,H:V.H,bat:$('bfOn').checked?CPI_NH:null,ti:$('tiOn').checked,mi:$('miOn').checked}:null,
+    vent:V?{zone:Z.zv||'—',vb0:V.vb0,vb0imp:V.imp,vb:V.vb,cat:V.t.id,z0:V.t.z0,ze:V.ze,co:V.co,qp:V.p.qp/1000,ce:V.p.ce,H:V.H,bat:$('bfOn').checked?CPI_NH:null,ti:$('tiOn').checked,mi:$('miOn').checked}:null,
     neige:N?{zone:Z.zn,A:N.A,sk:N.sk,sAd:N.sAd,Ce:N.Ce,Ct:N.Ct,m1:N.m1,m2:N.m2,maj:N.maj}:null,
     seisme:E?{zone:E.zs,cat:E.cat,gI:E.gI,agr:E.agR,ag:E.ag,sol:E.sol,S:E.S,TB:E.TB,TC:E.TC,TD:E.TD,q:E.q,Sepal:E.Sepal,Sdpal:E.Sdpal,avg:E.avg,exig:E.exig}:null};
   CH.ecrire('C',{res,syn:$('syn').innerHTML,det:['ventRes','neigeRes','neigeToit','seismeRes','seismeFa'].map(carte).join('')});
@@ -547,7 +555,7 @@ function renderPanneau(Z,V,N,E){
   let r='';
   if(S.couche==='neige'){r+=`<div class="t">Valeur caractéristique de la charge de neige</div>`+box('📍',N?`s<sub>k</sub> = ${f(N.sk,2)} kN/m²`:'s<sub>k</sub> = ?');
     r+=`<div class="t">Valeur de calcul accidentelle</div>`+box('📍',N&&N.sAd!=null?`s<sub>Ad</sub> = ${f(N.sAd,2)} kN/m²`:'s<sub>Ad</sub> : non définie');}
-  if(S.couche==='vent'){r+=`<div class="t">Vitesse de base de référence</div>`+box('📍',V?`v<sub>b,0</sub> = ${f(V.vb0,0)} m/s`:'v<sub>b,0</sub> = ?');
+  if(S.couche==='vent'){r+=`<div class="t">Vitesse de base de référence</div>`+box('📍',V?`v<sub>b,0</sub> = ${fvb(V.vb0)} m/s${V.imp?' (imposé)':''}`:'v<sub>b,0</sub> = ?');
     r+=`<div class="t">Pression de pointe à z<sub>e</sub> = ${V?f(V.ze,1):'?'} m</div>`+box('📍',V?`q<sub>p</sub> = ${f(V.p.qp/1000,3)} kN/m²`:'q<sub>p</sub> = ?');}
   if(S.couche==='seisme'){r+=`<div class="t">Accélération de référence au rocher</div>`+box('📍',E?`a<sub>gR</sub> = ${f(E.agR,1)} m/s²`:'a<sub>gR</sub> = ?');
     r+=`<div class="t">Aléa sismique</div>`+box('📍',E?ALEA[E.zs]:'?');}
@@ -577,7 +585,7 @@ function renderVent(Z,V){
   let h=msgStatut(Z.sv)+(Z.rv?`<div class="msg warn">${esc(Z.rv)}</div>`:'');
   if(!V){$('ventRes').innerHTML=h;$('ventGraph').innerHTML='';return;}
   $('terrainDesc').textContent=V.t.d;
-  h+=tete+ligne('Zone de vent',Z.zv,'','NF EN 1991-1-4/NA')+ligne('Vitesse de base de référence v<sub>b,0</sub>',f(V.vb0,0),'m/s','§4.2(2) + AN')
+  h+=tete+ligne('Zone de vent',Z.zv||'—','','NF EN 1991-1-4/NA')+ligne('Vitesse de base de référence v<sub>b,0</sub>'+(V.imp?' (imposée par le projet)':''),fvb(V.vb0),'m/s',refVb0(V))
    +ligne('v<sub>b</sub> = c<sub>dir</sub>·c<sub>season</sub>·v<sub>b,0</sub>',f(V.vb,2),'m/s','§4.2(2), éq. (4.1)')
    +ligne('ρ (masse volumique de l\'air)',f(V.rho,3),'kg/m³','§4.5(1) + AN')
    +ligne('q<sub>b</sub> = ½·ρ·v<sub>b</sub>²',f(V.qb,1),'Pa','§4.5(1), éq. (4.10)')
@@ -799,7 +807,7 @@ function renderSyn(Z,V,N,E,cc,cb,CVH={},cp={tot:0}){
     <tr><td>Affaire</td><td><b>${esc($('affaire').value)||'—'}</b> &nbsp; ${esc($('phase').value)} &nbsp; ${dt} &nbsp; ${$('auteur').value?'Rédacteur : '+esc($('auteur').value):''}</td></tr>
     <tr><td>Localisation</td><td>${c?`${esc(S.adr?S.adr+' – ':'')}${esc(c.n)} – INSEE ${c.i} – dép. ${c.d}`:'⚠ commune non identifiée'}${S.lat!=null?` – ${f(S.lat,4)}°N, ${f(S.lon,4)}°E`:''} – altitude ${f(num('alt'),0)} m</td></tr></table></div>`;
   h+=T('Vent – NF EN 1991-1-4 + AN',!V?r('Zone de vent','—','','',Z.sv):
-    r('Zone de vent',Z.zv,'','NF EN 1991-1-4/NA',Z.sv)+r('Vitesse de base de référence v<sub>b,0</sub>',f(V.vb0,0),'m/s','§4.2(2) + AN')+r('c<sub>dir</sub> · c<sub>season</sub>',f(V.cdir*V.cse,2),'','§4.2(2)')
+    r('Zone de vent',Z.zv||'—','','NF EN 1991-1-4/NA',Z.sv)+r('Vitesse de base de référence v<sub>b,0</sub>'+(V.imp?' (imposée par le projet)':''),fvb(V.vb0),'m/s',refVb0(V))+r('c<sub>dir</sub> · c<sub>season</sub>',f(V.cdir*V.cse,2),'','§4.2(2)')
     +r('Vitesse de référence v<sub>b</sub>',f(V.vb,2),'m/s','§4.2(2), éq. (4.1)')+r('Pression dynamique de référence q<sub>b</sub>',f(V.qb,1),'Pa','§4.5(1), éq. (4.10)')
     +r('Catégorie de terrain',V.t.id,'','§4.3.2, Tab. 4.1 + AN')+r('Hauteur de référence z<sub>e</sub>',f(V.ze,1),'m','§7.2.2')+r('Coefficient d\'exposition c<sub>e</sub>(z<sub>e</sub>)',f(V.p.ce,3),'','§4.5(1), éq. (4.9)')
     +r('Pression dynamique de pointe q<sub>p</sub>(z<sub>e</sub>)',f(V.p.qp/1000,3),'kN/m²','§4.5(1), éq. (4.8)',V.ctrl,1));
@@ -948,7 +956,7 @@ init();
 /* données du projet transmises automatiquement à S1 et au cahier (fip.climat) à chaque calcul */
 function ecrireClimat(Z,V,N,E){ const c=S.commune;
   const o={lieu:(c?c.n+' ('+c.d+')':'')+' – alt. '+f(num('alt'),0)+' m',
-    vent:V?{cfFam:CV.cfFamilles(),zone:Z.zv,vb:V.vb,rho:V.rho,z0:V.t.z0,zmin:V.t.zmin,kr:V.kr,kI:V.t.kI,co:V.co,coMode:$('coMode').value,dAc:$('coMode').value==='p1'&&S.oro?S.oro.dAc??null:null,cat:V.t.id}:null,
+    vent:V?{cfFam:CV.cfFamilles(),zone:Z.zv||'—',vb0:V.vb0,vb0imp:V.imp,vb:V.vb,rho:V.rho,z0:V.t.z0,zmin:V.t.zmin,kr:V.kr,kI:V.t.kI,co:V.co,coMode:$('coMode').value,dAc:$('coMode').value==='p1'&&S.oro?S.oro.dAc??null:null,cat:V.t.id}:null,
     neige:N?{zone:Z.zn,sk:N.sk,sAd:N.sAd,alt:N.A}:null,
     seisme:E?{avg:E.avg,zone:E.zs,ag:E.ag,alpha:E.alpha,S:E.S,cat:E.cat,sol:E.sol}:null};
   let prec=null; try{ prec=JSON.parse(localStorage.getItem('fip.climat')); }catch(e){}
@@ -957,12 +965,12 @@ function ecrireClimat(Z,V,N,E){ const c=S.commune;
 }
 $('versS1').onclick=()=>{ render(); location.href='../supports/'; };
 </script>
-<script src="../commun/cahier.js?v=3.24"></script>
+<script src="../commun/cahier.js?v=3.25"></script>
 <script>CAHIER.remplir({affaire:'affaire',auteur:'realise'});</script>
-<script src="../commun/replier.js?v=3.24"></script>
-<script src="../commun/aide.js?v=3.24"></script>
-<script src="aide-c1.js?v=3.24"></script>
-<script src="../commun/export.js?v=3.24"></script>
+<script src="../commun/replier.js?v=3.25"></script>
+<script src="../commun/aide.js?v=3.25"></script>
+<script src="aide-c1.js?v=3.25"></script>
+<script src="../commun/export.js?v=3.25"></script>
 <script>EXPORT.init({code:'C1',titre:'Charges climatiques et sismiques',
   zones:()=>[...document.querySelectorAll('#syn > .card')].concat(['ventRes','neigeRes','neigeToit','seismeRes','seismeGraph','seismeFa'].map(id=>document.getElementById(id).closest('.card'))),
   donnees:()=>[document.querySelector('.panneau'),...document.querySelectorAll('main .card')],
