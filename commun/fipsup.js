@@ -8,7 +8,10 @@
      - FIP Études (calculateur) : type FIP (ST-xx / SPE-x), configuration (ST-xx.n), fonction (libertés CAESAR II),
        statut, indice, commentaire.
    À l'import d'un export de la maquette, les champs « maquette » sont mis à jour, les champs FIP sont conservés
-   (repris de SupportType / SupportDetail / Fixed seulement s'ils sont vides côté FIP ; écart signalé sinon).
+   (repris de SupportType / SupportDetail / FIP_Fonction seulement s'ils sont vides côté FIP ; écart signalé sinon).
+   Fonction (3.20) : la propriété Plant 3D Fixed est un BOOLÉEN (point fixe ou non) : elle ne porte pas les codes CAESAR II. Retour du
+   code dans la propriété texte FIP_Fonction (à ajouter à la classe Support, comme FIP_Support) ; Fixed = vrai seulement pour ANC.
+   À l'import : FIP_Fonction (ou fonction / fonctionCode) d'abord ; à défaut Fixed = vrai → point fixe ; Fixed = faux → fonction inconnue.
    Lecture : fichier FIP-SUP (JSON), export du plugin ou du Data Manager (JSON, CSV, Excel → lignes d'objets),
    avec les noms exacts des propriétés Plant 3D (Tag, PnPGuid, LineNumberTag, Position X…) ; objets imbriqués aplatis
    (« tuyau.NominalDiameter »).
@@ -35,7 +38,9 @@ const FIPSUP = (() => {
   const CODES = { glissant: "+Vr", bilat: "Vr", guide: "+Vr GUI", lim: "+Vr LIM", limp: "+Vr +LIM", limm: "+Vr −LIM", guilim: "+Vr GUI LIM", fixe: "ANC" };
   const fonctionDe = (v) => { const s = String(v == null ? "" : v).trim(); if (!s) return ""; if (CODES[s]) return s;
     const n = s.toUpperCase().replace(/[−–]/g, "-").replace(/\s+/g, " "); const k = Object.keys(CODES).find((c) => CODES[c].toUpperCase().replace(/[−–]/g, "-") === n);
-    if (k) return k; if (/^(ANC|ANCHOR|FIXE|POINT FIXE|PF|OUI|YES|TRUE|1)$/.test(n)) return "fixe"; if (/^(NON|NO|FALSE|0)$/.test(n)) return "glissant"; return ""; };
+    if (k) return k; if (/^(ANC|ANCHOR|FIXE|POINT FIXE|PF)$/.test(n)) return "fixe"; return ""; };
+  /* propriété booléenne Fixed : vrai → point fixe ; faux ou vide → inconnu (un support non fixe peut être glissant, guidé ou en butée) */
+  const estVrai = (v) => v === true || /^(true|vrai|oui|yes|1)$/i.test(String(v == null ? "" : v).trim());
 
   /* ---------- lecture ---------- */
   const aplatir = (o, p = "", r = {}) => { Object.entries(o || {}).forEach(([k, v]) => { const c = p ? p + "." + k : k;
@@ -65,7 +70,7 @@ const FIPSUP = (() => {
       x: num(g(["x", "Position X", "position.x", "PositionX"])), y: num(g(["y", "Position Y", "position.y", "PositionY"])), z: num(g(["z", "Position Z", "position.z", "PositionZ"])),
       bop: num(g(["bop", "BOP"])), top: num(g(["top", "TOP"])), dir: vecteur(F),
       famille: t(["famille", "PartFamilyLongDesc", "ShortDescription"]), sousType: t(["sousType", "PartSubType"]), itemCode: t(["itemCode", "ItemCode"]), statutMaq: t(["statutMaq", "Status"]), remarque: t(["remarque", "Comment"]),
-      type: t(["type", "SupportType", "typeFIP"]), config: t(["config", "SupportDetail", "configuration"]), fonction: fonctionDe(g(["fonction", "Fixed", "fonctionCode"])),
+      type: t(["type", "SupportType", "typeFIP"]), config: t(["config", "SupportDetail", "configuration"]), fonction: fonctionDe(g(["fonction", "FIP_Fonction", "fonctionCode"])) || (estVrai(g(["Fixed"])) ? "fixe" : ""),
       statut: t(["statut"]), indice: t(["indice"]), commentaire: t(["commentaire"]), absent: /^(true|1|oui|vrai)$/i.test(String(F.absent == null ? "" : F.absent).trim()) };
     if (!vide(dnT)) { s.dn = dnTexte(dnT, dnTu); s.dnSource = "tuyau"; }
     else if (!vide(F.dn)) { s.dn = String(F.dn).trim(); s.dnSource = String(F.dnSource || "tuyau"); }
@@ -130,7 +135,7 @@ const FIPSUP = (() => {
   function exporter(liste, types, meta) {
     const supports = (liste || []).map((s) => { const o = {}; CHAMPS.forEach(([k]) => { o[k] = s[k] == null ? "" : s[k]; });
       o.type = nomType(s, types); o.config = nomConfig(s, types); o.fonctionCode = CODES[s.fonction] || ""; o.origine = s.origine || ""; o.absent = !!s.absent;
-      o.maquette = { SupportType: o.type, SupportDetail: o.config, Fixed: o.fonctionCode, FIP_Support: o.support };      // valeurs à écrire dans les propriétés Plant 3D (retour)
+      o.maquette = { SupportType: o.type, SupportDetail: o.config, FIP_Support: o.support, FIP_Fonction: o.fonctionCode, Fixed: s.fonction ? s.fonction === "fixe" : null };      // valeurs à écrire dans les propriétés Plant 3D (retour) ; Fixed booléen (null : ne pas écrire)
       return o; });
     return { format: "FIP-SUP", version: VERSION, source: "FIP Études", date: new Date().toISOString(), ...(meta || {}), supports }; }
   /* tableau pour Excel / CSV : en-têtes lisibles */
