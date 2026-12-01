@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.20"></script>
-<script src="../commun/suivi.js?v=3.20"></script>
-<script src="../commun/projet.js?v=3.20"></script>
+<script src="../commun/auth.js?v=3.21"></script>
+<script src="../commun/suivi.js?v=3.21"></script>
+<script src="../commun/projet.js?v=3.21"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — CS Cahier de supportage</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.20">
-<script src="../commun/acier.js?v=3.20"></script>
-<script src="../commun/cahier.js?v=3.20"></script>
-<script src="../commun/libertes.js?v=3.20"></script>
-<script src="../commun/fipsup.js?v=3.20"></script>
-<script src="../commun/pictos-s1.js?v=3.20"></script>
-<script src="../commun/notes.js?v=3.20"></script>
-<script src="../commun/ident.js?v=3.20"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.20"></script>
-<script src="../commun/data/gabarit-a2.js?v=3.20"></script>
-<script src="../commun/dessin.js?v=3.20"></script>
-<script src="../commun/topo.js?v=3.20"></script>
-<script src="../commun/zip.js?v=3.20"></script>
-<script src="../commun/laser.js?v=3.20"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.21">
+<script src="../commun/acier.js?v=3.21"></script>
+<script src="../commun/cahier.js?v=3.21"></script>
+<script src="../commun/libertes.js?v=3.21"></script>
+<script src="../commun/fipsup.js?v=3.21"></script>
+<script src="../commun/pictos-s1.js?v=3.21"></script>
+<script src="../commun/notes.js?v=3.21"></script>
+<script src="../commun/ident.js?v=3.21"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.21"></script>
+<script src="../commun/data/gabarit-a2.js?v=3.21"></script>
+<script src="../commun/dessin.js?v=3.21"></script>
+<script src="../commun/topo.js?v=3.21"></script>
+<script src="../commun/zip.js?v=3.21"></script>
+<script src="../commun/laser.js?v=3.21"></script>
 <script src="../commun/lib/xlsx/xlsx.mini.min.js"></script>
-<script src="exec.js?v=3.20"></script>
+<script src="exec.js?v=3.21"></script>
 <style>
   .picto{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;border:1px solid var(--line);border-radius:6px;padding:2px 8px 2px 2px;background:#fff;font-size:12.5px;cursor:default}
   .picto.choix{cursor:pointer;border-color:#1f6fd1}.picto svg{width:44px;height:35px}.picto.mini{padding:0;border:0;background:none}.picto.mini svg{width:30px;height:24px}
@@ -126,7 +126,7 @@
   <div class="card" id="secCart"><h2>Identification</h2><div id="rCartouche"></div></div>
   <div class="card noprint" id="cGestion"><h2>Supports du cahier</h2>
     <div class="actions" style="margin-top:0">
-      <a href="../supports/?v=3.20"><button type="button" title="Créer et calculer un support type dans S1, puis « Ajouter au cahier »">➕ Type calculé (S1)</button></a>
+      <a href="../supports/?v=3.21"><button type="button" title="Créer et calculer un support type dans S1, puis « Ajouter au cahier »">➕ Type calculé (S1)</button></a>
       <button class="sec" id="addNC" type="button" title="Réserver un type (quantités, repères) à calculer plus tard dans S1">➕ Type à calculer</button>
       <button class="sec" id="addSPE" type="button" title="Support spécial dessiné à part (AutoCAD, Plant 3D, Advance Steel)">➕ Support spécial</button>
       <button class="sec" id="recalc" type="button">⟳ Recalculer tout</button>
@@ -472,7 +472,7 @@ function nomenclature(){ const N=NM(); nmResoudre(); const L=N.items, st=FIPSUP.
   const q=nmFiltre.trim().toLowerCase(), cmp=(a,b)=>String(a||'').localeCompare(String(b||''),'fr',{numeric:true});
   let vis=L.map((s,i)=>[s,i]).filter(([s])=>!q||[s.repere,s.support,s.ligne,s.famille,s.type,s.config,s.dn,s.iso,s.guid].join(' ').toLowerCase().includes(q));
   if(nmGroupe) vis=vis.sort(([a],[b])=>(!a.support)-(!b.support)||cmp(a.support,b.support)||cmp(a.repere,b.repere));      // regroupement par support charpente (sans support en dernier)
-  const G=FIPSUP.groupes(L), sups=[...new Set(L.map(s=>s.support).filter(Boolean))].sort(cmp);
+  const G=FIPSUP.groupes(L), sups=[...new Set(L.map(s=>s.support).filter(Boolean))].sort(cmp), wSup=Math.max(80,Math.min(170,Math.max(0,...sups.map(x=>x.length))*8+30));      // colonne à la largeur du repère le plus long
   /* ligne de synthèse d'un support charpente : accessoires, lignes, DN, type ; contrôle du nombre de tuyaux du type S1 */
   const tete=k=>{ const A2=G.get(k)||[], T=A2[0]&&nmT(A2[0]), c=A2[0]&&nmC(A2[0]), uni=new Set(A2.map(x=>(x.typeId||'')+'|'+(x.confId||''))).size===1, nt=c&&(c.resume||resumeT(T))?.tuyaux?.length;
     return `<tr class="nmGrp"><td colspan="12"><b>${h(A2[0]?A2[0].support:k)}</b> — ${A2.length} accessoire(s) · lignes ${h([...new Set(A2.map(x=>x.ligne).filter(Boolean))].join(', ')||'—')} · DN ${h([...new Set(A2.map(x=>x.dn).filter(Boolean))].join(', ')||'—')} · ${uni&&T?`type <b>${h(c?repere(T,c):T.nom)}</b>${nt?` (${nt} tuyau${nt>1?'x':''} dans le type S1${nt!==A2.length?` ⚠ ${A2.length} accessoire(s) ici`:''})`:''}`:uni?'type à affecter':'⚠ types différents entre accessoires'}</td></tr>`; };
@@ -491,7 +491,7 @@ function nomenclature(){ const N=NM(); nmResoudre(); const L=N.items, st=FIPSUP.
     `<datalist id="nmSups">${sups.map(x=>`<option value="${h(x)}">`).join('')}</datalist>`+
     `<div style="overflow:auto;max-height:520px"><table class="nomen"><tr><th title="Repère de l'accessoire de tuyauterie (patin, collier, coquille…) : propriété Tag de la maquette">Repère</th><th title="Repère du support charpente qui porte l'accessoire (propriété FIP_Support de la maquette) : plusieurs accessoires peuvent partager un support (potence, portique)">Support charpente</th><th>Ligne</th><th>DN</th><th title="Coordonnées dans le repère de la maquette (pas forcément celui du site)">X / Y / Z (m)</th><th>Famille (maquette)</th><th>Type FIP</th><th>Config.</th><th title="Liberté de l'appui (types CAESAR II)">Fonction</th><th>Statut</th><th>Indice</th><th></th></tr>`+
     vis.slice(0,600).map(([s,i],j,V)=>(nmGroupe&&s.support&&(j===0||String(V[j-1][0].support||'').toUpperCase()!==s.support.toUpperCase())?tete(s.support.toUpperCase()):'')+`<tr class="${s.absent?'nmAbs':''}" title="${h([s.guid&&'PnPGuid '+s.guid,s.dessin&&'dessin '+s.dessin,s.dnSource==='support'&&'DN du support (tuyau porteur absent de l\'export)',s.remarque].filter(Boolean).join(' · '))}">`+
-      `<td><b>${ed(s,i,'repere',80)}</b>${s.absent?' <span class="badge b-nc">absent de la maquette</span>':''}</td><td><input data-nm="${i}" data-k="support" value="${h(s.support||'')}" list="nmSups" style="width:80px" placeholder="—"></td><td>${ed(s,i,'ligne',90)}</td><td>${ed(s,i,'dn',46)}${s.dnSource==='support'?' ⚠':''}</td><td class="n">${nmPos(s)}</td><td>${h(s.famille||'—')}</td>`+
+      `<td><b>${ed(s,i,'repere',80)}</b>${s.absent?' <span class="badge b-nc">absent de la maquette</span>':''}</td><td><input data-nm="${i}" data-k="support" value="${h(s.support||'')}" list="nmSups" style="width:${wSup}px" placeholder="—" title="${h(s.support||'')}"></td><td>${ed(s,i,'ligne',90)}</td><td>${ed(s,i,'dn',46)}${s.dnSource==='support'?' ⚠':''}</td><td class="n">${nmPos(s)}</td><td>${h(s.famille||'—')}</td>`+
       `<td><select data-nm="${i}" data-k="typeId">${optT(s)}</select></td><td><select data-nm="${i}" data-k="confId">${optC(s)}</select></td><td><select data-nm="${i}" data-k="fonction">${optF(s)}</select></td><td><select data-nm="${i}" data-k="statut">${optS(s)}</select></td>`+
       `<td><input data-nm="${i}" data-k="indice" value="${h(s.indice||'')}" style="width:34px"></td><td><button type="button" class="sec mini" data-nmx="${i}" title="Retirer de la nomenclature">✕</button></td></tr>`).join('')+
     `</table></div>${vis.length>600?'<div class="note">600 premières lignes affichées : filtrer pour voir les autres.</div>':''}`;
@@ -510,7 +510,7 @@ const nmAuteur=()=>{ try{ return (calcSession()||{}).u||''; }catch(e){ return ''
 $('nmFichier').onchange=async e=>{ const fi=e.target.files[0]; e.target.value=''; if(!fi) return;
   try{ let cont; if(/\.xlsx?$/i.test(fi.name)){ const wb=XLSX.read(await fi.arrayBuffer(),{type:'array'}); cont=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}); } else cont=await fi.text();
     const imp=FIPSUP.lire(cont,fi.name), N=NM(), r=FIPSUP.fusionner(N.items,imp,CAHIER.uid); N.items=r.liste; N.imports.push({fichier:fi.name,date:new Date().toISOString(),n:imp.supports.length,auteur:nmAuteur()}); nmResoudre();
-    const R=r.rapport; nmMsg=`Import de « ${h(fi.name)} » (${imp.fip?'fichier FIP-SUP':'export de la maquette'}) : ${R.nouveaux} nouveau(x), ${R.maj} mis à jour, ${R.inchanges} inchangé(s)${R.absents?`, ${R.absents} absent(s) du dessin réimporté`:''}.`+
+    const R=r.rapport; nmMsg=`Import de « ${h(fi.name)} » (${imp.fip?'fichier FIP-SUP d\'un collègue : affectations du fichier reprises':imp.meta.format==='FIP-SUP'?`export de la maquette au format FIP-SUP (${h(imp.source)})`:'export de la maquette'}) : ${R.nouveaux} nouveau(x), ${R.maj} mis à jour, ${R.inchanges} inchangé(s)${R.absents?`, ${R.absents} absent(s) du dessin réimporté`:''}.`+
       (R.ecarts.length?`<br>⚠ ${R.ecarts.length} écart(s) entre le cahier et la maquette, valeur du cahier conservée : ${R.ecarts.slice(0,6).map(x=>`${h(x.repere)} ${h(x.champ)} « ${h(x.fip)} » / maquette « ${h(x.fichier)} »`).join(' ; ')}${R.ecarts.length>6?'…':''}`:'');
     enr(); nomenclature(); listing(); }
   catch(err){ nmMsg=''; alert('Import impossible : '+err.message); } };
@@ -634,10 +634,10 @@ window.addEventListener('storage',e=>{ if(e.key===CAHIER.CLE||e.key==='fip.clima
 if(!CAHIER.existe()) enr(); else enr();               // enregistre la migration éventuelle (v1 → v2)
 initRevs(); demarrer();
 </script>
-<script src="../commun/replier.js?v=3.20"></script>
-<script src="../commun/aide.js?v=3.20"></script>
-<script src="aide-cs.js?v=3.20"></script>
-<script src="../commun/export.js?v=3.20"></script>
+<script src="../commun/replier.js?v=3.21"></script>
+<script src="../commun/aide.js?v=3.21"></script>
+<script src="aide-cs.js?v=3.21"></script>
+<script src="../commun/export.js?v=3.21"></script>
 <script>EXPORT.init(CFG);</script>
 </body>
 </html>
