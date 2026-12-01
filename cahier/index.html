@@ -457,7 +457,7 @@ function ligneAN1(T,ti){ if(T.kind==='spe') return ''; const r=resumeT(T);
 /* ---------------- nomenclature des supports posés (3.16, format FIP-SUP : commun/fipsup.js) ----------------
    Une ligne par support réel. Maître par donnée : maquette (repère, ligne, position, DN du tuyau porteur…) ; cahier (type, configuration,
    fonction, statut, indice). Import : mise à jour des champs maquette, champs FIP conservés ; supports absents d'un dessin réimporté signalés. */
-const NM=()=>K.nomenclature||(K.nomenclature={items:[],imports:[]});
+const NM=()=>{ const N=K.nomenclature||(K.nomenclature={items:[],imports:[],charpente:[]}); N.charpente=N.charpente||[]; return N; };
 let nmFiltre='', nmMsg='', nmGroupe=false;
 const nmT=s=>K.types.find(T=>T.id===s.typeId), nmC=s=>{ const T=nmT(s); return T&&T.configs.find(c=>c.id===s.confId); };
 /* noms (ST-01, ST-01.1) → identifiants du cahier, et inversement */
@@ -475,9 +475,15 @@ function nomenclature(){ const N=NM(); nmResoudre(); const L=N.items, st=FIPSUP.
   const G=FIPSUP.groupes(L), sups=[...new Set(L.map(s=>s.support).filter(Boolean))].sort(cmp), wSup=Math.max(80,Math.min(170,Math.max(0,...sups.map(x=>x.length))*8+30));      // colonne à la largeur du repère le plus long
   /* ligne de synthèse d'un support charpente : accessoires, lignes, DN, type ; contrôle du nombre de tuyaux du type S1 */
   const tete=k=>{ const A2=G.get(k)||[], T=A2[0]&&nmT(A2[0]), c=A2[0]&&nmC(A2[0]), uni=new Set(A2.map(x=>(x.typeId||'')+'|'+(x.confId||''))).size===1, nt=c&&(c.resume||resumeT(T))?.tuyaux?.length;
-    return `<tr class="nmGrp"><td colspan="12"><b>${h(A2[0]?A2[0].support:k)}</b> — ${A2.length} accessoire(s) · lignes ${h([...new Set(A2.map(x=>x.ligne).filter(Boolean))].join(', ')||'—')} · DN ${h([...new Set(A2.map(x=>x.dn).filter(Boolean))].join(', ')||'—')} · ${uni&&T?`type <b>${h(c?repere(T,c):T.nom)}</b>${nt?` (${nt} tuyau${nt>1?'x':''} dans le type S1${nt!==A2.length?` ⚠ ${A2.length} accessoire(s) ici`:''})`:''}`:uni?'type à affecter':'⚠ types différents entre accessoires'}</td></tr>`; };
+    const ms=FIPSUP.charpenteParSupport(N.charpente).get(k)||[], prof=[...new Set(ms.map(m=>m.profil))], tyM=[...new Set(ms.map(m=>m.type).filter(Boolean))];
+    const chTxt=ms.length?` · charpente : ${prof.map(p=>{ const q=ms.filter(m=>m.profil===p); return `${q.length} × ${h(p)} (${q.map(m=>m.longueur!=null?f(m.longueur,0):'?').join(' / ')} mm)`; }).join(' + ')}${tyM.length?` · type maquette ${h(tyM.join(', '))}`:''}`:(N.charpente.length?' · <span class="note">pas de charpente dans la maquette</span>':'');
+    return `<tr class="nmGrp"><td colspan="12"><b>${h(A2[0]?A2[0].support:k)}</b>${chTxt} — ${A2.length} accessoire(s) · lignes ${h([...new Set(A2.map(x=>x.ligne).filter(Boolean))].join(', ')||'—')} · DN ${h([...new Set(A2.map(x=>x.dn).filter(Boolean))].join(', ')||'—')} · ${uni&&T?`type <b>${h(c?repere(T,c):T.nom)}</b>${nt?` (${nt} tuyau${nt>1?'x':''} dans le type S1${nt!==A2.length?` ⚠ ${A2.length} accessoire(s) ici`:''})`:''}`:uni?'type à affecter':'⚠ types différents entre accessoires'}</td></tr>`; };
   const PC=FIPSUP.parConfig(L), ecarts=[]; K.types.forEach(T=>T.configs.forEach(c=>{ const o=PC.get(T.id+'|'+c.id); if(o&&(+c.qte||0)!==o.qte) ecarts.push(`${repere(T,c)} : ${+c.qte||0} au cahier, ${o.qte} posé(s)`); }));
-  const A=FIPSUP.alertes(L).concat(ecarts.length?[['info',`Quantités du cahier différentes de la nomenclature : ${ecarts.slice(0,6).join(' ; ')}${ecarts.length>6?'…':''} → « ↧ Reporter dans les configurations ».`]]:[]);
+  /* charpente de la maquette (3.22) : membrures par support charpente ; profilés comparés à ceux du type S1 affecté */
+  const MC=FIPSUP.charpenteParSupport(N.charpente), profD=k=>{ const A2=G.get(k)||[], T=A2[0]&&nmT(A2[0]), c=A2[0]&&nmC(A2[0]), r=c&&(c.resume||resumeT(T)), ms=MC.get(k)||[];
+    if(!T||!r||!r.profils||!ms.length) return null; const pm=[...new Set(ms.map(m=>FIPSUP.profilCle(m.profil)))], ps=r.profils.map(FIPSUP.profilCle); return pm.filter(x=>!ps.includes(x)).length?{k,maq:[...new Set(ms.map(m=>m.profil))].join(', '),s1:r.profils.join(', '),T:T.nom}:null; };
+  const difP=[...G.keys()].map(profD).filter(Boolean);
+  const A=FIPSUP.alertes(L,N.charpente).concat(difP.length?[['warn',`Profilés de la maquette différents de ceux du type affecté : ${difP.slice(0,5).map(d=>`${h(d.k)} (maquette ${h(d.maq)} ; ${h(d.T)} : ${h(d.s1)})`).join(' ; ')}${difP.length>5?'…':''}.`]]:[]).concat(ecarts.length?[['info',`Quantités du cahier différentes de la nomenclature : ${ecarts.slice(0,6).join(' ; ')}${ecarts.length>6?'…':''} → « ↧ Reporter dans les configurations ».`]]:[]);
   const nMaq=L.filter(s=>s.origine==='maquette').length, der=N.imports[N.imports.length-1];
   const optT=s=>'<option value="">—</option>'+K.types.map(T=>`<option value="${T.id}" ${T.id===s.typeId?'selected':''}>${h(T.nom)}</option>`).join('');
   const optC=s=>{ const T=nmT(s); return T?'<option value="">—</option>'+T.configs.map(c=>`<option value="${c.id}" ${c.id===s.confId?'selected':''}>${h(repere(T,c))}</option>`).join(''):'<option value="">—</option>'; };
@@ -485,7 +491,7 @@ function nomenclature(){ const N=NM(); nmResoudre(); const L=N.items, st=FIPSUP.
   const optS=s=>st.map(([k,l])=>`<option value="${k}" ${k===s.statut?'selected':''}>${l}</option>`).join('');
   const ed=(s,i,k,w)=>s.origine==='maquette'?h(s[k]||'—'):`<input data-nm="${i}" data-k="${k}" value="${h(s[k]||'')}" style="width:${w}px">`;
   $('rNomen').innerHTML=(nmMsg?`<div class="msg info">${nmMsg}</div>`:'')+
-    `<div class="note">${L.length} support(s) : ${nMaq} de la maquette, ${L.length-nMaq} saisi(s) ou importé(s) d'un fichier${der?` · dernier import : ${h(der.fichier)} (${h(der.date.slice(0,16).replace('T',' '))}, ${der.n} support(s)${der.auteur?', '+h(der.auteur):''})`:''}.</div>`+
+    `<div class="note">${L.length} support(s) : ${nMaq} de la maquette, ${L.length-nMaq} saisi(s) ou importé(s) d'un fichier${der?` · dernier import : ${h(der.fichier)} (${h(der.date.slice(0,16).replace('T',' '))}, ${der.n} support(s)${der.auteur?', '+h(der.auteur):''})`:''}.${N.charpente.length?` Charpente de la maquette : ${N.charpente.length} membrure(s), ${new Set(N.charpente.map(m=>m.ensemble).filter(Boolean)).size} ensemble(s), ${new Set(N.charpente.map(m=>(m.support||'').toUpperCase()).filter(Boolean)).size} repère(s) FIP_Support.`:''}</div>`+
     (A.length?`<ul class="regles">${A.map(([t,m])=>`<li>${t==='warn'?'⚠️':'ℹ️'} ${m}</li>`).join('')}</ul>`:'<div class="note">✔ Tous les supports ont un repère, un type et une fonction.</div>')+
     `<div class="row" style="margin:6px 0"><div><input id="nmCherche" placeholder="Filtrer : repère, support, ligne, famille, type…" value="${h(nmFiltre)}"></div><div class="note" style="align-self:center">${vis.length} affiché(s) · <label style="display:inline-flex;gap:4px;align-items:center;margin:0"><input type="checkbox" id="nmGroupe" ${nmGroupe?'checked':''} style="width:auto"> Grouper par support charpente</label> · ${sups.length} support(s) charpente</div></div>`+
     `<datalist id="nmSups">${sups.map(x=>`<option value="${h(x)}">`).join('')}</datalist>`+
@@ -509,14 +515,17 @@ const nmNom=ext=>`${(K.affaire.num||'projet').replace(/[^A-Za-z0-9_-]+/g,'_')}_s
 const nmAuteur=()=>{ try{ return (calcSession()||{}).u||''; }catch(e){ return ''; } };
 $('nmFichier').onchange=async e=>{ const fi=e.target.files[0]; e.target.value=''; if(!fi) return;
   try{ let cont; if(/\.xlsx?$/i.test(fi.name)){ const wb=XLSX.read(await fi.arrayBuffer(),{type:'array'}); cont=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}); } else cont=await fi.text();
-    const imp=FIPSUP.lire(cont,fi.name), N=NM(), r=FIPSUP.fusionner(N.items,imp,CAHIER.uid); N.items=r.liste; N.imports.push({fichier:fi.name,date:new Date().toISOString(),n:imp.supports.length,auteur:nmAuteur()}); nmResoudre();
+    const imp=FIPSUP.lire(cont,fi.name), N=NM(), r=FIPSUP.fusionner(N.items,imp,CAHIER.uid); N.items=r.liste; N.charpente=FIPSUP.majCharpente(N.charpente,imp); N.imports.push({fichier:fi.name,date:new Date().toISOString(),n:imp.supports.length,auteur:nmAuteur()}); nmResoudre();
+    /* types proposés par la maquette (FIP_Type des membrures) pour les supports charpente encore sans type au cahier (3.22) */
+    const P=FIPSUP.typesProposes(N.items,N.charpente,K.types); P.affectes.forEach(a=>a.acc.forEach(x=>{ x.typeId=a.typeId; x.confId=''; })); nmResoudre();
+    const txtP=(P.affectes.length?`<br>Type repris de la maquette (FIP_Type) pour ${P.affectes.length} support(s) charpente : ${P.affectes.slice(0,6).map(a=>`${h(a.support)} → ${h(a.nom)}`).join(', ')}.`:'')+(P.inconnus.length?`<br>ℹ Type(s) proposé(s) par la maquette absent(s) du cahier : ${P.inconnus.map(h).join(', ')} (créer le type, ou régler le préfixe des supports types).`:'')+(P.ecarts.length?`<br>⚠ Type du cahier différent de celui de la maquette : ${P.ecarts.slice(0,6).map(e=>`${h(e.support)} (maquette ${h(e.maquette)})`).join(', ')} — valeur du cahier conservée.`:'');
     const R=r.rapport; nmMsg=`Import de « ${h(fi.name)} » (${imp.fip?'fichier FIP-SUP d\'un collègue : affectations du fichier reprises':imp.meta.format==='FIP-SUP'?`export de la maquette au format FIP-SUP (${h(imp.source)})`:'export de la maquette'}) : ${R.nouveaux} nouveau(x), ${R.maj} mis à jour, ${R.inchanges} inchangé(s)${R.absents?`, ${R.absents} absent(s) du dessin réimporté`:''}.`+
-      (R.ecarts.length?`<br>⚠ ${R.ecarts.length} écart(s) entre le cahier et la maquette, valeur du cahier conservée : ${R.ecarts.slice(0,6).map(x=>`${h(x.repere)} ${h(x.champ)} « ${h(x.fip)} » / maquette « ${h(x.fichier)} »`).join(' ; ')}${R.ecarts.length>6?'…':''}`:'');
+      (R.ecarts.length?`<br>⚠ ${R.ecarts.length} écart(s) entre le cahier et la maquette, valeur du cahier conservée : ${R.ecarts.slice(0,6).map(x=>`${h(x.repere)} ${h(x.champ)} « ${h(x.fip)} » / maquette « ${h(x.fichier)} »`).join(' ; ')}${R.ecarts.length>6?'…':''}`:'')+(imp.charpente?`<br>Charpente : ${imp.charpente.length} membrure(s) lue(s).`:'')+txtP;
     enr(); nomenclature(); listing(); }
   catch(err){ nmMsg=''; alert('Import impossible : '+err.message); } };
 $('nmAjout').onclick=()=>{ NM().items.push({id:CAHIER.uid(),origine:'manuel',repere:'',support:'',ligne:'',dn:'',x:null,y:null,z:null,typeId:'',confId:'',fonction:'',statut:'etudier',indice:'',absent:false}); nmFiltre=''; enr(); nomenclature(); };
 $('nmJson').onclick=()=>{ const N=NM(); if(!N.items.length) return alert('Nomenclature vide.'); nmResoudre();
-  const o=FIPSUP.exporter(N.items,K.types,{auteur:nmAuteur(),projet:{num:K.affaire.num||'',intitule:K.affaire.intitule||''}}); nmTelecharger(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),nmNom('json')); };
+  const o=FIPSUP.exporter(N.items,K.types,{auteur:nmAuteur(),projet:{num:K.affaire.num||'',intitule:K.affaire.intitule||''},charpente:N.charpente}); nmTelecharger(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),nmNom('json')); };
 $('nmXlsx').onclick=()=>{ const N=NM(); if(!N.items.length) return alert('Nomenclature vide.'); nmResoudre(); const wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet(FIPSUP.tableau(N.items,K.types));
   XLSX.utils.book_append_sheet(wb,ws,'Supports'); nmTelecharger(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nmNom('xlsx')); };
 $('nmReport').onclick=()=>{ nmResoudre(); const PC=FIPSUP.parConfig(NM().items); if(!PC.size) return alert('Aucun support affecté à une configuration.');
@@ -524,7 +533,7 @@ $('nmReport').onclick=()=>{ nmResoudre(); const PC=FIPSUP.parConfig(NM().items);
   if(!ch.length) return alert('Les configurations sont déjà à jour.');
   if(!confirm(`Mettre à jour ${ch.length} configuration(s) d'après la nomenclature (quantité, repères, lignes) ?\n`+ch.slice(0,12).map(([T,c,o])=>`${repere(T,c)} : qté ${+c.qte||0} → ${o.qte}`).join('\n'))) return;
   ch.forEach(([T,c,o])=>{ c.qte=o.qte; c.reperes=o.reperes; c.lignes=o.lignes; }); nmMsg=`${ch.length} configuration(s) mises à jour d'après la nomenclature.`; enr(); tout(); };
-$('nmVider').onclick=()=>{ if(!NM().items.length||!confirm('Retirer tous les supports de la nomenclature ? (Le cahier, ses types et ses configurations ne sont pas modifiés.)')) return; K.nomenclature={items:[],imports:[]}; nmMsg=''; enr(); nomenclature(); };
+$('nmVider').onclick=()=>{ if(!NM().items.length||!confirm('Retirer tous les supports de la nomenclature ? (Le cahier, ses types et ses configurations ne sont pas modifiés.)')) return; K.nomenclature={items:[],imports:[],charpente:[]}; nmMsg=''; enr(); nomenclature(); };
 
 /* ---------------- listing ---------------- */
 function listing(){
