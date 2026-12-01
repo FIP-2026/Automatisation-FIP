@@ -23,7 +23,7 @@ const CAHIER = (() => {
        pour sdLc < L ≤ sdLmax, cordons de sdLw au pas de sdPas ; classe d'exécution sdExc ; sdTexte : texte libre remplaçant les notes automatiques */
     sdK: 0.7, sdAmin: 3, sdDisc: "auto", sdLc: 200, sdLmax: 1000, sdLw: 100, sdPas: 200, sdExc: "EXC2", sdTexte: "" };
   const vide = () => ({ version: 2, reglages: { ...REGLAGES }, rapport: { niveau: "simple" }, affaire: { num: "", intitule: "", client: "", site: "", doc: "", indice: "A", date: new Date().toISOString().slice(0, 10), phase: "APS", realise: "", controle: "", approuve: "", logo: "" },
-    params: Object.fromEntries(PARAMS.map(([k, , d]) => [k, d])), climat: null, types: [], nomenclature: { items: [], imports: [] } });
+    params: Object.fromEntries(PARAMS.map(([k, , d]) => [k, d])), climat: null, types: [], nomenclature: { items: [], imports: [], charpente: [] } });
   function migrer(o) {                                         // version 1 (supports[]) → version 2 (types[] + configurations)
     if (o.version === 1) {
       o.types = (o.supports || []).map((s) => ({ id: s.id, nom: s.nom, kind: "s1", designation: "", etat: s.etat, resume: s.resume,
@@ -31,7 +31,7 @@ const CAHIER = (() => {
       o.reglages = { ...REGLAGES, majo: o.majo ?? 10 }; delete o.supports; delete o.majo; o.version = 2;
     }
     o.reglages = { ...REGLAGES, ...(o.reglages || {}) }; o.rapport = o.rapport || { niveau: "simple" }; o.types = o.types || [];
-    o.nomenclature = o.nomenclature && Array.isArray(o.nomenclature.items) ? o.nomenclature : { items: [], imports: [] }; o.nomenclature.imports = o.nomenclature.imports || [];
+    o.nomenclature = o.nomenclature && Array.isArray(o.nomenclature.items) ? o.nomenclature : { items: [], imports: [] }; o.nomenclature.imports = o.nomenclature.imports || []; o.nomenclature.charpente = o.nomenclature.charpente || [];
     return o;
   }
   /* identification globale du projet (commun/suivi.js) : appliquée à l'affaire à la lecture, mise à jour à l'écriture */
