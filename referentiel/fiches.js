@@ -16,7 +16,7 @@ const FICHES = [
   <tr><td>NF EN 1991-1-4 + AN</td><td>Vent (pression, coefficients de pression et de force)</td><td>C1, S1, P1, P2</td></tr>
   <tr><td>Recommandations CNC2M N0380 (2017)</td><td>Application de l'EN 1991-1-4 aux structures métalliques</td><td>C1</td></tr>
   <tr><td>NF EN 1993-1-1 + AN</td><td>Calcul des structures en acier : résistance, flambement, déversement, flèches</td><td>P1, P2, S1</td></tr>
-  <tr><td>NF EN 1993-1-8 + AN</td><td>Assemblages : boulons, pinces, soudures</td><td>S1</td></tr>
+  <tr><td>NF EN 1993-1-8 + AN</td><td>Assemblages : boulons, pinces, soudures</td><td>S1, AS1, AN1, A1</td></tr>
   <tr><td>NF EN 1992-4 + AN (déc. 2022)</td><td>Fixations dans le béton : chevilles mécaniques et chimiques, modes de rupture, coefficients partiels, séisme (catégories C1 / C2)</td><td>AN1</td></tr>
   <tr><td>NF EN 1993-1-5 annexe C</td><td>Calcul des plaques par éléments finis : loi de l'acier, limite de déformation plastique de 5 % (C.8)</td><td>AN1 (CBFEM)</td></tr>
   <tr><td>ETE (évaluations techniques européennes) des chevilles</td><td>Valeurs caractéristiques par produit : N<sub>Rk,s</sub>, k₁, adhérence τ<sub>Rk</sub>, γ<sub>inst</sub>, h<sub>ef</sub>, s<sub>min</sub>, c<sub>min</sub> (ex. ETA-19/0601 HIT-HY 200-A V3, ETA-21/0878 HST4)</td><td>AN1</td></tr>
@@ -215,14 +215,15 @@ const FICHES = [
   refs: "NF EN 1992-4 §1.2 (Fig. 1.2), §6.2.1, §6.2.2, §7.2.1 à §7.2.3, Tab. 7.3 ; NF EN 1992-4/NA (déc. 2022) Tab. 4.1, annexe C ; NF EN 1993-1-8 §4.5.3.2 (soudures, méthode directionnelle) ; ETE du produit.", calc: "AN1" },
 { id: "assemblages", theme: "Calcul acier", titre: "Boulons, tiges filetées, pinces, chevilles",
   bref: "Une fixation travaille en traction (arrachement) et en cisaillement (glissement). On vérifie chacune et leur combinaison ; les trous doivent être assez loin des bords.",
-  corps: `<div class="form">F<sub>t,Rd</sub> = 0,9·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> &nbsp; F<sub>v,Rd</sub> = α<sub>v</sub>·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> (α<sub>v</sub> = 0,6 pour 4.6, 5.6, 8.8)<br>
+  corps: `<div class="form">F<sub>t,Rd</sub> = 0,9·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> &nbsp; F<sub>v,Rd</sub> = α<sub>v</sub>·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> (α<sub>v</sub> = 0,6 pour 4.6, 5.6, 8.8 ; 0,5 pour 4.8, 5.8, 6.8, 10.9 si le plan de cisaillement passe par le filetage)<br>
   Interaction : F<sub>v,Ed</sub>/F<sub>v,Rd</sub> + F<sub>t,Ed</sub>/(1,4·F<sub>t,Rd</sub>) ≤ 1 &nbsp; Pince latérale e<sub>2</sub> ≥ 1,2·d<sub>0</sub></div>
   <ul><li><b>A<sub>s</sub></b> : section résistante filetée (M12 : 84,3 mm² ; M16 : 157 mm²).</li>
   <li><b>Groupe de 4 fixations</b> : la traction la plus forte = N/4 + M<sub>1</sub>/(2·a<sub>2</sub>) + M<sub>2</sub>/(2·a<sub>1</sub>) (prudent).</li>
   <li><b>Chevilles</b> : leur résistance dépend du béton, des distances aux bords et de l'entraxe : vérification par le logiciel du fabricant (Hilti PROFIS, Fischer).</li>
-  <li><b>Crapauds</b> (pince-poutre) : ils tiennent par serrage ; le glissement le long de la poutre est souvent la limite.</li>
+  <li><b>Crapauds</b> (pince-poutre) : ils tiennent par serrage ; le glissement le long de la poutre est souvent la limite : F<sub>s,Rd</sub> = k<sub>s</sub>·n·μ·(0,7·f<sub>ub</sub>·A<sub>s</sub> − 0,8·F<sub>t,Ed</sub>)/γ<sub>M3</sub> (§3.9.1), μ selon la préparation des surfaces.</li>
+  <li><b>Dans FIP Études</b>, AS1, AN1 et S1 prennent les mêmes valeurs de boulons (M8 à M36), de classes (4.6 à 10.9), de γ<sub>M</sub>, de β<sub>w</sub> et d'aciers : socle commun des assemblages (manuel technique, chapitre 10 ter A), base du futur module AS2.</li>
   <li><b>Soudures des plans</b> : sauf indication contraire, gorge des cordons d'angle a ≥ 0,7 × min(e1 ; e2) (règle d'atelier courante : cordon au moins aussi résistant que la pièce la plus mince) et a ≥ 3 mm (NF EN 1993-1-8 §4.5.2). Cordons discontinus possibles sur pièces peintes à l'intérieur (intervalles limités, NF EN 1993-1-8 §4.3.2.2), jamais sur pièces galvanisées ni en ambiance corrosive : les interstices retiennent l'acide du bain de galvanisation et rouillent (NF EN ISO 14713-2).</li></ul>`,
-  refs: "NF EN 1993-1-8 §3.6, Tab. 3.3 (pinces), Tab. 3.4 (résistances), Tab. 2.1 + AN (γ<sub>M2</sub> = 1,25).", calc: "S1" },
+  refs: "NF EN 1993-1-8 §3.6, Tab. 3.3 (pinces), Tab. 3.4 (résistances), Tab. 2.1 + AN clause 2.2(2) (γ<sub>M2</sub> = 1,25 ; γ<sub>M3</sub> = 1,1), §3.9.1 (glissement).", calc: "S1, AS1, AN1" },
 { id: "platines", theme: "Calcul acier", titre: "Platines : encastrement parfait ou semi-rigide ?",
   bref: "Une platine chevillée n'empêche jamais totalement la rotation : la platine fléchit, les chevilles s'allongent. On la modélise par un ressort.",
   corps: `<div class="form">Pied de poteau « rigide » si S<sub>j,ini</sub> ≥ 30·E·I/L (ossature non contreventée) ; S1 prend S<sub>j</sub> = 10·E·I/L (semi-rigide, prudent)</div>
