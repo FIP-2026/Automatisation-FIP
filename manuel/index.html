@@ -4,33 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.21"></script>
-<script src="../commun/suivi.js?v=3.21"></script>
-<script src="../commun/projet.js?v=3.21"></script>
+<script src="../commun/auth.js?v=3.23"></script>
+<script src="../commun/suivi.js?v=3.23"></script>
+<script src="../commun/projet.js?v=3.23"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.21">
-<script src="../commun/apps.js?v=3.21"></script>
-<script src="../commun/data/profils.js?v=3.21"></script>
-<script src="../commun/barres3d.js?v=3.21"></script>
-<script src="../commun/acier.js?v=3.21"></script>
-<script src="../commun/data/tuyauterie.js?v=3.21"></script>
-<script src="../commun/charges.js?v=3.21"></script>
-<script src="../commun/coefvent.js?v=3.21"></script>
-<script src="../commun/tendues.js?v=3.21"></script>
-<script src="../commun/portique.js?v=3.21"></script>
-<script src="../commun/chevilles.js?v=3.21"></script>
-<script src="../commun/cbfem.js?v=3.21"></script>
-<script src="../commun/topo.js?v=3.21"></script>
-<script src="../commun/zip.js?v=3.21"></script>
-<script src="../commun/laser.js?v=3.21"></script>
-<script src="../commun/fluides.js?v=3.21"></script>
-<script src="../commun/libertes.js?v=3.21"></script>
-<script src="../commun/fipsup.js?v=3.21"></script>
-<script src="../commun/cahier.js?v=3.21"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.23">
+<script src="../commun/apps.js?v=3.23"></script>
+<script src="../commun/data/profils.js?v=3.23"></script>
+<script src="../commun/barres3d.js?v=3.23"></script>
+<script src="../commun/acier.js?v=3.23"></script>
+<script src="../commun/data/tuyauterie.js?v=3.23"></script>
+<script src="../commun/charges.js?v=3.23"></script>
+<script src="../commun/coefvent.js?v=3.23"></script>
+<script src="../commun/assemblages.js?v=3.23"></script>
+<script src="../commun/tendues.js?v=3.23"></script>
+<script src="../commun/portique.js?v=3.23"></script>
+<script src="../commun/chevilles.js?v=3.23"></script>
+<script src="../commun/cbfem.js?v=3.23"></script>
+<script src="../commun/topo.js?v=3.23"></script>
+<script src="../commun/zip.js?v=3.23"></script>
+<script src="../commun/laser.js?v=3.23"></script>
+<script src="../commun/fluides.js?v=3.23"></script>
+<script src="../commun/libertes.js?v=3.23"></script>
+<script src="../commun/fipsup.js?v=3.23"></script>
+<script src="../commun/cahier.js?v=3.23"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -329,6 +330,19 @@ Pannes laminées : poutre continue (≥ 4 portiques) ou isostatique, (M<sub>y</s
 <div class="lim">Hors périmètre : méthodes étendues des fabricants (plus de 3 × 3 chevilles, dispositions circulaires, platines décollées), fatigue, feu, rails insert. Platine flexible : méthode CBFEM intégrée depuis la 2.63 (indicative).</div>
 </article>
 
+<article class="card" id="asm"><div class="theme">Assemblages – socle commun</div><h2>10 ter A. Socle commun des assemblages (commun/assemblages.js)</h2>
+<p>Depuis la version 3.23, les tables et les briques de vérification des assemblages sont <b>uniques</b> et partagées par AS1 (<code>commun/tendues.js</code>), AN1 (aciers de la platine, des raidisseurs et des soudures) et S1 (tiges traversantes, sandwich, crapaud « maison ») ; elles servent de base au futur module AS2 (cahier des charges <code>docs/AS2-cahier-des-charges.md</code>, phase 0). Calcul en N et mm. Les briques reprennent le code d'AS1 validé sur le classeur BE CM. La mise en commun n'a changé <b>aucun résultat</b> : comparaison avant / après sur plus de 100 000 cas d'AS1, 78 états d'AN1 (platine rigide et CBFEM, raidisseurs, soudures, nuances, platines de 15 et 45 mm) et 50 fixations de S1, écarts nuls (script <code>outils/nonreg-assemblages.js</code>).</p>
+<table><tr><th>Donnée</th><th>Valeurs</th><th>Référence</th></tr>
+<tr><td>Boulons</td><td>M8 à M36 : d, d<sub>0</sub> (trou normal : jeu 1 mm jusqu'à M14, 2 mm de M16 à M24, 3 mm au-delà), A, A<sub>s</sub> (ex. M16 : 201 / 157 mm²)</td><td>NF EN ISO 898-1, NF EN 1090-2 (jeux à vérifier)</td></tr>
+<tr><td>Classes</td><td>4.6, 4.8, 5.6, 5.8, 6.8, 8.8, 10.9 : f<sub>yb</sub>, f<sub>ub</sub></td><td>NF EN 1993-1-8 Tab. 3.1</td></tr>
+<tr><td>Coefficients partiels</td><td>γ<sub>M0</sub> = γ<sub>M1</sub> = 1,00 ; γ<sub>M2</sub> = γ<sub>M3</sub> = 1,25 ; γ<sub>M3,ser</sub> = 1,10 (à vérifier, non utilisé)</td><td>NF EN 1993-1-1/NA, 1993-1-8/NA</td></tr>
+<tr><td>Aciers</td><td>f<sub>y</sub> selon l'épaisseur (t ≤ 40 / 40 &lt; t ≤ 80 mm), f<sub>u</sub> (table <code>NUANCES</code> de <code>commun/acier.js</code>) ; β<sub>w</sub> = 0,80 / 0,85 / 0,90 (S235 / S275 / S355)</td><td>NF EN 1993-1-1 Tab. 3.1 ; 1993-1-8 Tab. 4.1</td></tr></table>
+<div class="form">Cisaillement par plan F<sub>v,Rd</sub> = α<sub>v</sub>·f<sub>ub</sub>·A/γ<sub>M2</sub> (A = A<sub>s</sub> si le plan passe par le filetage ; α<sub>v</sub> = 0,6, ou 0,5 pour 4.8, 5.8, 6.8, 10.9 dans le filetage) ; traction F<sub>t,Rd</sub> = k<sub>2</sub>·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> (k<sub>2</sub> = 0,9) ; poinçonnement B<sub>p,Rd</sub> = 0,6·π·d<sub>m</sub>·t<sub>p</sub>·f<sub>u</sub>/γ<sub>M2</sub> ; interaction F<sub>v,Ed</sub>/F<sub>v,Rd</sub> + F<sub>t,Ed</sub>/(1,4·F<sub>t,Rd</sub>) ≤ 1 (§3.6.1, Tab. 3.4)<br>
+Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</sub>·d·t/γ<sub>M2</sub> (Tab. 3.4, × 0,8 en trous surdimensionnés) ; glissement F<sub>s,Rd</sub> = k<sub>s</sub>·n·μ·(F<sub>p,C</sub> − 0,8·F<sub>t,Ed</sub>)/γ<sub>M3</sub>, F<sub>p,C</sub> = 0,7·f<sub>ub</sub>·A<sub>s</sub> (§3.9.1) ; cisaillement de bloc f<sub>u</sub>·A<sub>nt</sub>/γ<sub>M2</sub> + f<sub>y</sub>·A<sub>nv</sub>/(√3·γ<sub>M0</sub>) (3.9), 0,5·f<sub>u</sub>·A<sub>nt</sub>/γ<sub>M2</sub> + … (3.10) ; soudure d'angle : σ<sub>eq</sub> ≤ f<sub>u</sub>/(β<sub>w</sub>·γ<sub>M2</sub>) (§4.5.3.2) ; pinces et entraxes Tab. 3.3 (alertes)</div>
+<p><b>Points à vérifier</b> (relevés à la mise en commun, sans changement en 3.23) : AN1 prend f<sub>y</sub> de la platine pour t ≤ 40 mm quelle que soit son épaisseur (une platine de plus de 40 mm devrait prendre 215 / 255 / 335 MPa) ; la table <code>NUANCES</code> ne donne qu'un f<sub>u</sub> par nuance, alors que la Tab. 3.1 de la NF EN 1993-1-1 donne une valeur plus faible pour 40 &lt; t ≤ 80 mm (à vérifier sur le texte) ; A1 garde sa propre table de sections résistantes des tiges de contreventement (<code>commun/portique.js</code>). Corrections prévues dans une version suivante.</p>
+<p><b>Tests</b> : chapitre 16 (« ASM – … » et « S1 – fixation … »), calculés à la main.</p>
+</article>
+
 <article class="card" id="as1"><div class="theme">AS1 – Assemblages</div><h2>10 ter. AS1 – Barres tendues boulonnées (cornières, UPN)</h2>
 <div class="form">d<sub>0</sub> = d + jeu ; trous surdimensionnés si d<sub>0</sub> &gt; d<sub>0,normal</sub> (pression diamétrale × 0,8) ; F<sub>v,Rd</sub> = n·n<sub>files</sub>·n<sub>plans</sub>·α<sub>v</sub>·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> (× 0,85 M12/M14 jeu 2 mm) × 1/√(1 + (n·β)²) (cornières, CTICM), β = 6·e/(n(n + 1)·p<sub>1</sub>), e = (aile − e<sub>2</sub>) − axe neutre<br>
 Section brute A·f<sub>y</sub>/γ<sub>M0</sub> ; nette : cornière §3.10.3 (1 boulon : 2(e<sub>2</sub> − d<sub>0</sub>/2)·t·f<sub>u</sub>/γ<sub>M2</sub> ; 2 : β<sub>2</sub> 0,4 → 0,7 ; ≥ 3 : β<sub>3</sub> 0,5 → 0,7, p<sub>1</sub>/d<sub>0</sub> de 2,5 à 5), UPN 0,9·A<sub>net</sub>·f<sub>u</sub>/γ<sub>M2</sub><br>
@@ -413,7 +427,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 </article>
 
 <article class="card" id="valid"><div class="theme">Qualification</div><h2>16. Tests de validation (exécutés en direct)</h2>
-<p>Les tests ci-dessous exécutent le <b>moteur de calcul de la version en cours</b> (fichiers <code>commun/barres3d.js</code>, <code>commun/acier.js</code>, <code>commun/portique.js</code>, <code>commun/charges.js</code>, <code>commun/coefvent.js</code>, utilisés par S1, P1, P2, A1, G1, Q1, C1) et le comparent à des solutions analytiques ou tabulées indépendantes. Tolérance : 0,1 %.</p>
+<p>Les tests ci-dessous exécutent le <b>moteur de calcul de la version en cours</b> (fichiers <code>commun/barres3d.js</code>, <code>commun/acier.js</code>, <code>commun/assemblages.js</code>, <code>commun/portique.js</code>, <code>commun/charges.js</code>, <code>commun/coefvent.js</code>, utilisés par S1, P1, P2, A1, G1, Q1, C1) et le comparent à des solutions analytiques ou tabulées indépendantes. Tolérance : 0,1 %.</p>
 <div id="tests"><div class="msg info">⏳ Exécution des tests…</div></div>
 <h3>Cas de recoupement S1 (calcul manuel, version 2.32)</h3>
 <table><tr><th>Cas</th><th>Calcul manuel</th><th>S1</th></tr>
@@ -425,6 +439,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.23</td><td>AS1, AN1, S1 (fixations), A1</td><td>Socle commun des assemblages <code>commun/assemblages.js</code> (phase 0 d'AS2) : tables uniques des boulons (M8 à M36), classes (4.6 à 10.9), coefficients partiels, β<sub>w</sub> et aciers ; briques de vérification (cisaillement, traction, poinçonnement, interaction, pression diamétrale, glissement, bloc, Tab. 3.3) reprises du code d'AS1. AS1, AN1 et S1 (tiges traversantes, sandwich, crapaud « maison ») les utilisent au lieu de leurs tables propres ; 14 tests ajoutés, dont les premiers tests des fixations de S1.</td><td>Aucun : résultats identiques avant / après (plus de 100 000 cas d'AS1, 78 états d'AN1, 50 fixations de S1 ; <code>outils/nonreg-assemblages.js</code>).</td></tr>
 <tr><td>3.21</td><td>CS</td><td>FIP-SUP : un fichier écrit par le plugin de la maquette (source « Plant 3D … ») est traité comme un export de la maquette (affectations du cahier prioritaires, écarts signalés, supports disparus marqués absents) et non comme le fichier d'un collègue ; colonne « Support charpente » élargie au repère le plus long. 1 test ajouté.</td><td>Aucun sur les calculs. Réimport d'un export du plugin : les types, configurations et fonctions déjà affectés dans le cahier ne sont plus remplacés par ceux de la maquette.</td></tr>
 <tr><td>3.20</td><td>CS</td><td>FIP-SUP : la propriété Plant 3D Fixed est un booléen (constat sur une copie du projet) : retour du code CAESAR II dans la propriété texte FIP_Fonction (à ajouter à la classe Support), Fixed = vrai seulement pour un point fixe et non écrit si la fonction est inconnue ; à l'import, FIP_Fonction prioritaire, Fixed = faux ne donne plus « glissant » (fonction inconnue). 1 test ajouté.</td><td>Aucun sur les calculs. Import : des supports importés avec Fixed = faux n'ont plus de fonction « glissant » attribuée d'office (à préciser).</td></tr>
 <tr><td>3.19</td><td>CS</td><td>Nomenclature : support charpente (champ « support », propriété Plant 3D FIP_Support) regroupant les accessoires de tuyauterie d'un même support ; vue groupée, recopie du type et de la configuration entre accessoires d'un support, report des quantités par support charpente, alertes (types différents, accessoires distants de plus de 2 m) ; FIP_Support renvoyé à la maquette dans l'export ; coordonnées affichées « X / Y / Z » (repère de la maquette). 1 test ajouté.</td><td>Aucun sur les calculs. Report dans les configurations : un support charpente portant plusieurs accessoires compte une fois (auparavant : un par accessoire).</td></tr>
@@ -559,6 +574,21 @@ function tests(){
       ajout('AS1 – 2 L 50×5, 2 M12 : section nette','classeur BE CM : 13 423 daN',g('Cornière – section nette'),134.2302,'kN'); ajout('AS1 – idem : cisaillement de bloc','classeur BE CM : 10 194 daN',g('Cornière – cisaillement de bloc'),101.9409,'kN'); ajout('AS1 – idem : gousset, section nette','classeur BE CM : 5 296 daN',g('Gousset – section nette'),52.9643,'kN');
       const u=TENDUES.calculer({type:'U',prof:U2,nb:2,nuance:'S275',NEd:1350,boulon:'M24',classe:'8.8',n:3,nr:2,jeu:2,filete:true,e1:50,p1:100,e2:50,p2:100,tg:20,e1g:40,e2g:40,nuanceG:'S235'}), gu=n=>u.lignes.find(l=>l.n.startsWith(n)).R;
       ajout('AS1 – 2 UPN 200, 6 M24 : cisaillement des boulons','classeur BE CM : 162 662 daN',gu('Boulons'),1626.624,'kN'); ajout('AS1 – idem : bloc UPN','classeur BE CM : 143 142 daN',gu('UPN – cisaillement de bloc'),1431.4236,'kN'); ajout('AS1 – idem : bloc gousset','classeur BE CM : 137 598 daN',gu('Gousset – cisaillement de bloc'),1375.9812,'kN'); }
+    if(typeof ASM!=='undefined'){ const kN=v=>v/1000;
+      ajout('ASM – sections résistantes A_s M8 / M20 / M36','NF EN ISO 898-1 : 36,6 + 245 + 817 = 1 098,6 mm²',ASM.boulon('M8').As+ASM.boulon(20).As+ASM.boulon('M36').As,1098.6,'mm²');
+      ajout('ASM – F_v,Rd M16 8.8, plan dans le filetage','0,6 × 800 × 157/1,25 = 60,29 kN',kN(ASM.FvRd('M16','8.8',true)),60.288,'kN');
+      ajout('ASM – F_v,Rd M16 10.9, plan dans le filetage (α_v = 0,5)','0,5 × 1 000 × 157/1,25 = 62,80 kN',kN(ASM.FvRd('M16','10.9',true)),62.8,'kN');
+      ajout('ASM – F_v,Rd M20 10.9, plan dans la partie lisse','0,6 × 1 000 × 314/1,25 = 150,72 kN',kN(ASM.FvRd('M20','10.9',false)),150.72,'kN');
+      ajout('ASM – F_t,Rd M16 8.8','0,9 × 800 × 157/1,25 = 90,43 kN',kN(ASM.FtRd('M16','8.8')),90.432,'kN');
+      ajout('ASM – B_p,Rd (d_m = 25,4 mm, t_p = 10 mm, S235)','0,6·π × 25,4 × 10 × 360/1,25 = 137,89 kN',kN(ASM.BpRd(25.4,10,360)),137.8883,'kN');
+      ajout('ASM – interaction F_v/F_v,Rd + F_t/(1,4·F_t,Rd) (30/60 ; 50/100)','0,5 + 50/140 = 0,857',ASM.interactionVT(30,60,50,100),6/7,'');
+      ajout('ASM – F_b,Rd rive (e1 = e2 = 30, d0 = 18, M16, t = 10, S235)','k1 = 2,5 ; α_b = 30/54 : 2,5 × 0,5556 × 360 × 16 × 10/1,25 = 64,0 kN',kN(ASM.FbRd({e1:30,p1:60,e2:30,d0:18,d:16,t:10,fu:360,fub:800,kt:1}).vR),64,'kN');
+      ajout('ASM – F_s,Rd M16 10.9, μ = 0,3, sans traction','0,3 × 0,7 × 1 000 × 157/1,25 = 26,38 kN',kN(ASM.FsRd({b:'M16',cl:'10.9',mu:0.3})),26.376,'kN');
+      ajout('ASM – bloc centré (3.9) / excentré (3.10), A_nt = 500, A_nv = 1 000 mm², S235','144,0 + 135,68 = 279,68 kN ; 72,0 + 135,68 = 207,68 kN',kN(ASM.bloc({Ant:500,Anv:1000,fu:360,fy:235}))+kN(ASM.bloc({Ant:500,Anv:1000,fu:360,fy:235,excentre:true})),279.6775+207.6775,'kN');
+      ajout('ASM – soudure S355 : f_u/(β_w·γ_M2) ; f_y S355 pour t = 50 mm','490/(0,9 × 1,25) = 435,6 ; 335 MPa',ASM.limSoudure('S355')+ASM.acier('S355',50).fy,490/1.125+335,'MPa');
+      ajout('ASM – tables uniques : AS1 utilise celles du socle','TENDUES.BOULONS = ASM.BOULONS, TENDUES.CLASSES = ASM.CLASSES (1 = conforme)',typeof TENDUES!=='undefined'&&TENDUES.BOULONS===ASM.BOULONS&&TENDUES.CLASSES===ASM.CLASSES?1:0,1,'');
+      ajout('S1 – fixation par tiges M12 8.8 : F_t,Rd et F_v,Rd (brique ASM de S1)','0,9 × 800 × 84,3/1,25 = 48,56 kN ; 0,6 × 800 × 84,3/1,25 = 32,37 kN',kN(ASM.FtRd(12,'8.8'))+kN(ASM.FvRd(12,'8.8',true)),48.5568+32.3712,'kN');
+      ajout('S1 – crapaud « maison » M16 10.9, μ = 0,3, T = 5 kN : F_s,Rd','0,3 × (0,7 × 1 000 × 157 − 0,8 × 5 000)/1,25 = 25,42 kN',kN(ASM.FsRd({b:16,cl:'10.9',mu:0.3,FtEd:5000})),25.416,'kN'); }
     const S=PORTIQUE.sectionI(500,200,8,12); ajout('A1 – PRS 500×200×8×12 : I_y','[b·h³ − (b − t_w)·h_w³]/12',S.Iy,(200*500**3-192*476**3)/12/1e4,'cm⁴'); }
   if(typeof CV!=='undefined'){ const M=CV.murs(30,20,8);
     ajout('C1 – c_pe,10 zone D, h/d = 0,40','Tab. 7.1, interpolation 0,70 → 0,80',M.cpe.D,0.72,''); ajout('C1 – c_p,net,max zone D, c_pi forfaitaire −0,3','c_pe − min(c_pi)',M.cpe.D-Math.min(...CV.CPI),1.02,'');
@@ -784,6 +814,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.21"></script>
+<script src="../commun/replier.js?v=3.23"></script>
 </body>
 </html>

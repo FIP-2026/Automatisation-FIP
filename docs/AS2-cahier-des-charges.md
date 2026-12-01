@@ -1,6 +1,6 @@
 # AS2 – Assemblages des supports et ossatures : cahier des charges
 
-*Version de travail du 01/12/2026, établie à partir des orientations de l'utilisateur (ingénieur structure FIP, 30/11–01/12/2026). Rien n'est encore développé. Ce document sert de référence aux sessions qui développeront AS2 : le relire avant toute modification (règle « déjà fait ? » du `CLAUDE.md`), le tenir à jour à chaque phase livrée.*
+*Version de travail du 01/12/2026 (phase 0 livrée en v3.23), établie à partir des orientations de l'utilisateur (ingénieur structure FIP, 30/11–01/12/2026). Rien n'est encore développé. Ce document sert de référence aux sessions qui développeront AS2 : le relire avant toute modification (règle « déjà fait ? » du `CLAUDE.md`), le tenir à jour à chaque phase livrée.*
 
 *Les numéros de paragraphe et valeurs normatives cités ici sont de mémoire, sauf mention contraire : **à vérifier sur les textes en vigueur** avant de les coder (règle du `CLAUDE.md`) et à marquer « à vérifier » dans l'outil tant qu'ils ne l'ont pas été.*
 
@@ -39,6 +39,8 @@ Hors périmètre (renvoyé vers un logiciel dédié ou Nastran par la carte d'al
 - Liens existants : `fip.as1.pre` (A1 → AS1), `fip.an1.pre` et `fip.an1.retour` (S1, A1 → AN1), `fip.rc.as1` (AS1 → RC).
 
 ### 2.3 Incohérences à résorber avant AS2 (phase 0)
+
+> **Phase 0 livrée en v3.23** : `commun/assemblages.js` (objet `ASM`) porte les tables uniques et les briques ; AS1, AN1 et S1 (tiges, sandwich, crapaud « maison ») s'y raccordent sans changement de résultat (`outils/nonreg-assemblages.js` : plus de 100 000 cas d'AS1, 78 états d'AN1, 50 fixations de S1, écarts nuls ; 14 tests au manuel). Restent à traiter dans une version suivante (accord de l'utilisateur du 01/12/2026) : f_y d'AN1 indépendant de l'épaisseur de la platine (t > 40 mm, alerte affichée), f_u unique par nuance dans `NUANCES` (Tab. 3.1 : valeur réduite pour 40 < t ≤ 80 mm, à vérifier), table propre des tiges de contreventement d'A1 (`commun/portique.js`, `AS_TIGE`).
 
 - Tables de boulons et de matériaux **en triple** : `TENDUES.BOULONS` / `CLASSES` (M10–M36, 4.6 à 10.9, γ_M2), S1 `AS_T` / `FUB` (M10–M24, 4.6 / 5.6 / 8.8 seulement, repli `|| 1000` pour 10.9), AN1 `FY` / `FU` / `BW` (β_w). À regrouper dans `commun/assemblages.js` (boulons, classes, γ_M2, γ_M3, β_w, f_y / f_u par nuance et épaisseur), avec tests de non-régression d'AS1 (classeur BE), de S1 et d'AN1.
 - Unités : AN1 en daN / daN·m, AS1 en kN. AS2 calcule en N / mm en interne et affiche en daN / daN·m comme AN1 et S1 (convention du cahier).
@@ -131,7 +133,9 @@ Critère : déformation plastique ε_pl ≤ 5 % (NF EN 1993-1-5 annexe C.8), mê
 
 ## 6. Méthodes de calcul par nœud (premier niveau de détail)
 
-### 6.1 Briques communes (`commun/assemblages.js`, à créer)
+### 6.1 Briques communes (`commun/assemblages.js`, créé en v3.23)
+
+Existe : `ASM.BOULONS` (M8–M36), `CLASSES`, `GAMMA`, `BETA_W`, `acier(nuance, t)`, `limSoudure`, `boulon`, `classe`, `d0`, `alphaV`, `FvRd`, `FtRd`, `BpRd`, `interactionVT`, `FbRd`, `FpC`, `FsRd`, `bloc`, `dispositions` (N, mm). À ajouter au fil des phases : tronçon en T, soudures (`CBFEM.sigmaSoudure` à y déplacer), classes de surface (μ).
 
 - **Boulons** (NF EN 1993-1-8 Tab. 3.4, à vérifier) : F_v,Rd = α_v·f_ub·A/γ_M2 ; F_t,Rd = k₂·f_ub·A_s/γ_M2 (k₂ = 0,9) ; F_b,Rd = k₁·α_b·f_u·d·t/γ_M2 ; B_p,Rd = 0,6·π·d_m·t_p·f_u/γ_M2 ; interaction F_v,Ed/F_v,Rd + F_t,Ed/(1,4·F_t,Rd) ≤ 1. Réutiliser ce qu'AS1 a déjà codé et validé plutôt que de le réécrire (voir § 2).
 - **Pinces et entraxes** Tab. 3.3 ; trous surdimensionnés.
@@ -153,6 +157,10 @@ Nouveau « type d'ancrage » d'AN1, analytique, sans ETE :
   - ancrage dans le béton : tige à tête ou plaque d'ancrage par la NF EN 1992-4 (rupture du cône, extraction, éclatement : moteur `commun/chevilles.js` d'AN1 avec les données géométriques de la tête au lieu de l'ETE) ; tige à crosse par adhérence NF EN 1992-1-1 §8.4 (l_bd) ;
   - compression de la platine sur le mortier et le béton : §6.2.5 (f_jd), déjà dans AN1.
 - **Référence de recoupement** : logiciel du CTICM pour les pieds de poteaux et prescellements, ou calcul manuel publié ; deux ou trois cas à fournir par l'utilisateur.
+- **Pratique FIP et limites de Robot (utilisateur, 01/12/2026)** :
+  - Robot ne permet pas de modéliser la platine de prescellement ni de raidir un pied de poteau ; les raidisseurs deviennent nécessaires quand les critères de Lescouarc'h (« Les pieds de poteaux articulés », CTICM) ne sont pas respectés : longueur de platine supérieure à 300 mm, critère sur N et la rotation (déplacement angulaire). Le BE fait donc **une première passe à l'Eurocode puis une seconde aux règles CM66** (méthode de Lescouarc'h dans Robot). AN1 devra couvrir le pied raidi (le CBFEM d'AN1 sait déjà raidir une platine) et proposer la vérification selon Lescouarc'h / CM66 au moins comme **recoupement informatif** (règles retirées : à trancher avec l'utilisateur).
+  - **Non vérifiés par Robot**, à intégrer : la **flexion des tiges** (jeu, calage) et la **rondelle soudée sur la platine** (flexion et soudures), en particulier en soulèvement sous le vent.
+  - Note Robot Eurocode reçue : le béton y est vérifié selon le guide CEB « Design of fastenings in concrete » (γ_Mc = 2,16, adhérence NF EN 1992-1-1 §8.4.2, F_t,Rd,s = min(0,85·0,9·f_ub·A_s/γ_M2 ; f_yb·A_s/γ_Ms)), et non selon la NF EN 1992-4 : écarts attendus avec AN1, à documenter au manuel.
 - **Numéros de paragraphe à vérifier** sur les éditions en vigueur.
 
 ### 6.3 Phase 2 – Tiges traversantes avec contre-plaque sur voile
@@ -216,11 +224,13 @@ Le module d'assemblages de Robot couvre les nœuds en I / H du bâtiment : ces n
 
 Pour le niveau 2 (UPN, crapaud, sandwich, console soudée), Robot ne s'applique pas : notes IDEA anonymisées ou calculs manuels.
 
+**Notes reçues** (01/12/2026, conservées hors dépôt ; seules des valeurs anonymisées iront dans les tests) : pied de poteau articulé sur deux tiges avec plaque d'ancrage, rondelle et bêche, calculé à l'Eurocode et aux règles CM66 (Lescouarc'h) ; faîtage par platines d'about boulonnées (note complète et note simplifiée) ; jarret traverse – poteau par platine d'about (note complète). L'utilisateur fournira d'autres notes au fur et à mesure, y compris IDEA StatiCa. L'aide en ligne publique de Robot (assemblages) sert de référence fonctionnelle (types de nœuds, vérifications listées) ; l'interface d'AS2 suit les conventions de FIP Études, sans reprise de l'interface ni des textes de Robot.
+
 ## 9. Phases
 
 | Priorité | Sujet | Méthode | Où |
 |---|---|---|---|
-| 0 | Socle commun : tables de boulons et de matériaux uniques, briques boulons / glissement / bloc / tronçon en T | Refactorisation + tests de non-régression | `commun/assemblages.js`, AS1, S1, AN1 |
+| 0 | Socle commun : tables de boulons et de matériaux uniques, briques boulons / glissement / bloc (**livré v3.23**) ; tronçon en T et soudures à ajouter avec les phases 1 et 4 | Refactorisation + tests de non-régression | `commun/assemblages.js`, AS1, S1, AN1 |
 | 1 | Prescellements | Analytique | AN1 (nouveau type d'ancrage) |
 | 2 | Tiges traversantes + contre-plaque sur voile (S1 vérifie déjà les tiges : compléter contre-plaque, platine et voile) | Analytique | AN1 (nouveau mode) |
 | 3 | Oreille de levage | Analytique | AS2 (premier type du catalogue) |
@@ -233,10 +243,11 @@ L'ordre est à ajuster selon la liste des nœuds récurrents.
 
 ## 10. À obtenir de l'utilisateur
 
-- Accord sur la phase 0 (tables communes) avant la phase 1.
+- ~~Accord sur la phase 0~~ (donné le 01/12/2026, livrée en v3.23).
 - Liste des nœuds récurrents (croquis ou captures, efforts dominants).
 - Règle de calcul des crapauds et sandwichs (§ 6.5).
-- Notes Robot d'assemblages (§ 8.1), version de Robot et un export anonymisé de ses tableaux d'efforts.
+- Notes Robot d'assemblages (§ 8.1 ; premières notes reçues le 01/12/2026 : pied de poteau EC et CM66, faîtage, jarret), version de Robot et un export anonymisé de ses tableaux d'efforts ; notes IDEA StatiCa au fur et à mesure.
+- Choix pour la vérification selon Lescouarc'h / CM66 dans AN1 (recoupement informatif ou vérification à part entière).
 - Deux ou trois cas de prescellements avec résultats de référence (phase 1).
 - Version d'Inventor Nastran, lancement en ligne de commande possible ou non, un petit modèle exemple (`.nas` + `.f06`).
 - Statut des oreilles de levage (structure ou accessoire de levage).

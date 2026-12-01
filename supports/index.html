@@ -4,29 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.21"></script>
-<script src="../commun/suivi.js?v=3.21"></script>
-<script src="../commun/projet.js?v=3.21"></script>
+<script src="../commun/auth.js?v=3.23"></script>
+<script src="../commun/suivi.js?v=3.23"></script>
+<script src="../commun/projet.js?v=3.23"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.21">
+<link rel="stylesheet" href="../commun/calc.css?v=3.23">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=3.21"></script>
-<script src="../commun/data/tuyauterie.js?v=3.21"></script>
-<script src="../commun/libertes.js?v=3.21"></script>
-<script src="../commun/acier.js?v=3.21"></script>
-<script src="../commun/barres3d.js?v=3.21"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.21"></script>
-<script src="../commun/data/gabarit-a2.js?v=3.21"></script>
-<script src="../commun/dessin.js?v=3.21"></script>
-<script src="../commun/zip.js?v=3.21"></script>
-<script src="../commun/coefvent.js?v=3.21"></script>
-<script src="../commun/cahier.js?v=3.21"></script>
-<script src="../commun/chevilles.js?v=3.21"></script>
-<script src="../commun/topo.js?v=3.21"></script>
+<script src="../commun/data/profils.js?v=3.23"></script>
+<script src="../commun/data/tuyauterie.js?v=3.23"></script>
+<script src="../commun/libertes.js?v=3.23"></script>
+<script src="../commun/acier.js?v=3.23"></script>
+<script src="../commun/assemblages.js?v=3.23"></script>
+<script src="../commun/barres3d.js?v=3.23"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.23"></script>
+<script src="../commun/data/gabarit-a2.js?v=3.23"></script>
+<script src="../commun/dessin.js?v=3.23"></script>
+<script src="../commun/zip.js?v=3.23"></script>
+<script src="../commun/coefvent.js?v=3.23"></script>
+<script src="../commun/cahier.js?v=3.23"></script>
+<script src="../commun/chevilles.js?v=3.23"></script>
+<script src="../commun/topo.js?v=3.23"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -736,7 +737,7 @@ function diagrammes(D,V){
 /* ---------- fixations des platines (4 fixations en rectangle a1 × a2) ---------- */
 /* efforts de l'ouvrage sur l'appui ia (F = −R) ramenés à la platine : le nœud d'appui (pn) est à h0 au-dessus de la platine (sabot) → M' = M + [0,0,h0] × F */
 function Fap(rc,V,ia){ const F=rc.Rb[ia].map(x=>-x), h0=(V.Gm.appuis[ia]||{}).h0||0; if(h0){ F[3]+=-h0*F[1]; F[4]+=h0*F[0]; } return F; }
-const AS_T={10:58,12:84.3,16:157,20:245,24:353}, FUB={'4.6':400,'5.6':500,'8.8':800};
+/* boulons, tiges et classes : socle commun des assemblages (commun/assemblages.js, ASM ; résultats en N) */
 function rot3(v,k,t){ const c=Math.cos(t),s=Math.sin(t),d=v[0]*k[0]+v[1]*k[1]+v[2]*k[2],x=[k[1]*v[2]-k[2]*v[1],k[2]*v[0]-k[0]*v[2],k[0]*v[1]-k[1]*v[0]]; return v.map((vi,i)=>vi*c+x[i]*s+k[i]*d*(1-c)); }
 /* profilé existant sous lequel on se crapaute : repère (n : de l'ouvrage vers le support ; ex : axe du profilé ; ey : largeur) */
 function crapGeo(){
@@ -829,10 +830,10 @@ function fixations(D,V){
       const Nt=dot(Fv,n), T=Math.max(0,Nt)/4+Math.abs(dot(M,u1))/(2*a2)+Math.abs(dot(M,u2))/(2*a1), Mt=Math.abs(dot(M,n));
       const Vb=Math.hypot(dot(Fv,u1),dot(Fv,u2))/4+Mt/(4*r), Sl=Math.abs(dot(Fv,u1))/4+Mt/(4*r);
       if(T>w.T.v) w.T={v:T,c:rc.c.nom,Vc:Vb}; if(Vb>w.V.v) w.V={v:Vb,c:rc.c.nom,Tc:T}; if(Sl>w.S.v) w.S={v:Sl,c:rc.c.nom};
-      if(mode==='crap'&&$('crType').value==='maison'){ const d=+$('crD').value, fub=FUB[$('crCl').value]||1000, As=AS_T[d], FpC=0.7*fub*As/1000, FtRd=0.9*fub*As/1.25/1000, mu=+$('crMu').value;
-        const FsRd=Math.max(mu*(FpC-0.8*T)/1.25,1e-6), rs=Sl/FsRd, rt=T/FtRd;                       // k_s = 1, n = 1 (prudent), γ_M3 = 1,25
+      if(mode==='crap'&&$('crType').value==='maison'){ const d=+$('crD').value, cl=$('crCl').value, FpC=ASM.FpC(d,cl)/1000, FtRd=ASM.FtRd(d,cl)/1000, mu=+$('crMu').value;
+        const FsRd=Math.max(ASM.FsRd({b:d,cl,mu,FtEd:T*1000})/1000,1e-6), rs=Sl/FsRd, rt=T/FtRd;       // §3.9.1 : k_s = 1, n = 1 (prudent), γ_M3 = 1,25
         if(!w.M||Math.max(rs,rt)>Math.max(w.M.rs,w.M.rt)) w.M={rs,rt,FsRd,FtRd,FpC,mu,d,c:rc.c.nom,T,Sl}; }
-      if(mode==='tige'||mode==='sand'){ const d=+$('tD').value, fub=FUB[$('tCl').value], As=AS_T[d], FtRd=0.9*fub*As/1.25/1000, FvRd=0.6*fub*As/1.25/1000, I=Vb/FvRd+T/(1.4*FtRd);
+      if(mode==='tige'||mode==='sand'){ const d=+$('tD').value, cl=$('tCl').value, FtRd=ASM.FtRd(d,cl)/1000, FvRd=ASM.FvRd(d,cl,true)/1000, I=Vb/FvRd+T/(1.4*FtRd);
         if(I>w.I.v) w.I={v:I,c:rc.c.nom,FtRd,FvRd,rt:T/FtRd,rv:Vb/FvRd}; } });
     const o={ap,ia,mode,a1,a2,th,...w}; if(mode==='crap'){ if(w.M){ o.rT=w.M.rt; o.rS=w.M.rs; o.maison=true; } else { o.rT=w.T.v/Math.max(num('crT',5),0.01); o.rS=w.S.v/Math.max(num('crV',0.8),0.01); } }
     if((mode==='tige'&&MURAL(ap.k))||mode==='sand'){ o.d=+$('tD').value; o.cl=$('tCl').value; }
@@ -1722,13 +1723,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=3.21"></script>
-<script src="../commun/aide.js?v=3.21"></script>
-<script src="../commun/notes.js?v=3.21"></script>
-<script src="ndc-s1.js?v=3.21"></script>
+<script src="../commun/replier.js?v=3.23"></script>
+<script src="../commun/aide.js?v=3.23"></script>
+<script src="../commun/notes.js?v=3.23"></script>
+<script src="ndc-s1.js?v=3.23"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=3.21"></script>
-<script src="../commun/export.js?v=3.21"></script>
+<script src="aide-s1.js?v=3.23"></script>
+<script src="../commun/export.js?v=3.23"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>
