@@ -97,11 +97,14 @@ const FIPSUP = (() => {
     const LIB = Object.fromEntries(CHAMPS.map((c) => [cleN(c[1]), c[0]]).concat([[cleN("Code CAESAR II"), "fonctionCode"]]));
     const tab = rows.length && typeof rows[0] === "object" && Object.keys(rows[0]).filter((k) => LIB[cleN(k)]).length >= 5;
     if (tab) { rows = rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [LIB[cleN(k)] || k, v]))); meta.format = "FIP-SUP"; meta.source = meta.source || "FIP-SUP (tableau)"; }
-    const fip = meta.format === "FIP-SUP", source = fip ? (meta.source || "FIP-SUP") : "maquette";
+    /* fichier FIP-SUP écrit par la maquette (plugin Plant 3D : source « Plant 3D … ») = export de la maquette (3.21) : champs FIP du cahier prioritaires,
+       supports disparus signalés ; FIP-SUP d'un collègue (source FIP Études ou tableau) : champs FIP du fichier repris */
+    const deMaquette = meta.format === "FIP-SUP" && /plant|maquette|autocad|p3d/i.test(String(meta.source || ""));
+    const fip = meta.format === "FIP-SUP" && !deMaquette, source = fip ? (meta.source || "FIP-SUP") : deMaquette ? String(meta.source) : "maquette";
     const supports = rows.map((r) => { const s = normaliser(r); if (!s.dessin && meta.dessin) s.dessin = String(meta.dessin); return s; })
       .filter((s) => s.guid || s.repere || s.x != null || s.ligne);
     if (!supports.length) throw new Error("Aucun support reconnu dans « " + (nom || "le fichier") + " » (propriétés attendues : PnPGuid, Tag, LineNumberTag, Position X/Y/Z… ou format FIP-SUP).");
-    return { source, fip, meta, supports }; }
+    return { source, fip, maquette: !fip, meta, supports }; }
 
   /* ---------- fusion ---------- */
   const cle = (s) => (s.guid ? "g:" + s.guid.toLowerCase() : s.repere ? "r:" + s.repere.toUpperCase() : null);
@@ -121,7 +124,7 @@ const FIPSUP = (() => {
       if (n.dnSource) s.dnSource = n.dnSource;
       FIP.forEach((k) => { const v = n[k]; if (v == null || v === "") return; const pris = (s[k] != null && s[k] !== "") || (k === "type" && s.typeId) || (k === "config" && s.confId);
         if (!pris || imp.fip) { s[k] = v; if (imp.fip && k === "type") s.typeId = ""; if (imp.fip && k === "config") s.confId = ""; }      // noms résolus ensuite par le cahier
-        else if (!egal(s[k], v)) R.ecarts.push({ repere: s.repere || s.guid, champ: k, fip: s[k], fichier: v }); });
+        else if (!egal(s[k], v)) R.ecarts.push({ repere: s.repere || (s.support ? s.support + (s.ligne ? " – " + s.ligne : "") : s.guid), champ: k, fip: s[k], fichier: v }); });
       if (s.origine === "manuel" && s.guid) s.origine = "maquette";
       s.absent = !!(imp.fip && n.absent); if (JSON.stringify(s) !== av) R.maj++; else R.inchanges++; });
     /* supports de la maquette d'un dessin présent dans l'import mais absents de l'import : signalés, pas supprimés */
