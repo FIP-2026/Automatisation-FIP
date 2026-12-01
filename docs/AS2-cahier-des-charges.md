@@ -16,9 +16,33 @@ Calculer dans FIP Études les **nœuds d'assemblage courants** des supports de t
 
 Hors périmètre (renvoyé vers un logiciel dédié ou Nastran par la carte d'alertes) : géométries libres, nœuds tridimensionnels non répertoriés, fatigue (sauf mode expert du niveau 3), assemblages bois (phase 7, à la demande).
 
-## 2. Existant réutilisable
+## 2. Existant réutilisable (inventaire du code au 01/12/2026)
 
-*(Inventaire du code au 01/12/2026, voir § 2 détaillé plus bas.)*
+### 2.1 Ce qui est déjà calculé
+
+| Module | Assemblage | Vérifié | Non vérifié |
+|---|---|---|---|
+| **AS1** (`barres-tendues/`, `commun/tendues.js`) | Attache boulonnée d'une barre tendue (cornière, UPN) sur gousset | Boulons en cisaillement §3.6.1 (α_v, M12/M14, réduction d'excentricité CTICM), section brute et nette (§3.10.3, UPN 0,9·A_net), pression diamétrale Tab. 3.4 (`fb()`), cisaillement de bloc §3.10.2 (centré et excentré), gousset (diffusion de Whitmore à 30°, section nette, bloc) ; validé sur le classeur BE à 0,1 % | Boulons en traction, poinçonnement, soudures ; pinces et entraxes Tab. 3.3 en alertes seulement |
+| **S1** (`supports/index.html`, `fixations()`) | Fixation de la platine : chevilles, **tiges traversantes + contre-plaque**, **sandwich**, **crapaud** (« maison » ou du commerce) | Efforts par fixation (platine rigide, 4 fixations : T = N/4 + M/(2a), V = V/4 + M_t/(4r)) ; tiges et sandwich : F_t,Rd, F_v,Rd, interaction Tab. 3.4 ; crapaud « maison » : glissement §3.9.1, F_s,Rd = μ·(F_p,C − 0,8·T)/γ_M3 (k_s = 1, n = 1), μ selon la classe de surface ; crapaud du commerce : résistances saisies | Platine, contre-plaque, soudures, mur (écrasement sous la contre-plaque), profil existant ; sabot (envoyé à AN1 comme parois du CBFEM) ; S_j non calculée (§6.3) : platines rigides, semi-rigides S_j = 10·EI/L ou saisie |
+| **A1** (`auvent/`) | Pieds (articulés), jarrets, faîtage, contreventement | Diagonale de contreventement avec l'attache AS1 par défaut (2 M16 8.8, gousset 8 mm) ; pieds envoyés à AN1 (M = 0) | Jarret, faîtage, pieds de poteau (hors chevilles), ancrages autres que chevilles (déclarés « non traités ») |
+| **AN1** (`ancrages/`, `commun/chevilles.js`, `commun/cbfem.js`) | Platine chevillée sur béton | Chevilles HAS (chimiques) et HST4 (expansion) : tous les modes NF EN 1992-4 + séisme ; platine rigide ou CBFEM (von Mises / ε_pl 5 %, f_jd §6.2.5, soudures méthode directionnelle, raidisseurs, gauchissement des I) | Prescellements (tête, crosse, plaque d'ancrage, rondelle soudée) : aucun ; tronçon en T §6.2.4 / §6.2.6 : aucun ; en platine rigide, pas de flexion de la platine |
+| **CS** (`cahier/exec.js` `collecter()`) | Porte du cahier d'exécution | Platine marquée AN1 sans retour, périmée, taux > 1 ou sans disposition des chevilles → bloque les plans exe et le ZIP laser | Platines crapautées ou non chevillées : simple avertissement « 12 mm à justifier » ; tiges et crapauds comptés seulement en nomenclature |
+| **RC** (`rapport-calcul/`) | Note | Section « Assemblages AS1 » (tableau + instantanés) | AN1 n'apparaît pas dans le rapport |
+
+### 2.2 Briques réutilisables
+
+- `CBFEM.calculer({plaque, A, ka, kc, parois, raid, comb:{N, Mx, My}, h, plastique, gauch})` : plaque MITC4 élasto-plastique, Winkler unilatéral, ressorts de chevilles en traction seule, parois du profil rigides ou plats libres (sabot), raidisseurs, tubes, gauchissement ; `cordons`, `sigmaSoudure`, `effortCordon`. Ne prend que N, M_x, M_y (V et M_z traités à part) ; **pas** de boulon en cisaillement, de contre-plaque ni de contact acier / acier.
+- `CHEV.verifier`, `repartition`, `effortsPlatine`, `axesPlatine` (`commun/chevilles.js`) : ajouter un type d'ancrage = une entrée `PROD` + le traitement du drapeau de famille dans `verifier` et `raideurCheville`.
+- `ACIER`, `NUANCES`, `profil()`, `classeSection` (`commun/acier.js`) ; profils `commun/data/profils.js` (h, b, tw, tf, r, A, I, W, I_t, I_w ; pente des ailes IPN / UPN / UPE ; cornières : t, e_y, e_z, I_u, I_v, α).
+- `commun/barres3d.js` : efforts d'extrémité des barres (`el.f`, `interne()`) pour S1, A1.
+- `commun/topo.js` : numérotation type Robot, export `.str` et Excel, empreinte et retour entre modules (`TOPO.retour`, `badge`) — modèle à suivre pour S1 / CS → AS2.
+- Liens existants : `fip.as1.pre` (A1 → AS1), `fip.an1.pre` et `fip.an1.retour` (S1, A1 → AN1), `fip.rc.as1` (AS1 → RC).
+
+### 2.3 Incohérences à résorber avant AS2 (phase 0)
+
+- Tables de boulons et de matériaux **en triple** : `TENDUES.BOULONS` / `CLASSES` (M10–M36, 4.6 à 10.9, γ_M2), S1 `AS_T` / `FUB` (M10–M24, 4.6 / 5.6 / 8.8 seulement, repli `|| 1000` pour 10.9), AN1 `FY` / `FU` / `BW` (β_w). À regrouper dans `commun/assemblages.js` (boulons, classes, γ_M2, γ_M3, β_w, f_y / f_u par nuance et épaisseur), avec tests de non-régression d'AS1 (classeur BE), de S1 et d'AN1.
+- Unités : AN1 en daN / daN·m, AS1 en kN. AS2 calcule en N / mm en interne et affiche en daN / daN·m comme AN1 et S1 (convention du cahier).
+- Import des résultats de Robot (efforts d'extrémité par combinaison) : **inexistant**, à créer (phase 4).
 
 ## 3. Catalogue initial des nœuds
 
@@ -147,7 +171,9 @@ Ce ne sont pas des chevilles : la NF EN 1992-4 ne s'applique pas telle quelle. N
 - soudures de l'oreille sur la paroi (§4.5) et paroi porteuse (flexion locale) ;
 - coefficients dynamique et de levage, angle des élingues : **statut de la pièce à trancher** (élément de structure ou accessoire de levage au sens de la Directive Machines : coefficients et épreuves différents).
 
-### 6.5 Crapauds et sandwichs – règle à trancher avec l'utilisateur
+### 6.5 Crapauds et sandwichs – règle à confirmer avec l'utilisateur
+
+S1 applique déjà l'option A pour le crapaud « maison » (F_s,Rd = μ·(F_p,C − 0,8·T)/γ_M3, k_s = 1, n = 1) et vérifie les boulons du sandwich en cisaillement et traction. AS2 complète la flexion des plaques et la vérification du profil existant ; la règle reste à confirmer :
 
 - **Option A (frottement)** : boulons précontraints, résistance au glissement §3.9 avec μ selon la classe de surface ; exige une précontrainte contrôlée à la pose.
 - **Option B (butée mécanique, sans frottement)** : plus prudent, l'effort parallèle à l'aile passe par butée (cale soudée, talon) ; à défaut, le crapaud ne reprend que des efforts perpendiculaires.
@@ -194,8 +220,9 @@ Pour le niveau 2 (UPN, crapaud, sandwich, console soudée), Robot ne s'applique 
 
 | Priorité | Sujet | Méthode | Où |
 |---|---|---|---|
+| 0 | Socle commun : tables de boulons et de matériaux uniques, briques boulons / glissement / bloc / tronçon en T | Refactorisation + tests de non-régression | `commun/assemblages.js`, AS1, S1, AN1 |
 | 1 | Prescellements | Analytique | AN1 (nouveau type d'ancrage) |
-| 2 | Tiges traversantes + contre-plaque sur voile | Analytique | AN1 (nouveau mode) |
+| 2 | Tiges traversantes + contre-plaque sur voile (S1 vérifie déjà les tiges : compléter contre-plaque, platine et voile) | Analytique | AN1 (nouveau mode) |
 | 3 | Oreille de levage | Analytique | AS2 (premier type du catalogue) |
 | 4 | AS2 niveau 1 + import des efforts Robot | Composantes | AS2 |
 | 5 | AS2 niveau 2 (UPN, console, crapaud, sandwich) | Composantes + plaques | AS2 + `commun/cbfem.js` |
@@ -206,6 +233,7 @@ L'ordre est à ajuster selon la liste des nœuds récurrents.
 
 ## 10. À obtenir de l'utilisateur
 
+- Accord sur la phase 0 (tables communes) avant la phase 1.
 - Liste des nœuds récurrents (croquis ou captures, efforts dominants).
 - Règle de calcul des crapauds et sandwichs (§ 6.5).
 - Notes Robot d'assemblages (§ 8.1), version de Robot et un export anonymisé de ses tableaux d'efforts.
