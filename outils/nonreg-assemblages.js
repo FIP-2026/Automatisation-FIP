@@ -12,11 +12,13 @@
      git worktree add /chemin/ref origin/main          (copie de référence)
      node outils/nonreg-assemblages.js /chemin/ref .   (référence, version testée)
    Code de sortie 0 si tout est identique (écart relatif ≤ 1e-9), 1 sinon.
+   NONREG_EXCLURE="expression" : exclut les cas dont le nom correspond (modification voulue, à citer dans le commit).
    Cas fictifs uniquement (aucune donnée client).
    ===================================================================== */
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 const TOL = 1e-9;
+const EXCLURE = process.env.NONREG_EXCLURE ? new RegExp(process.env.NONREG_EXCLURE) : null;   // cas dont le changement est voulu, ex. NONREG_EXCLURE="^TIGE| crap " 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 
 function serveur(racine) {
@@ -127,8 +129,9 @@ function comparer(a, b, chemin, ecarts) {
     let ko = false;
     for (const m of ["as1", "an1", "s1"]) {
       const A = new Map(R[m]), B = new Map(T[m]), ecarts = [];
-      for (const [k, v] of A) { if (!B.has(k)) ecarts.push(`${k} : absent de la version testée`); else comparer(v, B.get(k), k, ecarts); }
-      console.log(`${m.toUpperCase()} : ${A.size} cas comparés, ${ecarts.length ? ecarts.length + (ecarts.length > 40 ? "+" : "") + " écart(s)" : "identiques"}`);
+      let exclus = 0;
+      for (const [k, v] of A) { if (EXCLURE && EXCLURE.test(k)) { exclus++; continue; } if (!B.has(k)) ecarts.push(`${k} : absent de la version testée`); else comparer(v, B.get(k), k, ecarts); }
+      console.log(`${m.toUpperCase()} : ${A.size - exclus} cas comparés${exclus ? " (" + exclus + " exclus : modification voulue)" : ""}, ${ecarts.length ? ecarts.length + (ecarts.length > 40 ? "+" : "") + " écart(s)" : "identiques"}`);
       ecarts.slice(0, 40).forEach((e) => console.log("   " + e)); if (ecarts.length || !A.size) ko = true;
     }
     if (T.err.length) { ko = true; console.log("Erreurs de la version testée :"); T.err.forEach((e) => console.log("   " + e)); }
