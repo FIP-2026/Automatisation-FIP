@@ -23,29 +23,53 @@ const PRESC = (() => {
       hmin: (i, hef) => hef + 50,                                   // indicatif : tête ou crosse + enrobage (pas d'ETE)
       cl, k1: { cr: 8.9, ucr: 12.7 }, k7: 1.0, k8: (i, hef) => (hef < 60 ? 1.0 : 2.0), ccrN: (hef) => 1.5 * hef, psiC: () => 1, gInst: () => 1.0, sis: null };
   }
-  const defaut = () => ({ ext: "plaque", cote: 100, th: 10, l1: 400, r: 60, l2: 40, lisse: true, rond: null, tm: 30, fckm: 30, cf: 0, a3: 0.5, aM: 2, usine: false, beche: null, tp: 20, nuP: "S235" });
+  const defaut = () => ({ ext: "plaque", cote: 100, th: 10, l1: 400, r: 60, l2: 40, lisse: true, rond: null, pp: null, cales: false, tm: 30, fckm: 30, cf: 0, a3: 0.5, aM: 2, beche: null, tp: 20, nuP: "S235" });
+  /* résistance en traction de la section filetée (recommandations CNC2M §6 (4)) : β_anc·0,9·f_ub·A_s/γ_M2, β_anc = 0,85 */
+  const FtRd = (dm, cl) => 0.85 * ASM.FtRd(dm, cl);
+  /* tige avec plaque d'ancrage, résistance côté béton (CNC2M Tab. 19) : 2,55·f_cd·π·(r_r² − d²/4)·(1 − r_r/v) ; plaque carrée : cercle inscrit r_r = côté/2 */
+  const plaqueCNC2M = (p, d, fcd, v) => { const rr = p.cote / 2; return 2.55 * fcd * Math.PI * (rr * rr - d * d / 4) * Math.max(0, 1 - rr / v); };
+  /* cisaillement et flexion de la tige selon la disposition (recommandations CNC2M §6 (7) à (10), figures 14 à 16) ; T, V : efforts par tige (N)
+     - trous ronds normaux sur mortier (Fig. 14) : F_vb,Rd = α_bc·f_ub·A_s/γ_M2 ; F_v/F_vb,Rd + F_t/(1,4·F_t,Rd) ≤ 1
+     - trous surdimensionnés et rondelles soudées (Fig. 15) : F_t,éq = F_v·(e/d)·5π/6, e = t_p + d/2
+     - platine de préscellement (Fig. 16) : cisaillement de la tige entre les deux platines (Tab. 3.4) ; trous surdimensionnés : F_t,éq = F_v·(t_p/d)·5π/6 */
+  function cisaillementTige(p, dm, cl, T, V) {
+    const Bt = B(dm), d = Bt.d, c = C(cl), gM2 = ASM.GAMMA.M2, abc = 0.44 - 0.0003 * Math.min(640, Math.max(235, c.fyb)), Fvb = abc * c.fub * Bt.As / gM2, FvT = ASM.FvRd(dm, cl, true), Ft = FtRd(dm, cl);
+    const flexion = !!p.rond, bras = flexion ? (p.pp ? p.tp : p.tp + d / 2) : 0, kq = bras / d * 5 * Math.PI / 6;
+    const FvRd_ = p.pp ? FvT : Math.min(FvT, Fvb);   // §6.2.2 (7) : F_vb,Rd = min(F_1,vb,Rd (cisaillement, Tab. 3.4) ; F_2,vb,Rd = α_bc·f_ub·A_s/γ_M2)
+    let uInter = 0, NflEd = 0, kFl = 0; T.forEach((t, k) => { const feq = V[k] * kq, u = V[k] / FvRd_ + (t + feq) / (1.4 * Ft); if (u > uInter) uInter = u; if (t + feq > NflEd) { NflEd = t + feq; kFl = k; } });
+    const fig = p.pp ? "Fig. 16" : flexion ? "Fig. 15" : "Fig. 14";
+    return { abc, FvRd: FvRd_, FtRd: Ft, flexion, bras, FtEq: V[kFl] * kq, NflEd, kFl, uInter,
+      lib: p.pp ? "Tige en cisaillement entre la platine d'assise et la platine de préscellement" : flexion ? "Tige en cisaillement (trous surdimensionnés, rondelles soudées)" : "Tige d'ancrage en cisaillement (platine sur mortier, trous normaux)",
+      ref: p.pp ? "Recommandations CNC2M §6 (10) ; NF EN 1993-1-8 Tab. 3.4 : α_v·f_ub·A_s/γ_M2" : flexion ? "Recommandations CNC2M §6 (9) ; résistance prise égale à F_vb,Rd du §6.2.2 (7) de la NF EN 1993-1-8 (prudent)" : "NF EN 1993-1-8 §6.2.2 (7), éq. (6.2) ; CNC2M §6 (7) : F_vb,Rd = min(α_v·f_ub·A_s ; α_bc·f_ub·A_s)/γ_M2, α_bc = 0,44 − 0,0003·f_yb",
+      refFl: `Recommandations CNC2M §6 (${p.pp ? "10" : "9"}), ${fig} : F_t,Ed + F_t,Ed,éq ≤ F_t,Rd ; F_t,Ed,éq = F_v,Ed·(${p.pp ? "t_p" : "e"}/d)·5π/6${p.pp ? "" : ", e = t_p + d/2"}`,
+      refInter: `Recommandations CNC2M §6 (${p.pp ? "10" : flexion ? "9" : "8"}) : F_v,Ed/F_v,Rd + (F_t,Ed${flexion ? " + F_t,Ed,éq" : ""})/(1,4·F_t,Rd) ≤ 1` };
+  }
 
-  /* profondeur réduite h'_ef (NF EN 1992-4 §7.2.1.4 (8)) : au moins 3 bords à moins de c_cr,N */
+  /* profondeur réduite h'_ef (NF EN 1992-4 §7.2.1.4 (8), éq. (7.8) à (7.10), vérifié sur le texte) : au moins 3 distances au bord < c_cr,N ;
+     h'_ef = max(c_max/c_cr,N ; s_max/s_cr,N)·h_ef, c_max = plus grande des distances au bord ≤ c_cr,N, s_max = entraxe (≤ s_cr,N) dans la ou les directions bordées des deux côtés */
   function hefReduit(pts, bornes, hef) {
     const ccr = 1.5 * hef, scr = 3 * hef, [x0, y0, x1, y1] = bornes;
     const cs = [Math.min(...pts.map((a) => a.x - x0)), Math.min(...pts.map((a) => x1 - a.x)), Math.min(...pts.map((a) => a.y - y0)), Math.min(...pts.map((a) => y1 - a.y))];
     const pres = cs.filter((c) => c < ccr); if (pres.length < 3) return hef;
-    let smax = 0; pts.forEach((a) => pts.forEach((b) => { const s = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); if (s <= scr) smax = Math.max(smax, s); }));
+    const sDir = (k) => { const v = [...new Set(pts.map((a) => Math.round(a[k] * 1000) / 1000))].sort((a, b) => a - b); let m = 0; for (let q = 1; q < v.length; q++) if (v[q] - v[q - 1] <= scr) m = Math.max(m, v[q] - v[q - 1]); return m; };
+    const smax = Math.max(cs[0] < ccr && cs[1] < ccr ? sDir("x") : 0, cs[2] < ccr && cs[3] < ccr ? sDir("y") : 0);
     return Math.min(hef, Math.max(Math.max(...pres) / ccr * hef, smax / scr * hef));
   }
 
   /* aire d'appui de la tête ou de la plaque d'ancrage (A_h) */
-  function aireTete(p, d) { return p.ext === "tete" ? Math.PI / 4 * (p.cote ** 2 - d * d) : p.ext === "plaque" ? p.cote ** 2 - Math.PI * d * d / 4 : 0; }
+  /* NF EN 1992-4 §7.2.1.5, éq. (7.12) et limite d_h ≤ 6·t_h + d (vérifiées sur le texte) ; plaque carrée : même limite appliquée au côté */
+  const coteUtile = (p, d) => Math.min(p.cote, 6 * (p.th || 0) + d);
+  function aireTete(p, d) { const c = coteUtile(p, d); return p.ext === "tete" ? Math.PI / 4 * (c * c - d * d) : p.ext === "plaque" ? c * c - Math.PI * d * d / 4 : 0; }
   /* contrainte d'adhérence de calcul (NF EN 1992-1-1 §8.4.2) : barres HA 2,25·η1·η2·f_ctd ; ronds lisses 0,36·√f_ck/γ_c (recommandations françaises, à vérifier) */
   function fbd(fck, d, lisse, gc = 1.5) { const eta2 = d <= 32 ? 1 : (132 - d) / 100;
     return lisse ? 0.36 * Math.sqrt(fck) / gc * eta2 : 2.25 * eta2 * 0.7 * 0.3 * Math.pow(fck, 2 / 3) / gc; }
   /* longueur équivalente d'une tige à crosse (Lescouarc'h, formule (4) : r ≥ 3·d et 1,5·d ≤ l2 ≤ 2·d ; (4'') si 1,5·d ≤ r < 3·d) */
   function longueurCrosse(p, d) { const l2 = Math.min(p.l2, 2 * d); return p.r >= 3 * d ? p.l1 + 6.4 * p.r + 3.5 * l2 : p.l1 + Math.max(0, 10 * p.r - 5 * d); }
 
-  /* bras de levier du cisaillement (NF EN 1992-4 §6.2.2.3) : nul si la platine porte sur le béton ou sur un mortier ≤ d/2 de résistance ≥ 30 MPa, sans trou surdimensionné */
+  /* bras de levier du cisaillement (NF EN 1992-4 §6.2.2.3) : appliqué seulement à une platine posée sur cales ou sur écrous, sans mortier porteur (case « cales ») ;
+     platine sur mortier, rondelles soudées et platine de préscellement : recommandations CNC2M (cisaillementTige) */
   function brasLevier(p, d) {
-    const levier = p.tm > 0.5 * d || (p.tm > 0 && p.fckm < 30) || !!p.rond;
-    if (!levier) return { la: 0, e1: 0, a3: 0 };
+    if (!p.cales || p.pp) return { la: 0, e1: 0, a3: 0 };
     const e1 = p.tm + (p.rond ? p.tp + p.rond.t / 2 : p.tp / 2), a3 = (p.a3 ?? 0.5) * d;
     return { la: a3 + e1, e1, a3 };
   }
@@ -111,7 +135,7 @@ const PRESC = (() => {
     return L;
   }
 
-  return { DIAM, CL, produit, defaut, hefReduit, aireTete, fbd, longueurCrosse, brasLevier, rondelle, beche, articulation, lescouarch, wel, SRED };
+  return { DIAM, CL, produit, defaut, coteUtile, FtRd, plaqueCNC2M, cisaillementTige, hefReduit, aireTete, fbd, longueurCrosse, brasLevier, rondelle, beche, articulation, lescouarch, wel, SRED };
 })();
 if (typeof CHEV !== "undefined" && CHEV.PROD && !CHEV.PROD.TIGE) CHEV.PROD.TIGE = PRESC.produit();
 if (typeof module !== "undefined") module.exports = PRESC;
