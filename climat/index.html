@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.25"></script>
-<script src="../commun/suivi.js?v=3.25"></script>
-<script src="../commun/projet.js?v=3.25"></script>
+<script src="../commun/auth.js?v=3.26"></script>
+<script src="../commun/suivi.js?v=3.26"></script>
+<script src="../commun/projet.js?v=3.26"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — C1 Charges climatiques et sismiques</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
@@ -14,11 +14,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../commun/lib/leaflet/leaflet.css">
 <script src="../commun/lib/leaflet/leaflet.js"></script>
-<script src="data/zonage.js?v=3.25"></script>
-<script src="data/communes.js?v=3.25"></script>
-<script src="data/departements.js?v=3.25"></script>
-<script src="../commun/coefvent.js?v=3.25"></script>
-<script src="../commun/charges.js?v=3.25"></script>
+<script src="data/zonage.js?v=3.26"></script>
+<script src="data/communes.js?v=3.26"></script>
+<script src="data/departements.js?v=3.26"></script>
+<script src="../commun/coefvent.js?v=3.26"></script>
+<script src="../commun/charges.js?v=3.26"></script>
 <style>
 :root{
   --fip-bleu:#114088; --fip-bleu-fonce:#0b2d63; --fip-rouge:#e30009; --fip-ciel:#0098db;
@@ -535,8 +535,16 @@ function sauverNH(Z,V,N,E){
     vent:V?{zone:Z.zv||'—',vb0:V.vb0,vb0imp:V.imp,vb:V.vb,cat:V.t.id,z0:V.t.z0,ze:V.ze,co:V.co,qp:V.p.qp/1000,ce:V.p.ce,H:V.H,bat:$('bfOn').checked?CPI_NH:null,ti:$('tiOn').checked,mi:$('miOn').checked}:null,
     neige:N?{zone:Z.zn,A:N.A,sk:N.sk,sAd:N.sAd,Ce:N.Ce,Ct:N.Ct,m1:N.m1,m2:N.m2,maj:N.maj}:null,
     seisme:E?{zone:E.zs,cat:E.cat,gI:E.gI,agr:E.agR,ag:E.ag,sol:E.sol,S:E.S,TB:E.TB,TC:E.TC,TD:E.TD,q:E.q,Sepal:E.Sepal,Sdpal:E.Sdpal,avg:E.avg,exig:E.exig}:null};
-  CH.ecrire('C',{res,syn:$('syn').innerHTML,det:['ventRes','neigeRes','neigeToit','seismeRes','seismeFa'].map(carte).join('')});
+  CH.ecrire('C',{res,saisie:lireSaisie(),syn:$('syn').innerHTML,det:['ventRes','neigeRes','neigeToit','seismeRes','seismeFa'].map(carte).join('')});
 }
+
+/* ---------- saisies conservées dans le projet (fip.hyp.C, champ « saisie ») : site et champs des onglets, relus à l'ouverture ---------- */
+const CHAMPS_EXCLUS=['affaire','auteur','date'];      // identification : reprise du projet (CAHIER.remplir) ; date : jour de l'édition
+const champs=()=>[...document.querySelectorAll('main .card input[id], main .card select[id], #alt')].filter(e=>!CHAMPS_EXCLUS.includes(e.id));
+function lireSaisie(){ const v={}, c=S.commune; champs().forEach(e=>v[e.id]=e.type==='checkbox'?e.checked:e.value);
+  return {v,site:{insee:c?c.i:null,how:S.how,adr:S.adr,lat:S.lat,lon:S.lon,grpV:S.grpV,grpN:S.grpN,oro:S.oro&&S.oro.dAc!=null?S.oro:null,altSrc:$('altSrc').textContent}}; }
+function appliquerChamps(v){ let n=0; champs().forEach(e=>{ if(!(e.id in v)) return;
+  if(e.type==='checkbox'){ if(e.checked!==!!v[e.id]){ e.checked=!!v[e.id]; n++; } } else if(e.value!==String(v[e.id])){ e.value=v[e.id]; n++; } }); return n; }
 
 function renderPanneau(Z,V,N,E){
   const c=S.commune;
@@ -946,10 +954,16 @@ function init(){
     else if(e.key==='ArrowUp'){idx=Math.max(idx-1,0);afficherSugg();e.preventDefault()} else if(e.key==='Enter'){choisirFeature(res[Math.max(idx,0)]);e.preventDefault()}});
   document.addEventListener('click',e=>{if(!e.target.closest('.recherche'))$('sugg').hidden=true});
   try{ initCarte(); }catch(e){ $('map').innerHTML='<div class="msg warn" style="margin:20px">Carte indisponible : utiliser la saisie sans carte.</div>'; }
-  // exemple pré-rempli (cf. classeur) : Montpellier, altitude 50 m
-  const ex=PAR_INSEE.get('34172'); if(ex){S.commune=ex;S.how='INSEE';S.adr='Exemple';S.lat=43.6108;S.lon=3.8767;S.grpN='2';placerMarqueur(S.lat,S.lon);map&&map.setView([S.lat,S.lon],7);synchroManu();}
-  $('altSrc').textContent='(exemple)';
+  // saisies du projet (fip.hyp.C) relues à l'ouverture ; sinon exemple pré-rempli (cf. classeur) : Montpellier, altitude 50 m
+  const sa=(CH.lire('C')||{}).saisie;
+  if(sa&&sa.v){ const st=sa.site||{}; appliquerChamps(sa.v);
+    S.commune=st.insee&&PAR_INSEE.get(st.insee)||null; S.how=st.how||''; S.adr=st.adr||''; S.lat=st.lat??null; S.lon=st.lon??null; S.grpV=st.grpV||''; S.grpN=st.grpN||''; S.oro=st.oro||null;
+    if(S.lat!=null){ try{ placerMarqueur(S.lat,S.lon); map&&map.setView([S.lat,S.lon],9); }catch(e){} }
+    synchroManu(); $('altSrc').textContent=st.altSrc==='(exemple)'?'(exemple)':st.altSrc?st.altSrc:''; }
+  else{ const ex=PAR_INSEE.get('34172'); if(ex){S.commune=ex;S.how='INSEE';S.adr='Exemple';S.lat=43.6108;S.lon=3.8767;S.grpN='2';placerMarqueur(S.lat,S.lon);map&&map.setView([S.lat,S.lon],7);synchroManu();}
+    $('altSrc').textContent='(exemple)'; }
   render();
+  if(sa&&sa.v&&appliquerChamps(sa.v)) render();      // champs créés par le premier calcul (éléments non structuraux…)
 }
 init();
 /* ---------- transmission des hypothèses à la calculette supports S1 ---------- */
@@ -965,12 +979,12 @@ function ecrireClimat(Z,V,N,E){ const c=S.commune;
 }
 $('versS1').onclick=()=>{ render(); location.href='../supports/'; };
 </script>
-<script src="../commun/cahier.js?v=3.25"></script>
+<script src="../commun/cahier.js?v=3.26"></script>
 <script>CAHIER.remplir({affaire:'affaire',auteur:'realise'});</script>
-<script src="../commun/replier.js?v=3.25"></script>
-<script src="../commun/aide.js?v=3.25"></script>
-<script src="aide-c1.js?v=3.25"></script>
-<script src="../commun/export.js?v=3.25"></script>
+<script src="../commun/replier.js?v=3.26"></script>
+<script src="../commun/aide.js?v=3.26"></script>
+<script src="aide-c1.js?v=3.26"></script>
+<script src="../commun/export.js?v=3.26"></script>
 <script>EXPORT.init({code:'C1',titre:'Charges climatiques et sismiques',
   zones:()=>[...document.querySelectorAll('#syn > .card')].concat(['ventRes','neigeRes','neigeToit','seismeRes','seismeGraph','seismeFa'].map(id=>document.getElementById(id).closest('.card'))),
   donnees:()=>[document.querySelector('.panneau'),...document.querySelectorAll('main .card')],

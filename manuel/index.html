@@ -4,35 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.25"></script>
-<script src="../commun/suivi.js?v=3.25"></script>
-<script src="../commun/projet.js?v=3.25"></script>
+<script src="../commun/auth.js?v=3.26"></script>
+<script src="../commun/suivi.js?v=3.26"></script>
+<script src="../commun/projet.js?v=3.26"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.25">
-<script src="../commun/apps.js?v=3.25"></script>
-<script src="../commun/data/profils.js?v=3.25"></script>
-<script src="../commun/barres3d.js?v=3.25"></script>
-<script src="../commun/acier.js?v=3.25"></script>
-<script src="../commun/data/tuyauterie.js?v=3.25"></script>
-<script src="../commun/charges.js?v=3.25"></script>
-<script src="../commun/coefvent.js?v=3.25"></script>
-<script src="../commun/assemblages.js?v=3.25"></script>
-<script src="../commun/tendues.js?v=3.25"></script>
-<script src="../commun/portique.js?v=3.25"></script>
-<script src="../commun/chevilles.js?v=3.25"></script>
-<script src="../commun/prescellements.js?v=3.25"></script>
-<script src="../commun/cbfem.js?v=3.25"></script>
-<script src="../commun/topo.js?v=3.25"></script>
-<script src="../commun/zip.js?v=3.25"></script>
-<script src="../commun/laser.js?v=3.25"></script>
-<script src="../commun/fluides.js?v=3.25"></script>
-<script src="../commun/libertes.js?v=3.25"></script>
-<script src="../commun/fipsup.js?v=3.25"></script>
-<script src="../commun/cahier.js?v=3.25"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.26">
+<script src="../commun/apps.js?v=3.26"></script>
+<script src="../commun/data/profils.js?v=3.26"></script>
+<script src="../commun/barres3d.js?v=3.26"></script>
+<script src="../commun/acier.js?v=3.26"></script>
+<script src="../commun/data/tuyauterie.js?v=3.26"></script>
+<script src="../commun/charges.js?v=3.26"></script>
+<script src="../commun/coefvent.js?v=3.26"></script>
+<script src="../commun/assemblages.js?v=3.26"></script>
+<script src="../commun/tendues.js?v=3.26"></script>
+<script src="../commun/portique.js?v=3.26"></script>
+<script src="../commun/chevilles.js?v=3.26"></script>
+<script src="../commun/prescellements.js?v=3.26"></script>
+<script src="../commun/cbfem.js?v=3.26"></script>
+<script src="../commun/topo.js?v=3.26"></script>
+<script src="../commun/zip.js?v=3.26"></script>
+<script src="../commun/laser.js?v=3.26"></script>
+<script src="../commun/fluides.js?v=3.26"></script>
+<script src="../commun/libertes.js?v=3.26"></script>
+<script src="../commun/fipsup.js?v=3.26"></script>
+<script src="../commun/cahier.js?v=3.26"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -145,7 +145,7 @@
 <table><tr><th>Catégorie</th><th>z<sub>0</sub> (m)</th><th>z<sub>min</sub> (m)</th><th>k<sub>I</sub></th></tr><tr><td>0</td><td>0,005</td><td>1</td><td>1,000</td></tr><tr><td>II</td><td>0,05</td><td>2</td><td>0,995</td></tr><tr><td>IIIa</td><td>0,20</td><td>5</td><td>0,970</td></tr><tr><td>IIIb</td><td>0,50</td><td>9</td><td>0,923</td></tr><tr><td>IV</td><td>1,0</td><td>15</td><td>0,854</td></tr></table>
 <p><b>Orographie</b> (procédure 1, AN §4.3.3) : altitudes IGN au point et à 500 m / 1000 m dans les 4 directions ; A<sub>m</sub> = (2A<sub>C</sub> + ΣA<sub>N,E,S,O 1,2</sub>)/10 (4.12-NA) ; ΔA<sub>C</sub> = A<sub>C</sub> − A<sub>m</sub> (4.13-NA) ; c<sub>o</sub>(z) = 1 + 0,004·ΔA<sub>C</sub>·e<sup>−0,014(z−10)</sup> ≥ 1, z ≥ 10 m.</p>
 <p><b>Exemple de contrôle</b> : zone 2, catégorie II, z = 10 m, c<sub>o</sub> = 1 → q<sub>b</sub> = 352,8 Pa ; c<sub>r</sub> = 1,0067 ; v<sub>m</sub> = 24,16 m/s ; I<sub>v</sub> = 0,1878 ; <b>q<sub>p</sub> = 827,5 Pa</b> (c<sub>e</sub> = 2,346).</p>
-<p id="c1-vb0"><b>v<sub>b,0</sub> imposé par le projet (3.25)</b> : lorsque le cahier des charges ou une étude de vent fixe la vitesse de base de référence (site cyclonique, par exemple), elle se saisit dans le champ « v<sub>b,0</sub> imposé par le projet » et remplace la valeur de zone de l'AN dans (4.1) ; le reste du calcul est inchangé (c<sub>dir</sub>, c<sub>season</sub>, rugosité, k<sub>I</sub> et orographie de l'AN française). La valeur est repérée « imposée par le projet » dans les résultats, la synthèse, la note d'hypothèses, le rapport de calcul et le cahier ; S1 la reprend par v<sub>b</sub>. Une valeur inférieure à celle de la zone déterminée, ou supérieure à 70 m/s, est signalée ⚠. La valeur fournie doit être une vitesse moyenne sur 10 min à 10 m en terrain de catégorie II (période de retour 50 ans), pas une vitesse de rafale : à vérifier par l'utilisateur. <b>Exemple de contrôle</b> : v<sub>b,0</sub> imposé = 36 m/s, catégorie II, z = 10 m, c<sub>o</sub> = 1 → q<sub>b</sub> = 793,8 Pa ; <b>q<sub>p</sub> = 1 861,9 Pa</b> (c<sub>e</sub> = 2,346).</p>
+<p id="c1-vb0"><b>v<sub>b,0</sub> imposé par le projet (3.25)</b> : lorsque le cahier des charges ou une étude de vent fixe la vitesse de base de référence (site cyclonique, par exemple), elle se saisit dans le champ « v<sub>b,0</sub> imposé par le projet » et remplace la valeur de zone de l'AN dans (4.1) ; le reste du calcul est inchangé (c<sub>dir</sub>, c<sub>season</sub>, rugosité, k<sub>I</sub> et orographie de l'AN française). La valeur est repérée « imposée par le projet » dans les résultats, la synthèse, la note d'hypothèses, le rapport de calcul et le cahier ; S1 la reprend par v<sub>b</sub>. Une valeur inférieure à celle de la zone déterminée, ou supérieure à 70 m/s, est signalée ⚠. La valeur fournie doit être une vitesse moyenne sur 10 min à 10 m en terrain de catégorie II (période de retour 50 ans), pas une vitesse de rafale : à vérifier par l'utilisateur. Les saisies de C1 (site et champs des onglets) sont conservées dans le projet et relues à l'ouverture du module (3.26). <b>Exemple de contrôle</b> : v<sub>b,0</sub> imposé = 36 m/s, catégorie II, z = 10 m, c<sub>o</sub> = 1 → q<sub>b</sub> = 793,8 Pa ; <b>q<sub>p</sub> = 1 861,9 Pa</b> (c<sub>e</sub> = 2,346).</p>
 <h3 id="c1-coef">6.2 Coefficients aérodynamiques</h3>
 <p>Profilés : c<sub>f</sub> des figures 7.39(NA) à 7.50(NA), ramené à la largeur projetée (maximum sur l'incidence) ; tubes ronds c<sub>f</sub> = 1,2 (fig. 7.28, sous-critique, prudent) ; ψ<sub>λ</sub> = 1. Bâtiments fermés (Tab. 7.1, 7.3a, 7.4a-b + AN), toitures isolées (Tab. 7.6 / CNC2M, 7.7), murs isolés (Tab. 7.9), c<sub>pi</sub> et k<sub>dc</sub> : valeurs tabulées des normes citées.</p>
 <p id="c1-cpi"><b>Pression intérieure c<sub>pi</sub> (§7.2.9)</b>, trois modes : (1) <b>forfaitaire</b> +0,2 / −0,3 lorsque la perméabilité n'est pas connue avec certitude (§7.2.9(6) + AN NOTE 2), la valeur la plus défavorable étant retenue zone par zone ; (2) <b>face dominante</b> (aire des ouvertures d'une face ≥ 2 fois celle des autres) : c<sub>pi</sub> = 0,75·c<sub>pe</sub> (rapport 2), 0,90·c<sub>pe</sub> (rapport ≥ 3), interpolation linéaire entre les deux (§7.2.9(5), éq. 7.1 et 7.2), c<sub>pe</sub> de la zone de l'ouverture ; à traiter en situation accidentelle si l'ouverture n'est pas permanente (§7.2.9(3)) ; (3) <b>selon les ouvertures</b> : μ = Σ A<sub>ouv</sub>(c<sub>pe</sub> ≤ 0) / Σ A<sub>ouv</sub> (éq. 7.3), c<sub>pi</sub> lu par l'utilisateur sur la fig. 7.13 en fonction de μ et h/d (interpolation linéaire entre h/d = 0,25 et 1) : la courbe n'est pas numérisée dans l'outil.</p>
@@ -471,6 +471,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.26</td><td>C1</td><td>C1 conserve ses saisies dans le projet (site, altitude, champs des onglets Vent, Neige, Séisme et Coefficients vent, forçages de zone, v<sub>b,0</sub> imposé : champ « saisie » de <code>fip.hyp.C</code>) et les relit à l'ouverture, au lieu de revenir à l'exemple de Montpellier.</td><td>Aucun sur les formules. Les résultats de C1 transmis au projet ne sont plus remplacés par ceux de l'exemple à la réouverture du module.</td></tr>
 <tr><td>3.25</td><td>C1, NH, RC, CS</td><td>C1 : champ « v<sub>b,0</sub> imposé par le projet » (m/s, onglet Vent) pour les projets où la vitesse de base de référence est fournie (cas cyclonique) ; la valeur remplace celle de la zone de l'AN, y compris si la zone n'est pas déterminée ; mention « imposée par le projet » dans la synthèse, la note d'hypothèses, le rapport de calcul et le cahier ; transmission à S1 par v<sub>b</sub>.</td><td>Aucun si le champ est vide. Sinon q<sub>p</sub> proportionnel à v<sub>b,0</sub>² (C1, S1, cahier).</td></tr>
 <tr><td>3.24</td><td>AN1</td><td>Tiges d'ancrage préscellées (phase 1 d'AS2) : nouvelle famille d'ancrage coulé en place (M12 à M36, classes 4.6 à 8.8 ; plaque d'ancrage, tête ou crosse), extraction sous la tête, éclatement latéral, adhérence de la crosse, profondeur réduite h'<sub>ef</sub> des massifs étroits, flexion de la tige (cisaillement avec bras de levier : mortier épais, calage, rondelle soudée), règle NF EN 1993-1-8 §6.2.2, rondelle carrée soudée sur la platine (méthode FIP à valider), bêche, frottement, critère d'articulation de l'AN 5.2.1 (2), recoupement informatif selon Lescouarc'h (CM66) ; raideur des tiges pour le CBFEM ; 17 tests ; qualification sur un premier cas (chapitre AN1). Paragraphes des NF EN 1992-4 et 1993-1-8 à vérifier.</td><td>Aucun sur les chevilles HAS et HST4 (résultats identiques, <code>outils/nonreg-assemblages.js</code>). Nouveaux résultats pour les tiges préscellées.</td></tr>
 <tr><td>3.23</td><td>AS1, AN1, S1 (fixations), A1</td><td>Socle commun des assemblages <code>commun/assemblages.js</code> (phase 0 d'AS2) : tables uniques des boulons (M8 à M36), classes (4.6 à 10.9), coefficients partiels, β<sub>w</sub> et aciers ; briques de vérification (cisaillement, traction, poinçonnement, interaction, pression diamétrale, glissement, bloc, Tab. 3.3) reprises du code d'AS1. AS1, AN1 et S1 (tiges traversantes, sandwich, crapaud « maison ») les utilisent au lieu de leurs tables propres ; 14 tests ajoutés, dont les premiers tests des fixations de S1.</td><td>Aucun : résultats identiques avant / après (plus de 100 000 cas d'AS1, 78 états d'AN1, 50 fixations de S1 ; <code>outils/nonreg-assemblages.js</code>). Coefficients partiels du socle conformes à la NF EN 1993-1-8/NA clause 2.2(2) (γ<sub>M3</sub> = 1,1) ; S1 garde γ<sub>M3</sub> = 1,25 au crapaud jusqu'à décision.</td></tr>
@@ -875,6 +876,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.25"></script>
+<script src="../commun/replier.js?v=3.26"></script>
 </body>
 </html>
