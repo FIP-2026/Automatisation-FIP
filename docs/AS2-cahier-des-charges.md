@@ -239,6 +239,64 @@ Lot « partie 1 » : 52 assemblages modèles du logiciel (valeurs par défaut, p
 
 **Platine d'about (N-AP), v3.28** : moteur `commun/platine-about.js` (`PLAB`), méthode des composantes, qualifié sur trois cas (poutre sur semelle de poteau raidi, sans jarret) : taux 3 à 16 % au-dessus de celui des boulons du calcul en plaques (côté sécurité). **Reste à faire pour N-AP** : page AS2 (saisie paramétrique, schémas, alertes, note par RC), jarret, deux poutres de part et d'autre, contre-plaques, poteau sur poutre, platines courtes articulées (cisaillement seul), effort normal, rigidité S_j (§6.3 à fournir), poteau non raidi (cas à fournir), variantes de boulons et de nuances.
 
+### 8.3 Second lot de notes IDEA StatiCa (03/12/2026) : poutre sur l'âme du poteau
+
+Lot « export 2 » : 32 assemblages modèles (notes complètes, 1 206 pages, et IFC ; mêmes conventions que le premier lot : S355, M16 8.8, un cas de charge ; numérotation CON1 à CON32 propre à ce lot, à ne pas confondre avec le premier). Dans 31 cas le poteau est tourné de 90° : **la poutre s'attache sur l'âme du poteau** (axe faible) ; un cas à deux poutres. Types : soudé avec raidisseurs (3), platine d'about (5), platine d'about avec jarret ou gousset (4), plat d'âme (5), cornières (10), tronçon rapporté (2), éclisses et divers (3).
+
+Conséquence pour le module : l'âme du poteau fléchie hors de son plan **n'est pas une composante de la NF EN 1993-1-8** (Tab. 6.1 : aucune ligne). Ces nœuds relèvent donc soit d'une méthode par lignes de rupture de l'âme (littérature, à documenter et à qualifier), soit du niveau 2 (modèle en plaques). Les attaches articulées (cornières, plat d'âme) sur l'âme restent du niveau 1 (boulons, pression diamétrale, bloc). Ce lot servira à qualifier ces deux voies. Conservé hors dépôt, comme le premier.
+
+**Rigidité (à faire plus tard, demande de l'utilisateur du 03/12/2026)** : les notes actuelles sont du type « contrainte, déformation ». Pour qualifier la rigidité en rotation S_j et la classification (§5.2.2, §6.3), l'utilisateur relancera les mêmes modèles avec le type d'analyse « rigidité » du logiciel (seul le type d'étude change). Côté FIP Études : coefficients k_i du Tab. 6.11 et S_j = E·z²/(μ·Σ1/k_i) **vérifiés sur le texte en v3.30** (extrait des pages 86 à 94 : §6.3, Tab. 6.8 à 6.12, §6.4 ; k_3 reste fini pour une attache boulonnée raidie), puis renvoi de S_j vers le modèle global (S1, A1) et l'export Robot. L'indicateur élastique de la platine d'about (v3.29) utilise déjà ces coefficients, de mémoire.
+
+### 8.4 Décisions et liaison S1 (v3.30, 03/12/2026)
+
+- **Critère avec jarret** (décision de l'utilisateur : « on ne va pas prendre le moins sévère ») : le taux retient le plus élevé du moment résistant (§6.2.7.2) et de la répartition élastique des efforts entre rangées. Constat : avec le k_3 du Tab. 6.11 (fini près d'un raidisseur), la répartition élastique est elle-même moins sévère que le calcul en plaques avec jarret ; l'enveloppe avec la variante « raidisseur rigide » (k_3 = ∞ pour la rangée voisine) le dépasse de 7 à 23 % sur les trois cas. À recouper sur des cas sans raidisseur. **Enveloppe validée par l'utilisateur le 03/12/2026.**
+- **Calcul en plaques de comparaison** (partie théorique des notes) : matériau élasto-plastique parfait, déformation plastique limite de 5 % (NF EN 1993-1-5 annexe C), boulons et soudures vérifiés par les formules de la NF EN 1993-1-8, boulon à loi bilinéaire ; le taux des boulons y est donc un critère « premier boulon à sa résistance de calcul » après redistribution par la plastification des plaques seulement.
+- **Liaison S1 → AS2 → S1 livrée** : `ASM.LIEN` (`fip.as2.pre`, `fip.as2.retour[clé]`) ; S1 envoie les nœuds poutre – poteau en I ou H (poutre sur la semelle du montant) avec les combinaisons extrêmes à efforts concomitants ; AS2 renvoie le taux et restitue la saisie du nœud. Effort normal, efforts hors plan et torsion : transmis, affichés, signalés « non couverts ». Moment négatif traité (géométrie retournée).
+- **Restent à relier** : cahier de supportage (porte du cahier d'exécution), A1, rapport RC ; consoles en UPN (type N-AU) ; poutre sur l'âme du poteau (lot 2) ; rigidité S_j vers S1 (option « platine semi-rigide »).
+
+### 8.5 Troisième lot de notes IDEA StatiCa (03/12/2026) : têtes de poteau
+
+Lot « export 3 » : 18 assemblages modèles (notes complètes, 578 pages, et 18 IFC ; S355, M16 8.8, un cas de charge ; numérotation CON1 à CON18 propre à ce lot). Conservé hors dépôt, comme les deux premiers. Deux familles :
+
+| Famille | Cas | Attache | Efforts | Taux des boulons de la note |
+|---|---|---|---|---|
+| **Poteau sous poutre continue** (la poutre file, le poteau s'arrête dessous, comprimé) | CON1 | soudée, raidisseurs d'âme de la poutre | M = 50 kN·m | — (soudures 98 %) |
+| | CON2 | platine de tête soudée | M = 30 | — |
+| | CON3 | platine de tête élargie boulonnée sous la semelle, goussets, nervures, 6 raidisseurs | M = 90 | 13 % |
+| | CON4 | platine de tête boulonnée sous la semelle, raidisseurs | M = 80 | 11 % |
+| | CON10, 11, 12 | articulées : tronçon et plat, plat d'âme, cornières | V seul | 48 %, 3 %, 27 % |
+| **Deux poutres de part et d'autre de l'âme du poteau**, en tête de poteau (platine de tête) | CON5, 6 | soudées | M = 60 ; 65 | — |
+| | CON7 | platines d'about face à face, boulons traversant l'âme du poteau | M = 25 de chaque côté | 83 % |
+| | CON8 | idem avec jarrets | M = 80 | 84 % |
+| | CON9 | plats d'âme et semelles soudées | M = 70 | 11 % |
+| | CON13 | platines d'about partielles (articulées) | V seul | 40 % |
+| | CON14, 15 | plats d'âme | V seul | 51 %, 49 % |
+| | CON16, 17, 18 | cornières | V seul | 54 %, 43 %, 47 % |
+
+Conséquences pour le module :
+- **CON7 et CON8** : les moments s'équilibrent à travers l'âme du poteau, qui n'est pas fléchie ; l'assemblage se calcule comme une **continuité de poutre par platines d'about** (Tab. 6.10 : platine fléchie de chaque côté et boulons ; pas de composante du poteau). C'est le moteur actuel sans les composantes du poteau : type « faîtage / continuité » du catalogue, **livré en v3.31** (§ 8.6) et qualifié sur ces deux cas et sur la note Robot de faîtage (le premier lot IDEA ne contient aucun assemblage poutre – poutre, contrairement à ce qui avait été noté ici).
+- **Poteau sous poutre** (CON1 à CON4) : c'est le support en T de S1 (traverse filante sur le montant), aujourd'hui « non couvert » par la liaison S1 → AS2. Composantes : âme de la poutre comprimée transversalement avec ou sans raidisseurs (§6.2.6.2 appliqué à la poutre), platine de tête, boulons peu sollicités (compression dominante).
+- **Attaches articulées** (CON10 à CON18, et celles du lot 2) : boulons, pression diamétrale, cisaillement de bloc du socle ; type N-DC du catalogue.
+
+### 8.6 Faîtage / continuité de poutre (v3.31, 03/12/2026)
+
+Second type du catalogue AS2 : deux platines d'about identiques boulonnées face à face (`PLAB.calculer({continu: true, inter})`), pente des versants, jarret, âme de poteau traversée facultative, rigidité S_j,ini (Tab. 6.10 : k_5 gauche, k_5 droit, k_10).
+
+| Cas | Source | Référence | FIP | Rapport |
+|---|---|---|---|---|
+| N-CP 1 | note Robot de faîtage (HEA 240 S235, platines de 20 mm, 3 rangées M16 10.9) | M_j,Rd = 5 574 daN·m, taux 1,24 ; V_j,Rd = 21 121 daN ; S_j,ini = 3 775 507 daN·m/rad | M_j,Rd = 5 767 ; taux retenu 1,23 ; V_Rd = 20 138 ; S_j,ini = 3 473 913 (3 802 549 avec L_b = 54 mm) | +3,5 % ; 0,99 ; 0,95 ; 0,92 (1,007) |
+| N-CP 2 | IDEA lot 3, CON7 | boulons 82,7 % | moment résistant 0,76 ; élastique 0,88 ; retenu 0,88 | 1,07 |
+| N-CP 3 | IDEA lot 3, CON8 (jarrets comprimés) | boulons 83,5 % | moment résistant 0,95 ; élastique 0,68 ; retenu 0,95 | 1,14 |
+
+Points décidés dans le code, à confirmer par l'utilisateur :
+- **Critère élastique étendu à la continuité** (décision « ne pas prendre le moins sévère » de la v3.30) : sur CON7 le moment résistant seul donne 0,92 du taux des boulons d'IDEA.
+- **Sous-groupes de rangées** : Robot additionne, pour un sous-groupe, les longueurs efficaces calculées dans le groupe complet (rangée 2 comptée comme rangée intérieure) ; FIP applique le Tab. 6.6 au sous-groupe (rangée 2 = rangée d'extrémité). D'où +3,5 % sur M_j,Rd. La lecture de Robot est plus sévère ; l'adopter toucherait aussi le type poutre – poteau.
+- **Longueur des boulons L_b** : Robot ne compte pas les rondelles ; FIP garde 8 mm forfaitaires (définition du Tab. 6.11), d'où −8 % sur S_j,ini.
+- **Effort tranchant** (les deux types) : interaction traction – cisaillement par rangée avec l'effort sous M_Ed, comme Robot, à la place du 0,4/1,4 forfaitaire en moitié haute.
+- **Jarret de faîtage en zone tendue** : négligé (prudent), non qualifié : une note Robot ou IDEA de faîtage avec jarret sous charges descendantes est à fournir.
+
+À faire ensuite : envoi des faîtages depuis A1 et S1 (ASM.LIEN), effort normal (N_Ed > 5 % N_pl,Rd), S_j du type poutre – poteau (k_1, k_2), retour de S_j vers le modèle global.
+
 ## 9. Phases
 
 | Priorité | Sujet | Méthode | Où |
@@ -247,7 +305,7 @@ Lot « partie 1 » : 52 assemblages modèles du logiciel (valeurs par défaut, p
 | 1 | Prescellements (**première version livrée v3.24**, qualification à compléter) | Analytique | AN1 (nouveau type d'ancrage) |
 | 2 | Tiges traversantes + contre-plaque sur voile (S1 vérifie déjà les tiges : compléter contre-plaque, platine et voile) | Analytique | AN1 (nouveau mode) |
 | 3 | Oreille de levage | Analytique | AS2 (premier type du catalogue) |
-| 4 | AS2 niveau 1 + import des efforts Robot (**commencé en v3.28** : moteur de la platine d'about, § 8.2) | Composantes | AS2 |
+| 4 | AS2 niveau 1 + import des efforts Robot (**commencé en v3.28** : moteur de la platine d'about, § 8.2 ; faîtage / continuité en v3.31, § 8.6) | Composantes | AS2 |
 | 5 | AS2 niveau 2 (UPN, console, crapaud, sandwich) | Composantes + plaques | AS2 + `commun/cbfem.js` |
 | 6 | Niveau 3 Inventor Nastran (standard puis expert) | `.nas` / `.f06` | AS2 |
 | 7 | Bois / métal | NF EN 1995-1-1 §8 + AN | à la demande |
