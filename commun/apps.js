@@ -10,7 +10,7 @@
    vignette : petit schéma SVG affiché sur la carte (facultatif)
    marqueur de catégorie : ● ▬ → ■ ◆ … (couleur d'accent FIP)
    ===================================================================== */
-const CALC_VERSION = "v3.29";
+const CALC_VERSION = "v3.30";
 
 const CALC_CATEGORIES = [
   { id: "clim", nom: "Hypothèses de charges", sousTitre: "Charges climatiques et sismiques, permanentes et d'exploitation de l'affaire · NF EN 1990, NF EN 1991-1-1 / 1-3 / 1-4, NF EN 1998-1 + AN, arrêté du 22/10/2010", couleur: "#e30009", marqueur: "▬" },
@@ -224,7 +224,7 @@ const CALC_APPS = [
   {
     code: "AS2",
     titre: "Assemblages des supports et ossatures",
-    description: "Nœuds types paramétriques (catalogue FIP), en cours de développement. Premier type : platine d'about boulonnée poutre – poteau (une ou deux poutres, jarret, raidisseurs) par la méthode des composantes de la NF EN 1993-1-8 + AN ; fonctions de dessinateur (disposition automatique, symétrie, ajustement de la platine), vue 3D avec taux des boulons, vues 2D cotées, règles de conception, voilement des parois.",
+    description: "Nœuds types paramétriques (catalogue FIP), en cours de développement. Premier type : platine d'about boulonnée poutre – poteau (une ou deux poutres, jarret, raidisseurs) par la méthode des composantes de la NF EN 1993-1-8 + AN ; fonctions de dessinateur (disposition automatique, symétrie, ajustement de la platine), vue 3D avec taux des boulons, vues 2D cotées, règles de conception, voilement des parois. Relié à S1 : profilés et efforts du nœud reçus, taux renvoyé.",
     url: "assemblages/",
     categorie: "asm",
     normes: ["NF EN 1993-1-8 + AN"],
