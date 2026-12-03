@@ -231,6 +231,12 @@ Pour le niveau 2 (UPN, crapaud, sandwich, console soudée), Robot ne s'applique 
 
 **Notes reçues** (01/12/2026, conservées hors dépôt ; seules des valeurs anonymisées iront dans les tests) : pied de poteau articulé sur deux tiges avec plaque d'ancrage, rondelle et bêche, calculé à l'Eurocode et aux règles CM66 (Lescouarc'h) ; faîtage par platines d'about boulonnées (note complète et note simplifiée) ; jarret traverse – poteau par platine d'about (note complète). L'utilisateur fournira d'autres notes au fur et à mesure, y compris IDEA StatiCa. L'aide en ligne publique de Robot (assemblages) sert de référence fonctionnelle (types de nœuds, vérifications listées) ; l'interface d'AS2 suit les conventions de FIP Études, sans reprise de l'interface ni des textes de Robot.
 
+### 8.2 Notes IDEA StatiCa reçues (03/12/2026) et premiers résultats
+
+Lot « partie 1 » : 52 assemblages modèles du logiciel (valeurs par défaut, profilés en I et H, S355, boulons M16 8.8, un cas de charge), notes complètes et fichiers IFC, conservés hors dépôt (dépôt privé à créer). Classement : soudé avec raidisseurs (5), platine d'about (10), platine d'about avec jarret (7), plat d'âme (9), cornières (12), tronçon en T rapporté (3), éclisses (4), divers. Les IFC donnent la géométrie (platines, boulons, soudures), les notes donnent l'effort de chaque boulon et les formules unitaires. Le fichier projet du logiciel (format propriétaire) n'est pas exploité. Pas de pied de poteau dans ce lot ; pas de profilés en U (niveau 2, cas dédiés à fournir).
+
+**Platine d'about (N-AP), v3.28** : moteur `commun/platine-about.js` (`PLAB`), méthode des composantes, qualifié sur trois cas (poutre sur semelle de poteau raidi, sans jarret) : taux 3 à 16 % au-dessus de celui des boulons du calcul en plaques (côté sécurité). **Reste à faire pour N-AP** : page AS2 (saisie paramétrique, schémas, alertes, note par RC), jarret, deux poutres de part et d'autre, contre-plaques, poteau sur poutre, platines courtes articulées (cisaillement seul), effort normal, rigidité S_j (§6.3 à fournir), poteau non raidi (cas à fournir), variantes de boulons et de nuances.
+
 ## 9. Phases
 
 | Priorité | Sujet | Méthode | Où |
@@ -239,7 +245,7 @@ Pour le niveau 2 (UPN, crapaud, sandwich, console soudée), Robot ne s'applique 
 | 1 | Prescellements (**première version livrée v3.24**, qualification à compléter) | Analytique | AN1 (nouveau type d'ancrage) |
 | 2 | Tiges traversantes + contre-plaque sur voile (S1 vérifie déjà les tiges : compléter contre-plaque, platine et voile) | Analytique | AN1 (nouveau mode) |
 | 3 | Oreille de levage | Analytique | AS2 (premier type du catalogue) |
-| 4 | AS2 niveau 1 + import des efforts Robot | Composantes | AS2 |
+| 4 | AS2 niveau 1 + import des efforts Robot (**commencé en v3.28** : moteur de la platine d'about, § 8.2) | Composantes | AS2 |
 | 5 | AS2 niveau 2 (UPN, console, crapaud, sandwich) | Composantes + plaques | AS2 + `commun/cbfem.js` |
 | 6 | Niveau 3 Inventor Nastran (standard puis expert) | `.nas` / `.f06` | AS2 |
 | 7 | Bois / métal | NF EN 1995-1-1 §8 + AN | à la demande |

@@ -4,35 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.27"></script>
-<script src="../commun/suivi.js?v=3.27"></script>
-<script src="../commun/projet.js?v=3.27"></script>
+<script src="../commun/auth.js?v=3.28"></script>
+<script src="../commun/suivi.js?v=3.28"></script>
+<script src="../commun/projet.js?v=3.28"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.27">
-<script src="../commun/apps.js?v=3.27"></script>
-<script src="../commun/data/profils.js?v=3.27"></script>
-<script src="../commun/barres3d.js?v=3.27"></script>
-<script src="../commun/acier.js?v=3.27"></script>
-<script src="../commun/data/tuyauterie.js?v=3.27"></script>
-<script src="../commun/charges.js?v=3.27"></script>
-<script src="../commun/coefvent.js?v=3.27"></script>
-<script src="../commun/assemblages.js?v=3.27"></script>
-<script src="../commun/tendues.js?v=3.27"></script>
-<script src="../commun/portique.js?v=3.27"></script>
-<script src="../commun/chevilles.js?v=3.27"></script>
-<script src="../commun/prescellements.js?v=3.27"></script>
-<script src="../commun/cbfem.js?v=3.27"></script>
-<script src="../commun/topo.js?v=3.27"></script>
-<script src="../commun/zip.js?v=3.27"></script>
-<script src="../commun/laser.js?v=3.27"></script>
-<script src="../commun/fluides.js?v=3.27"></script>
-<script src="../commun/libertes.js?v=3.27"></script>
-<script src="../commun/fipsup.js?v=3.27"></script>
-<script src="../commun/cahier.js?v=3.27"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.28">
+<script src="../commun/apps.js?v=3.28"></script>
+<script src="../commun/data/profils.js?v=3.28"></script>
+<script src="../commun/barres3d.js?v=3.28"></script>
+<script src="../commun/acier.js?v=3.28"></script>
+<script src="../commun/data/tuyauterie.js?v=3.28"></script>
+<script src="../commun/charges.js?v=3.28"></script>
+<script src="../commun/coefvent.js?v=3.28"></script>
+<script src="../commun/assemblages.js?v=3.28"></script>
+<script src="../commun/platine-about.js?v=3.28"></script>
+<script src="../commun/tendues.js?v=3.28"></script>
+<script src="../commun/portique.js?v=3.28"></script>
+<script src="../commun/chevilles.js?v=3.28"></script>
+<script src="../commun/prescellements.js?v=3.28"></script>
+<script src="../commun/cbfem.js?v=3.28"></script>
+<script src="../commun/topo.js?v=3.28"></script>
+<script src="../commun/zip.js?v=3.28"></script>
+<script src="../commun/laser.js?v=3.28"></script>
+<script src="../commun/fluides.js?v=3.28"></script>
+<script src="../commun/libertes.js?v=3.28"></script>
+<script src="../commun/fipsup.js?v=3.28"></script>
+<script src="../commun/cahier.js?v=3.28"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -388,6 +389,29 @@ Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</
 <p><b>Validation</b> : exemples du classeur BE CM (double cornière 50×5, 2 M12 8.8 ; 2 UPN 200, 2 × 3 M24 8.8) reproduits à 0,1 % près (chapitre 16) ; seules différences : axe neutre non arrondi (14,04 mm au lieu de 14 mm).</p>
 </article>
 
+<article class="card" id="as2"><div class="theme">AS2 – Assemblages (en préparation)</div><h2>10 ter B. AS2 – Platine d'about boulonnée poutre – poteau (moteur de calcul)</h2>
+<p>Premier type du futur module AS2 « Assemblages des supports et ossatures » (cahier des charges <code>docs/AS2-cahier-des-charges.md</code>, phase 4). <b>Le moteur existe (<code>commun/platine-about.js</code>, objet <code>PLAB</code>) mais n'a pas encore de page de saisie</b> : il est livré d'abord pour être qualifié. Domaine de cette première version : poutre en I ou H sur la semelle d'un poteau en I ou H, platine affleurante ou débordante, deux boulons par rangée, raidisseurs de poteau facultatifs, poutre éventuellement inclinée ; une poutre (β = 1) ou deux poutres équilibrées (β = 0). Non traités pour l'instant : jarret, contre-plaques, effort normal dans la poutre, rigidité S<sub>j</sub> (§6.3 non contrôlé sur le texte), poteau sur poutre.</p>
+<table><tr><th>Composante</th><th>Formule</th><th>Référence</th><th>Vérifié sur le texte</th></tr>
+<tr><td>Tronçon en T tendu (semelle du poteau, platine d'about)</td><td>F<sub>T,1</sub> = 4·M<sub>pl,1</sub>/m ; F<sub>T,2</sub> = (2·M<sub>pl,2</sub> + n·ΣF<sub>t,Rd</sub>)/(m + n) ; F<sub>T,3</sub> = ΣF<sub>t,Rd</sub> ; M<sub>pl</sub> = 0,25·Σl<sub>eff</sub>·t²·f<sub>y</sub>/γ<sub>M0</sub> ; n = e<sub>min</sub> ≤ 1,25·m ; m mesuré à 0,8·r ou 0,8·a·√2</td><td>NF EN 1993-1-8 §6.2.4, Tab. 6.2 (méthode 1)</td><td class="ok">oui</td></tr>
+<tr><td>Longueurs efficaces</td><td>semelle non raidie : 2πm ; 4m + 1,25e ; en groupe πm + p, 2m + 0,625e + 0,5p, 2p, p ; rangée adjacente à un raidisseur ou sous la semelle tendue : α·m ; partie débordante : min(2πm<sub>x</sub> ; πm<sub>x</sub> + w ; πm<sub>x</sub> + 2e) et min(4m<sub>x</sub> + 1,25e<sub>x</sub> ; e + 2m<sub>x</sub> + 0,625e<sub>x</sub> ; 0,5b<sub>p</sub> ; 0,5w + 2m<sub>x</sub> + 0,625e<sub>x</sub>)</td><td>Tab. 6.4, 6.5, 6.6</td><td class="ok">oui</td></tr>
+<tr><td>Coefficient α</td><td>abaque sans formule dans la norme ; expression retenue : λ<sub>1</sub> = λ<sub>1,lim</sub> + (1 − λ<sub>1,lim</sub>)·((λ<sub>2,lim</sub> − λ<sub>2</sub>)/λ<sub>2,lim</sub>)<sup>α/√2</sup>, λ<sub>1,lim</sub> = 1,25/(α − 2,75), λ<sub>2,lim</sub> = α·λ<sub>1,lim</sub>/2, résolue en α (4,45 ≤ α ≤ 8)</td><td>Fig. 6.11</td><td class="ok">contrôlée sur l'abaque : asymptotes des neuf courbes exactes, points relevés à moins de 0,03 près</td></tr>
+<tr><td>Âme du poteau tendue ; âme de la poutre tendue</td><td>ω·b<sub>eff</sub>·t<sub>wc</sub>·f<sub>y</sub>/γ<sub>M0</sub> ; b<sub>eff</sub>·t<sub>wb</sub>·f<sub>y</sub>/γ<sub>M0</sub> ; b<sub>eff</sub> = l<sub>eff</sub> du tronçon en T ; ω selon β</td><td>§6.2.6.3 (6.15), §6.2.6.8 (6.22), Tab. 6.3</td><td class="ok">oui</td></tr>
+<tr><td>Zone comprimée</td><td>semelle et âme de la poutre : M<sub>c,Rd</sub>/(h − t<sub>f</sub>) ; âme du poteau : ω·k<sub>wc</sub>·ρ·b<sub>eff,c</sub>·t<sub>wc</sub>·f<sub>y</sub>, b<sub>eff,c</sub> = t<sub>fb</sub> + 2√2·a + 5·(t<sub>fc</sub> + s) + s<sub>p</sub> ; raidisseurs : section ajoutée (simplifié)</td><td>§6.2.6.7 (6.21), §6.2.6.2 (6.9) à (6.13)</td><td class="ok">oui ; raidisseurs : simplification FIP</td></tr>
+<tr><td>Panneau d'âme du poteau</td><td>V<sub>wp,Rd</sub> = 0,9·f<sub>y</sub>·A<sub>vc</sub>/(√3·γ<sub>M0</sub>), + min(4·M<sub>pl,fc</sub>/d<sub>s</sub> ; (2·M<sub>pl,fc</sub> + 2·M<sub>pl,st</sub>)/d<sub>s</sub>) avec raidisseurs ; divisé par β</td><td>§6.2.6.1 (6.7), (6.8)</td><td class="ok">oui</td></tr>
+<tr><td>Moment résistant</td><td>M<sub>j,Rd</sub> = Σ h<sub>r</sub>·F<sub>tr,Rd</sub>, rangées prises de la plus éloignée du centre de compression (mi-épaisseur de la semelle comprimée), réduites par les groupes, la zone comprimée et le panneau d'âme</td><td>§6.2.7.2 (1) à (8), (6.25)</td><td class="ok">oui</td></tr>
+<tr><td>Répartition triangulaire</td><td>si une rangée dépasse 1,9·F<sub>t,Rd</sub>, si la zone comprimée ou le panneau d'âme gouverne, ou si h &gt; 600 mm : M<sub>j,Rd</sub> = minimum des trois répartitions (plastique ; triangulaire depuis la première rangée centrale ; triangulaire depuis la rangée sous la semelle tendue)</td><td>NF EN 1993-1-8/NA clause 6.2.7.2 (9), (6.26a/NA), (6.26b/NA)</td><td class="ok">oui</td></tr>
+<tr><td>Effort tranchant</td><td>boulons non tendus à min(F<sub>v,Rd</sub> ; F<sub>b,Rd</sub>), boulons tendus (moitié haute) à 0,4/1,4 de cette valeur</td><td>§6.2.2 (2) NOTE ; Tab. 3.4</td><td>§6.2.2 oui ; Tab. 3.4 recoupé sur les notes de comparaison</td></tr>
+<tr><td>Soudures</td><td>semelle tendue : M<sub>Ed</sub>/(h − t<sub>f</sub>) ≤ a·(2b − t<sub>w</sub>)·f<sub>u</sub>/(√2·β<sub>w</sub>·γ<sub>M2</sub>) ; âme : V<sub>Ed</sub> ≤ a·2·(h − 2t<sub>f</sub> − 2r)·f<sub>u</sub>/(√3·β<sub>w</sub>·γ<sub>M2</sub>)</td><td>§4.5.3.2 (extrait non fourni)</td><td>à vérifier</td></tr>
+<tr><td>Règles de conception</td><td>capacité de rotation : t<sub>p</sub> ≤ 0,36·d·√(f<sub>ub</sub>/f<sub>y</sub>) ; pinces et entraxes ; d/t<sub>w</sub> ≤ 69·ε</td><td>éq. (6.32) (extrait non fourni), Tab. 3.3, §6.2.6.1 (1)</td><td>(6.32) à vérifier</td></tr></table>
+<p><b>Socle commun</b> (3.28) : pour un boulon de rive, k<sub>1</sub> = min(2,8·e<sub>2</sub>/d<sub>0</sub> − 1,7 ; 1,4·p<sub>2</sub>/d<sub>0</sub> − 1,7 ; 2,5) quand l'entraxe p<sub>2</sub> est fourni (<code>ASM.FbRd</code>) ; diamètre moyen d<sub>m</sub> des têtes et écrous (<code>ASM.dm</code>). AS1 n'utilise pas p<sub>2</sub> (UPN à plusieurs files : à examiner, validé tel quel sur le classeur BE).</p>
+<p><b>Qualification</b> sur trois notes de comparaison d'un logiciel du commerce qui calcule par éléments finis (modèle en plaques, CBFEM), acier S355, boulons M16 8.8, poteau raidi :</p>
+<table><tr><th>Cas</th><th>Assemblage</th><th>M<sub>Ed</sub></th><th>M<sub>j,Rd</sub> (PLAB)</th><th>Taux PLAB</th><th>Taux des boulons de la note</th><th>Rapport</th></tr>
+<tr><td>N-AP 1</td><td>IPE 220 sur HEA 200, platine 110 × 250 × 10, deux rangées intérieures, w = 50</td><td>25,0 kN·m</td><td>30,1 kN·m (platine, mode 2)</td><td>0,83</td><td>0,807</td><td class="ok">1,03</td></tr>
+<tr><td>N-AP 2</td><td>idem, platine débordante 110 × 350 × 10, une rangée extérieure et deux intérieures, w = 60</td><td>40,0 kN·m</td><td>49,5 kN·m (platine, modes 1 et 2)</td><td>0,81</td><td>0,696</td><td class="ok">1,16</td></tr>
+<tr><td>N-AP 3</td><td>IPE 240 inclinée de 10° sur HEB 180, platine 130 × 264 × 14, trois rangées intérieures, w = 60</td><td>55,0 kN·m</td><td>55,8 kN·m (boulons, mode 3, répartition triangulaire)</td><td>0,99</td><td>0,894</td><td class="ok">1,10</td></tr></table>
+<p>La méthode des composantes est du côté de la sécurité de 3 à 16 % par rapport au calcul en plaques, ce qui est l'écart habituel entre les deux méthodes. Les formules unitaires (F<sub>t,Rd</sub>, F<sub>v,Rd</sub>, F<sub>b,Rd</sub>, B<sub>p,Rd</sub>) recoupent les notes à l'identique (chapitre 16). L'effort par boulon n'est pas comparé directement : la note inclut l'effet de levier, la méthode des composantes le traite dans la résistance du tronçon en T. <b>Limites</b> : trois cas, tous à poteau raidi et sans effort normal ; soudures des notes dimensionnées au plus juste par le logiciel (non comparables) ; pas encore de page ni de note de calcul.</p>
+</article>
+
 <article class="card" id="rc"><div class="theme">Rapports de calcul</div><h2>10 quater. RC – Rapport de calcul</h2>
 <p><b>Plan (2.55)</b> aligné sur la trame FIP des notes de calcul : 1 Introduction ; 2 Objectif du document ; 3 Règlements utilisés (déduits des modules employés et des catégories Q1) ; 4 Documents de référence ; 5 Unités ; 6 Caractéristiques des matériaux (E = 210 000, G ≈ 81 000 N/mm², ν = 0,3, α = 12·10⁻⁶ K⁻¹, ρ = 7 850 kg/m³ ; f<sub>y</sub> / f<sub>u</sub> S235 235/360, S275 275/430, S355 355/490 N/mm² pour t ≤ 40 mm, NF EN 1993-1-1 Tab. 3.1 ; S390GD 390/460 si pannes formées à froid) ; 7 Logiciels ; 8 Hypothèses de charge (8.1 permanentes, 8.2 exploitation, 8.3 climatiques, 8.4 sismiques) ; 9 Critères de vérification ; 10 Modèles de calculs ; 11 Chargements ; 12 Combinaisons (6.10, 6.12b, 6.14b) ; 13 Résultats (globaux, barres, supports, assemblages, descentes de charges) ; 14 Conclusion ; 15 Annexes. Modèle simplifié : sans 5, 6, 7, 11, 12. Les titres internes des instantanés (A1, AS1, notes de supports) sont rétrogradés hors sommaire.</p>
 <p>RC n'effectue pas de calcul : il assemble les résultats enregistrés par les modules dans ce navigateur – A1 (synthèse, critères et taux, instantané des cartes de résultats à chaque calcul : <code>fip.a1.res</code>), cahier de supportage (types, profilés, quantités, taux), AS1 (attaches ajoutées : <code>fip.rc.as1</code>), hypothèses (C1, G1, Q1) – avec l'identification du module (IDENT) et les documents de référence (NH). Modèles : simplifié (synthèses et taux), complet (détail des vérifications) ou au choix. Contrôle : vérifier la date de chaque source et qu'elle correspond à l'ouvrage.</p>
@@ -477,6 +501,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.28</td><td>AS2 (moteur), socle ASM</td><td>Platine d'about boulonnée poutre – poteau : moteur <code>commun/platine-about.js</code> par la méthode des composantes (NF EN 1993-1-8 §6.2.4 à §6.2.7 et annexe nationale, clause 6.2.7.2 (9)) : tronçons en T, longueurs efficaces, coefficient α de l'abaque, âmes tendues, zone comprimée, panneau d'âme, moment résistant avec répartition triangulaire, effort tranchant, soudures, règles de conception ; qualifié sur trois notes de comparaison (chapitre AS2) ; sans page de saisie pour l'instant. Socle commun : k<sub>1</sub> d'un boulon de rive avec l'entraxe p<sub>2</sub> (facultatif), diamètre moyen d<sub>m</sub> des têtes de boulons. 16 tests ajoutés.</td><td>Aucun sur les outils existants (AS1, AN1, S1 identiques : <code>outils/nonreg-assemblages.js</code>). Nouveau moteur.</td></tr>
 <tr><td>3.27</td><td>AN1, S1</td><td>AN1, tiges préscellées : méthode alignée sur les recommandations CNC2M (avril 2015, §6) et contrôlée sur les extraits des NF EN 1993-1-8 (§6.2) et NF EN 1992-4 fournis : section filetée β<sub>anc</sub> = 0,85 ; plaque d'ancrage du Tab. 19 ; cisaillement selon la disposition (platine sur mortier à trous normaux, trous surdimensionnés avec rondelles soudées et flexion de la tige, <b>platine de préscellement</b> avec ou sans bêche) et interaction de la tige ; tige droite lisse ; crosse interdite au-delà de 300 MPa ; plaque limitée à 6·t<sub>h</sub> + d ; massif étroit : entraxe retenu corrigé ; armature de fendage indicative ; bras de levier de la NF EN 1992-4 réservé à la platine sur cales (option) ; schéma de pose et vue 3D propres aux tiges préscellées. S1 : glissement du crapaud « maison » avec γ<sub>M3</sub> = 1,1 (NF EN 1993-1-8/NA clause 2.2 (2)) au lieu de 1,25.</td><td>AN1, tiges préscellées : résultats modifiés (traction de la tige × 0,85 ; cisaillement : la flexion de la tige n'est plus appliquée à une platine sur mortier à trous normaux, elle l'est aux trous surdimensionnés selon CNC2M ; nouvelle vérification de la plaque d'ancrage, plus sévère que l'extraction). Chevilles HAS et HST4 : aucun. <b>S1 : résistance au glissement des crapauds « maison » + 13,6 %</b> (taux de glissement ÷ 1,136) ; tiges traversantes et sandwich : aucun.</td></tr>
 <tr><td>3.26</td><td>C1</td><td>C1 conserve ses saisies dans le projet (site, altitude, champs des onglets Vent, Neige, Séisme et Coefficients vent, forçages de zone, v<sub>b,0</sub> imposé : champ « saisie » de <code>fip.hyp.C</code>) et les relit à l'ouverture, au lieu de revenir à l'exemple de Montpellier.</td><td>Aucun sur les formules. Les résultats de C1 transmis au projet ne sont plus remplacés par ceux de l'exemple à la réouverture du module.</td></tr>
 <tr><td>3.25</td><td>C1, NH, RC, CS</td><td>C1 : champ « v<sub>b,0</sub> imposé par le projet » (m/s, onglet Vent) pour les projets où la vitesse de base de référence est fournie (cas cyclonique) ; la valeur remplace celle de la zone de l'AN, y compris si la zone n'est pas déterminée ; mention « imposée par le projet » dans la synthèse, la note d'hypothèses, le rapport de calcul et le cahier ; transmission à S1 par v<sub>b</sub>.</td><td>Aucun si le champ est vide. Sinon q<sub>p</sub> proportionnel à v<sub>b,0</sub>² (C1, S1, cahier).</td></tr>
@@ -632,6 +657,27 @@ function tests(){
       ajout('ASM – tables uniques : AS1 utilise celles du socle','TENDUES.BOULONS = ASM.BOULONS, TENDUES.CLASSES = ASM.CLASSES (1 = conforme)',typeof TENDUES!=='undefined'&&TENDUES.BOULONS===ASM.BOULONS&&TENDUES.CLASSES===ASM.CLASSES?1:0,1,'');
       ajout('S1 – fixation par tiges M12 8.8 : F_t,Rd et F_v,Rd (brique ASM de S1)','0,9 × 800 × 84,3/1,25 = 48,56 kN ; 0,6 × 800 × 84,3/1,25 = 32,37 kN',kN(ASM.FtRd(12,'8.8'))+kN(ASM.FvRd(12,'8.8',true)),48.5568+32.3712,'kN');
       ajout('S1 – crapaud « maison » M16 10.9, μ = 0,3, T = 5 kN : F_s,Rd (γ_M3 = 1,1, annexe nationale)','0,3 × (0,7 × 1 000 × 157 − 0,8 × 5 000)/1,1 = 28,88 kN',kN(ASM.FsRd({b:16,cl:'10.9',mu:0.3,FtEd:5000})),0.3*(109900-4000)/1.1/1000,'kN'); }
+    if(typeof PLAB!=='undefined'&&typeof ASM!=='undefined'){ const Pp=n=>PROFILS.find(p=>p.n===n), kN=v=>v/1000;
+      ajout('ASM – pression diamétrale, boulon de rive avec entraxe p2 : M16, e2 = 30, p2 = 50, t = 10 mm, S355','note de comparaison 137,3 kN ; k1 = min(2,97 ; 1,4 × 50/18 − 1,7 = 2,19 ; 2,5)',kN(ASM.FbRd({e1:1e9,p1:1e9,e2:30,p2:50,d0:18,d:16,t:10,fu:490,fub:800,kt:1}).k1r*490*16*10/1.25),137.3,'kN',2e-3);
+      ajout('ASM – pression diamétrale intérieure : M16, p1 = 50, e2 = p2 = 60, t = 14 mm, S355','note de comparaison 148,4 kN ; α_b = 50/54 − 0,25',kN(ASM.FbRd({e1:1e9,p1:50,e2:60,p2:60,d0:18,d:16,t:14,fu:490,fub:800,kt:1}).vI),148.4,'kN');
+      ajout('ASM – pression diamétrale de rive : M16, e1 = 35, e2 = 25, p2 = 60, t = 10 mm, S355','note de comparaison 89,0 kN',kN(ASM.FbRd({e1:35,p1:1e9,e2:25,p2:60,d0:18,d:16,t:10,fu:490,fub:800,kt:1}).vR),89.0,'kN',2e-3);
+      ajout('ASM – poinçonnement M16 (d_m = 25,375 mm), t_p = 14 et 10 mm, S355','notes de comparaison 262,5 + 187,5 kN',kN(ASM.BpRd(ASM.dm('M16'),14,490)+ASM.BpRd(ASM.dm('M16'),10,490)),450.0,'kN');
+      ajout('ASM – M16 8.8 : F_t,Rd + F_v,Rd (filetage)','notes de comparaison 90,4 + 60,3 kN',kN(ASM.FtRd('M16','8.8')+ASM.FvRd('M16','8.8',true)),90.432+60.288,'kN');
+      ajout('AS2 – coefficient α : asymptote de la courbe α = 5 (λ1 = 1,25/2,25 ; λ2 = 1,2)','abaque de la NF EN 1993-1-8 Fig. 6.11 : α = 5',PLAB.alpha(1.25/2.25,1.2),5,'',2e-3);
+      ajout('AS2 – coefficient α : points relevés sur l\'abaque (0,30 ; 0,29) et (0,50 ; 0,33)','courbes α = 8 et α = 2π : 8 + 6,28 = 14,28 (tolérance 2 %)',PLAB.alpha(0.30,0.29)+PLAB.alpha(0.50,0.33),8+2*Math.PI,'',0.02);
+      ajout('AS2 – coefficient α : point relevé sur l\'abaque (0,80 ; 0,45)','courbe α = 4,45 (tolérance 3 %)',PLAB.alpha(0.80,0.45),4.45,'',0.03);
+      { const T=PLAB.tronconT(117.2,118.9,18.66,23.3,10,355,2*90432);
+        ajout('AS2 – tronçon en T (l_eff 117,2 / 118,9 mm, m = 18,66, n = 23,3, t = 10 mm, S355, 2 M16 8.8) : mode 2','(2 × 0,25 × 118,9 × 100 × 355 + 23,3 × 180 864)/41,96 = 150,7 kN',kN(T.F2),(2*0.25*118.9*100*355+23.3*180864)/41.96/1000,'kN');
+        ajout('AS2 – idem : mode 1 et mode 3','4 × 0,25 × 117,2 × 100 × 355/18,66 = 223,0 kN ; 180,9 kN',kN(T.F1+T.F3),4*0.25*117.2*100*355/18.66/1000+180.864,'kN'); }
+      ajout('AS2 – facteur ω (β = 1), b_eff = 150 mm, t_wc = 6,5 mm, A_vc = 1 808 mm²','1/√(1 + 1,3 × (975/1 808)²) = 0,852',PLAB.omega(1,150,6.5,1808),1/Math.sqrt(1+1.3*(975/1808)**2),'');
+      { const cas=(o)=>PLAB.calculer({nuB:'S355',boulon:'M16',classe:'8.8',beta:1,...o}), c1=cas({poutre:Pp('IPE 220'),poteau:Pp('HEA 200'),platine:{bp:110,hp:250,tp:10,haut:15},w:50,rangees:[40,180],af:5,aw:3,raid:{t:true,c:true,ts:10,a:5},MEd:25e6,VEd:15e3}),
+          c2=cas({poutre:Pp('IPE 220'),poteau:Pp('HEA 200'),platine:{bp:110,hp:350,tp:10,haut:65},w:60,rangees:[-30,40,180,250],af:5,aw:3,raid:{t:true,c:true,ts:10,a:5},MEd:40e6,VEd:20e3}),
+          c3=cas({poutre:Pp('IPE 240'),angle:10,poteau:Pp('HEB 180'),platine:{bp:130,hp:263.7,tp:14,haut:10},w:60,rangees:[45,95,198.7],af:6,aw:4,raid:{t:true,c:true,ts:10,a:4},MEd:55e6,VEd:70e3});
+        ajout('AS2 N-AP 1 – IPE 220 / HEA 200, platine 110 × 250 × 10, M = 25 kN·m : taux','note de comparaison (calcul en plaques) : boulons à 0,807 ; méthode des composantes plus prudente (tolérance 10 %)',c1.taux.M,0.807,'',0.10);
+        ajout('AS2 N-AP 2 – platine débordante 110 × 350 × 10, M = 40 kN·m : taux','note de comparaison : boulons à 0,696 ; méthode des composantes plus prudente (tolérance 20 %)',c2.taux.M,0.696,'',0.20);
+        ajout('AS2 N-AP 3 – IPE 240 inclinée / HEB 180, platine de 14 mm, M = 55 kN·m : taux','note de comparaison : boulons à 0,894 ; méthode des composantes plus prudente (tolérance 15 %)',c3.taux.M,0.894,'',0.15);
+        ajout('AS2 – les trois cas : méthode des composantes du côté de la sécurité','taux PLAB ≥ taux de la note pour N-AP 1, 2 et 3 (1 = conforme)',c1.taux.M>=0.807&&c2.taux.M>=0.696&&c3.taux.M>=0.894?1:0,1,'');
+        ajout('AS2 N-AP 3 – boulons déterminants : répartition triangulaire de l\'annexe nationale','rangée 1 à 2·F_t,Rd = 180,9 kN > 1,9·F_t,Rd ; rangée 3 limitée à 180,9 × 40,0/193,7 = 37,4 kN',kN(c3.rows[0].FRd)+kN(c3.rows[2].FRd),180.864+180.864*c3.rows[2].h/c3.rows[0].h,'kN'); } }
     if(typeof PRESC!=='undefined'&&typeof CHEV!=='undefined'&&CHEV.PROD.TIGE){ const inf=Infinity, base={prod:'TIGE',cl:'4.6',diam:'M20',hef:610,beton:{fck:20,fiss:true,h:900,Ecm:30,bords:{xp:550,xm:550,yp:1200,ym:1200}},pose:{reRe:true,spRe:true},A:[{x:0,y:-75},{x:0,y:75}],plaque:{lx:580,ly:600},sis:{}};
       const P1=CHEV.verifier({...base,presc:{ext:'plaque',cote:100,th:15,tm:30,fckm:12,tp:25,nuP:'S235',cales:true},comb:{N:37620,Vx:31700,Vy:0,Mx:0,My:0,Mz:0}}), m=id=>P1.modes.find(x=>x.id===id).Rd/10;
       ajout('AN1 P1 – section filetée en traction, β_anc = 0,85 (CNC2M §6 (4))','note de comparaison 5 998 daN ; 0,85 × 0,9 × 400 × 245/1,25',m('Ns3'),5998,'daN',2e-3);
@@ -893,6 +939,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.27"></script>
+<script src="../commun/replier.js?v=3.28"></script>
 </body>
 </html>
