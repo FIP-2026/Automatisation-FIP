@@ -249,10 +249,34 @@ Conséquence pour le module : l'âme du poteau fléchie hors de son plan **n'est
 
 ### 8.4 Décisions et liaison S1 (v3.30, 03/12/2026)
 
-- **Critère avec jarret** (décision de l'utilisateur : « on ne va pas prendre le moins sévère ») : le taux retient le plus élevé du moment résistant (§6.2.7.2) et de la répartition élastique des efforts entre rangées. Constat : avec le k_3 du Tab. 6.11 (fini près d'un raidisseur), la répartition élastique est elle-même moins sévère que le calcul en plaques avec jarret ; l'enveloppe avec la variante « raidisseur rigide » (k_3 = ∞ pour la rangée voisine) le dépasse de 7 à 23 % sur les trois cas. À recouper sur des cas sans raidisseur.
+- **Critère avec jarret** (décision de l'utilisateur : « on ne va pas prendre le moins sévère ») : le taux retient le plus élevé du moment résistant (§6.2.7.2) et de la répartition élastique des efforts entre rangées. Constat : avec le k_3 du Tab. 6.11 (fini près d'un raidisseur), la répartition élastique est elle-même moins sévère que le calcul en plaques avec jarret ; l'enveloppe avec la variante « raidisseur rigide » (k_3 = ∞ pour la rangée voisine) le dépasse de 7 à 23 % sur les trois cas. À recouper sur des cas sans raidisseur. **Enveloppe validée par l'utilisateur le 03/12/2026.**
 - **Calcul en plaques de comparaison** (partie théorique des notes) : matériau élasto-plastique parfait, déformation plastique limite de 5 % (NF EN 1993-1-5 annexe C), boulons et soudures vérifiés par les formules de la NF EN 1993-1-8, boulon à loi bilinéaire ; le taux des boulons y est donc un critère « premier boulon à sa résistance de calcul » après redistribution par la plastification des plaques seulement.
 - **Liaison S1 → AS2 → S1 livrée** : `ASM.LIEN` (`fip.as2.pre`, `fip.as2.retour[clé]`) ; S1 envoie les nœuds poutre – poteau en I ou H (poutre sur la semelle du montant) avec les combinaisons extrêmes à efforts concomitants ; AS2 renvoie le taux et restitue la saisie du nœud. Effort normal, efforts hors plan et torsion : transmis, affichés, signalés « non couverts ». Moment négatif traité (géométrie retournée).
 - **Restent à relier** : cahier de supportage (porte du cahier d'exécution), A1, rapport RC ; consoles en UPN (type N-AU) ; poutre sur l'âme du poteau (lot 2) ; rigidité S_j vers S1 (option « platine semi-rigide »).
+
+### 8.5 Troisième lot de notes IDEA StatiCa (03/12/2026) : têtes de poteau
+
+Lot « export 3 » : 18 assemblages modèles (notes complètes, 578 pages, et 18 IFC ; S355, M16 8.8, un cas de charge ; numérotation CON1 à CON18 propre à ce lot). Conservé hors dépôt, comme les deux premiers. Deux familles :
+
+| Famille | Cas | Attache | Efforts | Taux des boulons de la note |
+|---|---|---|---|---|
+| **Poteau sous poutre continue** (la poutre file, le poteau s'arrête dessous, comprimé) | CON1 | soudée, raidisseurs d'âme de la poutre | M = 50 kN·m | — (soudures 98 %) |
+| | CON2 | platine de tête soudée | M = 30 | — |
+| | CON3 | platine de tête élargie boulonnée sous la semelle, goussets, nervures, 6 raidisseurs | M = 90 | 13 % |
+| | CON4 | platine de tête boulonnée sous la semelle, raidisseurs | M = 80 | 11 % |
+| | CON10, 11, 12 | articulées : tronçon et plat, plat d'âme, cornières | V seul | 48 %, 3 %, 27 % |
+| **Deux poutres de part et d'autre de l'âme du poteau**, en tête de poteau (platine de tête) | CON5, 6 | soudées | M = 60 ; 65 | — |
+| | CON7 | platines d'about face à face, boulons traversant l'âme du poteau | M = 25 de chaque côté | 83 % |
+| | CON8 | idem avec jarrets | M = 80 | 84 % |
+| | CON9 | plats d'âme et semelles soudées | M = 70 | 11 % |
+| | CON13 | platines d'about partielles (articulées) | V seul | 40 % |
+| | CON14, 15 | plats d'âme | V seul | 51 %, 49 % |
+| | CON16, 17, 18 | cornières | V seul | 54 %, 43 %, 47 % |
+
+Conséquences pour le module :
+- **CON7 et CON8** : les moments s'équilibrent à travers l'âme du poteau, qui n'est pas fléchie ; l'assemblage se calcule comme une **continuité de poutre par platines d'about** (Tab. 6.10 : platine fléchie de chaque côté et boulons ; pas de composante du poteau). C'est le moteur actuel sans les composantes du poteau : type « faîtage / continuité » du catalogue, prochain candidat, à qualifier sur ces deux cas et sur les faîtages du premier lot.
+- **Poteau sous poutre** (CON1 à CON4) : c'est le support en T de S1 (traverse filante sur le montant), aujourd'hui « non couvert » par la liaison S1 → AS2. Composantes : âme de la poutre comprimée transversalement avec ou sans raidisseurs (§6.2.6.2 appliqué à la poutre), platine de tête, boulons peu sollicités (compression dominante).
+- **Attaches articulées** (CON10 à CON18, et celles du lot 2) : boulons, pression diamétrale, cisaillement de bloc du socle ; type N-DC du catalogue.
 
 ## 9. Phases
 
