@@ -154,7 +154,7 @@ async function ndcRendre(horsEcran) {
   const lg = V.lignes, verdict = V.gov.r <= 1, masse = V.Gm.B.reduce((s, b) => s + b.p.m * b.L, 0), fx = fixations(D, V);
   let h = `<div class="ndc ${simple ? "simple" : ""}"><h1>${escH(ndcTitre())}</h1>${ndcIdent(D, V)}${ndcExe(ph)}`;
   const tabVerif = `<table><tr><th>Critère</th><th>Barre / combinaison</th><th class="n">Taux</th></tr>${lg.map((l) => `<tr><td>${l.n.replace(/ – .*$/, "")}</td><td>${l.n.replace(/^.* – /, "")}<br><span class="pied">${escH(l.comb)}</span></td><td class="n">${ok(l.r)}</td></tr>`).join("")}
-    ${fx.filter((o) => ((o.mode === "tige" || o.mode === "sand") && o.I && o.I.v > 0) || (o.mode === "crap" && o.rT != null)).map((o) => `<tr><td>Fixations ${o.mode === "tige" ? "(tiges)" : o.mode === "sand" ? "(tiges, sandwich)" : "(crapauds)"}</td><td>${escH(o.ap.lib)}</td><td class="n">${ok(Math.max(o.rT || 0, o.rS || 0, o.I?.v || 0))}</td></tr>`).join("")}</table>`;
+    ${fx.filter((o) => ((o.mode === "tige" || o.mode === "sand") && o.I && o.I.v > 0) || ((o.mode === "crap" || o.app) && o.rT != null)).map((o) => `<tr><td>Fixations ${o.app ? (o.mode === "sand" ? "(console en applique, sandwich)" : "(console en applique, crapauds)") : o.mode === "tige" ? "(tiges)" : o.mode === "sand" ? "(tiges, sandwich)" : "(crapauds)"}</td><td>${escH(o.ap.lib)}</td><td class="n">${ok(Math.max(o.rT || 0, o.rS || 0, o.I?.v || 0))}</td></tr>`).join("")}</table>`;
   const synth = `<div style="font-size:16px;font-weight:800;margin:4px 0;color:${verdict ? "#1d7a36" : "#c0141c"}">${verdict ? "✔ SUPPORT VÉRIFIÉ" : "✘ SUPPORT NON VÉRIFIÉ"} – taux maxi ${f(V.gov.r * 100, 0)} %</div>
     <div class="pied">Critère dimensionnant : ${V.gov.n.replace(/<[^>]+>/g, "")}</div>`;
   if (simple) {
