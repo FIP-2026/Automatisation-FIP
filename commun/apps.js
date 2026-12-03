@@ -10,13 +10,13 @@
    vignette : petit schéma SVG affiché sur la carte (facultatif)
    marqueur de catégorie : ● ▬ → ■ ◆ … (couleur d'accent FIP)
    ===================================================================== */
-const CALC_VERSION = "v3.28";
+const CALC_VERSION = "v3.29";
 
 const CALC_CATEGORIES = [
   { id: "clim", nom: "Hypothèses de charges", sousTitre: "Charges climatiques et sismiques, permanentes et d'exploitation de l'affaire · NF EN 1990, NF EN 1991-1-1 / 1-3 / 1-4, NF EN 1998-1 + AN, arrêté du 22/10/2010", couleur: "#e30009", marqueur: "▬" },
   { id: "tuy", nom: "Tuyauterie et fluides", sousTitre: "Propriétés des fluides, portées entre supports, supports standards, cahier de supportage et descentes de charges · CODETI / NF EN 13480-3, ASME B31.3, Eurocodes + AN", couleur: "#e30009", marqueur: "●" },
   { id: "acier", nom: "Structure acier – éléments et ossatures", sousTitre: "Poutres et poteaux, portiques de toitures isolées (auvents) : prédimensionnement APS/APD · NF EN 1990, NF EN 1991-1-3 / 1-4, NF EN 1993-1-1 + AN", couleur: "#e30009", marqueur: "◆" },
-  { id: "asm", nom: "Assemblages et ancrages", sousTitre: "Attaches boulonnées des barres tendues (cornières, UPN) et ancrages des platines sur béton (chevilles mécaniques et chimiques) ; reliés aux outils d'ossature et de supportage · NF EN 1993-1-8 + AN, NF EN 1992-4 + AN, ETE", couleur: "#e30009", marqueur: "▲" },
+  { id: "asm", nom: "Assemblages et ancrages", sousTitre: "Attaches boulonnées des barres tendues (cornières, UPN), assemblages types des supports et ossatures (platine d'about) et ancrages des platines sur béton (chevilles, tiges préscellées) ; reliés aux outils d'ossature et de supportage · NF EN 1993-1-8 + AN, NF EN 1992-4 + AN, ETE", couleur: "#e30009", marqueur: "▲" },
   { id: "rap", nom: "Rapports de calcul", sousTitre: "Note d'hypothèses et rapport de calcul de l'ouvrage (ossature, supportage, assemblages, descentes de charges) · simplifiés, complets ou au choix, Word / PDF", couleur: "#e30009", marqueur: "■" },
   { id: "ress", nom: "Aide et ressources", sousTitre: "Pour comprendre et contrôler : manuel technique (mode d'emploi, formules, tests de validation), référentiel des normes vulgarisé, bases de données", couleur: "#e30009", marqueur: "◇" },
   { id: "avenir", nom: "À venir", sousTitre: "Emplacements réservés pour les prochaines calculettes", couleur: "#e30009", marqueur: "■" },
@@ -219,6 +219,26 @@ const CALC_APPS = [
   <g fill="#e30009"><circle cx="160" cy="118" r="5"/><circle cx="240" cy="118" r="5"/><circle cx="200" cy="108" r="5"/><circle cx="200" cy="128" r="5"/></g>
   <line x1="240" y1="20" x2="240" y2="70" stroke="#114088" stroke-width="3"/><path d="M233,20 l7,-12 l7,12z" fill="#114088"/>
   <text x="250" y="45" font-size="12" fill="#114088" font-weight="700">N, M, V</text><text x="40" y="30" font-size="11" fill="#5f6670">NF EN 1992-4 · ETE</text>
+</svg>`,
+  },
+  {
+    code: "AS2",
+    titre: "Assemblages des supports et ossatures",
+    description: "Nœuds types paramétriques (catalogue FIP), en cours de développement. Premier type : platine d'about boulonnée poutre – poteau (une ou deux poutres, jarret, raidisseurs) par la méthode des composantes de la NF EN 1993-1-8 + AN ; fonctions de dessinateur (disposition automatique, symétrie, ajustement de la platine), vue 3D avec taux des boulons, vues 2D cotées, règles de conception, voilement des parois.",
+    url: "assemblages/",
+    categorie: "asm",
+    normes: ["NF EN 1993-1-8 + AN"],
+    statut: "ok",
+    vignette: `
+<svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif">
+  <rect x="70" y="10" width="60" height="175" fill="#e3e8ee" stroke="#171a1e"/><line x1="80" y1="10" x2="80" y2="185" stroke="#5f6670"/><line x1="120" y1="10" x2="120" y2="185" stroke="#5f6670"/>
+  <rect x="130" y="40" width="9" height="130" fill="#d8c96a" stroke="#6b6020"/>
+  <rect x="139" y="55" width="220" height="80" fill="#cfd8e3" stroke="#171a1e"/><line x1="139" y1="63" x2="359" y2="63" stroke="#5f6670"/><line x1="139" y1="127" x2="359" y2="127" stroke="#5f6670"/>
+  <polygon points="139,135 250,135 139,165" fill="#bccada" stroke="#171a1e"/>
+  <rect x="80" y="57" width="40" height="5" fill="#8fa3b8"/><rect x="80" y="160" width="40" height="5" fill="#8fa3b8"/>
+  <g fill="#e30009"><rect x="114" y="46" width="30" height="4"/><rect x="114" y="74" width="30" height="4"/><rect x="114" y="100" width="30" height="4"/><rect x="114" y="150" width="30" height="4"/></g>
+  <path d="M330,95 a26,26 0 1 1 -8,-19" fill="none" stroke="#e30009" stroke-width="2.5"/><path d="M318,68 l8,10 l-13,1z" fill="#e30009"/><text x="300" y="45" font-size="12" fill="#e30009" font-weight="700">M_j,Rd</text>
+  <text x="150" y="185" font-size="11" fill="#5f6670">platine d'about · jarret · composantes</text>
 </svg>`,
   },
   {

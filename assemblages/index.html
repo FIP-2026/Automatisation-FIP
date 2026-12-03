@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script src="../commun/auth.js?v=3.29"></script>
+<script src="../commun/suivi.js?v=3.29"></script>
+<script src="../commun/projet.js?v=3.29"></script>
+<script>calcProteger("../");</script>
+<title>FIP Études — AS2 Assemblages des supports et ossatures</title>
+<link rel="icon" href="../commun/img/picto-fip.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/calc.css?v=3.29">
+<script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
+<script src="../commun/apps.js?v=3.29"></script>
+<script src="../commun/data/profils.js?v=3.29"></script>
+<script src="../commun/acier.js?v=3.29"></script>
+<script src="../commun/assemblages.js?v=3.29"></script>
+<script src="../commun/platine-about.js?v=3.29"></script>
+<script src="../commun/ident.js?v=3.29"></script>
+<style>
+  .vue{position:relative;height:430px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(#f6f8fb,#e9edf2);overflow:hidden}
+  .vue canvas{display:block;width:100%;height:100%}
+  .vue .leg{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px;line-height:1.5}
+  .vue .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .onglets{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.onglets button{padding:5px 10px;font-size:12px}.onglets button.on{background:var(--bleu,#114088);color:#fff}
+  .fig svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+  .outils{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.outils button{padding:4px 8px;font-size:11.5px}
+  table.rg{font-size:11.5px}table.rg td,table.rg th{padding:3px 5px}table.rg .n{text-align:right;white-space:nowrap}
+  .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.cat div{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11.5px;background:#fff}
+  .cat div.on{border-color:#e30009;box-shadow:inset 3px 0 0 #e30009;font-weight:700}.cat div.off{color:#8a929c;background:#f6f7f9}
+  ul.regles{list-style:none;padding:0;margin:0}ul.regles li{padding:3px 0;border-bottom:1px dotted var(--line);font-size:12.5px}
+  #tComb input{width:100%}#tComb td{padding:2px 3px}
+</style>
+</head>
+<body>
+<header>
+  <a href="../accueil.html" class="brand" title="Retour à l'accueil"><img src="../commun/img/picto-fip.png" alt="FIP"><span>FIP<em>Études</em></span></a>
+  <a href="../accueil.html" class="back">← Accueil</a>
+  <div style="flex:1 1 auto">
+    <h1><span class="code">AS2</span>Assemblages des supports et ossatures</h1>
+    <div class="sub">Catalogue de nœuds types paramétriques · NF EN 1993-1-8 + AN (méthode des composantes) · premier type : platine d'about poutre – poteau</div>
+  </div>
+  <button onclick="window.print()">🖨️ Imprimer / PDF</button>
+</header>
+<main>
+<section id="form">
+  <div class="card"><div class="msg warn" style="margin:0">Module en cours de développement – prédimensionnement (phase APS/APD), <b>non valable pour exécution</b>. Qualification partielle : voir le manuel technique.</div>
+    <div class="note" style="margin-top:6px">Module du projet : l'identification vient de l'accueil ; les efforts viendront de S1, du cahier de supportage et de A1 (liaisons en préparation) ; la note de calcul est produite par le rapport de calcul RC.</div></div>
+  <div class="card" id="cIdent"></div>
+  <div class="card" id="cType"><h2>Type de nœud</h2><div class="cat" id="cat"></div>
+    <div class="note" style="margin-top:6px">Catalogue fermé de nœuds types FIP : on choisit un type et on renseigne ses paramètres. Les types grisés sont prévus au cahier des charges.</div></div>
+  <div class="card" id="cBarres"><h2>Barres</h2>
+    <div class="row3"><div><label>Poteau</label><select id="pot"></select></div><div><label>Poutre</label><select id="pou"></select></div><div><label>Nuance</label><select id="nu"><option>S235</option><option>S275</option><option selected>S355</option></select></div></div>
+    <div class="row3"><div><label>Disposition</label><select id="cfg"><option value="1">Une poutre</option><option value="2">Deux poutres (symétrique)</option></select></div><div><label>Pente de la poutre (°)</label><input id="ang" type="number" step="1" value="0"></div><div><label>Raidisseurs du poteau</label><select id="raid"><option value="tc">Zones tendue et comprimée</option><option value="c">Zone comprimée seule</option><option value="">Aucun</option></select></div></div>
+    <div class="row3"><div><label>Épaisseur des raidisseurs (mm)</label><input id="ts" type="number" step="1" value="10"></div><div></div><div></div></div></div>
+  <div class="card" id="cPlat"><h2>Platine d'about et boulons</h2>
+    <div class="row3"><div><label>Épaisseur t<sub>p</sub> (mm)</label><input id="tp" type="number" step="1" value="10"></div><div><label>Largeur b<sub>p</sub> (mm)</label><input id="bp" type="number" step="5" value="110"></div><div><label>Débord haut / bas (mm)</label><div class="row"><input id="dh" type="number" step="5" value="15"><input id="db" type="number" step="5" value="15"></div></div></div>
+    <div class="row3"><div><label>Boulons</label><select id="boulon"></select></div><div><label>Classe</label><select id="classe"></select></div><div><label>Entraxe horizontal w (mm)</label><input id="w" type="number" step="5" value="50"></div></div>
+    <label>Rangées : distance à la face supérieure de la semelle haute (mm), séparées par « ; » (négatif = partie débordante)</label><input id="rg" type="text" value="40 ; 180">
+    <div class="outils"><button type="button" class="sec" id="oAuto" title="Rangées placées aux pinces et entraxes minimaux, arrondis à 5 mm">Disposition automatique</button><button type="button" class="sec" id="oSym" title="Rangées symétriques par rapport à l'axe de la poutre">Symétrie haut / bas</button><button type="button" class="sec" id="oPlat" title="Largeur de platine et débords déduits du profilé, des boulons et des rangées, arrondis à 5 mm">Ajuster la platine</button><button type="button" class="sec" id="oArr">Arrondir à 5 mm</button></div></div>
+  <div class="card" id="cJar"><h2>Jarret et soudures</h2>
+    <label class="chk"><input type="checkbox" id="jOn"><span>Jarret à semelle sous la poutre</span></label>
+    <div id="bJar" class="row3"><div><label>Hauteur au droit de la platine (mm)</label><input id="jh" type="number" step="10" value="150"></div><div><label>Longueur (mm)</label><input id="jl" type="number" step="10" value="450"></div><div><label>Semelle / âme (mm)</label><div class="row"><input id="jtf" type="number" step="1" value="10"><input id="jtw" type="number" step="1" value="6"></div></div></div>
+    <div class="row3"><div><label>Gorge des semelles a<sub>f</sub> (mm)</label><input id="af" type="number" step="1" value="5"></div><div><label>Gorge de l'âme a<sub>w</sub> (mm)</label><input id="aw" type="number" step="1" value="3"></div><div><label>&nbsp;</label><button type="button" class="sec" id="oSoud" title="Cordons des deux côtés : a = 0,5 × épaisseur, 3 mm au minimum">Gorges à 0,5·t</button></div></div></div>
+  <div class="card" id="cEff"><h2>Efforts (combinaisons, efforts concomitants)</h2>
+    <table id="tComb"><thead><tr><th>Combinaison</th><th>M (daN·m)</th><th>V (daN)</th><th id="thM2">M poutre 2 (daN·m)</th><th></th></tr></thead><tbody></tbody></table>
+    <div class="outils"><button type="button" class="sec" id="oComb">+ Combinaison</button></div>
+    <div class="note">M &gt; 0 : semelle haute de la poutre tendue. Chaque combinaison est vérifiée avec ses propres efforts ; la plus défavorable est affichée.</div></div>
+</section>
+<section id="res">
+  <div class="printhead"><img src="../commun/img/logo-fip.png" alt="FIP"><strong>AS2 – Assemblage</strong><br><span id="phIdent"></span><br><span id="phInfo"></span></div>
+  <div class="card" id="rSyn"></div>
+  <div class="card"><h2>Vues</h2>
+    <div class="onglets noprint"><button type="button" class="sec on" data-v="3d">Vue 3D</button><button type="button" class="sec" data-v="2d">Vues 2D cotées</button><span class="note" style="align-self:center">3D : boulons colorés selon leur taux (répartition élastique) ; clic gauche : tourner, molette : zoom.</span></div>
+    <div class="vue" id="v3d"><div class="leg"><i style="background:#1d8a3a"></i>&lt; 50 %<br><i style="background:#e8a400"></i>50 à 90 %<br><i style="background:#e30009"></i>&gt; 90 %<br><i style="background:#8d98a6"></i>non tendu</div></div>
+    <div class="fig" id="v2d" hidden></div></div>
+  <div class="card" id="cRegles"><h2>Règles de conception et alertes</h2><ul class="regles" id="rReg"></ul></div>
+  <div class="card"><h2>Vérifications</h2><div id="rVer"></div></div>
+  <div class="card"><h2>Rangées de boulons tendues</h2><div id="rRg"></div></div>
+  <div class="card" id="cVoil"><h2>Voilement et stabilité locale</h2><div id="rVoil"></div></div>
+  <div class="card"><h2>Méthode et références</h2><div id="rMeth"></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), f=fmtN, h=escH, num=(id,d=0)=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)?v:d;}, daN=v=>f(v/10,0), P=n=>PROFILS.find(p=>p.n===n), r5=v=>Math.round(v/5)*5;
+/* ---- catalogue (cahier des charges AS2 §3) ---- */
+const CAT=[['N-AP','Platine d\'about poutre – poteau',1],['N-AP','Faîtage et poteau sur poutre',0],['N-GC','Gousset de contreventement',0],['N-DC','Cornières et plat d\'âme',0],['N-EC','Éclissage',0],['N-PP','Pied de poteau (voir AN1)',0],['N-AU','Platine sur UPN, cornière, tube',0],['N-CS','Console soudée',0],['N-OL','Oreille de levage',0]];
+$('cat').innerHTML=CAT.map(([c,t,on])=>`<div class="${on?'on':'off'}"><span class="mono">${c}</span><br>${h(t)}${on?'':'<br><span class="note">à venir</span>'}</div>`).join('');
+/* ---- listes ---- */
+const IH=PROFILS.filter(p=>['IPE','HEA','HEB','HEM'].includes(p.f));
+$('pot').innerHTML=IH.filter(p=>p.f!=='IPE'||p.h>=200).map(p=>`<option>${p.n}</option>`).join(''); $('pou').innerHTML=IH.map(p=>`<option>${p.n}</option>`).join(''); $('pot').value='HEA 200'; $('pou').value='IPE 220';
+$('boulon').innerHTML=Object.keys(ASM.BOULONS).filter(k=>k!=='M8'&&k!=='M10').map(k=>`<option ${k==='M16'?'selected':''}>${k}</option>`).join('');
+$('classe').innerHTML=['8.8','10.9','6.8','5.6','4.6'].map(k=>`<option>${k}</option>`).join('');
+IDENT.init({cible:'cIdent',cle:'AS2',repere:'Assemblage poutre – poteau',change:()=>rendre()});
+/* ---- combinaisons ---- */
+let COMB=[{nom:'ELU 1',M:2500,V:1500,M2:2500}];
+function tComb(){ const deux=$('cfg').value==='2'; $('thM2').hidden=!deux;
+  $('tComb').tBodies[0].innerHTML=COMB.map((c,i)=>`<tr data-i="${i}"><td><input data-k="nom" value="${h(c.nom)}"></td><td><input data-k="M" type="number" step="50" value="${c.M}"></td><td><input data-k="V" type="number" step="50" value="${c.V}"></td>${deux?`<td><input data-k="M2" type="number" step="50" value="${c.M2??c.M}"></td>`:''}<td><button type="button" class="sec" data-x title="Supprimer">×</button></td></tr>`).join(''); }
+$('tComb').addEventListener('input',e=>{ const tr=e.target.closest('tr[data-i]'); if(!tr) return; const k=e.target.dataset.k; COMB[+tr.dataset.i][k]=k==='nom'?e.target.value:parseFloat(e.target.value)||0; rendre(true); });
+$('tComb').addEventListener('click',e=>{ if(e.target.dataset.x===undefined) return; if(COMB.length>1){ COMB.splice(+e.target.closest('tr').dataset.i,1); tComb(); rendre(); } });
+$('oComb').onclick=()=>{ COMB.push({nom:'ELU '+(COMB.length+1),M:0,V:0,M2:0}); tComb(); rendre(); };
+/* ---- saisie ---- */
+const rangees=()=>String($('rg').value).split(/[;\s]+/).map(s=>parseFloat(s.replace(',','.'))).filter(v=>isFinite(v)).sort((a,b)=>a-b);
+function donnees(){ const pb=P($('pou').value), pc=P($('pot').value), ang=num('ang',0), hb=pb.h/Math.cos(ang*Math.PI/180), jar=$('jOn').checked?{h:num('jh',150),l:num('jl',450),b:pb.b,tf:num('jtf',10),tw:num('jtw',6)}:null, rd=$('raid').value;
+  const hp=num('dh',15)+hb+(jar?jar.h:0)+num('db',15);
+  return {poutre:pb,poteau:pc,angle:ang,nuB:$('nu').value,platine:{bp:num('bp',110),hp,tp:num('tp',10),haut:num('dh',15)},w:num('w',50),rangees:rangees(),boulon:$('boulon').value,classe:$('classe').value,af:num('af',5),aw:num('aw',3),
+    raid:{t:rd.includes('t'),c:rd.includes('c'),ts:num('ts',10),a:Math.max(3,Math.round(num('ts',10)/2))},jarret:jar,deux:$('cfg').value==='2',hb}; }
+/* ---- fonctions de dessinateur ---- */
+$('oAuto').onclick=()=>{ const D=donnees(), d0=ASM.boulon(D.boulon).d0, tf=D.poutre.tf/Math.cos(D.angle*Math.PI/180), c=r5(Math.max(1.2*d0+D.af*1.5+tf,tf+2*d0))+5, p=r5(2.2*d0+2.5), bas=D.hb+(D.jarret?D.jarret.h:0);
+  const L=[]; if(num('dh',15)>=2.4*d0) L.push(-r5(Math.max(1.2*d0+D.af*1.5,num('dh',15)/2))); L.push(c); if(bas-2*c>=3*p) L.push(c+p); L.push(r5(bas-c)); $('rg').value=L.join(' ; '); rendre(); };
+$('oSym').onclick=()=>{ const D=donnees(), ax=D.hb+(D.jarret?D.jarret.h:0), R=rangees().filter(x=>x<ax/2); $('rg').value=[...new Set([...R,...R.map(x=>ax-x)])].sort((a,b)=>a-b).map(v=>+v.toFixed(1)).join(' ; '); if(R.some(x=>x<0)) $('db').value=$('dh').value; rendre(); };
+$('oArr').onclick=()=>{ $('rg').value=rangees().map(r5).join(' ; '); ['bp','dh','db','w'].forEach(k=>$(k).value=r5(num(k))); rendre(); };
+$('oPlat').onclick=()=>{ const D=donnees(), d0=ASM.boulon(D.boulon).d0, R=D.rangees, bas=D.hb+(D.jarret?D.jarret.h:0), e=Math.ceil(1.5*d0/5)*5;
+  $('bp').value=Math.max(r5(D.poutre.b),D.w+2*e); const haut=R.length&&R[0]<0?-R[0]+e:Math.max(10,r5(D.af*1.5+5)); $('dh').value=Math.ceil(haut/5)*5; const dessous=R.length&&R[R.length-1]>bas?R[R.length-1]-bas+e:Math.max(10,r5(D.af*1.5+5)); $('db').value=Math.ceil(dessous/5)*5; rendre(); };
+$('oSoud').onclick=()=>{ const D=donnees(); $('af').value=Math.max(3,Math.ceil(0.5*D.poutre.tf)); $('aw').value=Math.max(3,Math.ceil(0.5*D.poutre.tw)); rendre(); };
+/* ---- calcul : toutes les combinaisons, la plus défavorable est affichée ---- */
+let RES=null;
+function calculer(){ const D=donnees(); const L=COMB.map(c=>{ const M=c.M*1e4, M2=D.deux?(c.M2??c.M)*1e4:null, beta=D.deux?PLAB.betaTab(M,M2):1;
+    const r=PLAB.calculer({...D,beta,MEd:M,VEd:c.V*10}); return {c,r,beta,u:r.err?Infinity:r.uMax}; });
+  const k=L.reduce((m,x,i)=>x.u>L[m].u?i:m,0); RES={D,L,k,...L[k]}; }
+/* ---- vues 2D cotées ---- */
+function vues2D(){ const {D,r}=RES; if(r.err) return ''; const pb=D.poutre, pc=D.poteau, pl=D.platine, hT=r.hTot, W=760, H=430, k=Math.min(1.1,(H-90)/(pl.hp+120)), X0=70, Y0=40+60*k, x=v=>X0+v*k, y=v=>Y0+(v+pl.haut)*k, n0=v=>f(v,0);
+  const L=(a,b,c,d,col='#171a1e',w=1,da)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`;
+  const cV=(xx,ya,yb,t)=>`${L(xx,ya,xx,yb,'#114088')}${L(xx-3,ya,xx+3,ya,'#114088')}${L(xx-3,yb,xx+3,yb,'#114088')}<text x="${xx+4}" y="${(ya+yb)/2+3}" fill="#114088" font-size="10">${t}</text>`;
+  const cH=(xa,xb,yy,t)=>`${L(xa,yy,xb,yy,'#114088')}${L(xa,yy-3,xa,yy+3,'#114088')}${L(xb,yy-3,xb,yy+3,'#114088')}<text x="${(xa+xb)/2}" y="${yy-4}" fill="#114088" font-size="10" text-anchor="middle">${t}</text>`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif" font-size="11"><text x="${X0}" y="16" font-weight="700" fill="#114088">Élévation</text><text x="470" y="16" font-weight="700" fill="#114088">Platine vue de face</text>`;
+  // élévation : poteau (semelles et âme), platine, poutre, jarret, raidisseurs, boulons
+  const xc=pc.h, yT=-pl.haut-60, yB=pl.hp-pl.haut+60;
+  s+=`<rect x="${x(0)}" y="${y(yT)}" width="${pc.h*k}" height="${(yB-yT)*k}" fill="#e3e8ee" stroke="#171a1e"/>${L(x(pc.tf),y(yT),x(pc.tf),y(yB),'#5f6670',.7)}${L(x(pc.h-pc.tf),y(yT),x(pc.h-pc.tf),y(yB),'#5f6670',.7)}`;
+  [[D.raid.t,r.tfb/2],[D.raid.c,r.zc]].forEach(([on,z])=>{ if(on) s+=`<rect x="${x(pc.tf)}" y="${y(z-D.raid.ts/2)}" width="${(pc.h-2*pc.tf)*k}" height="${D.raid.ts*k}" fill="#8fa3b8" stroke="#4a525c" stroke-width=".6"/>`; });
+  s+=`<rect x="${x(xc)}" y="${y(-pl.haut)}" width="${Math.max(2,pl.tp*k)}" height="${pl.hp*k}" fill="#d8c96a" stroke="#6b6020"/>`;
+  const xb=xc+pl.tp, Lb=260, ta=Math.tan(D.angle*Math.PI/180), yy=(z,dx)=>y(z-dx*ta);
+  s+=`<polygon points="${x(xb)},${y(0)} ${x(xb+Lb)},${yy(0,Lb)} ${x(xb+Lb)},${yy(r.hb,Lb)} ${x(xb)},${y(r.hb)}" fill="#cfd8e3" stroke="#171a1e"/>${L(x(xb),y(r.tfb),x(xb+Lb),yy(r.tfb,Lb),'#5f6670',.7)}${L(x(xb),y(r.hb-r.tfb),x(xb+Lb),yy(r.hb-r.tfb,Lb),'#5f6670',.7)}`;
+  if(D.jarret){ const J=D.jarret, lj=Math.min(J.l,Lb); s+=`<polygon points="${x(xb)},${y(r.hb)} ${x(xb+lj)},${yy(r.hb,lj)} ${x(xb)},${y(hT)}" fill="#bccada" stroke="#171a1e"/>${cV(x(xb+lj)+14,yy(r.hb,0),y(hT),'jarret '+n0(J.h))}`; }
+  D.rangees.forEach(z=>{ s+=`<rect x="${x(xc-pc.tf)-4}" y="${y(z)-2.5}" width="${(pc.tf+pl.tp)*k+8}" height="5" fill="#e30009"/>`; });
+  s+=cV(x(xb+Lb)+18,yy(0,Lb),yy(r.hb,Lb),pb.n)+cH(x(0),x(pc.h),y(yB)+16,pc.n)+`<text x="${x(xc)+pl.tp*k+6}" y="${y(-pl.haut)-6}" fill="#6b6020" font-size="10">platine ${n0(pl.bp)} × ${n0(pl.hp)} × ${n0(pl.tp)}</text>`;
+  // platine vue de face
+  const kf=Math.min(1.1,(H-90)/pl.hp,220/pl.bp), fx=v=>560+v*kf, fy=v=>50+(v+pl.haut)*kf;
+  s+=`<rect x="${fx(-pl.bp/2)}" y="${fy(-pl.haut)}" width="${pl.bp*kf}" height="${pl.hp*kf}" fill="#f3ecc4" stroke="#6b6020"/>`;
+  s+=`<rect x="${fx(-pb.b/2)}" y="${fy(0)}" width="${pb.b*kf}" height="${r.tfb*kf}" fill="#9aa4b1"/><rect x="${fx(-pb.b/2)}" y="${fy(r.hb-r.tfb)}" width="${pb.b*kf}" height="${r.tfb*kf}" fill="#9aa4b1"/><rect x="${fx(-pb.tw/2)}" y="${fy(r.tfb)}" width="${Math.max(1.5,pb.tw*kf)}" height="${(r.hb-2*r.tfb)*kf}" fill="#9aa4b1"/>`;
+  if(D.jarret) s+=`<rect x="${fx(-D.jarret.tw/2)}" y="${fy(r.hb)}" width="${Math.max(1.5,D.jarret.tw*kf)}" height="${D.jarret.h*kf}" fill="#9aa4b1"/><rect x="${fx(-pb.b/2)}" y="${fy(hT-r.jarret.tfj)}" width="${pb.b*kf}" height="${r.jarret.tfj*kf}" fill="#9aa4b1"/>`;
+  const d0=ASM.boulon(D.boulon).d0; D.rangees.forEach((z,i)=>{ [-1,1].forEach(sg=>{ s+=`<circle cx="${fx(sg*D.w/2)}" cy="${fy(z)}" r="${Math.max(3,d0/2*kf)}" fill="#fff" stroke="#e30009" stroke-width="1.5"/>`; }); s+=`<text x="${fx(pl.bp/2)+8}" y="${fy(z)+3.5}" fill="#114088" font-size="10">${n0(z)}${i>0?'  (p = '+n0(z-D.rangees[i-1])+')':''}</text>`; });
+  s+=cH(fx(-D.w/2),fx(D.w/2),fy(-pl.haut)-8,'w = '+n0(D.w))+cH(fx(-pl.bp/2),fx(-D.w/2),fy(pl.hp-pl.haut)+16,'e = '+n0((pl.bp-D.w)/2))+`<text x="${W-8}" y="${H-8}" text-anchor="end" fill="#5f6670" font-size="10">${D.rangees.length*2} ${h(D.boulon)} ${h(D.classe)}, trous Ø${d0} · rangées cotées depuis le dessus de la semelle haute${D.deux?' · seconde poutre symétrique non dessinée':''}</text>`;
+  return s+'</svg>'; }
+/* ---- vue 3D ---- */
+let V3=null;
+async function vue3D(){ const box=$('v3d'); if(box.hidden||!RES||RES.r.err) return; const {D,r}=RES;
+  if(!V3){ const T=await import('three'), {OrbitControls}=await import('../commun/lib/three/OrbitControls.js'); V3={T}; V3.r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); V3.r.setClearColor(0xeef1f5,1); V3.r.setPixelRatio(Math.min(devicePixelRatio,2)); box.appendChild(V3.r.domElement);
+    V3.cam=new T.PerspectiveCamera(32,1,1,50000); V3.cam.up.set(0,0,1); V3.ctl=new OrbitControls(V3.cam,V3.r.domElement); V3.ctl.enableDamping=true; V3.vu=false;
+    const boucle=()=>{ requestAnimationFrame(boucle); V3.ctl.update(); V3.r.render(V3.sc,V3.cam); }; V3.sc=new T.Scene(); boucle(); new ResizeObserver(()=>taille()).observe(box); }
+  const T=V3.T, sc=new T.Scene(); V3.sc=sc; sc.add(new T.AmbientLight(0xffffff,1.5)); const dl=new T.DirectionalLight(0xffffff,1.8); dl.position.set(600,-900,1200); sc.add(dl);
+  const mat=c=>new T.MeshLambertMaterial({color:c}), boite=(dx,dy,dz,x,y,z,c,g)=>{ const m=new T.Mesh(new T.BoxGeometry(dx,dy,dz),mat(c)); m.position.set(x,y,z); (g||sc).add(m); return m; };
+  const profI=(p,L,c,g)=>{ boite(L,p.tw,p.h-2*p.tf,0,0,0,c,g); boite(L,p.b,p.tf,0,0,(p.h-p.tf)/2,c,g); boite(L,p.b,p.tf,0,0,-(p.h-p.tf)/2,c,g); };
+  const pb=D.poutre, pc=D.poteau, pl=D.platine, hT=r.hTot, zTop=r.hb/2, Hc=pl.hp+500, zMil=zTop+pl.haut-pl.hp/2, a=D.angle*Math.PI/180;
+  // poteau : axe z, âme dans le plan x-z
+  const gp=new T.Group(); profI(pc,Hc,'#5d6876',gp); gp.rotation.y=Math.PI/2; gp.position.z=zMil; sc.add(gp);
+  const cote=sg=>{ const x0=sg*pc.h/2; boite(pl.tp,pl.bp,pl.hp,x0+sg*pl.tp/2,0,zMil,'#b9a53c');
+    const gb=new T.Group(), Lb=Math.max(500,1.6*r.hb); profI(pb,Lb,'#7c8794',gb); gb.position.set(sg*Lb/2,0,0); const piv=new T.Group(); piv.add(gb); piv.position.set(x0+sg*pl.tp,0,zTop-r.hb/2); piv.rotation.y=-sg*a; sc.add(piv);
+    if(D.jarret){ const J=D.jarret, sh=new T.Shape(); sh.moveTo(0,0); sh.lineTo(sg*J.l,0); sh.lineTo(0,-J.h); sh.closePath(); const m=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:J.tw,bevelEnabled:false}),mat('#8c97a5')); m.rotation.x=Math.PI/2; m.position.set(x0+sg*pl.tp,J.tw/2,zTop-r.hb); sc.add(m);
+      const Ls=Math.hypot(J.l,J.h), fl=boite(Ls,J.b,J.tf,x0+sg*(pl.tp+J.l/2),0,zTop-r.hb-J.h/2,'#8c97a5'); fl.rotation.y=sg*Math.atan2(J.h,J.l)*-1; }
+    const B=ASM.boulon(D.boulon); D.rangees.forEach(x=>{ const row=r.rows.find(q=>Math.abs(q.x-x)<1e-6), u=row?row.uEl:null, col=u==null?'#8d98a6':u>0.9?'#e30009':u>0.5?'#e8a400':'#1d8a3a';
+      [-1,1].forEach(sy=>{ const z=zTop-x, L=pl.tp+pc.tf+1.6*B.d, t=new T.Mesh(new T.CylinderGeometry(B.d/2,B.d/2,L,14),mat(col)); t.rotation.z=Math.PI/2; t.position.set(x0+sg*(pl.tp-pc.tf)/2,sy*D.w/2,z); sc.add(t);
+        [x0+sg*(pl.tp+0.4*B.d),x0-sg*(pc.tf+0.4*B.d)].forEach(xe=>{ const e=new T.Mesh(new T.CylinderGeometry(B.d*.9,B.d*.9,B.d*.8,6),mat(col)); e.rotation.z=Math.PI/2; e.position.set(xe,sy*D.w/2,z); sc.add(e); }); }); }); };
+  cote(1); if(D.deux) cote(-1);
+  const bs=(pc.b-pc.tw)/2; [[D.raid.t,zTop-r.tfb/2],[D.raid.c,zTop-r.zc]].forEach(([on,z])=>{ if(on) [-1,1].forEach(sy=>boite(pc.h-2*pc.tf,bs,D.raid.ts,0,sy*(pc.tw/2+bs/2),z,'#3f6ea5')); });
+  V3.cible=new T.Vector3(D.deux?0:pc.h/2+120,0,zMil); V3.R=Math.max(pl.hp,600)*2.6;
+  if(!V3.vu){ V3.cam.position.set(V3.cible.x+V3.R*0.75,-V3.R*0.8,V3.cible.z+V3.R*0.35); V3.vu=true; } V3.ctl.target.copy(V3.cible); taille(); }
+function taille(){ if(!V3) return; const b=$('v3d'), w=b.clientWidth, hh=b.clientHeight; if(!w||!hh) return; V3.r.setSize(w,hh,false); V3.cam.aspect=w/hh; V3.cam.updateProjectionMatrix(); }
+document.querySelectorAll('.onglets button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.onglets button').forEach(x=>x.classList.toggle('on',x===b)); $('v3d').hidden=b.dataset.v!=='3d'; $('v2d').hidden=b.dataset.v!=='2d'; if(b.dataset.v==='3d') vue3D(); });
+/* ---- rendu ---- */
+function enr(){ const o={}; document.querySelectorAll('#form input[id], #form select[id]').forEach(el=>{ o[el.id]=el.type==='checkbox'?el.checked:el.value; }); try{ localStorage.setItem('fip.as2',JSON.stringify({champs:o,COMB})); }catch(e){} }
+function rendre(sansTable){ $('bJar').hidden=!$('jOn').checked; if(!sansTable) tComb(); enr(); calculer(); const {D,r,c,L,k,beta}=RES;
+  $('phIdent').textContent=IDENT.libelle(IDENT.lire()); $('phInfo').textContent=`${D.poutre.n} sur ${D.poteau.n} · platine ${f(D.platine.bp,0)} × ${f(D.platine.hp,0)} × ${f(D.platine.tp,0)} · ${D.rangees.length*2} ${D.boulon} ${D.classe} · ${new Date().toLocaleDateString('fr-FR')}`;
+  if(r.err){ $('rSyn').innerHTML=`<h2>Synthèse</h2><div class="msg bad">Calcul impossible : ${h(r.err)}</div>`; ['rReg','rVer','rRg','rVoil','rMeth','v2d'].forEach(i=>$(i).innerHTML=''); return; }
+  const ok=r.uMax<=1;
+  $('rSyn').innerHTML=`<h2>Synthèse</h2><div style="font-size:18px;font-weight:800;color:${ok?'#1d7a36':'#c0141c'}">${ok?'✔ ASSEMBLAGE VÉRIFIÉ':'✘ ASSEMBLAGE NON VÉRIFIÉ'} – taux maxi ${f(r.uMax*100,0)} %</div>
+    <div class="note">Combinaison déterminante : <b>${h(c.nom)}</b>${L.length>1?' ('+L.length+' combinaisons vérifiées)':''} · M<sub>j,Rd</sub> = ${daN(r.MRd/1000)} daN·m · V<sub>Rd</sub> = ${daN(r.VRd)} daN · répartition ${h(r.repartition)}${D.deux?' · deux poutres, β = '+beta:''}</div>
+    ${L.length>1?`<table class="rg" style="margin-top:6px"><tr><th>Combinaison</th><th class="n">M (daN·m)</th><th class="n">V (daN)</th><th class="n">Taux</th></tr>${L.map((x,i)=>`<tr${i===k?' style="font-weight:700"':''}><td>${h(x.c.nom)}</td><td class="n">${f(x.c.M,0)}</td><td class="n">${f(x.c.V,0)}</td><td class="n">${x.r.err?'—':f(x.u*100,0)+' %'}</td></tr>`).join('')}</table>`:''}`;
+  // vérifications
+  const MEd=Math.abs(c.M)*1e4, VEd=Math.abs(c.V)*10, ln=(n,ref,Ed,Rd,u,un='daN')=>({n,ref,val:`${f(Ed,0)} ${un}`,lim:`${f(Rd,0)} ${un}`,r:Rd>0?Ed/Rd:(Ed>0?9.99:0)});
+  const V=[ln('Moment résistant de l\'assemblage','NF EN 1993-1-8 §6.2.7.2 ; annexe nationale 6.2.7.2 (9)',MEd/1e4,r.MRd/1e4,0,'daN·m'),ln('Effort tranchant (boulons)','§6.2.2 (2) NOTE ; Tab. 3.4',VEd/10,r.VRd/10),
+    ln('Soudure de la semelle tendue','§4.5.3.2 : effort M/(bras de levier)',r.soud.FflEd/10,r.soud.FwSem/10),ln('Soudure de l\'âme','§4.5.3.2',VEd/10,r.soud.FwAme/10)];
+  const g=V.reduce((a,l)=>l.r>a.r?l:a); V.forEach(l=>l.gov=l===g); $('rVer').innerHTML=barresRatios(V)+`<div class="note" style="margin-top:6px">Indicateur élastique (hors du taux) : rangée la plus sollicitée à <b>${f(r.taux.el*100,0)} %</b> de sa résistance en répartition selon les rigidités. Un calcul en plaques (premier boulon à sa limite) se situe en général entre cet indicateur et le taux du moment résistant.</div>`;
+  // rangées
+  $('rRg').innerHTML=`<table class="rg"><tr><th>#</th><th class="n">Cote</th><th class="n">Bras h<sub>r</sub></th><th class="n">Platine</th><th class="n">Semelle poteau</th><th class="n">Âme poteau</th><th class="n">Âme poutre</th><th class="n">F<sub>tr,Rd</sub></th><th>Limitée par</th><th class="n">Élastique</th></tr>`+
+    r.rows.map((q,i)=>`<tr><td>${i+1}</td><td class="n">${f(q.x,0)}</td><td class="n">${f(q.h,0)}</td><td class="n">${daN(q.comp.plat.F)} <span class="note">m${q.comp.plat.mode}</span></td><td class="n">${daN(q.comp.sem.F)} <span class="note">m${q.comp.sem.mode}</span></td><td class="n">${q.comp.amePot?daN(q.comp.amePot):'—'}</td><td class="n">${q.comp.amePou?daN(q.comp.amePou):'—'}</td><td class="n"><b>${daN(q.FRd)}</b></td><td>${h(q.gouv)}</td><td class="n">${daN(q.FEl)} (${f(q.uEl*100,0)} %)</td></tr>`).join('')+
+    `</table><div class="note">Efforts en daN par rangée (2 boulons), cotes en mm. m1, m2, m3 : mode de ruine du tronçon en T (tôle seule, tôle et boulons, boulons seuls). Zone comprimée : ${h(r.comp.limite)} (${daN(r.comp.Flim)} daN).</div>`;
+  // règles de conception et alertes
+  const R=[]; r.alertes.forEach(t=>R.push(['⚠️',h(t)])); r.info.forEach(t=>R.push(['ℹ️',h(t)]));
+  if(!r.alertes.length) R.unshift(['✔','Pinces et entraxes conformes au Tab. 3.3 (e ≥ 1,2·d<sub>0</sub>, w ≥ 2,4·d<sub>0</sub>, p ≥ 2,2·d<sub>0</sub>).']);
+  const acc=r.comp.mc-ASM.boulon(D.boulon).d*0.9; if(acc<0) R.push(['⚠️',`Boulons très proches de l'âme du poteau (m = ${f(r.comp.mc,0)} mm) : place insuffisante pour la rondelle et la clé ; augmenter l'entraxe w.`]);
+  if(D.platine.bp>D.poteau.b) R.push(['⚠️',`Platine (${f(D.platine.bp,0)} mm) plus large que la semelle du poteau (${f(D.poteau.b,0)} mm).`]);
+  if(D.platine.bp<D.poutre.b) R.push(['⚠️',`Platine (${f(D.platine.bp,0)} mm) plus étroite que la poutre (${f(D.poutre.b,0)} mm) : soudure des semelles impossible sur toute la largeur.`]);
+  if(!D.raid.t&&!D.raid.c) R.push(['ℹ️','Poteau sans raidisseur : âme du poteau vérifiée en traction et en compression (§6.2.6.2, §6.2.6.3).']);
+  if(D.af<0.5*D.poutre.tf-0.01) R.push(['ℹ️',`Gorge des semelles ${f(D.af,0)} mm &lt; 0,5·t<sub>f</sub> = ${f(0.5*D.poutre.tf,1)} mm : soudure moins résistante que la semelle ; elle ne doit pas limiter le moment résistant (§6.2.3 (4)).`]);
+  R.push(['ℹ️','Non traités dans cette version : effort normal dans la poutre, rigidité de l\'assemblage (S<sub>j</sub>), contre-plaques, raidisseurs de platine, poteau sur poutre.']);
+  $('rReg').innerHTML=R.map(([i,t])=>`<li>${i} ${t}</li>`).join('');
+  // voilement et stabilité locale
+  { const cm=r.comp, eps=cm.eps, pc=D.poteau, pb=D.poutre, Fc=MEd/Math.max(1,r.zc-r.tfb/2)*(beta>0?1:1), sigCr=cm.fyC/(cm.lamP*cm.lamP), sig=Fc/(cm.beffC*pc.tw), aCr=sig>0?sigCr/sig:Infinity, Lg=[];
+    const el=(nom,ct,lim,ref)=>Lg.push(`<tr><td>${nom}</td><td class="n">${f(ct,1)}</td><td class="n">${f(lim,1)}</td><td>${ct<=lim?'✔':'⚠️'}</td><td class="note">${ref}</td></tr>`);
+    el('Âme du poteau : élancement d/t<sub>w</sub> (panneau d\'âme)',cm.dwc/pc.tw,69*eps,'≤ 69·ε, §6.2.6.1 (1)');
+    if(D.raid.t||D.raid.c) el('Raidisseurs du poteau : b/t',cm.bs/D.raid.ts,14*eps,'≤ 14·ε (paroi en console, classe 3), NF EN 1993-1-1 Tab. 5.2');
+    if(D.jarret){ el('Jarret : semelle en console c/t',(D.jarret.b-D.jarret.tw)/2/D.jarret.tf,14*Math.sqrt(235/cm.fyB),'≤ 14·ε (classe 3)'); el('Jarret : âme h/t<sub>w</sub>',D.jarret.h/D.jarret.tw,42*Math.sqrt(235/cm.fyB),'≤ 42·ε (paroi comprimée, classe 3)'); }
+    $('rVoil').innerHTML=`<table class="rg"><tr><th>Paroi</th><th class="n">Élancement</th><th class="n">Limite</th><th></th><th>Référence</th></tr>${Lg.join('')}</table>
+      <div class="note" style="margin-top:6px">Âme du poteau comprimée : élancement réduit λ̄<sub>p</sub> = ${f(cm.lamP,2)}, coefficient de voilement ρ = ${f(cm.rho,2)} (§6.2.6.2, éq. 6.13), déjà pris dans la résistance${D.raid.c?' ; le raidisseur de la zone comprimée s\'oppose au voilement':` ; facteur critique estimé de cette paroi sous la combinaison déterminante : α<sub>cr</sub> ≈ ${isFinite(aCr)?f(aCr,1):'—'} (σ<sub>cr</sub>/σ<sub>Ed</sub>, σ<sub>cr</sub> = f<sub>y</sub>/λ̄<sub>p</sub>²)`}.</div>
+      <div class="msg info" style="margin:8px 0 0">Ces contrôles sont analytiques (élancements des parois). Le <b>facteur critique d'ensemble</b> d'une analyse de flambement linéaire, comme en donne un calcul en plaques, demande un modèle en éléments finis du nœud : il est prévu au niveau 2 du module (extension du modèle en plaques d'AN1).</div>`; }
+  $('rMeth').innerHTML=`<ul><li>Méthode des composantes de la NF EN 1993-1-8 : chaque rangée tendue est limitée par la platine d'about et la semelle du poteau (tronçons en T, Tab. 6.2, longueurs efficaces Tab. 6.4 à 6.6, coefficient α de la Fig. 6.11), l'âme du poteau et l'âme de la poutre tendues ; la somme est limitée par la semelle comprimée, l'âme du poteau comprimée et le panneau d'âme (§6.2.6).</li>
+    <li>Moment résistant M<sub>j,Rd</sub> = Σ h<sub>r</sub>·F<sub>tr,Rd</sub> (§6.2.7.2) ; répartition triangulaire de l'annexe nationale quand les boulons ou la zone comprimée gouvernent.</li>
+    <li>Boulons et soudures : socle commun des assemblages (Tab. 3.4, §4.5.3.2), γ<sub>M0</sub> = 1,0, γ<sub>M2</sub> = 1,25.</li>
+    <li>Qualification : notes de comparaison d'un calcul en plaques (manuel technique, chapitre AS2). Note de calcul : rapport de calcul RC (liaison en préparation).</li></ul>`;
+  $('v2d').innerHTML=vues2D(); vue3D().catch(e=>{ $('v3d').insertAdjacentHTML('beforeend',`<div class="msg warn" style="margin:10px">Vue 3D indisponible : ${h(e.message)}</div>`); });
+}
+/* ---- restauration et événements ---- */
+try{ const s=JSON.parse(localStorage.getItem('fip.as2')); if(s&&s.champs){ Object.entries(s.champs).forEach(([k,v])=>{ const el=$(k); if(!el||el.closest('#cIdent')) return; if(el.type==='checkbox') el.checked=!!v; else if(el.tagName!=='SELECT'||[...el.options].some(o=>(o.value||o.text)===v)) el.value=v; }); if(Array.isArray(s.COMB)&&s.COMB.length) COMB=s.COMB; } }catch(e){}
+document.querySelectorAll('#form input, #form select').forEach(el=>{ if(!el.closest('#tComb')&&!el.closest('#cIdent')) el.addEventListener('input',()=>rendre()); });
+rendre();
+</script>
+<script src="../commun/replier.js?v=3.29"></script>
+<script src="../commun/aide.js?v=3.29"></script>
+<script>AIDE.init({titre:"Aide – AS2 Assemblages",manuel:"as2",intro:"AS2 calcule des nœuds d'assemblage types, paramétriques. Premier type disponible : la platine d'about boulonnée d'une poutre sur la semelle d'un poteau (une ou deux poutres, jarret, raidisseurs), par la méthode des composantes de la NF EN 1993-1-8 et de son annexe nationale. Module en cours de développement : prédimensionnement.",
+  etapes:[{t:"Type de nœud",html:"Catalogue fermé de nœuds types FIP ; les types grisés sont prévus.",cible:"#cType"},
+    {t:"Barres",html:"Poteau, poutre, nuance, une ou deux poutres, pente de la poutre, raidisseurs du poteau au droit des semelles de la poutre.",cible:"#cBarres"},
+    {t:"Platine et boulons",html:"Épaisseur, largeur et débords de la platine ; boulons, entraxe horizontal w ; rangées repérées depuis la face supérieure de la semelle haute (valeur négative : rangée en partie débordante). Boutons de dessinateur : disposition automatique, symétrie haut / bas, ajustement de la platine, arrondi à 5 mm.",cible:"#cPlat"},
+    {t:"Jarret et soudures",html:"Jarret à semelle sous la poutre (hauteur au droit de la platine, longueur, épaisseurs) ; gorges des cordons des semelles et de l'âme.",cible:"#cJar"},
+    {t:"Efforts",html:"Une ligne par combinaison, avec ses propres M et V (efforts concomitants) ; la combinaison la plus défavorable est affichée.",cible:"#cEff"},
+    {t:"Résultats",html:"Synthèse, vue 3D (boulons colorés selon leur taux) et vues 2D cotées, règles de conception, vérifications, détail des rangées de boulons, voilement.",cible:"#rSyn"}],
+  faq:[{q:"Comment est calculé le moment résistant ?",r:"Chaque rangée de boulons tendue reçoit la résistance de sa composante la plus faible (platine ou semelle du poteau en flexion, âme du poteau ou de la poutre tendue) ; les rangées sont prises de la plus éloignée de la zone comprimée à la plus proche, sans dépasser la résistance de la zone comprimée ni du panneau d'âme. Le moment résistant est la somme des efforts multipliés par leur bras de levier."},
+    {q:"Que signifie l'indicateur élastique ?",r:"La norme admet une redistribution plastique des efforts entre rangées. L'indicateur montre le taux de la rangée la plus sollicitée si les efforts se répartissent selon les rigidités, sans redistribution : il est plus sévère et se compare au critère « premier boulon à sa limite » d'un calcul en plaques. Il n'entre pas dans le taux."},
+    {q:"Le voilement est-il vérifié ?",r:"Les élancements des parois (âme du poteau, raidisseurs, jarret) sont contrôlés et le voilement de l'âme du poteau comprimée est pris dans sa résistance (coefficient ρ). Le facteur critique d'ensemble d'une analyse de flambement linéaire demande un modèle en éléments finis : il est prévu au niveau 2 du module."},
+    {q:"À quoi servent les boutons de dessinateur ?",r:"« Disposition automatique » place les rangées aux pinces et entraxes minimaux arrondis ; « Symétrie » recopie les rangées de la moitié haute vers le bas ; « Ajuster la platine » déduit largeur et débords du profilé et des boulons ; « Gorges à 0,5·t » dimensionne les cordons des deux côtés à la demi-épaisseur."},
+    {q:"Et la note de calcul ?",r:"Comme pour les autres modules du projet, la note sera produite par le rapport de calcul RC ; la liaison est en préparation."}]});</script>
+</body>
+</html>
