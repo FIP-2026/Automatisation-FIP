@@ -274,9 +274,28 @@ Lot « export 3 » : 18 assemblages modèles (notes complètes, 578 pages, et 18
 | | CON16, 17, 18 | cornières | V seul | 54 %, 43 %, 47 % |
 
 Conséquences pour le module :
-- **CON7 et CON8** : les moments s'équilibrent à travers l'âme du poteau, qui n'est pas fléchie ; l'assemblage se calcule comme une **continuité de poutre par platines d'about** (Tab. 6.10 : platine fléchie de chaque côté et boulons ; pas de composante du poteau). C'est le moteur actuel sans les composantes du poteau : type « faîtage / continuité » du catalogue, prochain candidat, à qualifier sur ces deux cas et sur les faîtages du premier lot.
+- **CON7 et CON8** : les moments s'équilibrent à travers l'âme du poteau, qui n'est pas fléchie ; l'assemblage se calcule comme une **continuité de poutre par platines d'about** (Tab. 6.10 : platine fléchie de chaque côté et boulons ; pas de composante du poteau). C'est le moteur actuel sans les composantes du poteau : type « faîtage / continuité » du catalogue, **livré en v3.31** (§ 8.6) et qualifié sur ces deux cas et sur la note Robot de faîtage (le premier lot IDEA ne contient aucun assemblage poutre – poutre, contrairement à ce qui avait été noté ici).
 - **Poteau sous poutre** (CON1 à CON4) : c'est le support en T de S1 (traverse filante sur le montant), aujourd'hui « non couvert » par la liaison S1 → AS2. Composantes : âme de la poutre comprimée transversalement avec ou sans raidisseurs (§6.2.6.2 appliqué à la poutre), platine de tête, boulons peu sollicités (compression dominante).
 - **Attaches articulées** (CON10 à CON18, et celles du lot 2) : boulons, pression diamétrale, cisaillement de bloc du socle ; type N-DC du catalogue.
+
+### 8.6 Faîtage / continuité de poutre (v3.31, 03/12/2026)
+
+Second type du catalogue AS2 : deux platines d'about identiques boulonnées face à face (`PLAB.calculer({continu: true, inter})`), pente des versants, jarret, âme de poteau traversée facultative, rigidité S_j,ini (Tab. 6.10 : k_5 gauche, k_5 droit, k_10).
+
+| Cas | Source | Référence | FIP | Rapport |
+|---|---|---|---|---|
+| N-CP 1 | note Robot de faîtage (HEA 240 S235, platines de 20 mm, 3 rangées M16 10.9) | M_j,Rd = 5 574 daN·m, taux 1,24 ; V_j,Rd = 21 121 daN ; S_j,ini = 3 775 507 daN·m/rad | M_j,Rd = 5 767 ; taux retenu 1,23 ; V_Rd = 20 138 ; S_j,ini = 3 473 913 (3 802 549 avec L_b = 54 mm) | +3,5 % ; 0,99 ; 0,95 ; 0,92 (1,007) |
+| N-CP 2 | IDEA lot 3, CON7 | boulons 82,7 % | moment résistant 0,76 ; élastique 0,88 ; retenu 0,88 | 1,07 |
+| N-CP 3 | IDEA lot 3, CON8 (jarrets comprimés) | boulons 83,5 % | moment résistant 0,95 ; élastique 0,68 ; retenu 0,95 | 1,14 |
+
+Points décidés dans le code, à confirmer par l'utilisateur :
+- **Critère élastique étendu à la continuité** (décision « ne pas prendre le moins sévère » de la v3.30) : sur CON7 le moment résistant seul donne 0,92 du taux des boulons d'IDEA.
+- **Sous-groupes de rangées** : Robot additionne, pour un sous-groupe, les longueurs efficaces calculées dans le groupe complet (rangée 2 comptée comme rangée intérieure) ; FIP applique le Tab. 6.6 au sous-groupe (rangée 2 = rangée d'extrémité). D'où +3,5 % sur M_j,Rd. La lecture de Robot est plus sévère ; l'adopter toucherait aussi le type poutre – poteau.
+- **Longueur des boulons L_b** : Robot ne compte pas les rondelles ; FIP garde 8 mm forfaitaires (définition du Tab. 6.11), d'où −8 % sur S_j,ini.
+- **Effort tranchant** (les deux types) : interaction traction – cisaillement par rangée avec l'effort sous M_Ed, comme Robot, à la place du 0,4/1,4 forfaitaire en moitié haute.
+- **Jarret de faîtage en zone tendue** : négligé (prudent), non qualifié : une note Robot ou IDEA de faîtage avec jarret sous charges descendantes est à fournir.
+
+À faire ensuite : envoi des faîtages depuis A1 et S1 (ASM.LIEN), effort normal (N_Ed > 5 % N_pl,Rd), S_j du type poutre – poteau (k_1, k_2), retour de S_j vers le modèle global.
 
 ## 9. Phases
 
@@ -286,7 +305,7 @@ Conséquences pour le module :
 | 1 | Prescellements (**première version livrée v3.24**, qualification à compléter) | Analytique | AN1 (nouveau type d'ancrage) |
 | 2 | Tiges traversantes + contre-plaque sur voile (S1 vérifie déjà les tiges : compléter contre-plaque, platine et voile) | Analytique | AN1 (nouveau mode) |
 | 3 | Oreille de levage | Analytique | AS2 (premier type du catalogue) |
-| 4 | AS2 niveau 1 + import des efforts Robot (**commencé en v3.28** : moteur de la platine d'about, § 8.2) | Composantes | AS2 |
+| 4 | AS2 niveau 1 + import des efforts Robot (**commencé en v3.28** : moteur de la platine d'about, § 8.2 ; faîtage / continuité en v3.31, § 8.6) | Composantes | AS2 |
 | 5 | AS2 niveau 2 (UPN, console, crapaud, sandwich) | Composantes + plaques | AS2 + `commun/cbfem.js` |
 | 6 | Niveau 3 Inventor Nastran (standard puis expert) | `.nas` / `.f06` | AS2 |
 | 7 | Bois / métal | NF EN 1995-1-1 §8 + AN | à la demande |
