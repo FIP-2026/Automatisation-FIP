@@ -239,6 +239,14 @@ Lot « partie 1 » : 52 assemblages modèles du logiciel (valeurs par défaut, p
 
 **Platine d'about (N-AP), v3.28** : moteur `commun/platine-about.js` (`PLAB`), méthode des composantes, qualifié sur trois cas (poutre sur semelle de poteau raidi, sans jarret) : taux 3 à 16 % au-dessus de celui des boulons du calcul en plaques (côté sécurité). **Reste à faire pour N-AP** : page AS2 (saisie paramétrique, schémas, alertes, note par RC), jarret, deux poutres de part et d'autre, contre-plaques, poteau sur poutre, platines courtes articulées (cisaillement seul), effort normal, rigidité S_j (§6.3 à fournir), poteau non raidi (cas à fournir), variantes de boulons et de nuances.
 
+### 8.3 Second lot de notes IDEA StatiCa (03/12/2026) : poutre sur l'âme du poteau
+
+Lot « export 2 » : 32 assemblages modèles (notes complètes, 1 206 pages, et IFC ; mêmes conventions que le premier lot : S355, M16 8.8, un cas de charge ; numérotation CON1 à CON32 propre à ce lot, à ne pas confondre avec le premier). Dans 31 cas le poteau est tourné de 90° : **la poutre s'attache sur l'âme du poteau** (axe faible) ; un cas à deux poutres. Types : soudé avec raidisseurs (3), platine d'about (5), platine d'about avec jarret ou gousset (4), plat d'âme (5), cornières (10), tronçon rapporté (2), éclisses et divers (3).
+
+Conséquence pour le module : l'âme du poteau fléchie hors de son plan **n'est pas une composante de la NF EN 1993-1-8** (Tab. 6.1 : aucune ligne). Ces nœuds relèvent donc soit d'une méthode par lignes de rupture de l'âme (littérature, à documenter et à qualifier), soit du niveau 2 (modèle en plaques). Les attaches articulées (cornières, plat d'âme) sur l'âme restent du niveau 1 (boulons, pression diamétrale, bloc). Ce lot servira à qualifier ces deux voies. Conservé hors dépôt, comme le premier.
+
+**Rigidité (à faire plus tard, demande de l'utilisateur du 03/12/2026)** : les notes actuelles sont du type « contrainte, déformation ». Pour qualifier la rigidité en rotation S_j et la classification (§5.2.2, §6.3), l'utilisateur relancera les mêmes modèles avec le type d'analyse « rigidité » du logiciel (seul le type d'étude change). Côté FIP Études : coefficients k_i du Tab. 6.11 et S_j = E·z²/(μ·Σ1/k_i) à vérifier sur le texte (§6.3 absent des extraits reçus), puis renvoi de S_j vers le modèle global (S1, A1) et l'export Robot. L'indicateur élastique de la platine d'about (v3.29) utilise déjà ces coefficients, de mémoire.
+
 ## 9. Phases
 
 | Priorité | Sujet | Méthode | Où |
