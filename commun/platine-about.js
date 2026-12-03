@@ -86,22 +86,31 @@ const PLAB = (() => {
       r.Find = Math.min(r.comp.plat.F, r.comp.sem ? r.comp.sem.F : Infinity, r.comp.amePot ?? Infinity, r.comp.amePou ?? Infinity);
     });
     // ---- groupes de rangées (côté poteau et côté platine) ----
-    const groupe = (i, j, cote) => {                                                                                // rangées i..j contiguës
-      let cp = 0, nc = 0; const S0 = rows[i][cote];
-      for (let k = i; k <= j; k++) { const S = rows[k][cote], m = S.m, e = cote === "P" ? ep : ec, bout = k === i || k === j, p = k === i ? pas(i, i + 1) : k === j ? pas(j, j - 1) : (pas(k, k - 1) + pas(k, k + 1)) / 2;
-        if (!bout) { cp += 2 * p; nc += p; }
-        else if (S.al && k === i) { cp += Math.PI * m + p; nc += 0.5 * p + S.al * m - (2 * m + 0.625 * e); }
-        else { cp += Math.PI * m + p; nc += 2 * m + 0.625 * e + 0.5 * p; } }
-      const l1 = Math.min(nc, cp), l2 = nc, n = j - i + 1;
+    const groupable = (i, j, cote) => {                                                                             // pas de groupe à travers la semelle de la poutre (platine) ni à travers un raidisseur (poteau)
+      for (let k = i; k < j; k++) { const a = rows[k], b = rows[k + 1]; if ((a.type === "deb") !== (b.type === "deb") && (cote === "P" || raid.t)) return false; if (a.jar !== b.jar && cote === "P") return false; }
+      return true; };
+    /* part d'une rangée dans un groupe (Tab. 6.4 à 6.6, colonnes « partie d'un groupe ») : av, ap = rangée voisine du groupe avant / après (indice ou −1).
+       Rangée intérieure : 2p et p ; rangée d'extrémité : π·m + p et 2m + 0,625e + 0,5p, ou 0,5p + α·m − (2m + 0,625e) pour la première rangée sous une semelle ou un raidisseur. */
+    const part = (k, cote, av, ap) => { const S = rows[k][cote], m = S.m, e = cote === "P" ? ep : ec;
+      if (av < 0 && ap < 0) return null;
+      if (av >= 0 && ap >= 0) { const p = (pas(k, av) + pas(k, ap)) / 2; return { cp: 2 * p, nc: p }; }
+      const p = pas(k, ap >= 0 ? ap : av);
+      return { cp: Math.PI * m + p, nc: S.al && ap >= 0 ? 0.5 * p + S.al * m - (2 * m + 0.625 * e) : 2 * m + 0.625 * e + 0.5 * p }; };
+    const partMax = (k, cote) => part(k, cote, k > 0 && groupable(k - 1, k, cote) ? k - 1 : -1, k < rows.length - 1 && groupable(k, k + 1, cote) ? k + 1 : -1);   // dans le plus grand groupe possible
+    /* groupe des rangées i..j contiguës. Deux lectures des tableaux pour un sous-groupe, on garde la plus sévère (3.33) :
+       a) le sous-groupe pris seul, ses rangées i et j étant des rangées d'extrémité (lecture littérale) ;
+       b) la somme des parts que les rangées ont dans le plus grand groupe possible (une rangée intérieure de ce groupe garde p même en bout de sous-groupe) :
+          lecture d'un logiciel du commerce par la méthode des composantes, plus sévère sur la note de comparaison N-CP 1. */
+    const groupe = (i, j, cote) => {
+      let cpA = 0, ncA = 0, cpB = 0, ncB = 0; const S0 = rows[i][cote];
+      for (let k = i; k <= j; k++) { const A = part(k, cote, k > i ? k - 1 : -1, k < j ? k + 1 : -1), B = partMax(k, cote); cpA += A.cp; ncA += A.nc; cpB += B.cp; ncB += B.nc; }
+      const cp = Math.min(cpA, cpB), nc = Math.min(ncA, ncB), l1 = Math.min(nc, cp), l2 = nc, n = j - i + 1;
       const T = tronconT(l1, l2, S0.m, S0.n, cote === "P" ? pl.tp : pc.tf, (cote === "P" ? acP.fy : acC.fy) / gM0, n * sFt);
       let F = T.F;
       if (cote === "C") F = Math.min(F, omega(beta, l1, pc.tw, Avc) * l1 * pc.tw * acC.fy / gM0);
       else if (rows.slice(i, j + 1).some((r) => r.type === "int")) F = Math.min(F, l1 * pb.tw * acB.fy / gM0);
       return F;
     };
-    const groupable = (i, j, cote) => {                                                                             // pas de groupe à travers la semelle de la poutre (platine) ni à travers un raidisseur (poteau)
-      for (let k = i; k < j; k++) { const a = rows[k], b = rows[k + 1]; if ((a.type === "deb") !== (b.type === "deb") && (cote === "P" || raid.t)) return false; if (a.jar !== b.jar && cote === "P") return false; }
-      return true; };
     // ---- zone comprimée et panneau d'âme ----
     const McRd = pb.Wply * 1000 * acB.fy / gM0;
     const FcFb = J ? J.b * J.tf * ASM.acier(o.nuB || "S235", J.tf).fy / gM0 * Math.cos(phiJ) : McRd / (hb - tfb);   // semelle et âme de poutre comprimées (6.21) ; avec jarret : semelle du jarret seule (composante normale à la platine, prudent)
@@ -147,12 +156,7 @@ const PLAB = (() => {
     //      Deux répartitions quand le poteau est raidi en zone tendue : k_3 du Tab. 6.11 (formule conservée pour une attache boulonnée raidie) et k_3 = ∞ pour la rangée adjacente au raidisseur
     //      (le raidisseur reprend la traction de l'âme : rangée plus raide, donc plus chargée ; hypothèse FIP recoupée sur les notes de comparaison). On retient, rangée par rangée, la plus sévère.
     const Lb = o.Lb > 0 ? o.Lb : (cont ? 2 * pl.tp + inter : pl.tp + pc.tf) + 8 + 0.75 * Bt.d, k10 = 1.6 * Bt.As / Lb;
-    const lGroupe = (k, cote) => {                                                                                  // part de la rangée k dans le groupe qu'elle forme avec ses voisines (Tab. 6.4 à 6.6, colonnes « partie d'un groupe »)
-      const S = rows[k][cote], e = cote === "P" ? ep : ec, av = k > 0 && groupable(k - 1, k, cote), ap = k < rows.length - 1 && groupable(k, k + 1, cote);
-      if (!av && !ap) return Infinity;
-      if (av && ap) return (pas(k, k - 1) + pas(k, k + 1)) / 2;
-      const p = ap ? pas(k, k + 1) : pas(k, k - 1);
-      return Math.min(Math.PI * S.m + p, S.al && ap ? 0.5 * p + S.al * S.m - (2 * S.m + 0.625 * e) : 2 * S.m + 0.625 * e + 0.5 * p); };
+    const lGroupe = (k, cote) => { const B = partMax(k, cote); return B ? Math.min(B.cp, B.nc) : Infinity; };       // part de la rangée k dans le groupe qu'elle forme avec ses voisines
     const lRig = (k, cote) => Math.min(leff(rows[k][cote]).l1, lGroupe(k, cote));
     const repartir = (rigide) => { const K = rows.map((r, i) => { const k5 = 0.9 * lRig(i, "P") * pl.tp ** 3 / r.P.m ** 3;
         if (cont) { r.k = { k5, k10 }; return 1 / (2 / k5 + 1 / k10); }
