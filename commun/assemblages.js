@@ -44,11 +44,14 @@ const ASM = (() => {
   const FtRd = (b, cl, k2 = 0.9) => k2 * classe(cl).fub * boulon(b).As / gM2;
   /* poinçonnement de la pièce sous la tête ou l'écrou : 0,6·π·d_m·t_p·f_u/γ_M2 */
   const BpRd = (dm, tp, fu) => 0.6 * Math.PI * dm * tp * fu / gM2;
+  /* diamètre moyen d_m de la tête ou de l'écrou : moyenne du surplat s et du surangle e (NF EN ISO 4014 / 4032 ; M16 recoupé sur une note de comparaison, autres valeurs à vérifier) */
+  const TETES = { M8: [13, 14.38], M10: [16, 17.77], M12: [18, 20.03], M14: [21, 23.36], M16: [24, 26.75], M18: [27, 30.14], M20: [30, 33.53], M22: [34, 37.72], M24: [36, 39.98], M27: [41, 45.2], M30: [46, 50.85], M33: [50, 55.37], M36: [55, 60.79] };
+  const dm = (b) => { const T = TETES[boulon(b).nom]; return (T[0] + T[1]) / 2; };
   /* interaction cisaillement + traction */
   const interactionVT = (FvEd, FvRd_, FtEd, FtRd_) => FvEd / FvRd_ + FtEd / (1.4 * FtRd_);
   /* pression diamétrale (Tab. 3.4) : direction de l'effort (v : rive R, intérieur I) et perpendiculaire (h) ; kt = 0,8 pour les trous surdimensionnés */
-  function FbRd(o) { const { e1, p1, e2, d0, d, t, fu, fub, kt } = o;
-    const k1r = Math.min(2.8 * e2 / d0 - 1.7, 2.5), k1i = Math.min(1.4 * p1 / d0 - 1.7, 2.5);
+  function FbRd(o) { const { e1, p1, e2, p2, d0, d, t, fu, fub, kt } = o;   // p2 (entraxe perpendiculaire à l'effort) facultatif : boulon de rive, k_1 = min(2,8·e_2/d_0 − 1,7 ; 1,4·p_2/d_0 − 1,7 ; 2,5)
+    const k1r = Math.min(2.8 * e2 / d0 - 1.7, p2 > 0 ? 1.4 * p2 / d0 - 1.7 : Infinity, 2.5), k1i = Math.min(1.4 * p1 / d0 - 1.7, 2.5);
     const abr = Math.min(e1 / (3 * d0), fub / fu, 1), abi = Math.min(p1 / (3 * d0) - 0.25, fub / fu, 1), abh = Math.min(e2 / (3 * d0), fub / fu, 1);
     const F = (k, a) => Math.max(0, k) * a * fu * d * t / gM2 * kt;
     return { vR: F(k1r, abr), vI: F(k1r, abi), hR: F(k1r, abh), hI: F(k1i, abh), k1r, k1i, abr, abi, abh }; }
@@ -72,5 +75,5 @@ const ASM = (() => {
     return { mini, maxi };
   }
 
-  return { BOULONS, CLASSES, GAMMA, BETA_W, acier, limSoudure, boulon, classe, d0, alphaV, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
+  return { BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
 })();
