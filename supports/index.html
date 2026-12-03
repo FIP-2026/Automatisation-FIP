@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.32"></script>
-<script src="../commun/suivi.js?v=3.32"></script>
-<script src="../commun/projet.js?v=3.32"></script>
+<script src="../commun/auth.js?v=3.33"></script>
+<script src="../commun/suivi.js?v=3.33"></script>
+<script src="../commun/projet.js?v=3.33"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.32">
+<link rel="stylesheet" href="../commun/calc.css?v=3.33">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=3.32"></script>
-<script src="../commun/data/tuyauterie.js?v=3.32"></script>
-<script src="../commun/libertes.js?v=3.32"></script>
-<script src="../commun/acier.js?v=3.32"></script>
-<script src="../commun/assemblages.js?v=3.32"></script>
-<script src="../commun/barres3d.js?v=3.32"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.32"></script>
-<script src="../commun/data/gabarit-a2.js?v=3.32"></script>
-<script src="../commun/dessin.js?v=3.32"></script>
-<script src="../commun/zip.js?v=3.32"></script>
-<script src="../commun/coefvent.js?v=3.32"></script>
-<script src="../commun/cahier.js?v=3.32"></script>
-<script src="../commun/chevilles.js?v=3.32"></script>
-<script src="../commun/topo.js?v=3.32"></script>
+<script src="../commun/data/profils.js?v=3.33"></script>
+<script src="../commun/data/tuyauterie.js?v=3.33"></script>
+<script src="../commun/libertes.js?v=3.33"></script>
+<script src="../commun/acier.js?v=3.33"></script>
+<script src="../commun/assemblages.js?v=3.33"></script>
+<script src="../commun/barres3d.js?v=3.33"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.33"></script>
+<script src="../commun/data/gabarit-a2.js?v=3.33"></script>
+<script src="../commun/dessin.js?v=3.33"></script>
+<script src="../commun/zip.js?v=3.33"></script>
+<script src="../commun/coefvent.js?v=3.33"></script>
+<script src="../commun/cahier.js?v=3.33"></script>
+<script src="../commun/chevilles.js?v=3.33"></script>
+<script src="../commun/topo.js?v=3.33"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -349,7 +349,7 @@ const TYPES={
  murJ:{n:'Console murale avec jambe de force',multi:true,note:'Console encastrée au mur (platine) et jambe de force basse articulée aux deux extrémités (pied au mur à h<sub>j</sub> sous la console, tête sur la console à la distance b du mur). Position des tuyaux : distance au mur.'},
  Lplaf:{n:'Support en L plafonnier (consoles)',multi:true,note:'Suspente encastrée au plafond (platine chevillée ou crapautée sur un profilé existant) et 1 à 4 consoles : console 1 en bas, les suivantes espacées de h<sub>c</sub> vers le haut. Position : distance à la suspente.'},
  TS:{n:'Traverse sur sabots (caniveau)',multi:false,note:'Traverse simplement posée sur deux sabots fixés sur béton (caniveau) : appuis verticaux et transversaux, torsion bloquée, dilatation libre le long de la traverse à un bout. H : hauteur de l\'axe de la traverse au-dessus de l\'assise des sabots ; L : portée entre sabots. Position : distance au sabot gauche.'},
- murA:{n:'Console en applique sur poteau existant',multi:false,note:'Console horizontale plaquée sur la semelle d\'un poteau existant, sans platine, en porte-à-faux sur le côté du poteau : crapauds ou sandwich (tiges filetées et contre-plaque derrière la semelle) de part et d\'autre de la semelle, une ou deux rangées. Position des tuyaux : distance à l\'axe du poteau.'},
+ murA:{n:'Console en applique sur poteau existant',multi:false,note:'Console horizontale plaquée sur un poteau existant, sans platine, en porte-à-faux sur le côté du poteau : crapauds sur la semelle, ou sandwich (tiges filetées de part et d\'autre du poteau et contre-plaque sur la face opposée, poteau éventuellement tourné de 90°), une ou deux rangées. Position des tuyaux : distance à l\'axe du poteau.'},
  Lmur:{n:'Support en L mural',multi:true,note:'Montant encastré en pied, traverse articulée sur le mur à l\'autre extrémité (translations et torsion bloquées). Position : distance au montant.'}};
 function sectionBarre(p){
   const L=/^LI?$/.test(p.f);
@@ -599,17 +599,19 @@ function majFormulaire(){
   $('labL').textContent=typ==='TS'?'Hauteur de l\'axe de la traverse sur l\'assise H (m)':typ==='murJ'?'Longueur de la console L (m)':typ==='mur'?'Longueur de la console L (m)':typ==='murA'?'Porte-à-faux de la console L (m, depuis l\'axe du poteau)':typ==='plafond'||typ==='Lplaf'?'Longueur de la suspente H (m)':'Hauteur du montant H (m)';
   $('labP1').textContent=typ==='TS'?'Profilé de la traverse':typ==='murJ'?'Profilé de la console':typ==='Lplaf'?'Profilé de la suspente':multi?'Profilé des montants':typ==='mur'||typ==='murA'?'Profilé de la console':typ==='plafond'?'Profilé de la suspente':'Profilé du montant';
   $('bloc2').style.display=multi?'':'none'; $('bloc3').style.display=multi||typ==='TS'?'':'none'; $('blocHj').style.display=typ==='murJ'?'':'none'; $('blocNc').style.display=typ==='L'||typ==='Lplaf'?'':'none';  $('labOff').innerHTML=typ==='Lplaf'?'Décalage de la 1<sup>re</sup> console au-dessus du bas o (m)':'Décalage de la 1<sup>re</sup> console sous le sommet o (m)'; $('blocHj').style.display=typ==='murJ'?'':'none';
-  const fx=$('fix'), SUR=['plafond','Lplaf','U','T','Lmur','mur','murJ'].includes(typ), opts=typ==='murA'?[['crap','Crapauds sur la semelle (console en applique)'],['sand','Sandwich : tiges filetées et contre-plaque derrière la semelle']]:[['chev','Chevilles (efforts transmis au fournisseur)']].concat(['mur','murJ'].includes(typ)?[['tige','Tiges filetées traversantes + contre-plaque (mur)']]:[]).concat(SUR?[['crap','Crapautage sur profilé existant'],['sand','Sandwich du profilé existant : platine, tiges filetées et contre-plaque']]:[]);
+  const fx=$('fix'), SUR=['plafond','Lplaf','U','T','Lmur','mur','murJ'].includes(typ), opts=typ==='murA'?[['crap','Crapauds sur la semelle (console en applique)'],['sand','Sandwich : tiges filetées et contre-plaque sur la face opposée du poteau']]:[['chev','Chevilles (efforts transmis au fournisseur)']].concat(['mur','murJ'].includes(typ)?[['tige','Tiges filetées traversantes + contre-plaque (mur)']]:[]).concat(SUR?[['crap','Crapautage sur profilé existant'],['sand','Sandwich du profilé existant : platine, tiges filetées et contre-plaque']]:[]);
   if(fx.dataset.t!==typ||fx.options.length!==opts.length){ const v=fx.value; fx.innerHTML=opts.map(([k,l])=>`<option value="${k}">${l}</option>`).join(''); if(opts.some(o=>o[0]===v)) fx.value=v; fx.dataset.t=typ; }
   $('bFixT').style.display=fx.value==='tige'||fx.value==='sand'?'':'none'; $('bEMur').style.display=fx.value==='tige'?'':'none'; $('bFixC').style.display=fx.value==='crap'||fx.value==='sand'?'':'none'; $('bFixP').style.display=typ==='murJ'&&fx.value!=='chev'?'':'none'; $('bFixN').style.display=fx.value==='chev'?'none':'';
   { const mur=['mur','murJ','Lmur'].includes(typ), cd=$('crDir'), v=cd.value, L=mur?[['Z','∥ Z (poteau vertical)'],['X','∥ X (poutre horizontale)']]:[['X','∥ X (axe des tuyaux)'],['Y','∥ Y (transversal)']];
     if(cd.dataset.m!==String(mur)){ cd.innerHTML=L.map(([k,t])=>`<option value="${k}">${t}</option>`).join(''); cd.value=cd.dataset.m===undefined&&L.some(o=>o[0]===v)?v:L[0][0]; cd.dataset.m=String(mur); }
     $('bCrAng').style.display=['plafond','Lplaf'].includes(typ)?'':'none'; $('bCrType').style.display=fx.value==='crap'?'':'none'; }
   /* console en applique : poteau vertical, semelle contre la console ; rangées ; console à grande inertie verticale (aile ou âme plaquée) */
-  { const app=typ==='murA'; $('bCrDir').style.display=app?'none':''; $('bAppNr').style.display=app?'':'none'; if(app){ $('crDir').value='Z'; $('crRot').value='0'; $('orient').value='0'; } $('orient').disabled=app;
+  { const app=typ==='murA', cr=$('crRot'); $('crDir').style.display=app?'none':''; $('bAppNr').style.display=app?'':'none'; if(app){ $('crDir').value='Z'; $('orient').value='0'; } $('orient').disabled=app;
+    $('bCrDir').querySelector('label').textContent=app?'Poteau existant : position':'Profilé existant : direction / position';
+    cr.options[0].text=app?'Semelle contre la console':'Semelle contre la platine'; cr.options[1].text=app?'Tourné de 90° (tranche des semelles contre la console)':'Tourné de 90°';
     const lab=$('bFixN').querySelector('label'); lab.innerHTML=app?'Fixations : entraxe p<sub>1</sub> de part et d\'autre de la semelle (calculé) × p<sub>2</sub> entre rangées (mm)':'Fixations (4) : entraxes a<sub>1</sub> × a<sub>2</sub> (mm)';
-    if(app){ const A=appDims(); $('fa1').value=Math.round(A.a1*1000); $('fa1').readOnly=true; $('fa1').title='Calculé : largeur de semelle du poteau existant + jeu, arrondi à 10 mm'; $('fa2').readOnly=A.nr!==2; $('fa2').title=A.nr===2?'Entraxe vertical des deux rangées':'Une seule rangée'; if(A.nr!==2) $('fa2').value=0; else if(!(+$('fa2').value>0)) $('fa2').value=60;
-      $('noteApp').innerHTML=`p<sub>1</sub> = ${Math.round(A.a1*1000)} mm (semelle ${A.p.b} mm + jeu) ; talon de la console ${Math.round(A.e*1000)} mm au-delà de la fixation arrière ; boulons M${A.d}, d<sub>0</sub> = ${A.d0} mm.`; } }
+    if(app){ const A=appDims(); $('fa1').value=Math.round(A.a1*1000); $('fa1').readOnly=true; $('fa1').title='Calculé : largeur du poteau existant vue de la console (semelle, ou hauteur s\'il est tourné) + jeu, arrondi à 10 mm'; $('fa2').readOnly=A.nr!==2; $('fa2').title=A.nr===2?'Entraxe vertical des deux rangées':'Une seule rangée'; if(A.nr!==2) $('fa2').value=0; else if(!(+$('fa2').value>0)) $('fa2').value=60;
+      $('noteApp').innerHTML=`p<sub>1</sub> = ${Math.round(A.a1*1000)} mm (${A.rot?`hauteur du poteau tourné ${A.p.h}`:`semelle ${A.p.b}`} mm + jeu) ; talon de la console ${Math.round(A.e*1000)} mm au-delà de la fixation arrière ; boulons M${A.d}, d<sub>0</sub> = ${A.d0} mm.`; } }
   $('bCrCat').style.display=fx.value==='crap'&&$('crType').value==='cat'?'':'none'; $('bCrMa').style.display=(fx.value==='crap'&&$('crType').value==='maison')||(typ==='murA'&&fx.value==='sand')?'':'none'; $('bCrBoul').style.display=fx.value==='crap'?'':'none';      // sandwich en applique : μ seul (frottement)
   $('noteFix').innerHTML={chev:'Platine fixée par des chevilles : produit, diamètre, disposition et platine sont définis et vérifiés dans AN1 (NF EN 1992-4) ; S1 en reprend les entraxes et donne les efforts par fixation.',tige:'Mur peu résistant ou mince : 4 tiges filetées traversantes, contre-plaque côté opposé (platine de la console et patte du pied de jambe de force). Tiges vérifiées NF EN 1993-1-8 Tab. 3.4 ; mur (écrasement sous contre-plaque) non vérifié.',sand:'Sandwich : la platine du support et une contre-plaque de l\'autre côté du profilé existant (poutre, poteau) sont reliées par 4 tiges filetées passant de part et d\'autre de la semelle (sans perçage du profilé). Tiges vérifiées NF EN 1993-1-8 Tab. 3.4 ; profilé existant (flexion locale de la semelle, effort tranchant) à justifier par ailleurs. Entraxe des tiges ≥ largeur de la semelle + diamètre + jeu ; profilé tourné de 90° possible.',crap:'Platine pincée par 4 crapauds sur la semelle d\'un profilé existant (sans perçage). Traction et glissement à comparer aux valeurs du catalogue (Lindapter, Kee Klamp…) ; le glissement le long du profilé est le point sensible, aggravé par l\'inclinaison θ.'}[fx.value]||'';
   $('labOr').textContent=typ==='TS'?'Orientation de la traverse':typ==='murA'?'Orientation de la console (imposée : aile ou âme plaquée sur la semelle)':['mur','murJ'].includes(typ)?'Orientation de la console (et de la jambe)':['plafond','Lplaf'].includes(typ)?'Orientation de la suspente':'Orientation du montant';
@@ -821,30 +823,34 @@ function svgFix(X,Y,ih,ep){
   return s;
 }
 let GM_COUR=null; const Gm_courant=()=>GM_COUR;
-/* console en applique (murA, 3.32) : fixations de part et d'autre de la semelle du poteau existant, sur la console (aile verticale ou âme plaquée contre la semelle).
-   a1 = entraxe le long de la console = largeur de semelle + jeu (crapauds : 2 × 12 mm, boulon au ras de la semelle ; sandwich : d0 + 2 × 10 mm), arrondi à 10 mm ;
-   e = talon de la console au-delà de la fixation arrière = max(2·d0 ; 30 mm) arrondi à 10 mm ; nr = 1 ou 2 rangées, entraxe vertical a2 (fa2) ; d, d0 en mm, le reste en m */
+/* console en applique (murA, 3.32 ; poteau tournable 3.33) : fixations de part et d'autre du poteau existant, sur la console (aile verticale ou âme plaquée contre le poteau).
+   rot : poteau tourné de 90° (tranche des semelles contre la console, sandwich seulement) ; wF = largeur du poteau vue de la console (b, ou h si tourné), dp = profondeur traversée (h, ou b si tourné) ;
+   a1 (p1) = entraxe le long de la console = wF + jeu (crapauds : 2 × 12 mm, boulon au ras de la semelle ; sandwich : d0 + 2 × 10 mm), arrondi à 10 mm ;
+   e = talon de la console au-delà de la fixation arrière = max(2·d0 ; 30 mm) arrondi à 10 mm ; nr = 1 ou 2 rangées, entraxe vertical a2 (p2, fa2) ; d, d0 en mm, le reste en m */
 function appDims(){ const sand=$('fix').value==='sand', d=sand?+$('tD').value:(+$('crD').value||16), d0=ASM.d0(d), p=PROFILS.find(x=>x.n===$('crProf').value)||PROFILS.find(x=>x.n==='HEA 200'), r10=v=>Math.ceil(v/10-1e-9)*10;
-  const a1=r10(p.b+(sand?d0+20:24)), e=r10(Math.max(2*d0,30)), nr=+$('appNr').value===2?2:1, a2=nr===2?Math.max(num('fa2',60),10):0;
-  return {a1:a1/1000,e:e/1000,nr,a2:a2/1000,d,d0,sand,p}; }
-/* poteau existant (axe Z, semelle contre la console, côté +X : aile verticale de la cornière ou âme du U) et fixations de la console en applique, pour les vues, le plan et la 3D (m) */
-function appGeo(Gm){ const A=appDims(), b=Gm.B[0], xf=b.bord([1,0,0]).hi, p=A.p, h=p.h/1000, bb=p.b/1000, tf=(p.tf||10)/1000, tc=(b.p.t||b.p.tw||6)/1000, o=b.bord([0,0,1]), zm=(o.lo+o.hi)/2;
-  const z0=Math.min(o.lo,zm-A.a2/2)-0.3, z1=Math.max(o.hi,zm+A.a2/2)+0.25, xc=xf+h/2, sec=secPts(p), rangs=A.nr===2?[zm-A.a2/2,zm+A.a2/2]:[zm], ecp=0.012;
-  const ends=[z0,z1].map(z=>sec.map(([u,v])=>[xc+v,u,z]));
-  const crap=[-1,1].flatMap(sy=>rangs.map(z=>[xf+tf/2,sy*(bb/2+0.012),z]));
-  const rods=[-1,1].flatMap(sy=>rangs.map(z=>({a:[xf-tc-0.02,sy*A.a1/2,z],b:[xf+tf+ecp+0.02,sy*A.a1/2,z]})));
-  const hy=A.a1/2+0.03, hz=A.a2/2+0.03, cpq=[-1,1].flatMap(sy=>[-1,1].flatMap(sz=>[xf+tf,xf+tf+ecp].map(x=>[x,sy*hy,zm+sz*hz])));
-  return {A,p,xf,xc,h,bb,tf,tc,zm,z0,z1,rangs,ends,crap,rods,cpq,ecp,hy,hz,sand:A.sand};
+  const rot=$('crRot').value==='90', wF=rot?p.h:p.b, dp=rot?p.b:p.h;
+  const a1=r10(wF+(sand?d0+20:24)), e=r10(Math.max(2*d0,30)), nr=+$('appNr').value===2?2:1, a2=nr===2?Math.max(num('fa2',60),10):0;
+  return {a1:a1/1000,e:e/1000,nr,a2:a2/1000,d,d0,sand,p,rot,wF:wF/1000,dp:dp/1000}; }
+/* poteau existant (axe Z, côté +X de la console : aile verticale de la cornière ou âme du U) et fixations de la console en applique, pour les vues, le plan et la 3D (m) ;
+   sandwich : tiges de part et d'autre du poteau sur toute sa profondeur, contre-plaque sur la face opposée (comme les autres supports sur profilé existant) */
+function appGeo(Gm){ const A=appDims(), b=Gm.B[0], xf=b.bord([1,0,0]).hi, p=A.p, h=p.h/1000, bb=p.b/1000, tf=(p.tf||10)/1000, tw=(p.tw||8)/1000, tc=(b.p.t||b.p.tw||6)/1000, o=b.bord([0,0,1]), zm=(o.lo+o.hi)/2;
+  const rot=A.rot, dp=A.dp, wF=A.wF, z0=Math.min(o.lo,zm-A.a2/2)-0.3, z1=Math.max(o.hi,zm+A.a2/2)+0.25, xc=xf+dp/2, sec=secPts(p), rangs=A.nr===2?[zm-A.a2/2,zm+A.a2/2]:[zm], ecp=0.012;
+  const ends=[z0,z1].map(z=>sec.map(([u,v])=>rot?[xc+u,v,z]:[xc+v,u,z]));               // section (u : largeur b, v : hauteur h) ; tourné : semelles parallèles à X
+  const crap=[-1,1].flatMap(sy=>rangs.map(z=>[xf+tf/2,sy*(wF/2+0.012),z]));
+  const rods=[-1,1].flatMap(sy=>rangs.map(z=>({a:[xf-tc-0.02,sy*A.a1/2,z],b:[xf+dp+ecp+0.02,sy*A.a1/2,z]})));
+  const hy=A.a1/2+0.03, hz=A.a2/2+0.03, cpq=[-1,1].flatMap(sy=>[-1,1].flatMap(sz=>[xf+dp,xf+dp+ecp].map(x=>[x,sy*hy,zm+sz*hz])));
+  return {A,p,rot,xf,xc,h,bb,tf,tw,tc,dp,wF,zm,z0,z1,rangs,ends,crap,rods,cpq,ecp,hy,hz,sand:A.sand};
 }
 const ptsApp=Gm=>{ if(!Gm.appuis.some(a=>a.k==='app')) return []; const G=appGeo(Gm); return [...G.ends.flat(),...G.rods.flatMap(r=>[r.a,r.b]),...G.cpq]; };
 /* vue schématique (ih = 1 : Y–Z, ih = 0 : X–Z) : quoi = 'poteau' (avant la console) ou 'fix' (après) */
 function svgApp(X,Y,ih,quoi){ const Gm=Gm_courant(); if(!Gm||!Gm.appuis.some(a=>a.k==='app')) return ''; const G=appGeo(Gm), poly=P=>P.map(([a,b])=>`${X(a)},${Y(b)}`).join(' '), pr=P=>[P[ih],P[2]];
-  let s='';
-  if(quoi==='poteau'){ s+=`<polygon points="${poly(enveloppe2D(G.ends.flat().map(pr)))}" fill="#c7cdd6" stroke="#171a1e" stroke-width="1.2"/>`;
-    if(ih===0) [G.xf+G.tf,G.xf+G.h-G.tf].forEach(x=>{ s+=`<line x1="${X(x)}" y1="${Y(G.z0)}" x2="${X(x)}" y2="${Y(G.z1)}" stroke="#171a1e" stroke-width=".8"/>`; });
-    else [-1,1].forEach(sy=>{ s+=`<line x1="${X(sy*((G.p.tw||8)/2000))}" y1="${Y(G.z0)}" x2="${X(sy*((G.p.tw||8)/2000))}" y2="${Y(G.z1)}" stroke="#171a1e" stroke-width=".6" stroke-dasharray="4 3"/>`; });
-    return s+`<text x="${X(ih===0?G.xf+G.h:G.bb/2)+4}" y="${ih===0?Y(G.z1)+12:Y(G.z0)-4}" font-size="10" fill="#5f6670">${escH(G.p.n)} existant</text>`; }
-  if(G.sand){ s+=`<polygon points="${poly(enveloppe2D(G.cpq.map(pr)))}" fill="#171a1e" opacity=".85"/>`;
+  let s=''; const ligne=(c,trait)=>`<line x1="${X(c)}" y1="${Y(G.z0)}" x2="${X(c)}" y2="${Y(G.z1)}" stroke="#171a1e" stroke-width="${trait?'.6':'.8'}"${trait?' stroke-dasharray="4 3"':''}/>`;
+  if(quoi==='poteau'){ if(G.sand&&ih===1) s+=`<polygon points="${poly(enveloppe2D(G.cpq.map(pr)))}" fill="#171a1e" opacity=".85"/>`;      // contre-plaque derrière le poteau (vue de face)
+    s+=`<polygon points="${poly(enveloppe2D(G.ends.flat().map(pr)))}" fill="#c7cdd6" stroke="#171a1e" stroke-width="1.2"/>`;
+    if(ih===0) (G.rot?[G.xc-G.tw/2,G.xc+G.tw/2]:[G.xf+G.tf,G.xf+G.h-G.tf]).forEach(x=>{ s+=ligne(x,G.rot); });          // vue de côté : semelles (ou âme en traits interrompus si tourné)
+    else (G.rot?[-(G.h/2-G.tf),G.h/2-G.tf]:[-G.tw/2,G.tw/2]).forEach(y=>{ s+=ligne(y,!G.rot); });
+    return s+`<text x="${X(ih===0?G.xf+G.dp:G.wF/2)+4}" y="${ih===0?Y(G.z1)+12:Y(G.z0)-4}" font-size="10" fill="#5f6670">${escH(G.p.n)} existant${G.rot?' (tourné 90°)':''}</text>`; }
+  if(G.sand){ if(ih===0) s+=`<polygon points="${poly(enveloppe2D(G.cpq.map(pr)))}" fill="#171a1e" opacity=".85"/>`;
     G.rods.forEach(r=>{ const a=pr(r.a), q=pr(r.b); s+=ih===0?`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="#e30009" stroke-width="3"/>`:`<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="3.5" fill="#e30009" stroke="#fff"/>`; }); }
   else G.crap.forEach(c=>{ const [x,y]=pr(c); s+=`<rect x="${X(x)-4}" y="${Y(y)-4}" width="8" height="8" fill="#e30009" stroke="#171a1e" stroke-width=".6"/>`; });
   return s; }
@@ -953,7 +959,7 @@ function tableFix(D,V){
   const L=fixations(D,V), nm=c=>escH(String(c||'').replace(/<[^>]+>/g,''));
   if(!L.length) return '<div class="note">Pas de platine encastrée.</div>';
   if(L.length&&L[0].app) return L.map(o=>{ const sand=o.mode==='sand', n=o.nr;
-    let h=`<h3>${escH(o.ap.lib)} – ${n} ${sand?`tige${n>1?'s':''} filetée${n>1?'s':''} M${o.d} cl. ${o.cl} + contre-plaque derrière la semelle`:`crapaud${n>1?'s':''} ${o.maison?'maison':'du commerce'}`} sur ${escH(D.app.p.n)} existant – entraxe p<sub>1</sub> = ${f(o.a1*1000,0)} mm${n===2?`, p<sub>2</sub> = ${f(o.a2*1000,0)} mm`:''}</h3><table>
+    let h=`<h3>${escH(o.ap.lib)} – ${n} ${sand?`tige${n>1?'s':''} filetée${n>1?'s':''} M${o.d} cl. ${o.cl} + contre-plaque sur la face opposée du poteau`:`crapaud${n>1?'s':''} ${o.maison?'maison':'du commerce'}`} sur ${escH(D.app.p.n)} existant – entraxe p<sub>1</sub> = ${f(o.a1*1000,0)} mm${n===2?`, p<sub>2</sub> = ${f(o.a2*1000,0)} mm`:''}</h3><table>
       <tr><td>Traction maximale par ${sand?'tige':'crapaud'} (arrachement de la console + torsion ${n===2?'|M<sub>y</sub>|/p<sub>2</sub>':'2·|M<sub>y</sub>|/h<sub>f</sub>'}, h<sub>f</sub> = ${f(o.hF*1000,0)} mm)</td><td class="n"><b>${f(o.T.v,2)} kN</b></td><td class="note">${nm(o.T.c)} (glissement concomitant ${f(o.T.Vc,2)} kN)</td></tr>
       <tr><td>Glissement maximal par ${sand?'tige':'crapaud'} (effort dans le plan de la semelle : poids et effort le long de la console)</td><td class="n"><b>${f(o.S.v,2)} kN</b></td><td class="note">${nm(o.S.c)}</td></tr>`;
     if(o.M) h+=`<tr><td>${sand?'Tige':'Boulon du crapaud'} M${o.M.d} cl. ${o.cl} serré au couple, F<sub>p,C</sub> = 0,7·f<sub>ub</sub>·A<sub>s</sub> = ${f(o.M.FpC,1)} kN ; μ = ${f(o.M.mu,1)}</td><td class="n"></td><td class="note">NF EN 1993-1-8 §3.6.1 (3.7), §3.9.1 ; μ : Tab. 3.7 / NF EN 1090-2 ; serrage contrôlé obligatoire (NF EN 1090-2 §8.5)</td></tr>
@@ -1083,6 +1089,10 @@ function alertes(D,V){
   if(!['crap','sand'].includes($('fix').value)) Gm.appuis.filter(a=>['sol','plafond','mur'].includes(a.k)).forEach(a=>{ const b=Gm.B.find(b=>[b.A,b.B].some(P=>Math.hypot(...P.map((v,i)=>v-a.pt[i]))<1e-6)); if(!b) return;
     const a1=num('fa1',120), a2=num('fa2',120), d=$('fix').value==='tige'?+$('tD').value:12, c=1.5*d, e1=b.ext([1,0,0])*1000, e2=b.ext(a.k==='mur'?[0,0,1]:[0,1,0])*1000;
     if(a1/2<e1/2+c&&a2/2<e2/2+c) add('warn',`Fixations sous le profilé – ${escH(b.lib)}`,`Entraxes a<sub>1</sub> × a<sub>2</sub> = ${f(a1,0)} × ${f(a2,0)} mm pour un ${escH(b.p.n)} de ${f(e1,0)} × ${f(e2,0)} mm d'emprise : les fixations tombent sous le profilé ou contre ses parois (serrage et soudure impossibles). Prendre a ≥ emprise + 3·d, soit a<sub>1</sub> ≥ ${f(e1+2*c,0)} mm ou a<sub>2</sub> ≥ ${f(e2+2*c,0)} mm, et une platine plus grande.`,'Règle de l\'art – accessibilité des fixations (voir le dessin industriel, vue de dessus)',b.role); });
+  /* crapauds : il faut une semelle à pincer, à bord libre (3.33) : profilé existant tourné de 90° → aucune semelle contre la platine / la console ; U → bord côté âme non pinçable */
+  if($('fix').value==='crap'&&Gm.appuis.some(a=>surExist(a.k)||a.k==='plafond'||a.k==='app')){ const pr=PROFILS.find(x=>x.n===$('crProf').value)||{n:$('crProf').value,f:''}, cible=D.typ==='murA'?'la console':'la platine';
+    if($('crRot').value==='90') add('bloq',`Crapauds sur un profilé existant tourné de 90°`,`Le ${escH(pr.n)} présente à ${cible} la tranche de ses semelles : les crapauds n'ont aucune semelle à pincer. Remettre la semelle contre ${cible} (« Semelle contre ${cible} ») ou passer en sandwich (tiges de part et d'autre du profilé et contre-plaque sur la face opposée).`,'Disposition constructive');
+    else if(/^U/.test(pr.f)) add('warn',`Crapauds sur un ${escH(pr.n)} existant`,`Sur un U, le bord de la semelle côté âme n'est pas libre : seuls les crapauds du côté des bords libres peuvent pincer la semelle. Vérifier la disposition (crapauds d'un seul côté, ou sandwich).`,'Disposition constructive'); }
   if(['crap','sand'].includes($('fix').value)) Gm.appuis.filter(a=>surExist(a.k)||(a.k==='plafond'&&$('fix').value==='sand')).forEach(a=>{ const G=fixGeo(a,0.012), d=SANDW()?+$('tD').value/1000:0;
     if(SANDW()&&G.sLat<2*G.w+d+0.01) add('bloq',`Tiges de sandwich dans la semelle – ${escH(a.lib)}`,`Entraxe des tiges mesuré en travers du profilé existant ${escH(G.p.n)}${G.rot?' (tourné de 90°)':''} : ${f(G.sLat*1000,0)} mm &lt; largeur de la semelle + diamètre + jeu = ${f((2*G.w+d+0.01)*1000,0)} mm : les tiges ne passent pas de part et d'autre du profilé. Augmenter l'entraxe (a<sub>1</sub> / a<sub>2</sub>), tourner le profilé ou choisir un profilé plus étroit.`,'Disposition constructive');
     add('info',`${SANDW()?'Sandwich':'Crapautage'} sur ${escH(G.p.n)} existant – ${escH(a.lib)}`,`Profilé existant à justifier par ailleurs (flexion locale de la semelle, effort tranchant, ${SANDW()?'serrage des tiges':'glissement des crapauds'}) ; position : ${G.rot?'tourné de 90° (tranche des semelles contre la platine)':'semelle contre la platine'}.`,'NF EN 1993-1-8 §6'); });
@@ -1141,7 +1151,7 @@ function alertes(D,V){
     if(A.nr===2&&A.a2*1000<p1-0.5) add('bloq','Rangées de fixations trop rapprochées',`p<sub>2</sub> = ${f(A.a2*1000,0)} mm &lt; 2,2·d<sub>0</sub> = ${f(p1,0)} mm (d<sub>0</sub> = ${A.d0} mm).`,'NF EN 1993-1-8 Tab. 3.3');
     if(hb>hF+0.5) add('bloq','Aile de la console trop basse pour les fixations',`Hauteur de l'aile plaquée ${f(hF,0)} mm &lt; ${A.nr===2?'p<sub>2</sub> + ':''}2 × 1,2·d<sub>0</sub> = ${f(hb,0)} mm (pinces e<sub>2</sub> ≥ 1,2·d<sub>0</sub>) : console plus haute${A.nr===2?', rangées plus serrées ou une seule rangée':' ou diamètre plus petit'}.`,'NF EN 1993-1-8 Tab. 3.3');
     const tp=V.Gm.T.filter(t=>t.c[1]-t.P.Dc/2000<A.a1/2+0.01); if(tp.length) add('warn','Tuyauterie au droit du poteau',`${tp.map(t=>escH(t.nom)).join(', ')} : bord du tuyau (calorifuge compris) à moins de 10 mm de la fixation avant (p<sub>1</sub>/2 = ${f(A.a1*500,0)} mm de l'axe du poteau). Éloigner le tuyau de l'axe du poteau.`,'Règle de conception');
-    add('info','Console en applique : vérifications hors outil',`La console et ses fixations sont vérifiées ici (frottement, traction ; entraxe p<sub>1</sub> = ${f(A.a1*1000,0)} mm, talon ${f(A.e*1000,0)} mm). Restent à vérifier : flexion locale de la semelle du ${escH(A.p.n)} sous ${A.sand?'la contre-plaque':'les crapauds'}, flexion et torsion du poteau existant, état de surface pour μ (contact acier sur acier non peint par défaut).`,'NF EN 1993-1-8 §3.9');
+    add('info','Console en applique : vérifications hors outil',`La console et ses fixations sont vérifiées ici (frottement, traction ; entraxe p<sub>1</sub> = ${f(A.a1*1000,0)} mm, talon ${f(A.e*1000,0)} mm). Restent à vérifier : ${A.rot?`écrasement local de la tranche des semelles du ${escH(A.p.n)} tourné de 90° sous la console et la contre-plaque`:`flexion locale de la semelle du ${escH(A.p.n)} sous ${A.sand?'la console et la contre-plaque':'les crapauds'}`}, flexion et torsion du poteau existant, état de surface pour μ (contact acier sur acier non peint par défaut).`,'NF EN 1993-1-8 §3.9');
   }
   if(D.typ==='murJ'&&D.pt){ const bc=V.Gm.B[0], bj=V.Gm.B[1], lc=bc.ext([1,0,0])*1000, lj=bj.ext([1,0,0])*1000, pos=$('orient').value==='0'?'sur chant':'à plat';
     if(lj>lc+0.5) add('bloq',`Jambe de force plus large que la console`,`Largeur perpendiculaire au plan du support (profilés ${pos}) : jambe ${escH(D.pt.n)} = ${f(lj,0)} mm &gt; console ${escH(D.pm.n)} = ${f(lc,0)} mm. La jambe doit tenir dans la largeur de la console pour être soudée : prendre une jambe moins large (ou une console plus large).`,'Règle de conception (assemblage soudé)','t'); }
@@ -1464,9 +1474,9 @@ function specDessin(D,V,opt={}){
     if(sandE){ G.rods.forEach(r=>S.push(DESSIN.cylindre(r.a,r.b,dF/2000,0))); const hl=(G.sLat+0.08)/2, he=(G.sEx+0.08)/2, o2=G.o.map((v,i)=>v-G.n[i]*G.dp);
       S.push(DESSIN.prisme(o2,G.n.map(v=>-v),G.lat,G.ex,G.e0,[[-hl,-he],[hl,-he],[hl,he],[-hl,he]],null)); }
     else G.crap.forEach(c=>S.push(boiteAA(c[0]-0.0175,c[0]+0.0175,c[1]-0.0175,c[1]+0.0175,c[2]-0.0175,c[2]+0.0175))); });
-  // --- console en applique : poteau existant, crapauds ou tiges + contre-plaque derrière la semelle
-  if(D.typ==='murA'){ const G=appGeo(Gm); S.push(DESSIN.prisme([G.xc,0,G.z0],[0,0,1],[0,1,0],[1,0,0],G.z1-G.z0,secPts(G.p),null));
-    if(G.sand){ G.rods.forEach(r=>S.push(DESSIN.cylindre(r.a,r.b,G.A.d/2000,0))); S.push(boiteAA(G.xf+G.tf,G.xf+G.tf+G.ecp,-G.hy,G.hy,G.zm-G.hz,G.zm+G.hz)); }
+  // --- console en applique : poteau existant (éventuellement tourné de 90°), crapauds ou tiges + contre-plaque sur la face opposée
+  if(D.typ==='murA'){ const G=appGeo(Gm); S.push(DESSIN.prisme([G.xc,0,G.z0],[0,0,1],G.rot?[1,0,0]:[0,1,0],G.rot?[0,1,0]:[1,0,0],G.z1-G.z0,secPts(G.p),null));
+    if(G.sand){ G.rods.forEach(r=>S.push(DESSIN.cylindre(r.a,r.b,G.A.d/2000,0))); S.push(boiteAA(G.xf+G.dp,G.xf+G.dp+G.ecp,-G.hy,G.hy,G.zm-G.hz,G.zm+G.hz)); }
     else G.crap.forEach(c=>S.push(boiteAA(c[0]-0.0175,c[0]+0.0175,c[1]-0.0175,c[1]+0.0175,c[2]-0.0175,c[2]+0.0175))); }
   // --- tuyaux, calorifuge, étriers
   const Lp=0.3;
@@ -1513,7 +1523,7 @@ function specDessin(D,V,opt={}){
   if(D.typ==='murA'){ const A=D.app, n=2*A.nr, pr=$('crProf').value, cl=A.sand?$('tCl').value:$('crCl').value; rep++;
     nom.push([rep,n,A.sand?`Tige filetée M${A.d} cl. ${cl} + 2 écrous, rondelles (sandwich de la semelle du poteau ${pr})`:`Crapaud ${$('crType').value==='maison'?'maison, boulon M'+A.d+' cl. '+cl+' précontraint':'catalogue'} sur semelle du poteau ${pr}`,A.sand?'—':$('nuance').value,'—','—']);
     reperes.push({vue:'face',p:[0,A.a1/2,Gm.B[0].A[2]],n:String(rep),dx:1,dy:-1});
-    if(A.sand){ rep++; nom.push([rep,1,`Contre-plaque ${Math.round((A.a1+0.06)*1000)} × ${Math.round((A.a2+0.06)*1000)} × 12 percée ${n} × Ø${A.d0} (derrière la semelle du poteau ${pr})`,$('nuance').value,'—','—']); } }
+    if(A.sand){ rep++; nom.push([rep,1,`Contre-plaque ${Math.round((A.a1+0.06)*1000)} × ${Math.round((A.a2+0.06)*1000)} × 12 percée ${n} × Ø${A.d0} (face opposée du poteau ${pr}${A.rot?' tourné de 90°':''})`,$('nuance').value,'—','—']); } }
   if(D.typ==='TS'){ rep++; nom.push([rep,2,'Butée d\'extrémité (plat ép. 8) + goussets du sabot – selon plan du sabot',$('nuance').value,'—','—']); }
   const repPl=k=>String((gp.get((pl.find(p=>p.k===k)||{}).key)||{}).rep||'');
   if(pm&&!crap){ const P=pm.pt; reperes.push({vue:'face',p:pm.k==='mur'?[0,-ep/2,P[2]-cz/2]:[0,P[1]-cz/2,P[2]+(pm.k==='sol'?-ep/2:ep/2)],n:repPl(pm.k),dx:pm.k==='mur'?1:-1,dy:pm.k==='plafond'?-1:1}); }
@@ -1653,9 +1663,9 @@ function construireScene(T){
       const cpq=new T.Mesh(new T.BoxGeometry(G.sLat+0.08,G.e0,G.sEx+0.08),matPl); cpq.applyMatrix4(new T.Matrix4().makeBasis(v3(...G.lat),v3(...G.n),v3(...G.ex))); cpq.position.copy(v3(...G.o).addScaledVector(v3(...G.n),-(G.dp+G.e0/2))); sc.add(cpq); }
     else G.crap.forEach(c=>{ const bx=new T.Mesh(new T.BoxGeometry(0.035,0.035,0.035),mr); bx.position.set(...c); sc.add(bx); }); });
   if(Gm.appuis.some(a=>a.k==='app')){ const G=appGeo(Gm), mt=new T.MeshStandardMaterial({color:0x9aa3ad,metalness:.4,roughness:.5,side:T.DoubleSide}), mr=new T.MeshStandardMaterial({color:0xe30009,metalness:.4});   // console en applique : poteau existant
-    const mesh=new T.Mesh(new T.ExtrudeGeometry(formeProfil(T,G.p),{depth:G.z1-G.z0,bevelEnabled:false}),mt); mesh.applyMatrix4(new T.Matrix4().makeBasis(v3(0,1,0),v3(1,0,0),v3(0,0,1))); mesh.position.set(G.xc,0,G.z0); sc.add(mesh);
+    const mesh=new T.Mesh(new T.ExtrudeGeometry(formeProfil(T,G.p),{depth:G.z1-G.z0,bevelEnabled:false}),mt); mesh.applyMatrix4(new T.Matrix4().makeBasis(G.rot?v3(1,0,0):v3(0,1,0),G.rot?v3(0,1,0):v3(1,0,0),v3(0,0,1))); mesh.position.set(G.xc,0,G.z0); sc.add(mesh);
     if(G.sand){ const dr=G.A.d/2000; G.rods.forEach(r=>{ const d=v3(...r.b).sub(v3(...r.a)), L=d.length(), c=new T.Mesh(new T.CylinderGeometry(dr,dr,L,12),mr); c.position.copy(v3(...r.a).add(d.clone().multiplyScalar(0.5))); c.quaternion.setFromUnitVectors(v3(0,1,0),d.normalize()); sc.add(c); });
-      const cpq=new T.Mesh(new T.BoxGeometry(G.ecp,2*G.hy,2*G.hz),matPl); cpq.position.set(G.xf+G.tf+G.ecp/2,0,G.zm); sc.add(cpq); }
+      const cpq=new T.Mesh(new T.BoxGeometry(G.ecp,2*G.hy,2*G.hz),matPl); cpq.position.set(G.xf+G.dp+G.ecp/2,0,G.zm); sc.add(cpq); }
     else G.crap.forEach(c=>{ const bx=new T.Mesh(new T.BoxGeometry(0.035,0.035,0.035),mr); bx.position.set(...c); sc.add(bx); }); }
   const am=Gm.appuis.find(a=>a.k==='murArt'); if(am) plan(taille,taille,true,[0,am.pt[1]+0.014,am.pt[2]/2]);
   // tuyaux, étriers et charges
@@ -1850,13 +1860,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=3.32"></script>
-<script src="../commun/aide.js?v=3.32"></script>
-<script src="../commun/notes.js?v=3.32"></script>
-<script src="ndc-s1.js?v=3.32"></script>
+<script src="../commun/replier.js?v=3.33"></script>
+<script src="../commun/aide.js?v=3.33"></script>
+<script src="../commun/notes.js?v=3.33"></script>
+<script src="ndc-s1.js?v=3.33"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=3.32"></script>
-<script src="../commun/export.js?v=3.32"></script>
+<script src="aide-s1.js?v=3.33"></script>
+<script src="../commun/export.js?v=3.33"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>
