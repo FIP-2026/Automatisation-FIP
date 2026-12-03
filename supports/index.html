@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.33"></script>
-<script src="../commun/suivi.js?v=3.33"></script>
-<script src="../commun/projet.js?v=3.33"></script>
+<script src="../commun/auth.js?v=3.34"></script>
+<script src="../commun/suivi.js?v=3.34"></script>
+<script src="../commun/projet.js?v=3.34"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.33">
+<link rel="stylesheet" href="../commun/calc.css?v=3.34">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=3.33"></script>
-<script src="../commun/data/tuyauterie.js?v=3.33"></script>
-<script src="../commun/libertes.js?v=3.33"></script>
-<script src="../commun/acier.js?v=3.33"></script>
-<script src="../commun/assemblages.js?v=3.33"></script>
-<script src="../commun/barres3d.js?v=3.33"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.33"></script>
-<script src="../commun/data/gabarit-a2.js?v=3.33"></script>
-<script src="../commun/dessin.js?v=3.33"></script>
-<script src="../commun/zip.js?v=3.33"></script>
-<script src="../commun/coefvent.js?v=3.33"></script>
-<script src="../commun/cahier.js?v=3.33"></script>
-<script src="../commun/chevilles.js?v=3.33"></script>
-<script src="../commun/topo.js?v=3.33"></script>
+<script src="../commun/data/profils.js?v=3.34"></script>
+<script src="../commun/data/tuyauterie.js?v=3.34"></script>
+<script src="../commun/libertes.js?v=3.34"></script>
+<script src="../commun/acier.js?v=3.34"></script>
+<script src="../commun/assemblages.js?v=3.34"></script>
+<script src="../commun/barres3d.js?v=3.34"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.34"></script>
+<script src="../commun/data/gabarit-a2.js?v=3.34"></script>
+<script src="../commun/dessin.js?v=3.34"></script>
+<script src="../commun/zip.js?v=3.34"></script>
+<script src="../commun/coefvent.js?v=3.34"></script>
+<script src="../commun/cahier.js?v=3.34"></script>
+<script src="../commun/chevilles.js?v=3.34"></script>
+<script src="../commun/topo.js?v=3.34"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -823,7 +823,7 @@ function svgFix(X,Y,ih,ep){
   return s;
 }
 let GM_COUR=null; const Gm_courant=()=>GM_COUR;
-/* console en applique (murA, 3.32 ; poteau tournable 3.33) : fixations de part et d'autre du poteau existant, sur la console (aile verticale ou âme plaquée contre le poteau).
+/* console en applique (murA, 3.32 ; poteau tournable 3.34) : fixations de part et d'autre du poteau existant, sur la console (aile verticale ou âme plaquée contre le poteau).
    rot : poteau tourné de 90° (tranche des semelles contre la console, sandwich seulement) ; wF = largeur du poteau vue de la console (b, ou h si tourné), dp = profondeur traversée (h, ou b si tourné) ;
    a1 (p1) = entraxe le long de la console = wF + jeu (crapauds : 2 × 12 mm, boulon au ras de la semelle ; sandwich : d0 + 2 × 10 mm), arrondi à 10 mm ;
    e = talon de la console au-delà de la fixation arrière = max(2·d0 ; 30 mm) arrondi à 10 mm ; nr = 1 ou 2 rangées, entraxe vertical a2 (p2, fa2) ; d, d0 en mm, le reste en m */
@@ -1089,7 +1089,7 @@ function alertes(D,V){
   if(!['crap','sand'].includes($('fix').value)) Gm.appuis.filter(a=>['sol','plafond','mur'].includes(a.k)).forEach(a=>{ const b=Gm.B.find(b=>[b.A,b.B].some(P=>Math.hypot(...P.map((v,i)=>v-a.pt[i]))<1e-6)); if(!b) return;
     const a1=num('fa1',120), a2=num('fa2',120), d=$('fix').value==='tige'?+$('tD').value:12, c=1.5*d, e1=b.ext([1,0,0])*1000, e2=b.ext(a.k==='mur'?[0,0,1]:[0,1,0])*1000;
     if(a1/2<e1/2+c&&a2/2<e2/2+c) add('warn',`Fixations sous le profilé – ${escH(b.lib)}`,`Entraxes a<sub>1</sub> × a<sub>2</sub> = ${f(a1,0)} × ${f(a2,0)} mm pour un ${escH(b.p.n)} de ${f(e1,0)} × ${f(e2,0)} mm d'emprise : les fixations tombent sous le profilé ou contre ses parois (serrage et soudure impossibles). Prendre a ≥ emprise + 3·d, soit a<sub>1</sub> ≥ ${f(e1+2*c,0)} mm ou a<sub>2</sub> ≥ ${f(e2+2*c,0)} mm, et une platine plus grande.`,'Règle de l\'art – accessibilité des fixations (voir le dessin industriel, vue de dessus)',b.role); });
-  /* crapauds : il faut une semelle à pincer, à bord libre (3.33) : profilé existant tourné de 90° → aucune semelle contre la platine / la console ; U → bord côté âme non pinçable */
+  /* crapauds : il faut une semelle à pincer, à bord libre (3.34) : profilé existant tourné de 90° → aucune semelle contre la platine / la console ; U → bord côté âme non pinçable */
   if($('fix').value==='crap'&&Gm.appuis.some(a=>surExist(a.k)||a.k==='plafond'||a.k==='app')){ const pr=PROFILS.find(x=>x.n===$('crProf').value)||{n:$('crProf').value,f:''}, cible=D.typ==='murA'?'la console':'la platine';
     if($('crRot').value==='90') add('bloq',`Crapauds sur un profilé existant tourné de 90°`,`Le ${escH(pr.n)} présente à ${cible} la tranche de ses semelles : les crapauds n'ont aucune semelle à pincer. Remettre la semelle contre ${cible} (« Semelle contre ${cible} ») ou passer en sandwich (tiges de part et d'autre du profilé et contre-plaque sur la face opposée).`,'Disposition constructive');
     else if(/^U/.test(pr.f)) add('warn',`Crapauds sur un ${escH(pr.n)} existant`,`Sur un U, le bord de la semelle côté âme n'est pas libre : seuls les crapauds du côté des bords libres peuvent pincer la semelle. Vérifier la disposition (crapauds d'un seul côté, ou sandwich).`,'Disposition constructive'); }
@@ -1860,13 +1860,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=3.33"></script>
-<script src="../commun/aide.js?v=3.33"></script>
-<script src="../commun/notes.js?v=3.33"></script>
-<script src="ndc-s1.js?v=3.33"></script>
+<script src="../commun/replier.js?v=3.34"></script>
+<script src="../commun/aide.js?v=3.34"></script>
+<script src="../commun/notes.js?v=3.34"></script>
+<script src="ndc-s1.js?v=3.34"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=3.33"></script>
-<script src="../commun/export.js?v=3.33"></script>
+<script src="aide-s1.js?v=3.34"></script>
+<script src="../commun/export.js?v=3.34"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>
