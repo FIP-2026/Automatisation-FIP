@@ -4,36 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.33"></script>
-<script src="../commun/suivi.js?v=3.33"></script>
-<script src="../commun/projet.js?v=3.33"></script>
+<script src="../commun/auth.js?v=3.34"></script>
+<script src="../commun/suivi.js?v=3.34"></script>
+<script src="../commun/projet.js?v=3.34"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.33">
-<script src="../commun/apps.js?v=3.33"></script>
-<script src="../commun/data/profils.js?v=3.33"></script>
-<script src="../commun/barres3d.js?v=3.33"></script>
-<script src="../commun/acier.js?v=3.33"></script>
-<script src="../commun/data/tuyauterie.js?v=3.33"></script>
-<script src="../commun/charges.js?v=3.33"></script>
-<script src="../commun/coefvent.js?v=3.33"></script>
-<script src="../commun/assemblages.js?v=3.33"></script>
-<script src="../commun/platine-about.js?v=3.33"></script>
-<script src="../commun/tendues.js?v=3.33"></script>
-<script src="../commun/portique.js?v=3.33"></script>
-<script src="../commun/chevilles.js?v=3.33"></script>
-<script src="../commun/prescellements.js?v=3.33"></script>
-<script src="../commun/cbfem.js?v=3.33"></script>
-<script src="../commun/topo.js?v=3.33"></script>
-<script src="../commun/zip.js?v=3.33"></script>
-<script src="../commun/laser.js?v=3.33"></script>
-<script src="../commun/fluides.js?v=3.33"></script>
-<script src="../commun/libertes.js?v=3.33"></script>
-<script src="../commun/fipsup.js?v=3.33"></script>
-<script src="../commun/cahier.js?v=3.33"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.34">
+<script src="../commun/apps.js?v=3.34"></script>
+<script src="../commun/data/profils.js?v=3.34"></script>
+<script src="../commun/barres3d.js?v=3.34"></script>
+<script src="../commun/acier.js?v=3.34"></script>
+<script src="../commun/data/tuyauterie.js?v=3.34"></script>
+<script src="../commun/charges.js?v=3.34"></script>
+<script src="../commun/coefvent.js?v=3.34"></script>
+<script src="../commun/assemblages.js?v=3.34"></script>
+<script src="../commun/platine-about.js?v=3.34"></script>
+<script src="../commun/tendues.js?v=3.34"></script>
+<script src="../commun/portique.js?v=3.34"></script>
+<script src="../commun/chevilles.js?v=3.34"></script>
+<script src="../commun/prescellements.js?v=3.34"></script>
+<script src="../commun/cbfem.js?v=3.34"></script>
+<script src="../commun/topo.js?v=3.34"></script>
+<script src="../commun/zip.js?v=3.34"></script>
+<script src="../commun/laser.js?v=3.34"></script>
+<script src="../commun/fluides.js?v=3.34"></script>
+<script src="../commun/libertes.js?v=3.34"></script>
+<script src="../commun/fipsup.js?v=3.34"></script>
+<script src="../commun/cahier.js?v=3.34"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -217,7 +217,7 @@
 <h3 id="s1-fix">8.6 Fixations</h3>
 <div class="form">Groupe de 4 fixations aux angles d'un rectangle a<sub>1</sub> × a<sub>2</sub>, platine rigide, axe neutre au centre (prudent) :<br>traction T = max(N; 0)/4 + |M<sub>1</sub>|/(2a<sub>2</sub>) + |M<sub>2</sub>|/(2a<sub>1</sub>) ; cisaillement V = √(V<sub>1</sub>² + V<sub>2</sub>²)/4 + M<sub>t</sub>/(4r), r = √(a<sub>1</sub>² + a<sub>2</sub>²)/2<br>Tiges filetées (NF EN 1993-1-8 Tab. 3.4) : F<sub>t,Rd</sub> = 0,9·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> ; F<sub>v,Rd</sub> = 0,6·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> ; F<sub>v</sub>/F<sub>v,Rd</sub> + F<sub>t</sub>/(1,4·F<sub>t,Rd</sub>) ≤ 1<br>Crapaud maison (§3.9) : F<sub>p,C</sub> = 0,7·f<sub>ub</sub>·A<sub>s</sub> ; F<sub>s,Rd</sub> = μ·(F<sub>p,C</sub> − 0,8·F<sub>t</sub>)/γ<sub>M3</sub> (k<sub>s</sub> = 1, n = 1 ; γ<sub>M3</sub> = 1,1 selon l'annexe nationale depuis la 3.27)</div>
 <p>Chevilles : définies et vérifiées dans AN1 (NF EN 1992-4 + AN) ; S1 n'en saisit plus les entraxes (3.02) : il reprend l'encombrement a<sub>1</sub> × a<sub>2</sub> des chevilles de la platine vérifiée dans AN1 (retour d'AN1, par nature d'appui), sinon 120 × 120 mm (80 × 80 au pied de jambe de force) provisoires, et donne les efforts par fixation (carte placée après les vérifications). Disposition à plus de 4 chevilles : S1 calcule avec 4 fixations à l'encombrement, AN1 fait la vérification réelle. Climat et séisme : repris de C1 à chaque calcul (3.02). Perspective : imprimée et reprise dans les rapports, masquée à l'écran. Notes de calcul : Rapport de calcul (RC).</p>
-<p id="s1-applique"><b>Console en applique sur poteau existant (3.32)</b> : console horizontale (cornière, UPN, plat) plaquée sur la semelle d'un poteau existant, sans platine, en porte-à-faux latéral ; fixations de part et d'autre de la semelle, par crapauds ou en sandwich (tiges filetées + contre-plaque derrière la semelle), 1 ou 2 rangées. Géométrie : p<sub>1</sub> = b<sub>semelle</sub> + 24 mm (crapauds) ou + d<sub>0</sub> + 20 mm (sandwich), arrondi à 10 mm ; talon e = max(2·d<sub>0</sub> ; 30 mm) au-delà de la fixation arrière ; porte-à-faux L et positions des tuyaux mesurés depuis l'axe du poteau. Modèle : console sur deux appuis (y = ∓p<sub>1</sub>/2), translations et torsion bloquées (contact et serrage), flexion libre.</p>
+<p id="s1-applique"><b>Console en applique sur poteau existant (3.32)</b> : console horizontale (cornière, UPN, plat) plaquée sur la semelle d'un poteau existant, sans platine, en porte-à-faux latéral ; fixations de part et d'autre de la semelle, par crapauds ou en sandwich (tiges filetées + contre-plaque derrière la semelle), 1 ou 2 rangées. Géométrie : p<sub>1</sub> = w + 24 mm (crapauds) ou w + d<sub>0</sub> + 20 mm (sandwich), arrondi à 10 mm, w = largeur du poteau vue de la console (b, ou h si le poteau est tourné de 90°, sandwich seulement, 3.34) ; en sandwich, tiges de part et d'autre du poteau sur toute sa profondeur et contre-plaque sur la face opposée (3.34, comme les autres supports sur profilé existant) ; talon e = max(2·d<sub>0</sub> ; 30 mm) au-delà de la fixation arrière ; porte-à-faux L et positions des tuyaux mesurés depuis l'axe du poteau. Modèle : console sur deux appuis (y = ∓p<sub>1</sub>/2), translations et torsion bloquées (contact et serrage), flexion libre.</p>
 <div class="form">Par fixation (n<sub>r</sub> rangées, F = effort de la console sur l'appui, axe X normal à la semelle) :<br>traction T = max(0 ; −F<sub>x</sub>)/n<sub>r</sub> + |M<sub>y</sub>|/p<sub>2</sub> (2 rangées) ou 2·|M<sub>y</sub>|/h<sub>f</sub> (1 rangée, h<sub>f</sub> = hauteur de l'aile plaquée) ; glissement S = √(F<sub>y</sub>² + F<sub>z</sub>²)/n<sub>r</sub><br>Boulon serré (crapaud maison ou tige du sandwich) : F<sub>s,Rd</sub> = μ·(0,7·f<sub>ub</sub>·A<sub>s</sub> − 0,8·T)/γ<sub>M3</sub> ≥ S ; F<sub>t,Rd</sub> = 0,9·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> ≥ T (crapaud catalogue : résistances du fabricant)<br>Dispositions (Tab. 3.3) : p<sub>2</sub> ≥ 2,2·d<sub>0</sub> ; h<sub>f</sub> ≥ p<sub>2</sub> + 2 × 1,2·d<sub>0</sub></div>
 <p>Le poids et le porte-à-faux chargent les fixations dans le plan de la semelle (la fixation avant descend, l'arrière remonte : glissement, repris par frottement seul) ; la traction vient de l'arrachement (effort normal à la semelle) et de la torsion de la console (frottement des tuyaux au-dessus de son axe). Exemple de contrôle : p<sub>1</sub> = 130 mm, P = 2 kN à 350 mm de l'axe du poteau : effort sur la fixation arrière, dans le plan de la semelle, R = P·(a − p<sub>1</sub>/2)/p<sub>1</sub> = 2 × 0,285/0,130 = 4,385 kN (vers le haut) ; crapaud maison M16 8.8, μ = 0,2, sans traction : F<sub>s,Rd</sub> = 0,2 × 0,7 × 800 × 157/1,1 = 15,99 kN ≥ 4,385 kN (tests en direct). Non vérifiés par S1 : flexion locale de la semelle existante sous les crapauds ou la contre-plaque, flexion et torsion du poteau existant (signalés dans les alertes). Plan : poteau existant, crapauds ou tiges + contre-plaque, cotes L, p<sub>1</sub>, p<sub>2</sub> ; nomenclature et métré du cahier sans platine.</p>
 <h3 id="s1-ddc">8.7 Descentes de charges, diagrammes, alertes</h3>
@@ -536,8 +536,9 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
-<tr><td>3.32</td><td>S1, CS</td><td>Nouveau type de support « Console en applique (poteau existant) » : console plaquée sur la semelle d'un poteau existant, sans platine, en porte-à-faux latéral ; crapauds ou sandwich (tiges + contre-plaque derrière la semelle) de part et d'autre de la semelle, 1 ou 2 rangées. Modèle sur deux appuis, vérification du glissement par frottement dans le plan de la semelle (§3.9.1) et de la traction (arrachement, torsion de la console), pinces et entraxes (Tab. 3.3), alerte tuyau au droit du poteau. Poteau et fixations dessinés en 2D, 3D, sur le plan et le DXF (cotes L, p<sub>1</sub>, p<sub>2</sub>) ; nomenclature du plan et métré du cahier (crapauds / tiges + contre-plaque, pas de platine). Tests en direct ajoutés.</td><td>Nouveau type : aucun impact sur les supports existants.</td></tr>
+<tr><td>3.34</td><td>S1, CS</td><td>Console en applique : poteau existant orientable (« Tourné de 90° », tranche des semelles contre la console) en sandwich, p<sub>1</sub> recalculé sur la hauteur du poteau, dessins 2D / 3D / plan / DXF ; contre-plaque du sandwich placée sur la face opposée du poteau (et non plus derrière la première semelle, à travers l'âme), tiges sur toute la profondeur. Tous supports : alerte bloquante « crapauds sur un profilé existant tourné de 90° » (aucune semelle à pincer) et alerte « crapauds sur un U » (bord côté âme non pinçable).</td><td>Console en applique en sandwich : géométrie et nomenclature corrigées, efforts inchangés. Nouvelles alertes possibles sur les supports crapautés existants (profilé tourné ou U).</td></tr>
 <tr><td>3.33</td><td>AS2</td><td><b>Sous-groupes de rangées de boulons : lecture la plus sévère</b> (décision de l'utilisateur après le recoupement N-CP 1). La longueur efficace d'un sous-groupe est la plus petite de deux lectures des Tab. 6.4 à 6.6 : le sous-groupe pris seul (lecture des versions précédentes) et la somme des parts de ses rangées dans le plus grand groupe possible (une rangée intérieure y garde 2p et p). Les deux types de nœud sont concernés. Les trois autres points de la 3.31 (critère élastique en continuité, effort tranchant par interaction, longueurs en groupe dans les rigidités) sont validés par l'utilisateur. Manuel, aide, référentiel et tests mis à jour (2 tests remplacés, 2 ajoutés). Retrait de deux captures d'écran d'essai entrées par erreur dans le dépôt en 3.31 (données fictives).</td><td>S1, AN1, AS1 : aucun. AS2 : moment résistant abaissé quand un sous-groupe de rangées gouverne : N-CP 1 5 767 → 5 595 daN·m (note 5 574), N-AP 5 47,3 → 44,2 kN·m (taux 0,85 → 0,91), N-AP 8 93,8 → 91,1 kN·m (taux retenu inchangé, 0,85) ; autres cas de qualification inchangés ; jamais moins sévère qu'en 3.32.</td></tr>
+<tr><td>3.32</td><td>S1, CS</td><td>Nouveau type de support « Console en applique (poteau existant) » : console plaquée sur la semelle d'un poteau existant, sans platine, en porte-à-faux latéral ; crapauds ou sandwich (tiges + contre-plaque derrière la semelle) de part et d'autre de la semelle, 1 ou 2 rangées. Modèle sur deux appuis, vérification du glissement par frottement dans le plan de la semelle (§3.9.1) et de la traction (arrachement, torsion de la console), pinces et entraxes (Tab. 3.3), alerte tuyau au droit du poteau. Poteau et fixations dessinés en 2D, 3D, sur le plan et le DXF (cotes L, p<sub>1</sub>, p<sub>2</sub>) ; nomenclature du plan et métré du cahier (crapauds / tiges + contre-plaque, pas de platine). Tests en direct ajoutés.</td><td>Nouveau type : aucun impact sur les supports existants.</td></tr>
 <tr><td>3.31</td><td>AS2</td><td><b>Nouveau type de nœud : faîtage / continuité de poutre</b> par deux platines d'about boulonnées face à face (pente des versants, jarret, âme de poteau traversée facultative), choisi dans le catalogue de la page ; composantes : platine en flexion, âme de la poutre tendue, semelle et âme de la poutre comprimées (Tab. 6.10) ; <b>rigidité initiale S<sub>j,ini</sub></b> et S<sub>j</sub> sous M<sub>Ed</sub> restituées pour ce type, avec la portée à partir de laquelle l'assemblage est rigide (limites du §5.2.2.5 à vérifier) ; le taux prend aussi la répartition élastique (décision FIP de la 3.30 étendue : le moment résistant seul est moins sévère qu'une note en plaques, N-CP 2). Vues 2D et 3D, règles et aide adaptées. <b>Moteur, deux types</b> : longueurs efficaces des rigidités prises au plus petit de la rangée isolée et de sa part en groupe (texte du Tab. 6.11) ; <b>effort tranchant</b> : boulons des rangées tendues réduits par l'interaction traction – cisaillement avec l'effort de la rangée sous M<sub>Ed</sub> (au lieu de 0,4/1,4 forfaitaire en moitié haute). Qualification sur trois notes (N-CP 1 à 3), 15 tests ajoutés.</td><td>S1, AN1, AS1 : aucun. AS2 poutre – poteau : moment résistant inchangé ; répartition élastique : N-AP 3 1,21 → 1,22, N-AP 5 1,16 → 1,14, N-AP 6 1,03 → 1,02, N-AP 7 1,00 → 0,99, N-AP 8 0,86 → 0,85 (taux retenus avec jarret modifiés d'autant) ; <b>effort tranchant résistant modifié</b> (dépend maintenant de M<sub>Ed</sub>) : sur les cas de qualification de −39 % (deux rangées, rangée basse tendue : N-AP 4) à +59 % (quatre rangées peu tendues : N-AP 8), taux de tranchant de ces cas entre 0,06 et 0,47.</td></tr>
 <tr><td>3.30</td><td>AS2, S1 (liaison), socle ASM</td><td><b>Liaison S1 → AS2 → S1</b> : S1 liste ses nœuds poutre – poteau (synthèse par barre) et envoie à AS2 les profilés et les combinaisons extrêmes à efforts concomitants (M des deux signes, V, N, hors plan, torsion, déséquilibre de deux consoles) ; AS2 propose une disposition, renvoie le taux et restitue la saisie du nœud (<code>ASM.LIEN</code>, clés <code>fip.as2.pre</code> et <code>fip.as2.retour</code>). <b>AS2</b> : avec un jarret, le taux retient le plus sévère du moment résistant et de la répartition élastique (décision FIP : ne pas prendre le critère le moins sévère) ; moment négatif (géométrie retournée) ; efforts non couverts signalés (résultat partiel). <b>Contrôle sur le texte</b> (NF EN 1993-1-8 §6.3 et §6.4, pages 86 à 94) : k<sub>3</sub>, k<sub>4</sub>, k<sub>5</sub>, k<sub>10</sub>, k<sub>eff</sub> et éq. (6.32) conformes ; correction : k<sub>3</sub> reste fini pour une attache boulonnée raidie (la variante « raidisseur rigide » est gardée en enveloppe) ; (6.32) admise sur la platine ou la semelle du poteau. 5 tests ajoutés.</td><td>S1, AN1, AS1 : aucun (S1 : bloc d'envoi ajouté sous la synthèse par barre). AS2 : avec jarret, taux relevé (N-AP 6 : 0,83 → 1,03 ; N-AP 7 : 0,80 → 1,00 ; N-AP 8 : 0,64 → 0,86) ; sans jarret, taux inchangés, indicateur élastique de N-AP 2 : 1,10 → 1,21.</td></tr>
 <tr><td>3.29</td><td>AS2 (nouvel outil)</td><td>Page AS2 « Assemblages des supports et ossatures » (<code>assemblages/</code>), premier type : platine d'about poutre – poteau : catalogue de nœuds, saisie paramétrique avec fonctions de dessinateur (disposition automatique des rangées, symétrie, ajustement de la platine, gorges, arrondi), combinaisons à efforts concomitants, vue 3D avec taux des boulons, vues 2D cotées, règles de conception, détail des rangées, voilement des parois ; données dans le projet. Moteur : jarret à semelle, deux poutres (β du Tab. 5.4), indicateur élastique par les rigidités des rangées. Qualification étendue à huit notes de comparaison (chapitre AS2) ; 7 tests ajoutés. Famille de l'accueil : résumé complété.</td><td>Aucun sur les outils existants. Nouvel outil en développement : avec jarret, le taux du moment résistant est moins sévère que le calcul en plaques (voir chapitre AS2).</td></tr>
@@ -1019,6 +1020,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.33"></script>
+<script src="../commun/replier.js?v=3.34"></script>
 </body>
 </html>
