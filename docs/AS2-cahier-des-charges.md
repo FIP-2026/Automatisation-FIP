@@ -288,7 +288,9 @@ Second type du catalogue AS2 : deux platines d'about identiques boulonnées face
 | N-CP 2 | IDEA lot 3, CON7 | boulons 82,7 % | moment résistant 0,76 ; élastique 0,88 ; retenu 0,88 | 1,07 |
 | N-CP 3 | IDEA lot 3, CON8 (jarrets comprimés) | boulons 83,5 % | moment résistant 0,95 ; élastique 0,68 ; retenu 0,95 | 1,14 |
 
-Points décidés dans le code, à confirmer par l'utilisateur :
+**Décisions de l'utilisateur (03/12/2026)** : les quatre points ci-dessous sont validés, et pour les sous-groupes de rangées c'est la lecture de Robot qui est retenue (v3.33 : la plus petite des deux lectures, donc jamais moins sévère que le Tab. 6.6 pris à la lettre). N-CP 1 après v3.33 : M_j,Rd = 5 595 daN·m (+0,4 %), taux 1,24.
+
+Points décidés dans le code en v3.31 :
 - **Critère élastique étendu à la continuité** (décision « ne pas prendre le moins sévère » de la v3.30) : sur CON7 le moment résistant seul donne 0,92 du taux des boulons d'IDEA.
 - **Sous-groupes de rangées** : Robot additionne, pour un sous-groupe, les longueurs efficaces calculées dans le groupe complet (rangée 2 comptée comme rangée intérieure) ; FIP applique le Tab. 6.6 au sous-groupe (rangée 2 = rangée d'extrémité). D'où +3,5 % sur M_j,Rd. La lecture de Robot est plus sévère ; l'adopter toucherait aussi le type poutre – poteau.
 - **Longueur des boulons L_b** : Robot ne compte pas les rondelles ; FIP garde 8 mm forfaitaires (définition du Tab. 6.11), d'où −8 % sur S_j,ini.
