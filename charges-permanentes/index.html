@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.37"></script>
-<script src="../commun/suivi.js?v=3.37"></script>
-<script src="../commun/projet.js?v=3.37"></script>
+<script src="../commun/auth.js?v=3.40"></script>
+<script src="../commun/suivi.js?v=3.40"></script>
+<script src="../commun/projet.js?v=3.40"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — G1 Charges permanentes</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.37">
-<script src="../commun/apps.js?v=3.37"></script>
-<script src="../commun/cahier.js?v=3.37"></script>
-<script src="../climat/data/zonage.js?v=3.37"></script>
-<script src="../commun/data/tuyauterie.js?v=3.37"></script>
-<script src="../commun/charges.js?v=3.37"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.40">
+<script src="../commun/apps.js?v=3.40"></script>
+<script src="../commun/cahier.js?v=3.40"></script>
+<script src="../climat/data/zonage.js?v=3.40"></script>
+<script src="../commun/data/tuyauterie.js?v=3.40"></script>
+<script src="../commun/charges.js?v=3.40"></script>
 <style>
   main{display:block;max-width:1400px}
   table.ed td,table.ed th{font-size:12.5px;vertical-align:middle}
@@ -132,7 +132,7 @@ function rendreTuy(){ const L=G.lineiques.map((l,i)=>[l,i]).filter(([l])=>l.type
       <td class="n">${f(r.qVide,3)}</td><td class="n"><b>${f(r.qServ,3)}</b></td><td class="n">${r.qEp>0?`<b style="color:#0098db">${f(r.qEp,3)}</b>`:'<span class="note">couverte</span>'}</td>
       <td><input type="checkbox" data-l="note" ${l.note!==false?'checked':''}></td><td class="noprint"><button type="button" class="sec mini" data-x>✕</button></td></tr>`; }).join('')+'</table><div class="note">Valeurs en kN/m. Service : G = tube + calorifuge + fluide. Épreuve (fluide plus léger que l\'eau) : G = q vide et eau Q<sub>ép</sub> (action variable, bleu) ; « couverte » : fluide au moins aussi dense que l\'eau.</div>':'<div class="note">Aucune ligne.</div>'; }
 $('addTuy').onclick=()=>{ G.lineiques.push(nvTuy()); maj(); };
-/* lignes du cahier de supportage (3.37) : liste guidée par le cahier (nomenclature, « Lignes / iso » des configurations), propriétés du tube S1 qui porte la ligne */
+/* lignes du cahier de supportage (3.40) : liste guidée par le cahier (nomenclature, « Lignes / iso » des configurations), propriétés du tube S1 qui porte la ligne */
 const lignesCS=()=>CH.lignesCahier(CAHIER.existe()?CAHIER.lire():null);
 const cleTuy=l=>String(l.nom||'').trim().toUpperCase()+'|'+(+l.dn);
 function etatCahier(){ const R=lignesCS(), deja=new Set(G.lineiques.filter(l=>l.type==='tuy').map(cleTuy)), lien='<a href="../cahier/">cahier de supportage</a>', Lien='<a href="../cahier/">Cahier de supportage</a>';
@@ -169,8 +169,8 @@ $('sym').innerHTML=CH.symboles();
 function maj(){ calcLin(); rendreCpx(); rendreLin(); rendreTuy(); rendrePon(); etatCahier(); enr(); }
 maj(); rendreMat();
 </script>
-<script src="../commun/replier.js?v=3.37"></script>
-<script src="../commun/aide.js?v=3.37"></script>
+<script src="../commun/replier.js?v=3.40"></script>
+<script src="../commun/aide.js?v=3.40"></script>
 <script>AIDE.init({titre:"Aide – G1 Charges permanentes",manuel:"g1",intro:"G1 recense les charges permanentes de l'affaire autres que le poids propre des éléments calculés (ajouté automatiquement par S1, P1, P2, T1). Chaque élément coché « note » est repris dans la note d'hypothèses (NH).",
   etapes:[{t:"Complexes",html:"« ➕ Couverture / Bardage / Plancher / Autre » : choisir les couches dans le catalogue, saisir les épaisseurs (mode vol) ou une valeur libre ; la coupe de principe se dessine à droite.",cible:"#cCpx"},
     {t:"Charges linéiques",html:"Garde-corps (valeurs indicatives ou saisies) ou autre charge linéique.",cible:"#cLin"},

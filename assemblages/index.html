@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.37"></script>
-<script src="../commun/suivi.js?v=3.37"></script>
-<script src="../commun/projet.js?v=3.37"></script>
+<script src="../commun/auth.js?v=3.40"></script>
+<script src="../commun/suivi.js?v=3.40"></script>
+<script src="../commun/projet.js?v=3.40"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AS2 Assemblages des supports et ossatures</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.37">
+<link rel="stylesheet" href="../commun/calc.css?v=3.40">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/apps.js?v=3.37"></script>
-<script src="../commun/data/profils.js?v=3.37"></script>
-<script src="../commun/acier.js?v=3.37"></script>
-<script src="../commun/assemblages.js?v=3.37"></script>
-<script src="../commun/platine-about.js?v=3.37"></script>
-<script src="../commun/cbfem.js?v=3.37"></script>
-<script src="../commun/isovaleurs.js?v=3.37"></script>
-<script src="../commun/ident.js?v=3.37"></script>
+<script src="../commun/apps.js?v=3.40"></script>
+<script src="../commun/data/profils.js?v=3.40"></script>
+<script src="../commun/acier.js?v=3.40"></script>
+<script src="../commun/assemblages.js?v=3.40"></script>
+<script src="../commun/platine-about.js?v=3.40"></script>
+<script src="../commun/cbfem.js?v=3.40"></script>
+<script src="../commun/isovaleurs.js?v=3.40"></script>
+<script src="../commun/ident.js?v=3.40"></script>
 <style>
   .vue{position:relative;height:430px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(#f6f8fb,#e9edf2);overflow:hidden}
   .vue canvas{display:block;width:100%;height:100%}
@@ -34,11 +34,14 @@
   .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.cat div{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11.5px;background:#fff}
   .cat div.on{border-color:#e30009;box-shadow:inset 3px 0 0 #e30009;font-weight:700}.cat div.off{color:#8a929c;background:#f6f7f9}
   ul.regles{list-style:none;padding:0;margin:0}ul.regles li{padding:3px 0;border-bottom:1px dotted var(--line);font-size:12.5px}
-  #tComb input{width:100%}#tComb td{padding:2px 3px}
+  #tComb input{width:100%}#tComb td{padding:2px 3px}#tComb td.ro{color:#5f6670;background:#f3f5f8;text-align:right;padding-right:6px}#tComb tr.t1 td{border-top:2px solid #cfd6de}#tComb tr.res td{font-size:11.5px;color:#5f6670}#tComb tr.res.bad td{color:#c0141c;font-weight:700}#tComb input[data-c]{min-width:62px;padding-left:4px;padding-right:4px;-moz-appearance:textfield}#tComb input[data-c]::-webkit-inner-spin-button,#tComb input[data-c]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}#tComb th .note{font-weight:400}
   .leg3d{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:11.5px Inter,Arial,sans-serif;color:#171a1e;pointer-events:none;max-width:210px}
   .leg3d b{display:block;font-size:12px;margin-bottom:4px;color:#114088}.leg3d .lg{display:flex;gap:6px}.leg3d .bar{width:14px;height:170px;border:1px solid #8a929c;border-radius:2px}
   .leg3d .tk{display:flex;flex-direction:column;justify-content:space-between;height:172px;font-variant-numeric:tabular-nums}.leg3d .pl{display:flex;align-items:center;gap:5px;margin-top:5px}.leg3d .pl i{width:14px;height:10px;background:#8e24aa;border:1px solid #8a929c}
   .leg3d .inf{margin-top:5px;color:#5f6670;font-size:11px}
+  .imp3d{display:none;margin:6px 0 0}.imp3d figcaption{font-weight:700;color:#114088;font-size:11px;margin-bottom:3px}.imp3dIn{position:relative}.imp3d img{width:100%;border:1px solid var(--line);border-radius:6px}
+  #v3Pcs button{padding:2px 8px;font-size:11.5px}#v3Pcs button.off{opacity:.45;text-decoration:line-through}#v3Pcs button.sel{box-shadow:inset 0 0 0 2px #e30009}
+  @media print{ .vue{display:none!important} #v2d[hidden]{display:block!important} .imp3d.ok{display:block} #v2d{margin-top:6px} }
   .isoBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.isoBar select{width:auto;padding:3px 6px;font-size:12px}.isoBar label{display:flex;gap:4px;align-items:center;font-size:12px;margin:0}.isoBar input{width:auto}
 </style>
 </head>
@@ -76,6 +79,7 @@
     <div id="bJar" class="row3"><div><label>Hauteur au droit de la platine (mm)</label><input id="jh" type="number" step="10" value="150"></div><div><label>Longueur (mm)</label><input id="jl" type="number" step="10" value="450"></div><div><label>Semelle / âme (mm)</label><div class="row"><input id="jtf" type="number" step="1" value="10"><input id="jtw" type="number" step="1" value="6"></div></div></div>
     <div class="row3"><div><label id="lbAf">Gorge des semelles a<sub>f</sub> (mm)</label><input id="af" type="number" step="1" value="5"></div><div><label id="lbAw">Gorge de l'âme a<sub>w</sub> (mm)</label><input id="aw" type="number" step="1" value="3"></div><div><label>&nbsp;</label><button type="button" class="sec" id="oSoud" title="Cordons des deux côtés : a = 0,5 × épaisseur, 3 mm au minimum">Gorges à 0,5·t</button></div></div></div>
   <div class="card" id="cEff"><h2>Efforts (combinaisons, efforts concomitants)</h2>
+    <div class="isoBar" id="tBar"><label title="Saisir le torseur (N, Vy, Vz, Mx, My, Mz) de chaque barre dans son repère local, au lieu des seuls efforts de l'assemblage"><input type="checkbox" id="tOn">Torseurs par barre (repères locaux)</label><label id="dEq" title="Décochée : la barre d'appui reprend les réactions (seules les barres chargées sont saisies). Cochée : toutes les barres sont saisies et l'équilibre du nœud est contrôlé."><input type="checkbox" id="tEq">Charges en équilibre</label></div>
     <table id="tComb"><thead></thead><tbody></tbody></table>
     <div class="outils"><button type="button" class="sec" id="oComb">+ Combinaison</button></div>
     <div class="note" id="nEff">M &gt; 0 : semelle haute de la poutre tendue ; M &lt; 0 : semelle basse tendue (calcul sur la géométrie retournée). Chaque combinaison est vérifiée avec ses propres efforts ; la plus défavorable est affichée.</div>
@@ -86,8 +90,11 @@
   <div class="card" id="rSyn"></div>
   <div class="card"><h2>Vues</h2>
     <div class="onglets noprint" id="vOng"><button type="button" class="sec on" data-v="3d">Vue 3D</button><button type="button" class="sec" data-v="2d">Vues 2D cotées</button><span class="note" style="align-self:center">3D : boulons colorés selon leur taux (répartition élastique) ; clic gauche : tourner, molette : zoom.</span></div>
+    <div class="isoBar noprint" id="v3Bar"><label title="Repère global (SCU) et repères locaux des barres (sens des torseurs)"><input type="checkbox" id="v3Rep" checked>SCU et repères locaux</label><label title="Torseur de chaque barre (combinaison déterminante) : forces en flèches simples, moments en flèches doubles, à l'extrémité de la barre"><input type="checkbox" id="v3Eff" checked>Efforts des barres</label><label title="Efforts de traction T et de cisaillement V de chaque boulon (daN), en 3D et sur les vues 2D"><input type="checkbox" id="v3Bl">Efforts boulons</label><span class="note v3seul">Pièces :</span><span id="v3Pcs" class="isoBar v3seul" style="margin:0"></span></div>
     <div class="vue" id="v3d"><div class="leg" id="leg3"><i style="background:#1d8a3a"></i>&lt; 50 %<br><i style="background:#e8a400"></i>50 à 90 %<br><i style="background:#e30009"></i>&gt; 90 %<br><i style="background:#8d98a6"></i>non tendu</div></div>
-    <div class="fig" id="v2d" hidden></div></div>
+    <div class="note noprint v3seul" id="v3Sel" style="margin-top:4px">Clic sur une pièce de la vue 3D : la sélectionner ; double-clic : l'afficher seule (clic dans le vide : tout réafficher) ; les boutons « Pièces » masquent ou affichent chaque pièce.</div>
+    <div class="fig" id="v2d" hidden></div>
+    <figure id="v3Imp" class="imp3d"><figcaption>Vue en perspective</figcaption><div class="imp3dIn"><img id="v3Img" alt="Vue en perspective de l'assemblage"><div id="v3ImpLeg"></div></div></figure></div>
   <div class="card" id="cIso"><h2>Modèle en plaques de la platine – isovaleurs</h2>
     <div class="isoBar onglets noprint" id="isoM"><button type="button" class="sec on" data-m="sig">Contrainte σ<sub>Ed</sub></button><button type="button" class="sec" data-m="eps">Déformation plastique ε<sub>pl</sub></button><button type="button" class="sec" data-m="w">Déformée w</button><button type="button" class="sec" data-m="p">Pression de contact</button>
       <label title="Platine colorée selon le champ choisi et déformée (amplifiée) dans la vue 3D"><input type="checkbox" id="iso3d">sur la vue 3D</label><select id="isoC" title="Combinaison affichée"></select></div>
@@ -120,10 +127,38 @@ $('classe').innerHTML=['8.8','10.9','6.8','5.6','4.6'].map(k=>`<option>${k}</opt
 IDENT.init({cible:'cIdent',cle:'AS2',repere:'Assemblage poutre – poteau',change:()=>rendre()});
 /* ---- combinaisons ---- */
 let COMB=[{nom:'ELU 1',M:2500,V:1500,M2:2500}];
-function tComb(){ const tt=tete(), deux=!cont()&&!tt&&$('cfg').value==='2', K=tt?[['N','N (daN)'],['M','M (daN·m)'],['V','V (daN)'],['Mb','M poutre sur l\'appui (daN·m)']]:[['M','M (daN·m)'],['V','V (daN)'],...(deux?[['M2','M poutre 2 (daN·m)']]:[])];
+/* ---- torseurs des barres (3.39, ASM.TORS) : saisie par barre dans son repère local ; efforts de l'assemblage déduits ---- */
+const TYP=()=>tete()?'tete':cont()?'cont':'pp', torsOn=()=>$('tOn').checked, torsEq=()=>$('tEq').checked;
+const torsO=()=>{ const tt=tete(), pb=P($('pou').value); return {angle:tt?0:num('ang',0),deux:!cont()&&!tt&&$('cfg').value==='2',hb:pb.h,tp:num('tp',10)}; };
+const torsB=()=>ASM.TORS.barres(TYP(),torsO()), r1=v=>Math.round(v*10)/10;
+/* torseurs de chaque combinaison : créés depuis les efforts de l'assemblage au passage en mode torseurs ou au changement de type de nœud ; barre manquante complétée */
+function assurerB(){ const ty=TYP(), o=torsO(), B=ASM.TORS.barres(ty,o), ap=B.find(b=>b.appui);
+  COMB.forEach(c=>{ if(!c.B||c.Bt!==ty){ c.B=ASM.TORS.depuis(ty,c,o); c.Bt=ty; } const d=ASM.TORS.depuis(ty,c,o); B.forEach(b=>{ if(!b.appui&&!c.B[b.id]) c.B[b.id]=d[b.id]||[0,0,0,0,0,0]; });
+    if(torsEq()&&ap&&!c.B[ap.id]) c.B[ap.id]=ASM.TORS.bilan(B,c.B,false).V[ap.id]; Object.keys(c.B).forEach(k=>c.B[k]=c.B[k].map(r1)); }); }
+/* combinaison effective : efforts de l'assemblage déduits des torseurs (mode torseurs) ; W : torseurs complets (appui calculé) */
+function effC(c){ if(!torsOn()) return c; const ty=TYP(), o=torsO(), B=ASM.TORS.barres(ty,o), b=ASM.TORS.bilan(B,c.B,torsEq()), pc=ty==='pp'?P($('pot').value):null, A=ASM.TORS.assemblage(ty,B,b.V,{...o,poteau:pc,fyc:pc?ASM.acier($('nu').value,pc.tw).fy:0});
+  return {...c,...A,W:b.V,res:b.res,eqOk:b.ok}; }
+const COMBE=()=>COMB.map(effC);
+/* torseurs complets d'une combinaison effective (y compris en saisie simplifiée, pour la vue 3D) */
+function torsW(c){ if(c.W) return c.W; const ty=TYP(), o=torsO(); return ASM.TORS.bilan(ASM.TORS.barres(ty,o),ASM.TORS.depuis(ty,c,o),false).V; }
+const NOMC=['N','V<sub>y</sub>','V<sub>z</sub>','M<sub>x</sub>','M<sub>y</sub>','M<sub>z</sub>'], UNC=['daN','daN','daN','daN·m','daN·m','daN·m'];
+function tCombTors(){ assurerB(); const B=torsB(), eq=torsEq(), nc=B.length+2;
+  $('tComb').tHead.innerHTML=`<tr><th>Composante</th>${B.map(b=>`<th>${h(b.nom)}${b.appui&&!eq?'<br><span class="note">appui</span>':''}</th>`).join('')}<th></th></tr>`;
+  $('tComb').tBodies[0].innerHTML=COMB.map((c,i)=>{ const b=ASM.TORS.bilan(B,c.B,eq);
+    return `<tr data-i="${i}" class="t1"><td colspan="${nc-1}"><input data-k="nom" value="${h(c.nom)}" title="Nom de la combinaison"></td><td><button type="button" class="sec" data-x title="Supprimer">×</button></td></tr>`
+      +NOMC.map((k,j)=>`<tr data-i="${i}"><td>${k} <span class="note">${UNC[j]}</span></td>${B.map(r=>!eq&&r.appui?`<td class="ro" data-b="${r.id}" data-r="${j}">${f(b.V[r.id][j],0)}</td>`:`<td><input data-b="${r.id}" data-c="${j}" type="number" step="${j<3?50:10}" value="${(c.B[r.id]||[])[j]||0}"></td>`).join('')}<td></td></tr>`).join('')
+      +(eq?`<tr data-i="${i}" class="res${b.ok?'':' bad'}"><td colspan="${nc}">Déséquilibre (SCU) : <span data-q>${resTxt(b.res)}</span></td></tr>`:''); }).join(''); }
+const resTxt=R=>['F<sub>X</sub>','F<sub>Y</sub>','F<sub>Z</sub>'].map((t,j)=>`${t} ${f(R[j],0)}`).join(' · ')+' daN ; '+['M<sub>X</sub>','M<sub>Y</sub>','M<sub>Z</sub>'].map((t,j)=>`${t} ${f(R[3+j],0)}`).join(' · ')+' daN·m';
+/* mise à jour des réactions et du déséquilibre sans reconstruire le tableau (saisie en cours) */
+function majTors(){ const B=torsB(), eq=torsEq(); COMB.forEach((c,i)=>{ const b=ASM.TORS.bilan(B,c.B,eq);
+  $('tComb').querySelectorAll(`tr[data-i="${i}"] td[data-r]`).forEach(td=>td.textContent=f(b.V[td.dataset.b][+td.dataset.r],0));
+  const rs=$('tComb').querySelector(`tr.res[data-i="${i}"]`); if(rs){ rs.classList.toggle('bad',!b.ok); rs.querySelector('[data-q]').innerHTML=resTxt(b.res); } }); }
+function tComb(){ if(torsOn()) return tCombTors(); const tt=tete(), deux=!cont()&&!tt&&$('cfg').value==='2', K=tt?[['N','N (daN)'],['M','M (daN·m)'],['V','V (daN)'],['Mb','M poutre sur l\'appui (daN·m)']]:[['M','M (daN·m)'],['V','V (daN)'],...(deux?[['M2','M poutre 2 (daN·m)']]:[])];
   $('tComb').tHead.innerHTML=`<tr><th>Combinaison</th>${K.map(k=>`<th>${k[1]}</th>`).join('')}<th></th></tr>`;
   $('tComb').tBodies[0].innerHTML=COMB.map((c,i)=>`<tr data-i="${i}"><td><input data-k="nom" value="${h(c.nom)}"></td>${K.map(([k])=>`<td><input data-k="${k}" type="number" step="50" value="${k==='M2'?(c.M2??c.M):(c[k]||0)}"></td>`).join('')}<td><button type="button" class="sec" data-x title="Supprimer">×</button></td></tr>`).join(''); }
-$('tComb').addEventListener('input',e=>{ const tr=e.target.closest('tr[data-i]'); if(!tr) return; const k=e.target.dataset.k; COMB[+tr.dataset.i][k]=k==='nom'?e.target.value:parseFloat(e.target.value)||0; rendre(true); });
+$('tComb').addEventListener('input',e=>{ const tr=e.target.closest('tr[data-i]'); if(!tr) return; const c=COMB[+tr.dataset.i];
+  if(e.target.dataset.c!==undefined){ const bi=e.target.dataset.b; (c.B[bi]=c.B[bi]||[0,0,0,0,0,0])[+e.target.dataset.c]=parseFloat(e.target.value)||0; rendre(true); majTors(); return; }
+  const k=e.target.dataset.k; c[k]=k==='nom'?e.target.value:parseFloat(e.target.value)||0; if(k!=='nom') delete c.B; rendre(true); });
 $('tComb').addEventListener('click',e=>{ if(e.target.dataset.x===undefined) return; if(COMB.length>1){ COMB.splice(+e.target.closest('tr').dataset.i,1); tComb(); rendre(); } });
 $('oComb').onclick=()=>{ COMB.push({nom:'ELU '+(COMB.length+1),M:0,V:0,M2:0,N:0,Mb:0}); tComb(); rendre(); };
 /* ---- saisie ---- */
@@ -147,18 +182,19 @@ $('oPlat').onclick=()=>{ const D=donnees(), d0=ASM.boulon(D.boulon).d0, R=D.rang
 $('oSoud').onclick=()=>{ const D=donnees(); $('af').value=Math.max(3,Math.ceil(0.5*D.att.tf)); $('aw').value=Math.max(3,Math.ceil(0.5*D.att.tw)); rendre(); };
 /* ---- calcul : toutes les combinaisons, la plus défavorable est affichée ---- */
 let RES=null;
-function calculer(){ const D=donnees();
-  if(D.tete){ const L=COMB.map(c=>{ const r=PLAB.tete({...D,NEd:(c.N||0)*10,MEd:(c.M||0)*1e4,VEd:(c.V||0)*10,Mb:(c.Mb||0)*1e4}); return {c,r,beta:1,u:r.err?Infinity:r.uMax}; });
+function calculer(){ const D=donnees(), CE=COMBE();
+  if(torsOn()) COMB.forEach((c,i)=>['M','V','M2','N','Vy','Mz','T','Mb'].forEach(k=>{ if(CE[i][k]!==undefined) c[k]=r1(CE[i][k]); }));   // efforts de l'assemblage tenus à jour (retour à la saisie simplifiée, liaison S1)
+  if(D.tete){ const L=CE.map(c=>{ const r=PLAB.tete({...D,NEd:(c.N||0)*10,MEd:(c.M||0)*1e4,VEd:(c.V||0)*10,Mb:(c.Mb||0)*1e4}); return {c,r,beta:1,u:r.err?Infinity:r.uMax}; });
     const k=L.reduce((m,x,i)=>x.u>L[m].u?i:m,0); RES={D,L,k,...L[k],g:PLAB.tete({...D,NEd:0,MEd:1,VEd:0})}; return; }
-  const L=COMB.map(c=>{ const M=c.M*1e4, M2=D.deux?(c.M2??c.M)*1e4:null, beta=D.deux?PLAB.betaTab(M,M2):1;
-    const r=PLAB.calculer({...D,beta,MEd:M,VEd:c.V*10}); return {c,r,beta,u:r.err?Infinity:r.uMax}; });
+  const L=CE.map(c=>{ const M=c.M*1e4, M2=D.deux?(c.M2??c.M)*1e4:null, beta=D.deux?PLAB.betaTab(M,M2):1, kwc=c.kwc??1;   // k_wc : compression longitudinale de l'âme du poteau (torseurs du poteau, ASM.TORS)
+    const r=PLAB.calculer({...D,beta,MEd:M,VEd:c.V*10,kwc}); return {c:{...c,kwc},r,beta,u:r.err?Infinity:r.uMax}; });
   const k=L.reduce((m,x,i)=>x.u>L[m].u?i:m,0); RES={D,L,k,...L[k],g:PLAB.calculer({...D,beta:1,MEd:1,VEd:0})}; }   // g : géométrie de référence (semelle haute tendue) pour les vues
 /* ---- vues 2D cotées ---- */
 function vues2D(){ if(RES.D.tete) return RES.g.err||RES.r.err?'':vues2DTete(); const {D,g:r}=RES; if(r.err||RES.r.err) return ''; const pb=D.poutre, pc=D.poteau, pl=D.platine, hT=r.hTot, W=760, H=430, k=Math.min(1.1,(H-90)/(pl.hp+120)), X0=70, Y0=40+60*k, x=v=>X0+v*k, y=v=>Y0+(v+pl.haut)*k, n0=v=>f(v,0);
   const L=(a,b,c,d,col='#171a1e',w=1,da)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`;
   const cV=(xx,ya,yb,t)=>`${L(xx,ya,xx,yb,'#114088')}${L(xx-3,ya,xx+3,ya,'#114088')}${L(xx-3,yb,xx+3,yb,'#114088')}<text x="${xx+4}" y="${(ya+yb)/2+3}" fill="#114088" font-size="10">${t}</text>`;
   const cH=(xa,xb,yy,t)=>`${L(xa,yy,xb,yy,'#114088')}${L(xa,yy-3,xa,yy+3,'#114088')}${L(xb,yy-3,xb,yy+3,'#114088')}<text x="${(xa+xb)/2}" y="${yy-4}" fill="#114088" font-size="10" text-anchor="middle">${t}</text>`;
-  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif" font-size="11"><text x="${X0}" y="16" font-weight="700" fill="#114088">Élévation</text><text x="470" y="16" font-weight="700" fill="#114088">Platine vue de face</text>`;
+  let s=`<svg viewBox="0 0 ${W} ${H+bandeSCU()}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif" font-size="11"><text x="${X0}" y="16" font-weight="700" fill="#114088">Élévation</text><text x="470" y="16" font-weight="700" fill="#114088">Platine vue de face</text>`;
   // élévation. Continuité de poutre : deux platines face à face, une poutre de chaque côté (versants descendants), âme de poteau traversée éventuelle
   if(D.continu){ const ti=D.inter, Lb=Math.max(80,(350/k-2*pl.tp-ti)/2-10), xm=Lb+pl.tp+ti/2, ta=Math.tan(D.angle*Math.PI/180), yy=(z,dx)=>y(z+dx*ta);
     [-1,1].forEach(sg=>{ const xp=xm+sg*ti/2, xe=xp+sg*pl.tp, xf=xe+sg*Lb;
@@ -185,41 +221,55 @@ function vues2D(){ if(RES.D.tete) return RES.g.err||RES.r.err?'':vues2DTete(); c
   s+=`<rect x="${fx(-pl.bp/2)}" y="${fy(-pl.haut)}" width="${pl.bp*kf}" height="${pl.hp*kf}" fill="#f3ecc4" stroke="#6b6020"/>`;
   s+=`<rect x="${fx(-pb.b/2)}" y="${fy(0)}" width="${pb.b*kf}" height="${r.tfb*kf}" fill="#9aa4b1"/><rect x="${fx(-pb.b/2)}" y="${fy(r.hb-r.tfb)}" width="${pb.b*kf}" height="${r.tfb*kf}" fill="#9aa4b1"/><rect x="${fx(-pb.tw/2)}" y="${fy(r.tfb)}" width="${Math.max(1.5,pb.tw*kf)}" height="${(r.hb-2*r.tfb)*kf}" fill="#9aa4b1"/>`;
   if(D.jarret) s+=`<rect x="${fx(-D.jarret.tw/2)}" y="${fy(r.hb)}" width="${Math.max(1.5,D.jarret.tw*kf)}" height="${D.jarret.h*kf}" fill="#9aa4b1"/><rect x="${fx(-pb.b/2)}" y="${fy(hT-r.jarret.tfj)}" width="${pb.b*kf}" height="${r.jarret.tfj*kf}" fill="#9aa4b1"/>`;
-  const d0=ASM.boulon(D.boulon).d0; D.rangees.forEach((z,i)=>{ [-1,1].forEach(sg=>{ s+=`<circle cx="${fx(sg*D.w/2)}" cy="${fy(z)}" r="${Math.max(3,d0/2*kf)}" fill="#fff" stroke="#e30009" stroke-width="1.5"/>`; }); s+=`<text x="${fx(pl.bp/2)+8}" y="${fy(z)+3.5}" fill="#114088" font-size="10">${n0(z)}${i>0?'  (p = '+n0(z-D.rangees[i-1])+')':''}</text>`; });
+  const d0=ASM.boulon(D.boulon).d0, EB=$('v3Bl').checked?effBoulons():null; D.rangees.forEach((z,i)=>{ [-1,1].forEach(sg=>{ s+=`<circle cx="${fx(sg*D.w/2)}" cy="${fy(z)}" r="${Math.max(3,d0/2*kf)}" fill="#fff" stroke="#e30009" stroke-width="1.5"/>`; }); s+=`<text x="${fx(pl.bp/2)+8}" y="${fy(z)+3.5}" fill="#114088" font-size="10">${n0(z)}${i>0?'  (p = '+n0(z-D.rangees[i-1])+')':''}</text>`; const q=EB&&EB.L.find(b=>Math.abs(b.x-z)<1e-6&&b.y>0); if(q) s+=`<text x="${fx(pl.bp/2)+8}" y="${fy(z)+15}" fill="${q.T>0?'#c0141c':'#114088'}" font-size="9.5" font-weight="700">${etiqBl(q)} daN</text>`; });
   s+=cH(fx(-D.w/2),fx(D.w/2),fy(-pl.haut)-8,'w = '+n0(D.w))+cH(fx(-pl.bp/2),fx(-D.w/2),fy(pl.hp-pl.haut)+16,'e = '+n0((pl.bp-D.w)/2))+`<text x="${W-8}" y="${H-8}" text-anchor="end" fill="#5f6670" font-size="10">${D.rangees.length*2} ${h(D.boulon)} ${h(D.classe)}, trous Ø${d0} · rangées cotées depuis le dessus de la semelle haute${D.deux?' · seconde poutre symétrique non dessinée':''}</text>`;
+  s+=piedSCU(H,[[24,['X',1,0],['Z',0,-1],'Y',true,'Élévation : X le long de la poutre, Z vertical ↑, Y ⊗ (vers l\'arrière)'],[470,['Y',1,0],['Z',0,-1],'X',false,'Face : vue depuis la poutre, X ⊙ (vers l\'observateur)']],EB);
   return s+'</svg>'; }
+/* bande inférieure des vues 2D (3.38) : SCU de chaque vue et rappel des efforts boulons ; hauteur 0 si les repères sont masqués */
+const bandeSCU=()=>$('v3Rep').checked||$('v3Bl').checked?76:0;
+function piedSCU(H,V,EB){ if(!bandeSCU()) return ''; let s=`<line x1="8" y1="${H+4}" x2="752" y2="${H+4}" stroke="#d5dae0"/>`;
+  if($('v3Rep').checked) V.forEach(([ox,A,B,S,dans,t])=>{ s+=scuSVG(ox,H+40,A,B,S,dans)+`<text x="${ox+46}" y="${H+30}" fill="#5f6670" font-size="9.5">${t}</text>`; });
+  else s+=`<text x="24" y="${H+30}" fill="#5f6670" font-size="9.5">SCU masqué (case « SCU et repères locaux »)</text>`;
+  if(EB) s+=`<text x="12" y="${H+70}" fill="#c0141c" font-size="9.5">Efforts boulons (par boulon) : T traction, V cisaillement, en daN – ${h(EB.src)} ; combinaison ${h(RES.c.nom)}</text>`;
+  return s; }
 /* ---- vue 3D ---- */
 let V3=null;
 async function vue3D(){ const box=$('v3d'); if(box.hidden||!RES||RES.r.err||RES.g.err) return; const {D,g:r,r:rc}=RES;
   if(!V3){ const T=await import('three'), {OrbitControls}=await import('../commun/lib/three/OrbitControls.js'); V3={T}; V3.r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); V3.r.setClearColor(0xeef1f5,1); V3.r.setPixelRatio(Math.min(devicePixelRatio,2)); box.appendChild(V3.r.domElement);
-    V3.cam=new T.PerspectiveCamera(32,1,1,50000); V3.cam.up.set(0,0,1); V3.ctl=new OrbitControls(V3.cam,V3.r.domElement); V3.ctl.enableDamping=true; V3.vu=false;
+    V3.cam=new T.PerspectiveCamera(32,1,1,50000); V3.cam.up.set(0,0,1); V3.ctl=new OrbitControls(V3.cam,V3.r.domElement); V3.ctl.enableDamping=true; V3.vu=false; V3.masq=new Set(); V3.sel=null; V3.isole=null;
+    { const cv=V3.r.domElement; let p0=null; cv.addEventListener('pointerdown',e=>{ p0=[e.clientX,e.clientY]; }); cv.addEventListener('pointerup',e=>{ if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])<4) piocher(e,false); p0=null; }); cv.addEventListener('dblclick',e=>piocher(e,true)); }
     const boucle=()=>{ requestAnimationFrame(boucle); V3.ctl.update(); V3.r.render(V3.sc,V3.cam); }; V3.sc=new T.Scene(); boucle(); new ResizeObserver(()=>taille()).observe(box); }
-  const T=V3.T, sc=new T.Scene(); V3.sc=sc; sc.add(new T.AmbientLight(0xffffff,1.5)); const dl=new T.DirectionalLight(0xffffff,1.8); dl.position.set(600,-900,1200); sc.add(dl);
+  const T=V3.T, sc=new T.Scene(), typ3=$('typ').value; if(V3.typSel!==typ3){ V3.typSel=typ3; V3.masq.clear(); V3.sel=null; V3.isole=null; } V3.sc=sc; V3.barres=[]; V3.bl=[]; let zCur=null; const zone=nom=>{ sc.traverse(o=>{ if(o.isMesh&&!o.userData.part) o.userData.part=zCur; }); zCur=nom; };   // pièces nommées (sélection, masquage)
+  sc.add(new T.AmbientLight(0xffffff,1.5)); const dl=new T.DirectionalLight(0xffffff,1.8); dl.position.set(600,-900,1200); sc.add(dl);
   const mat=c=>new T.MeshLambertMaterial({color:c}), boite=(dx,dy,dz,x,y,z,c,g)=>{ const m=new T.Mesh(new T.BoxGeometry(dx,dy,dz),mat(c)); m.position.set(x,y,z); (g||sc).add(m); return m; };
-  const profI=(p,L,c,g)=>{ boite(L,p.tw,p.h-2*p.tf,0,0,0,c,g); boite(L,p.b,p.tf,0,0,(p.h-p.tf)/2,c,g); boite(L,p.b,p.tf,0,0,-(p.h-p.tf)/2,c,g); };
-  if(D.tete){ const v=scene3DTete(T,sc,mat,boite,profI); iso3D(T,sc); V3.cible=v.cible; V3.R=v.R; if(!V3.vu||V3.typ!=='tete'){ V3.cam.position.set(V3.cible.x+V3.R*0.7,-V3.R*0.85,V3.cible.z-V3.R*0.22); V3.vu=true; } V3.typ='tete'; V3.ctl.target.copy(V3.cible); taille(); return; }
+  const profI=(p,L,c,g)=>{ const n=Math.max(2,Math.min(48,Math.round(L/40))), bx=(dy,dz,z,sy,sz)=>{ const m=new T.Mesh(new T.BoxGeometry(L,dy,dz,n,sy,sz),mat(c)); m.position.set(0,0,z); g.add(m); };   // découpé : isovaleurs des barres (3.39)
+    bx(p.tw,p.h-2*p.tf,0,1,8); bx(p.b,p.tf,(p.h-p.tf)/2,4,1); bx(p.b,p.tf,-(p.h-p.tf)/2,4,1); };
+  if(D.tete){ const v=scene3DTete(T,sc,mat,boite,profI,zone); zone(null); iso3D(T,sc); annot3D(T,sc,v.R); V3.cible=v.cible; V3.R=v.R; if(!V3.vu||V3.typ!=='tete'){ V3.cam.position.set(V3.cible.x+V3.R*0.7,-V3.R*0.85,V3.cible.z-V3.R*0.22); V3.vu=true; } V3.typ='tete'; V3.ctl.target.copy(V3.cible); taille(); return; }
   const pb=D.poutre, pc=D.poteau, pl=D.platine, hT=r.hTot, zTop=r.hb/2, Hc=pl.hp+500, zMil=zTop+pl.haut-pl.hp/2, a=D.angle*Math.PI/180, ct=D.continu, ti=D.inter||0;
   // poteau : axe z, âme dans le plan x-z
-  if(!ct){ const gp=new T.Group(); profI(pc,Hc,'#5d6876',gp); gp.rotation.y=Math.PI/2; gp.position.z=zMil; sc.add(gp); }
-  else if(ti>0) boite(ti,pl.bp+60,pl.hp+160,0,0,zMil,'#5d6876');                                                   // continuité : âme de poteau traversée
-  V3.plaques=[]; const cote=sg=>{ const x0=ct?sg*ti/2:sg*pc.h/2; V3.plaques.push({m:boite(pl.tp,pl.bp,pl.hp,x0+sg*pl.tp/2,0,zMil,'#b9a53c'),sg,xm:x0+sg*pl.tp/2,zMil});
-    const gb=new T.Group(), Lb=Math.max(500,1.6*r.hb); profI(pb,Lb,'#7c8794',gb); gb.position.set(sg*Lb/2,0,0); const piv=new T.Group(); piv.add(gb); piv.position.set(x0+sg*pl.tp,0,zTop-r.hb/2); piv.rotation.y=ct?sg*a:-sg*a; sc.add(piv);   // poutre – poteau : poutre montante ; continuité : versants descendants
+  zone('Poteau'); if(!ct){ const gp=new T.Group(); profI(pc,Hc,'#5d6876',gp); gp.rotation.y=Math.PI/2; gp.position.z=zMil; sc.add(gp);
+    gp.userData.iso=(x,y,z)=>{ const Z=zMil-x; return Z>=0?{id:'ph',s:Z,y:-y,z,p:pc,pan:Z<=zTop}:{id:'pb',s:-Z,y,z,p:pc,pan:Z>=zTop-hT}; }; /* repère du groupe → repère local de la barre (s depuis le nœud) ; pan : panneau d'âme */ V3.barres.push({id:'pb',nom:'Poteau bas',o:[0,0,zMil-Hc/2],x:[0,0,-1],z:[1,0,0]},{id:'ph',nom:'Poteau haut',o:[0,0,zMil+Hc/2],x:[0,0,1],z:[1,0,0]}); }
+  else if(ti>0){ zone('Âme traversée'); boite(ti,pl.bp+60,pl.hp+160,0,0,zMil,'#5d6876'); }                                                   // continuité : âme de poteau traversée
+  V3.plaques=[]; const cote=sg=>{ const x0=ct?sg*ti/2:sg*pc.h/2, n2=sg>0?'':' 2'; zone('Platine'+n2); V3.plaques.push({part:'Platine'+n2,m:boite(pl.tp,pl.bp,pl.hp,x0+sg*pl.tp/2,0,zMil,'#b9a53c'),sg,xm:x0+sg*pl.tp/2,zMil});
+    zone('Poutre'+n2); const gb=new T.Group(), Lb=Math.max(500,1.6*r.hb); profI(pb,Lb,'#7c8794',gb); gb.position.set(sg*Lb/2,0,0); gb.userData.iso=(x,y,z)=>({id:sg>0?'p1':'p2',s:Math.abs(x0)+pl.tp+sg*x+Lb/2,y:sg*y,z,p:pb}); const piv=new T.Group(); piv.add(gb); piv.position.set(x0+sg*pl.tp,0,zTop-r.hb/2); piv.rotation.y=ct?sg*a:-sg*a; sc.add(piv);   // poutre – poteau : poutre montante ; continuité : versants descendants
+    { const th=piv.rotation.y, d=[sg*Math.cos(th),0,-sg*Math.sin(th)], P0=[x0+sg*pl.tp,0,zTop-r.hb/2]; V3.barres.push({id:sg>0?'p1':'p2',nom:'Poutre'+n2,o:P0.map((v,i)=>v+d[i]*Lb),x:d,z:[Math.sin(th),0,Math.cos(th)]}); }
+    zone('Jarret'+n2);
     if(D.jarret){ const J=D.jarret, sh=new T.Shape(); sh.moveTo(0,0); sh.lineTo(sg*J.l,0); sh.lineTo(0,-J.h); sh.closePath(); const m=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:J.tw,bevelEnabled:false}),mat('#8c97a5')); m.rotation.x=Math.PI/2; m.position.set(x0+sg*pl.tp,J.tw/2,zTop-r.hb); sc.add(m);
       const Ls=Math.hypot(J.l,J.h), fl=boite(Ls,J.b,J.tf,x0+sg*(pl.tp+J.l/2),0,zTop-r.hb-J.h/2,'#8c97a5'); fl.rotation.y=sg*Math.atan2(J.h,J.l)*-1; }
-    const B=ASM.boulon(D.boulon); if(!ct||sg===1) D.rangees.forEach(x=>{ const row=rc.rows.find(q=>Math.abs(q.x-x)<1e-6), u=row?row.uEl:null, col=u==null?'#8d98a6':u>0.9?'#e30009':u>0.5?'#e8a400':'#1d8a3a';
-      [-1,1].forEach(sy=>{ const z=zTop-x, L=(ct?2*pl.tp+ti:pl.tp+pc.tf)+1.6*B.d, t=new T.Mesh(new T.CylinderGeometry(B.d/2,B.d/2,L,14),mat(col)); t.rotation.z=Math.PI/2; t.position.set(ct?0:x0+sg*(pl.tp-pc.tf)/2,sy*D.w/2,z); sc.add(t);
+    zone('Boulons'); const B=ASM.boulon(D.boulon); if(!ct||sg===1) D.rangees.forEach(x=>{ const row=rc.rows.find(q=>Math.abs(q.x-x)<1e-6), u=row?row.uEl:null, col=u==null?'#8d98a6':u>0.9?'#e30009':u>0.5?'#e8a400':'#1d8a3a';
+      [-1,1].forEach(sy=>{ const z=zTop-x, L=(ct?2*pl.tp+ti:pl.tp+pc.tf)+1.6*B.d, t=new T.Mesh(new T.CylinderGeometry(B.d/2,B.d/2,L,14),mat(col)); t.rotation.z=Math.PI/2; t.position.set(ct?0:x0+sg*(pl.tp-pc.tf)/2,sy*D.w/2,z); sc.add(t); if(sg===1) V3.bl.push({x,y:sy*D.w/2,p:[(ct?ti/2+pl.tp:x0+pl.tp)+1.2*B.d+18,sy*D.w/2,z]});
         (ct?[ti/2+pl.tp+0.4*B.d,-(ti/2+pl.tp+0.4*B.d)]:[x0+sg*(pl.tp+0.4*B.d),x0-sg*(pc.tf+0.4*B.d)]).forEach(xe=>{ const e=new T.Mesh(new T.CylinderGeometry(B.d*.9,B.d*.9,B.d*.8,6),mat(col)); e.rotation.z=Math.PI/2; e.position.set(xe,sy*D.w/2,z); sc.add(e); }); }); }); };
   cote(1); if(D.deux||ct) cote(-1);
-  const bs=ct?0:(pc.b-pc.tw)/2; if(!ct) [[D.raid.t,zTop-r.tfb/2],[D.raid.c,zTop-r.zc]].forEach(([on,z])=>{ if(on) [-1,1].forEach(sy=>boite(pc.h-2*pc.tf,bs,D.raid.ts,0,sy*(pc.tw/2+bs/2),z,'#3f6ea5')); });
-  iso3D(T,sc); V3.cible=new T.Vector3(D.deux||ct?0:pc.h/2+120,0,zMil); V3.R=Math.max(pl.hp,600)*2.6;
+  zone('Raidisseurs'); const bs=ct?0:(pc.b-pc.tw)/2; if(!ct) [[D.raid.t,zTop-r.tfb/2],[D.raid.c,zTop-r.zc]].forEach(([on,z])=>{ if(on) [-1,1].forEach(sy=>boite(pc.h-2*pc.tf,bs,D.raid.ts,0,sy*(pc.tw/2+bs/2),z,'#3f6ea5')); });
+  zone(null); iso3D(T,sc); V3.cible=new T.Vector3(D.deux||ct?0:pc.h/2+120,0,zMil); V3.R=Math.max(pl.hp,600)*2.6; annot3D(T,sc,V3.R);
   if(!V3.vu||V3.typ==='tete'){ V3.cam.position.set(V3.cible.x+V3.R*0.75,-V3.R*0.8,V3.cible.z+V3.R*0.35); V3.vu=true; } V3.typ=''; V3.ctl.target.copy(V3.cible); taille(); }
 function taille(){ if(!V3) return; const b=$('v3d'), w=b.clientWidth, hh=b.clientHeight; if(!w||!hh) return; V3.r.setSize(w,hh,false); V3.cam.aspect=w/hh; V3.cam.updateProjectionMatrix(); }
-document.querySelectorAll('#vOng button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#vOng button').forEach(x=>x.classList.toggle('on',x===b)); $('v3d').hidden=b.dataset.v!=='3d'; $('v2d').hidden=b.dataset.v!=='2d'; if(b.dataset.v==='3d') vue3D(); });
+document.querySelectorAll('#vOng button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#vOng button').forEach(x=>x.classList.toggle('on',x===b)); $('v3d').hidden=b.dataset.v!=='3d'; $('v2d').hidden=b.dataset.v!=='2d'; document.querySelectorAll('.v3seul').forEach(x=>x.hidden=b.dataset.v!=='3d'); if(b.dataset.v==='3d') vue3D(); });
 /* ---- liaison avec les modules du projet (ASM.LIEN) : réception d'un nœud (fip.as2.pre), retour du taux (fip.as2.retour[clé]) ---- */
 let LIEN=null;
 const sigC=()=>JSON.stringify(COMB.map(c=>[c.M,c.V,c.M2??null]));
 /* efforts reçus que le nœud type ne couvre pas (effort normal, hors plan, torsion) : valeurs extrêmes et part de la résistance de la section de la poutre */
-function autres(){ const tt=tete(), pb=P(tt?$('pot').value:$('pou').value), qui=tt?'du poteau':'de la poutre', fy=ASM.acier($('nu').value,pb.tf).fy, mx=k=>Math.max(0,...COMB.map(c=>Math.abs(c[k]||0))), N=mx('N'), Vy=mx('Vy'), Mz=mx('Mz'), T=mx('T');
+function autres(){ const tt=tete(), pb=P(tt?$('pot').value:$('pou').value), qui=tt?'du poteau':'de la poutre', fy=ASM.acier($('nu').value,pb.tf).fy, mx=k=>Math.max(0,...COMBE().map(c=>Math.abs(c[k]||0))), N=mx('N'), Vy=mx('Vy'), Mz=mx('Mz'), T=mx('T');
   const rN=N*10/(pb.A*100*fy), rVy=Vy*10/((pb.Avy||2*pb.b*pb.tf/100)*100*fy/Math.sqrt(3)), rMz=Mz*1e4/(pb.Wplz*1000*fy), rT=T*1e4/(pb.Wplz*1000*fy), L=[], nc=[];
   if(N>0&&!tt){ L.push(`Effort normal de la poutre jusqu'à ${f(N,0)} daN (${f(rN*100,0)} % de N<sub>pl,Rd</sub>) : non pris en compte${rN>0.05?' ; au-delà de 5 % de N<sub>pl,Rd</sub> la méthode du moment résistant ne s\'applique plus telle quelle (§6.2.7.1, à vérifier)':''}.`); if(rN>0.05) nc.push('N'); }
   if(Mz>0||Vy>0){ L.push(`Efforts hors plan ${qui} : M<sub>z</sub> jusqu'à ${f(Mz,0)} daN·m (${f(rMz*100,0)} % de M<sub>pl,z,Rd</sub>), V<sub>y</sub> jusqu'à ${f(Vy,0)} daN (${f(rVy*100,0)} % de V<sub>pl,y,Rd</sub>) : non couverts par ce nœud type, à vérifier à part.`); if(rMz>0.05) nc.push('M_z'); if(rVy>0.05) nc.push('V_y'); }
@@ -253,7 +303,8 @@ const LBL={bp:['Largeur b<sub>p</sub> (mm)','Largeur b<sub>p</sub> en travers de
   eff:['M &gt; 0 : semelle haute de la poutre tendue ; M &lt; 0 : semelle basse tendue (calcul sur la géométrie retournée). Chaque combinaison est vérifiée avec ses propres efforts ; la plus défavorable est affichée.',
     'Efforts du poteau en tête : N &gt; 0 traction, N &lt; 0 compression ; M &gt; 0 tend le côté gauche (moment dans le plan de la poutre) ; V effort tranchant dans le plan de la poutre. M poutre : moment de la poutre sur l\'appui (compression longitudinale de son âme, coefficient k<sub>wc</sub>). Chaque combinaison est vérifiée avec ses propres efforts ; la plus défavorable est affichée.']};
 function rendre(sansTable){ const ct=cont(), tt=tete(); cat(); $('dPot').hidden=ct; $('dTs').hidden=ct; $('dCfg').hidden=$('dRaid').hidden=ct||tt; $('dAng').hidden=tt; $('dRdT').hidden=!tt; $('dTi').hidden=!ct; $('nCont').hidden=!ct; $('nTete').hidden=!tt; $('dJar').hidden=tt;
-  Object.entries({lbBp:'bp',lbDeb:'deb',lbRg:'rg',lbAf:'af',lbAw:'aw',hJar:'jar',nEff:'eff'}).forEach(([id,k])=>$(id).innerHTML=LBL[k][tt?1:0]);
+  Object.entries({lbBp:'bp',lbDeb:'deb',lbRg:'rg',lbAf:'af',lbAw:'aw',hJar:'jar',nEff:'eff'}).forEach(([id,k])=>$(id).innerHTML=LBL[k][tt?1:0]); $('dEq').hidden=!torsOn();
+  if(torsOn()) $('nEff').innerHTML=`Torseur de chaque barre au nœud (intersection des axes${tt?' : axe de la poutre au droit du poteau':''}) : action de la barre sur le nœud dans son repère local (x le long de la barre depuis le nœud, z dans le plan de l'âme, y = z ∧ x ; vue 3D, case « SCU et repères locaux »). N &gt; 0 traction ; V<sub>z</sub> &lt; 0 : la barre tire le nœud vers −z (charge descendante sur une poutre) ; M<sub>y</sub> &gt; 0 : fibres côté +z tendues (semelle haute d'une poutre, comme S1) ; M<sub>z</sub> &gt; 0 : fibres côté −y tendues ; M<sub>x</sub> : torsion. « Charges en équilibre » décochée : ${tt?'le poteau':ct?'la poutre 2':'le poteau bas'} reprend les réactions ; cochée : toutes les barres sont saisies, le déséquilibre est affiché. Efforts de l'assemblage déduits : ${tt?'N, M (ramené en tête du poteau, sous la platine), V du poteau ; M poutre = plus grand |M<sub>y</sub>| des deux poutres':ct?'M<sub>y</sub> et V<sub>z</sub> de la poutre la plus sollicitée':'M<sub>y</sub> et V<sub>z</sub> de la poutre (et de la poutre 2) ; N et M<sub>y</sub> du poteau → k<sub>wc</sub>'} ; N, V<sub>y</sub>, M<sub>z</sub>, M<sub>x</sub> de la ${tt?'barre attachée (poteau)':'poutre'} : hors du nœud type, signalés.`;
   $('bJar').hidden=tt||!$('jOn').checked; if(!sansTable) tComb(); enr(); calculer(); const {D,r,c,L,k,beta}=RES;
   $('phIdent').textContent=IDENT.libelle(IDENT.lire()); $('phInfo').textContent=`${tt?D.poteau.n+' sous '+D.poutre.n:ct?'Continuité de poutre '+D.poutre.n:D.poutre.n+' sur '+D.poteau.n} · platine ${f(D.platine.bp,0)} × ${f(D.platine.hp,0)} × ${f(D.platine.tp,0)} · ${D.rangees.length*2} ${D.boulon} ${D.classe} · ${new Date().toLocaleDateString('fr-FR')}`;
   if(r.err){ $('rSyn').innerHTML=`<h2>Synthèse</h2><div class="msg bad">Calcul impossible : ${h(r.err)}</div>`; ['rReg','rVer','rRg','rVoil','rMeth','v2d','isoFig','isoRes'].forEach(i=>$(i).innerHTML=''); renvoyer(autres()); return; }
@@ -261,7 +312,7 @@ function rendre(sansTable){ const ct=cont(), tt=tete(); cat(); $('dPot').hidden=
   const ok=r.uMax<=1;
   $('rSyn').innerHTML=`<h2>Synthèse</h2><div style="font-size:18px;font-weight:800;color:${ok?'#1d7a36':'#c0141c'}">${ok?'✔ ASSEMBLAGE VÉRIFIÉ':'✘ ASSEMBLAGE NON VÉRIFIÉ'} – taux maxi ${f(r.uMax*100,0)} %</div>
     <div class="note">Combinaison déterminante : <b>${h(c.nom)}</b>${L.length>1?' ('+L.length+' combinaisons vérifiées)':''} · M<sub>j,Rd</sub> = ${daN(r.MRd/1000)} daN·m · V<sub>Rd</sub> = ${daN(r.VRd)} daN · répartition ${h(r.repartition)}${D.deux?' · deux poutres, β = '+beta:''}${r.rig.Sj?` · S<sub>j,ini</sub> = ${f(r.rig.Sj/1e4,0)} daN·m/rad`:''}</div>
-    ${L.length>1?`<table class="rg" style="margin-top:6px"><tr><th>Combinaison</th><th class="n">M (daN·m)</th><th class="n">V (daN)</th><th class="n">Taux</th></tr>${L.map((x,i)=>`<tr${i===k?' style="font-weight:700"':''}><td>${h(x.c.nom)}</td><td class="n">${f(x.c.M,0)}</td><td class="n">${f(x.c.V,0)}</td><td class="n">${x.r.err?'—':f(x.u*100,0)+' %'}</td></tr>`).join('')}</table>`:''}`;
+    ${torsHTML()}${L.length>1?`<table class="rg" style="margin-top:6px"><tr><th>Combinaison</th><th class="n">M (daN·m)</th><th class="n">V (daN)</th><th class="n">Taux</th></tr>${L.map((x,i)=>`<tr${i===k?' style="font-weight:700"':''}><td>${h(x.c.nom)}</td><td class="n">${f(x.c.M,0)}</td><td class="n">${f(x.c.V,0)}</td><td class="n">${x.r.err?'—':f(x.u*100,0)+' %'}</td></tr>`).join('')}</table>`:''}`;
   // vérifications
   const MEd=Math.abs(c.M)*1e4, VEd=Math.abs(c.V)*10, ln=(n,ref,Ed,Rd,u,un='daN')=>({n,ref,val:`${f(Ed,0)} ${un}`,lim:`${f(Rd,0)} ${un}`,r:Rd>0?Ed/Rd:(Ed>0?9.99:0)});
   const V=[ln('Moment résistant de l\'assemblage','NF EN 1993-1-8 §6.2.7.2 ; annexe nationale 6.2.7.2 (9)',MEd/1e4,r.MRd/1e4,0,'daN·m'),ln('Effort tranchant (boulons)','Tab. 3.4 : interaction traction – cisaillement par rangée ; §6.2.2 (2) NOTE',VEd/10,r.VRd/10),
@@ -278,7 +329,7 @@ function rendre(sansTable){ const ct=cont(), tt=tete(); cat(); $('dPot').hidden=
     r.rows.map((q,i)=>`<tr><td>${i+1}</td><td class="n">${f(q.x,0)}</td><td class="n">${f(q.h,0)}</td><td class="n">${daN(q.comp.plat.F)} <span class="note">m${q.comp.plat.mode}</span></td>${ct?'':`<td class="n">${daN(q.comp.sem.F)} <span class="note">m${q.comp.sem.mode}</span></td><td class="n">${q.comp.amePot?daN(q.comp.amePot):'—'}</td>`}<td class="n">${q.comp.amePou?daN(q.comp.amePou):'—'}</td><td class="n"><b>${daN(q.FRd)}</b></td><td>${h(q.gouv)}</td><td class="n">${daN(q.FEl)} (${f(q.uEl*100,0)} %)</td></tr>`).join('')+
     `</table><div class="note">Efforts en daN par rangée (2 boulons), cotes en mm depuis la semelle haute${r.inverse?' (moment négatif : semelle basse tendue, rangées classées depuis le bas)':''}. m1, m2, m3 : mode de ruine du tronçon en T (tôle seule, tôle et boulons, boulons seuls). Zone comprimée : ${h(r.comp.limite)} (${daN(r.comp.Flim)} daN).</div>`;
   // règles de conception et alertes
-  const R=[]; r.alertes.forEach(t=>R.push(['⚠️',h(t)])); r.info.forEach(t=>R.push(['ℹ️',h(t)]));
+  const R=[]; r.alertes.forEach(t=>R.push(['⚠️',h(t)])); r.info.forEach(t=>R.push(['ℹ️',h(t)])); reglesTors(R);
   if(!r.alertes.length) R.unshift(['✔','Pinces et entraxes conformes au Tab. 3.3 (e ≥ 1,2·d<sub>0</sub>, w ≥ 2,4·d<sub>0</sub>, p ≥ 2,2·d<sub>0</sub>).']);
   const acc=(ct?r.comp.mp:r.comp.mc)-ASM.boulon(D.boulon).d*0.9; if(acc<0) R.push(['⚠️',`Boulons très proches de l'âme ${ct?'de la poutre':'du poteau'} (m = ${f(ct?r.comp.mp:r.comp.mc,0)} mm) : place insuffisante pour la rondelle et la clé ; augmenter l'entraxe w.`]);
   if(!ct&&D.platine.bp>D.poteau.b) R.push(['⚠️',`Platine (${f(D.platine.bp,0)} mm) plus large que la semelle du poteau (${f(D.poteau.b,0)} mm).`]);
@@ -317,13 +368,21 @@ function rendre(sansTable){ const ct=cont(), tt=tete(); cat(); $('dPot').hidden=
 }
 /* ---- tête de poteau (poteau sous poutre) : résultats ---- */
 const rolesTete=s=>String(s).replace(/du poteau|de la poutre|\(poteau\)/g,m=>m==='du poteau'?'de la poutre':m==='de la poutre'?'du poteau':'(semelle de la poutre)');   // libellés du moteur poutre – poteau, rôles inversés
+/* torseurs : règles (équilibre, barre d'appui, k_wc du poteau) et tableau de la combinaison déterminante */
+function reglesTors(R){ if(!torsOn()) return; const CE=RES.L.map(x=>x.c), nk=CE.filter(c=>c.eqOk===false), ap=torsB().find(b=>b.appui);
+  if(torsEq()) R.push(nk.length?['⚠️',`Torseurs non en équilibre au nœud (${nk.map(c=>h(c.nom)).join(', ')}) : voir la ligne « Déséquilibre » ; l'assemblage est vérifié avec les efforts saisis.`]:['✔','Torseurs des barres en équilibre au nœud (à 1 % près).']);
+  else if(ap) R.push(['ℹ️',`Torseurs : ${h(ap.nom.toLowerCase())} = barre d'appui, ses efforts sont les réactions des autres barres (case « Charges en équilibre » décochée).`]);
+  const c=RES.c; if(c.sigCol!=null) R.push([c.kwc<1?'⚠️':'ℹ️',`Âme du poteau : compression longitudinale σ<sub>com,Ed</sub> = ${f(c.sigCol,0)} N/mm² au droit des congés (N et M<sub>y</sub> des torseurs du poteau) → k<sub>wc</sub> = ${f(c.kwc,2)} (§6.2.6.2 (2)${c.kwc<1?', σ<sub>com,Ed</sub> &gt; 0,7·f<sub>y</sub>':''}).`]); }
+function torsHTML(){ if(!torsOn()) return ''; const c=RES.c, W=c.W, B=torsB();
+  return `<table class="rg" style="margin-top:8px"><tr><th>Torseurs au nœud – ${h(c.nom)} (repères locaux)</th>${NOMC.map((k,j)=>`<th class="n">${k} (${UNC[j]})</th>`).join('')}</tr>${B.map(b=>`<tr><td>${h(b.nom)}${b.appui&&!torsEq()?' <span class="note">(réactions)</span>':''}</td>${W[b.id].map(v=>`<td class="n">${f(v,0)}</td>`).join('')}</tr>`).join('')}</table>
+    <div class="note">Action de chaque barre sur le nœud, réduite à l'intersection des axes : N &gt; 0 traction ; M<sub>y</sub> &gt; 0 fibres côté +z tendues (semelle haute d'une poutre). Efforts de l'assemblage déduits : ${tete()?`N = ${f(c.N,0)} daN, M = ${f(c.M,0)} daN·m (tête du poteau), V = ${f(c.V,0)} daN, M poutre = ${f(c.Mb,0)} daN·m`:`M = ${f(c.M,0)} daN·m, V = ${f(c.V,0)} daN${c.M2!=null?`, M poutre 2 = ${f(c.M2,0)} daN·m`:''}${c.sigCol!=null?`, σ<sub>com,Ed</sub> poteau = ${f(c.sigCol,0)} N/mm²`:''}`}.${torsEq()&&c.eqOk===false?' <b style="color:#c0141c">Torseurs non en équilibre.</b>':''}</div>`; }
 function rendreTete(){ const {D,r,c,L,k}=RES, pc=D.poteau, pb=D.poutre, ok=r.uMax<=1, cote=i=>i?'droit':'gauche', C=r.cotes;
   const ln=(n,ref,Ed,Rd,un='daN')=>({n,ref,val:`${f(Ed,0)} ${un}`,lim:`${f(Rd,0)} ${un}`,r:Rd>0?Ed/Rd:(Ed>0?9.99:0)});
   const etat=q=>q.etat==='T'?`tendu, F = ${daN(q.F)} daN`:`comprimé, F = ${daN(-q.F)} daN`;
   $('rSyn').innerHTML=`<h2>Synthèse</h2><div style="font-size:18px;font-weight:800;color:${ok?'#1d7a36':'#c0141c'}">${ok?'✔ ASSEMBLAGE VÉRIFIÉ':'✘ ASSEMBLAGE NON VÉRIFIÉ'} – taux maxi ${f(r.uMax*100,0)} %</div>
     <div class="note">Poteau ${h(pc.n)} sous poutre ${h(pb.n)} · combinaison déterminante : <b>${h(c.nom)}</b>${L.length>1?' ('+L.length+' combinaisons vérifiées)':''} · côté gauche ${etat(C[0])}, côté droit ${etat(C[1])} (bras de levier ${f(r.z,0)} mm)
       · N<sub>c,Rd</sub> = ${daN(r.NcRd)} daN en compression centrée${r.NtRd>0?` · N<sub>t,Rd</sub> = ${daN(r.NtRd)} daN en traction centrée`:''}${r.MjRd?` · M<sub>j,Rd</sub> = ${daN(r.MjRd/1000)} daN·m à excentricité e = M/N constante`:''} · V<sub>Rd</sub> = ${daN(r.VRd)} daN</div>
-    ${L.length>1?`<table class="rg" style="margin-top:6px"><tr><th>Combinaison</th><th class="n">N (daN)</th><th class="n">M (daN·m)</th><th class="n">V (daN)</th><th class="n">Taux</th></tr>${L.map((x,i)=>`<tr${i===k?' style="font-weight:700"':''}><td>${h(x.c.nom)}</td><td class="n">${f(x.c.N||0,0)}</td><td class="n">${f(x.c.M||0,0)}</td><td class="n">${f(x.c.V||0,0)}</td><td class="n">${x.r.err?'—':f(x.u*100,0)+' %'}</td></tr>`).join('')}</table>`:''}`;
+    ${torsHTML()}${L.length>1?`<table class="rg" style="margin-top:6px"><tr><th>Combinaison</th><th class="n">N (daN)</th><th class="n">M (daN·m)</th><th class="n">V (daN)</th><th class="n">Taux</th></tr>${L.map((x,i)=>`<tr${i===k?' style="font-weight:700"':''}><td>${h(x.c.nom)}</td><td class="n">${f(x.c.N||0,0)}</td><td class="n">${f(x.c.M||0,0)}</td><td class="n">${f(x.c.V||0,0)}</td><td class="n">${x.r.err?'—':f(x.u*100,0)+' %'}</td></tr>`).join('')}</table>`:''}`;
   // vérifications
   const V=C.map(q=>q.etat==='T'?ln(`Côté ${cote(q.i)} tendu : rangées de boulons`,'Tronçons en T (Tab. 6.2, 6.4 à 6.6), âmes tendues, groupes ; §6.2.7.2 et AN ; équilibre du Tab. 6.7 transposé (à vérifier)',q.F/10,q.FT/10)
       :ln(`Côté ${cote(q.i)} comprimé : ${q.limC}`,'§6.2.6.7 (6.21) ; §6.2.6.2 (6.9) avec ω, ρ, k<sub>wc</sub> = '+f(r.kwc,2)+(D.raid?', raidisseur compris':'')+' ; équilibre du Tab. 6.7 transposé (à vérifier)',-q.F/10,q.FC/10));
@@ -339,7 +398,7 @@ function rendreTete(){ const {D,r,c,L,k}=RES, pc=D.poteau, pb=D.poutre, ok=r.uMa
   $('rRg').innerHTML=`<table class="rg"><tr><th>Côté</th><th class="n">Cote</th><th class="n">À l'axe</th><th class="n">Platine</th><th class="n">Semelle poutre</th><th class="n">Âme poutre</th><th class="n">Âme poteau</th><th class="n">F<sub>tr,Rd</sub></th><th>Limitée par</th><th class="n">Effort</th></tr>`+
     C.flatMap(q=>q.rows.map(z=>tr(z,q.i))).join('')+`</table><div class="note">Résistances en daN par rangée (2 boulons) quand le côté est tendu ; cotes en mm le long de la poutre depuis la face extérieure de la semelle gauche du poteau. m1, m2, m3 : mode de ruine du tronçon en T. Côté tendu : F<sub>T,Rd</sub> = ${C.map(q=>cote(q.i)+' '+daN(q.FT)+' daN').join(', ')} ; côté comprimé : F<sub>C,Rd</sub> = ${daN(C[0].FC)} daN (${h(C[0].limC)}).</div>`;
   // règles de conception et alertes
-  const R=[]; r.alertes.forEach(t=>R.push(['⚠️',h(t)])); r.info.forEach(t=>R.push(['ℹ️',h(t)]));
+  const R=[]; r.alertes.forEach(t=>R.push(['⚠️',h(t)])); r.info.forEach(t=>R.push(['ℹ️',h(t)])); reglesTors(R);
   if(!r.alertes.some(t=>/^(Pince|Entraxe)/.test(t))) R.unshift(['✔','Pinces et entraxes conformes au Tab. 3.3 (e ≥ 1,2·d<sub>0</sub>, w ≥ 2,4·d<sub>0</sub>, p ≥ 2,2·d<sub>0</sub>).']);
   if(r.comp.mc-ASM.boulon(D.boulon).d*0.9<0) R.push(['⚠️',`Boulons très proches de l'âme de la poutre (m = ${f(r.comp.mc,0)} mm) : place insuffisante pour la rondelle et la clé ; augmenter l'entraxe w.`]);
   if(r.comp.mp-ASM.boulon(D.boulon).d*0.9<0) R.push(['⚠️',`Boulons très proches de l'âme du poteau (m = ${f(r.comp.mp,0)} mm) : place insuffisante pour l'écrou sous la platine ; augmenter l'entraxe w.`]);
@@ -372,7 +431,7 @@ function vues2DTete(){ const {D,g:r,r:rc,c}=RES, pb=D.poutre, pc=D.poteau, pl=D.
   const L=(a,b,cc,d,col='#171a1e',w=1,da)=>`<line x1="${a}" y1="${b}" x2="${cc}" y2="${d}" stroke="${col}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`;
   const cH=(xa,xb,yy,t)=>`${L(xa,yy,xb,yy,'#114088')}${L(xa,yy-3,xa,yy+3,'#114088')}${L(xb,yy-3,xb,yy+3,'#114088')}<text x="${(xa+xb)/2}" y="${yy-4}" fill="#114088" font-size="10" text-anchor="middle">${t}</text>`;
   const Lc=170, k=Math.min(1.1,390/(pl.hp+200),(H-140)/(pb.h+pl.tp+Lc)), X=v=>20+(v+pl.haut+100)*k, yT=80, yB=yT+pb.h*k, yP=yB+pl.tp*k, yC=yP+Lc*k;
-  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif" font-size="11"><text x="20" y="16" font-weight="700" fill="#114088">Élévation le long de la poutre</text><text x="460" y="16" font-weight="700" fill="#114088">Platine vue de dessous</text>`;
+  let s=`<svg viewBox="0 0 ${W} ${H+bandeSCU()}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif" font-size="11"><text x="20" y="16" font-weight="700" fill="#114088">Élévation le long de la poutre</text><text x="460" y="16" font-weight="700" fill="#114088">Platine vue de dessous</text>`;
   s+=`<rect x="${X(-pl.haut-100)}" y="${yT}" width="${(pl.hp+200)*k}" height="${pb.h*k}" fill="#cfd8e3" stroke="#171a1e"/>${L(X(-pl.haut-100),yT+pb.tf*k,X(pl.hp-pl.haut+100),yT+pb.tf*k,'#5f6670',.7)}${L(X(-pl.haut-100),yB-pb.tf*k,X(pl.hp-pl.haut+100),yB-pb.tf*k,'#5f6670',.7)}`;
   if(D.raid) [pc.tf/2,pc.h-pc.tf/2].forEach(x=>{ s+=`<rect x="${X(x-D.raid.ts/2)}" y="${yT+pb.tf*k}" width="${Math.max(1.5,D.raid.ts*k)}" height="${(pb.h-2*pb.tf)*k}" fill="#8fa3b8" stroke="#4a525c" stroke-width=".6"/>`; });
   s+=`<rect x="${X(-pl.haut)}" y="${yB}" width="${pl.hp*k}" height="${Math.max(2,pl.tp*k)}" fill="#d8c96a" stroke="#6b6020"/>`;
@@ -385,21 +444,76 @@ function vues2DTete(){ const {D,g:r,r:rc,c}=RES, pb=D.poutre, pc=D.poteau, pl=D.
   s+=`<rect x="${fx(-pl.haut)}" y="${fy(-pl.bp/2)}" width="${pl.hp*kf}" height="${pl.bp*kf}" fill="#f3ecc4" stroke="#6b6020"/>`;
   s+=L(fx(-pl.haut-15),fy(-pb.b/2),fx(pl.hp-pl.haut+15),fy(-pb.b/2),'#5f6670',.8,'5 3')+L(fx(-pl.haut-15),fy(pb.b/2),fx(pl.hp-pl.haut+15),fy(pb.b/2),'#5f6670',.8,'5 3')+L(fx(-pl.haut-15),fy(0),fx(pl.hp-pl.haut+15),fy(0),'#5f6670',.6,'8 3 2 3');
   s+=`<rect x="${fx(0)}" y="${fy(-pc.b/2)}" width="${pc.tf*kf}" height="${pc.b*kf}" fill="#9aa4b1"/><rect x="${fx(pc.h-pc.tf)}" y="${fy(-pc.b/2)}" width="${pc.tf*kf}" height="${pc.b*kf}" fill="#9aa4b1"/><rect x="${fx(pc.tf)}" y="${fy(-pc.tw/2)}" width="${(pc.h-2*pc.tf)*kf}" height="${Math.max(1.5,pc.tw*kf)}" fill="#9aa4b1"/>`;
-  D.rangees.forEach(x=>{ [-1,1].forEach(sg=>{ s+=`<circle cx="${fx(x)}" cy="${fy(sg*D.w/2)}" r="${Math.max(3,d0/2*kf)}" fill="#fff" stroke="#e30009" stroke-width="1.5"/>`; }); });
-  s+=`<text x="${fx(-pl.haut)+3}" y="${fy(pb.b/2)-3}" fill="#5f6670" font-size="9.5">semelle de la poutre ${n0(pb.b)}</text>`+cH(fx(-pl.haut),fx(pl.hp-pl.haut),fy(-pl.bp/2)-8,n0(pl.hp))+`<text x="${fx(-pl.haut)-6}" y="${fy(0)+3}" text-anchor="end" fill="#114088" font-size="10">${n0(pl.bp)}</text>`;
-  s+=`<text x="${fx(-pl.haut)}" y="${fy(pl.bp/2)+16}" fill="#114088" font-size="10">w = ${n0(D.w)} · e = ${n0((pl.bp-D.w)/2)} · t<sub>p</sub> = ${n0(pl.tp)}</text>`.replace(/<\/?sub>/g,'')+`<text x="${W-8}" y="${H-12}" text-anchor="end" fill="#5f6670" font-size="10">${D.rangees.length*2} ${h(D.boulon)} ${h(D.classe)}, trous Ø${d0} · cotes depuis la semelle gauche du poteau</text>`;
+  const EB=$('v3Bl').checked?effBoulons():null;
+  D.rangees.forEach(x=>{ [-1,1].forEach(sg=>{ const r0=Math.max(3,d0/2*kf), q=EB&&EB.L.find(b=>Math.abs(b.x-x)<1e-6&&Math.sign(b.y)===sg); s+=`<circle cx="${fx(x)}" cy="${fy(sg*D.w/2)}" r="${r0}" fill="#fff" stroke="#e30009" stroke-width="1.5"/>`;
+    if(q) s+=`<text x="${fx(x)}" y="${fy(sg*D.w/2)+(sg>0?r0+11:-r0-4)}" text-anchor="middle" fill="${q.T>0?'#c0141c':'#114088'}" font-size="9" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3">T ${daN(q.T)}</text>`; }); });
+  if(EB){ const vm=Math.max(...EB.L.map(q=>q.V)); s+=`<text x="${fx(-pl.haut)}" y="${fy(pl.bp/2)+30}" fill="#c0141c" font-size="10">cisaillement V = ${daN(vm)} daN par boulon (au plus)</text>`; }
+  s+=cH(fx(-pl.haut),fx(pl.hp-pl.haut),fy(-pl.bp/2)-8,n0(pl.hp))+`<text x="${fx(-pl.haut)-6}" y="${fy(0)+3}" text-anchor="end" fill="#114088" font-size="10">${n0(pl.bp)}</text>`;
+  s+=`<text x="${fx(-pl.haut)}" y="${fy(pl.bp/2)+16}" fill="#114088" font-size="10">w = ${n0(D.w)} · e = ${n0((pl.bp-D.w)/2)} · t<sub>p</sub> = ${n0(pl.tp)} · tirets : semelle de la poutre ${n0(pb.b)}</text>`.replace(/<\/?sub>/g,'')+`<text x="${W-8}" y="${H-12}" text-anchor="end" fill="#5f6670" font-size="10">${D.rangees.length*2} ${h(D.boulon)} ${h(D.classe)}, trous Ø${d0} · cotes depuis la semelle gauche du poteau</text>`;
+  s+=piedSCU(H,[[24,['X',1,0],['Z',0,-1],'Y',true,'Élévation : X le long de la poutre, Z vertical ↑, Y ⊗ (vers l\'arrière)'],[470,['X',1,0],['Y',0,1],'Z',true,'Dessous : vue depuis le poteau, Z ⊗ (vers le haut)']],EB);
   return s+'</svg>'; }
 /* vue 3D de la tête de poteau : poutre selon x, poteau sous la platine, âme dans le plan x-z */
-function scene3DTete(T,sc,mat,boite,profI){ const {D,r:rc}=RES, pb=D.poutre, pc=D.poteau, pl=D.platine, x0=-pc.h/2, Lb=Math.max(900,pl.hp+500), Lc=600;
-  const gb=new T.Group(); profI(pb,Lb,'#7c8794',gb); gb.position.z=pb.h/2; sc.add(gb);
-  V3.plaques=[{m:boite(pl.hp,pl.bp,pl.tp,x0-pl.haut+pl.hp/2,0,-pl.tp/2,'#b9a53c'),x0}];
-  const gp=new T.Group(); profI(pc,Lc,'#5d6876',gp); gp.rotation.y=Math.PI/2; gp.position.z=-pl.tp-Lc/2; sc.add(gp);
-  if(D.raid){ const bs=(pb.b-pb.tw)/2; [pc.tf/2,pc.h-pc.tf/2].forEach(x=>[-1,1].forEach(sy=>boite(D.raid.ts,bs,pb.h-2*pb.tf,x0+x,sy*(pb.tw/2+bs/2),pb.h/2,'#3f6ea5'))); }
-  const B=ASM.boulon(D.boulon), rows=rc&&!rc.err?rc.cotes.flatMap(q=>q.rows):[];
+function scene3DTete(T,sc,mat,boite,profI,zone){ const {D,r:rc}=RES, pb=D.poutre, pc=D.poteau, pl=D.platine, x0=-pc.h/2, Lb=Math.max(900,pl.hp+500), Lc=600;
+  zone('Poutre'); const gb=new T.Group(); profI(pb,Lb,'#7c8794',gb); gb.position.z=pb.h/2; sc.add(gb); gb.userData.iso=(x,y,z)=>x<0?{id:'pg',s:-x,y:-y,z,p:pb}:{id:'pd',s:x,y,z,p:pb}; [-1,1].forEach(sg=>V3.barres.push({id:sg<0?'pg':'pd',nom:'Poutre '+(sg<0?'gauche':'droite'),o:[sg*Lb/2,0,pb.h/2],x:[sg,0,0],z:[0,0,1]}));
+  zone('Platine'); V3.plaques=[{part:'Platine',m:boite(pl.hp,pl.bp,pl.tp,x0-pl.haut+pl.hp/2,0,-pl.tp/2,'#b9a53c'),x0}];
+  zone('Poteau'); const gp=new T.Group(); profI(pc,Lc,'#5d6876',gp); gp.rotation.y=Math.PI/2; gp.position.z=-pl.tp-Lc/2; sc.add(gp); gp.userData.iso=(x,y,z)=>({id:'pot',s:pb.h/2+pl.tp+Lc/2+x,y,z,p:pc}); V3.barres.push({id:'pot',nom:'Poteau',o:[0,0,-pl.tp-Lc],x:[0,0,-1],z:[1,0,0]});
+  zone('Raidisseurs'); if(D.raid){ const bs=(pb.b-pb.tw)/2; [pc.tf/2,pc.h-pc.tf/2].forEach(x=>[-1,1].forEach(sy=>boite(D.raid.ts,bs,pb.h-2*pb.tf,x0+x,sy*(pb.tw/2+bs/2),pb.h/2,'#3f6ea5'))); }
+  zone('Boulons'); const B=ASM.boulon(D.boulon), rows=rc&&!rc.err?rc.cotes.flatMap(q=>q.rows):[];
   D.rangees.forEach(x=>{ const q=rows.find(z=>Math.abs(z.r.x-x)<1e-6), u=q&&q.FEd>0?q.FEd/q.r.FRd:null, col=u==null?'#8d98a6':u>0.9?'#e30009':u>0.5?'#e8a400':'#1d8a3a';
-    [-1,1].forEach(sy=>{ const Lg=pl.tp+pb.tf+1.6*B.d, t=new T.Mesh(new T.CylinderGeometry(B.d/2,B.d/2,Lg,14),mat(col)); t.rotation.x=Math.PI/2; t.position.set(x0+x,sy*D.w/2,(pb.tf-pl.tp)/2); sc.add(t);
+    [-1,1].forEach(sy=>{ const Lg=pl.tp+pb.tf+1.6*B.d, t=new T.Mesh(new T.CylinderGeometry(B.d/2,B.d/2,Lg,14),mat(col)); t.rotation.x=Math.PI/2; t.position.set(x0+x,sy*D.w/2,(pb.tf-pl.tp)/2); sc.add(t); V3.bl.push({x,y:sy*D.w/2,p:[x0+x,sy*D.w/2,-pl.tp-1.2*B.d-22]});
       [pb.tf+0.4*B.d,-pl.tp-0.4*B.d].forEach(z=>{ const e=new T.Mesh(new T.CylinderGeometry(B.d*.9,B.d*.9,B.d*.8,6),mat(col)); e.rotation.x=Math.PI/2; e.position.set(x0+x,sy*D.w/2,z); sc.add(e); }); }); });
   return {cible:new T.Vector3(0,0,-40),R:Math.max(pl.hp,500)*2.3}; }
+/* ---- repères (3.38) : SCU global X (rouge) le long de la poutre, Y (vert) transversal, Z (bleu) vertical ↑, trièdre direct (couleurs de S1) ;
+   repère local d'une barre : x le long de la barre depuis le nœud, z dans le plan de l'âme, y = z ∧ x ---- */
+const SCU_C={X:'#d62828',Y:'#2a9d3a',Z:'#1f5fbf'};
+/* SCU en 2D : axes du plan de la vue (nom, sens à l'écran dx, dy) et axe normal (⊙ vers l'observateur, ⊗ dans la feuille) */
+function scuSVG(ox,oy,A,B,S,dans){ const L=26, ar=([n,dx,dy])=>{ const x2=ox+dx*L, y2=oy+dy*L, px=-dy, py=dx; return `<line x1="${ox}" y1="${oy}" x2="${x2}" y2="${y2}" stroke="${SCU_C[n]}" stroke-width="2"/><path d="M${x2+dx*2},${y2+dy*2} L${x2-dx*6+px*3.5},${y2-dy*6+py*3.5} L${x2-dx*6-px*3.5},${y2-dy*6-py*3.5}z" fill="${SCU_C[n]}"/><text x="${x2+dx*9-(dy?4:0)}" y="${y2+dy*9+(dx?4:dy>0?6:0)}" fill="${SCU_C[n]}">${n}</text>`; };
+  return `<g font-size="10.5" font-weight="700" font-family="Inter,Arial,sans-serif">${ar(A)}${ar(B)}<circle cx="${ox}" cy="${oy}" r="5" fill="#fff" stroke="${SCU_C[S]}" stroke-width="1.4"/>${dans?`<path d="M${ox-3},${oy-3} L${ox+3},${oy+3} M${ox+3},${oy-3} L${ox-3},${oy+3}" stroke="${SCU_C[S]}" stroke-width="1.3"/>`:`<circle cx="${ox}" cy="${oy}" r="1.6" fill="${SCU_C[S]}"/>`}<text x="${ox-8}" y="${oy+4}" text-anchor="end" fill="${SCU_C[S]}">${S}</text><text x="${ox}" y="${oy+17}" text-anchor="middle" font-size="8" font-weight="600" fill="#5f6670">SCU</text></g>`; }
+/* efforts des boulons (3.38) : traction T par boulon (méthode des composantes : effort de la rangée retenu pour l'interaction traction – cisaillement, /2 ;
+   modèle en plaques si la platine est affichée en isovaleurs) et cisaillement V = V_Ed·F_v,Rd,i/V_Rd (part de chaque boulon au prorata de sa résistance) */
+function effBoulons(){ if(!RES||RES.r.err) return null; const {D,r,c}=RES, VEd=Math.abs(c.V||0)*10, B=r.boulons||[];
+  let E=null; if($('iso3d').checked){ try{ E=isoCalc(); }catch(e){} if(E&&E.err) E=null; }
+  const L=[]; D.rangees.forEach(x=>[-1,1].forEach(sy=>{ const b=B.find(q=>Math.abs(q.x-x)<1e-6), fe=E&&E.boulons.find(q=>Math.abs(q.x-x)<1e-6&&Math.sign(q.y)===sy);
+    L.push({x,y:sy*D.w/2,T:fe?fe.T:b?b.FtEd/2:0,V:b&&r.VRd>0?VEd*b.Fv/r.VRd:0}); }));
+  return {L,src:E?'modèle en plaques (traction) et méthode des composantes (cisaillement)':'méthode des composantes'}; }
+const etiqBl=q=>`T ${daN(q.T)} · V ${daN(q.V)}`;
+/* étiquette 3D (sprite) : lignes de texte, fond blanc */
+function sprite3D(T,lignes,coul,taille){ const c=document.createElement('canvas'), fs=40, w=Math.max(...lignes.map(t=>t.length))*fs*0.56+24, hh=lignes.length*fs*1.15+14; c.width=w; c.height=hh; const g=c.getContext('2d');
+  g.fillStyle='rgba(255,255,255,.9)'; g.fillRect(0,0,w,hh); g.strokeStyle=coul; g.lineWidth=3; g.strokeRect(1.5,1.5,w-3,hh-3); g.font=`700 ${fs}px Inter,Arial,sans-serif`; g.fillStyle=coul; g.textBaseline='top'; lignes.forEach((t,i)=>g.fillText(t,12,8+i*fs*1.15));
+  const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace; const sp=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false})); sp.scale.set(taille*w/hh,taille,1); sp.renderOrder=10; return sp; }
+/* SCU, repères locaux des barres, efforts des boulons, pièces (masquage, sélection, isolement) */
+function annot3D(T,sc,R){ const v3=a=>new T.Vector3(...a), lab=(t,c,pos,k)=>{ const sp=sprite3D(T,[t],c,k); sp.position.copy(pos); sp.userData.annot=true; sc.add(sp); };
+  if($('v3Rep').checked){ const bb=new T.Box3(); sc.traverse(o=>{ if(o.isMesh&&!o.userData.masque) bb.expandByObject(o); }); const o=bb.min.clone().add(v3([-R*0.04,-R*0.04,0])), Ls=R*0.09;
+    [['X',[1,0,0]],['Y',[0,1,0]],['Z',[0,0,1]]].forEach(([n,d])=>{ const a=new T.ArrowHelper(v3(d),o,Ls,new T.Color(SCU_C[n]),Ls*0.25,Ls*0.12); a.userData.annot=true; sc.add(a); lab(n,SCU_C[n],o.clone().add(v3(d).multiplyScalar(Ls*1.25)),R*0.03); });
+    lab('SCU','#5f6670',o.clone().add(v3([0,0,-R*0.035])),R*0.022);
+    V3.barres.forEach(b=>{ const x=v3(b.x), z=v3(b.z), y=z.clone().cross(x), Lb=R*0.05, o2=v3(b.o);
+      [['x',x,SCU_C.X],['y',y,SCU_C.Y],['z',z,SCU_C.Z]].forEach(([n,d,c])=>{ const a=new T.ArrowHelper(d,o2,Lb,new T.Color(c),Lb*0.3,Lb*0.15); a.userData.annot=true; sc.add(a); lab(n,c,o2.clone().add(d.clone().multiplyScalar(Lb*1.3)),R*0.022); });
+      lab(b.nom,'#114088',o2.clone().add(v3([0,0,-R*0.04])),R*0.024); }); }
+  if($('v3Bl').checked){ const E=effBoulons(); if(E) V3.bl.filter(p=>p.y>0).forEach(p=>{ const q=E.L.find(z=>Math.abs(z.x-p.x)<1e-6&&Math.abs(z.y-p.y)<1e-6); if(!q) return; const sp=sprite3D(T,['T '+daN(q.T),'V '+daN(q.V)],q.T>0?'#c0141c':'#114088',R*0.034); sp.position.copy(v3(p.p)).add(v3([0,R*0.05,0])); sp.userData.annot=true; sp.userData.part='Boulons'; sc.add(sp); }); }
+  torseur3D(T,sc,R); piecesUI(); appliquer3D(); }
+/* torseurs des barres (3.39) à l'extrémité de chaque barre, dans son repère local : forces (N, V_y, V_z) en flèches simples, moments (M_x, M_y, M_z) en flèches doubles ;
+   sens = action de la barre sur le nœud (= charge appliquée à l'extrémité de la barre qui la transmet) */
+function torseur3D(T,sc,R){ if(!$('v3Eff').checked||!RES||!RES.c) return; let W; try{ W=torsW(RES.c); }catch(e){ return; } const B=torsB(), v3=a=>new T.Vector3(...a), CF=0xc2185b, CM=0x6a1b9a;
+  V3.barres.forEach(vb=>{ const b=B.find(q=>q.id===vb.id), t=b&&W[b.id]; if(!t||t.every(v=>Math.abs(v)<0.5)) return; const o=v3(vb.o), ax=[b.x,b.y,b.z], Lf=R*0.075, lF=[], lM=[];
+    t.forEach((v,j)=>{ if(Math.abs(v)<0.5) return; const d=v3(ax[j%3]).multiplyScalar(Math.sign(v)), L=j<3?Lf:Lf*0.85, a=new T.ArrowHelper(d,j<3?o.clone().sub(d.clone().multiplyScalar(L)):o.clone(),L,j<3?CF:CM,L*0.28,L*0.15);
+      if(j>=3){ const c2=a.cone.clone(); c2.position.y=L-L*0.26; a.add(c2); } a.userData.annot=true; sc.add(a); (j<3?lF:lM).push(`${['N','Vy','Vz','Mx','My','Mz'][j]} ${f(v,0)}`); });
+    const sp=sprite3D(T,[b.nom+(b.appui&&!torsEq()?' (appui)':''),...(lF.length?[lF.join(' · ')+' daN']:[]),...(lM.length?[lM.join(' · ')+' daN·m']:[])],'#7a1650',R*0.022*(1+(lF.length?1:0)+(lM.length?1:0))); sp.position.copy(o.clone().add(v3(b.z).multiplyScalar(R*0.1))); sp.userData.annot=true; sc.add(sp); }); }
+/* pièces : boutons de masquage, sélection (clic), isolement (double-clic) */
+function piecesUI(){ const P=new Set(); V3.sc.traverse(o=>{ if(o.userData.part) P.add(o.userData.part); }); V3.pieces=[...P];
+  $('v3Pcs').innerHTML=V3.pieces.map(n=>`<button type="button" class="sec${V3.masq.has(n)?' off':''}${V3.sel===n?' sel':''}" data-p="${h(n)}" title="Afficher / masquer">${h(n)}</button>`).join('')+(V3.isole||V3.masq.size?'<button type="button" class="sec" data-p="*">Tout afficher</button>':''); }
+function appliquer3D(){ if(!V3||!V3.sc) return; V3.sc.traverse(o=>{ const n=o.userData.part; if(!n) return; o.visible=!o.userData.masque&&!V3.masq.has(n)&&(!V3.isole||V3.isole===n);
+    if(o.material&&o.material.emissive) o.material.emissive.setHex(V3.sel===n?0x5a1010:0x000000); });
+  const sel=V3.sel; let t='Clic sur une pièce de la vue 3D : la sélectionner ; double-clic : l\'afficher seule (clic dans le vide : tout réafficher) ; les boutons « Pièces » masquent ou affichent chaque pièce.';
+  if(sel){ t=`<b>Sélection : ${h(sel)}</b>${V3.isole?' (affichée seule)':''}`; if(/^Platine/.test(sel)&&$('iso3d').checked){ try{ const E=isoCalc(); if(E&&!E.err) t+=` · modèle en plaques : σ<sub>Ed</sub> maxi ${f(E.F.sigMax,0)} N/mm², ε<sub>pl</sub> maxi ${f(E.F.eplMax*100,2)} %, décollement maxi ${f(E.F.wmax,3)} mm`; }catch(e){} }
+    if(sel==='Boulons'){ const E=effBoulons(); if(E){ const m=E.L.reduce((a,q)=>q.T>a.T?q:a,E.L[0]); t+=` · boulon le plus tendu : ${etiqBl(m)} daN (${E.src})`; } } t+=' · double-clic : afficher seule ; clic dans le vide : tout réafficher'; }
+  $('v3Sel').innerHTML=t; }
+function piocher(e,dbl){ if(!V3||!V3.sc) return; const rc=V3.r.domElement.getBoundingClientRect(), T=V3.T, ray=new T.Raycaster(), m=new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1); ray.setFromCamera(m,V3.cam);
+  const I=ray.intersectObjects(V3.sc.children,true).find(x=>x.object.visible&&x.object.userData.part&&!(x.object.isSprite));
+  if(!I){ V3.sel=null; V3.isole=null; } else { V3.sel=I.object.userData.part; if(dbl) V3.isole=V3.sel; } piecesUI(); appliquer3D(); }
+$('v3Pcs').addEventListener('click',e=>{ const b=e.target.closest('[data-p]'); if(!b||!V3) return; const n=b.dataset.p; if(n==='*'){ V3.masq.clear(); V3.isole=null; } else if(V3.masq.has(n)) V3.masq.delete(n); else V3.masq.add(n); piecesUI(); appliquer3D(); });
+['v3Rep','v3Bl','v3Eff'].forEach(id=>$(id).addEventListener('change',()=>{ vue3D(); if(RES&&!RES.r.err){ $('v2d').innerHTML=vues2D(); rendreIso(); } }));
+/* impression : vue en perspective (image de la vue 3D et sa légende), vues 2D imprimées même si l'onglet 3D est actif */
+window.addEventListener('beforeprint',()=>{ const f3=$('v3Imp'); f3.classList.remove('ok'); if(!V3||!V3.sc||!RES||RES.r.err) return; try{ taille(); V3.r.render(V3.sc,V3.cam); $('v3Img').src=V3.r.domElement.toDataURL('image/png'); const lg=$('leg3'); $('v3ImpLeg').className=lg.className; $('v3ImpLeg').innerHTML=lg.innerHTML; f3.classList.add('ok'); }catch(e){} });
 /* ---- modèle en plaques de la platine (3.36, PLAB.ef → CBFEM d'AN1) : isovaleurs, indicatif et hors taux ; calcul différé, résultats en cache ---- */
 let ISOM='sig', ISOT=null; const ISOCACHE=new Map();
 const isoAppui=()=>RES.D.tete?'la semelle de la poutre':RES.D.continu?'la platine en vis-à-vis':'la semelle du poteau';
@@ -432,14 +546,30 @@ function isoSVG(E,L,c){ const D=RES.D, pl=D.platine, tt=D.tete, W=760, H=430, lx
   E.boulons.forEach(b=>{ const q=P(b.x-E.xc,b.y), tx=xv?(b.y>0?q[0]+d0*k/2+3:q[0]-d0*k/2-3):q[0], ty=xv?q[1]+4:(b.y>0?q[1]-d0*k/2-4:q[1]+d0*k/2+12);
     s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${d0*k/2}" fill="#fff" fill-opacity=".85" stroke="#171a1e"/><text x="${tx}" y="${ty}" text-anchor="${xv?(b.y>0?'start':'end'):'middle'}" font-size="10.5" font-weight="700" fill="#171a1e" paint-order="stroke" stroke="#fff" stroke-width="3">${daN(b.T)}</text>`; });
   s+=`<text x="12" y="${H-8}" fill="#5f6670" font-size="10">Boulons : effort de traction (daN) · trait plein grisé : parois ${tt?'du poteau':'de la poutre'} soudées · ${isFinite(E.bS)&&E.bS<ly/2?'tirets : bords de '+isoAppui()+' (contact)':'contact sur toute la platine'}</text>`;
+  if($('v3Rep').checked) s+=tt?scuSVG(W-120,H-52,['X',1,0],['Y',0,-1],'Z',false):scuSVG(W-120,H-52,['Y',1,0],['Z',0,-1],'X',false);
   return s+ISO.legSVG(L,W-150,80,230)+'</svg>'; }
 /* vue 3D : platine colorée et déformée (amplifiée) à la place du volume de la platine (côté 1 ; les deux en continuité) ; légende du champ */
 function iso3D(T,sc){ const leg=$('leg3'); leg.className='leg'; leg.innerHTML=LEG3; if(!$('iso3d').checked||!V3.plaques) return; let E; try{ E=isoCalc(); }catch(e){ return; } if(!E||E.err) return;
   const D=RES.D, pl=D.platine, F=E.F, L=ISO.champ(F,ISOM,{appui:isoAppui()}), amp=ISO.amplification(F,pl.hp,pl.bp);
   const place=(m,M)=>{ m.matrixAutoUpdate=false; m.matrix.set(...M); sc.add(m); };
-  V3.plaques.forEach((q,i)=>{ if(!D.tete&&!D.continu&&q.sg!==1) return; q.m.visible=false;
-    [-pl.tp/2,pl.tp/2].forEach(dn=>{ const m=ISO.maillage3D(T,F,L,amp,dn); if(D.tete) place(m,[1,0,0,q.x0-pl.haut+pl.hp/2, 0,1,0,0, 0,0,-1,-pl.tp/2, 0,0,0,1]); else place(m,[0,0,q.sg,q.xm, 0,1,0,0, -1,0,0,q.zMil, 0,0,0,1]); }); });
-  leg.className='leg3d'; leg.innerHTML=ISO.legHTML(L,`déformée × ${amp} ; combinaison ${h(isoCas().c.nom)}`); }
+  V3.plaques.forEach((q,i)=>{ if(!D.tete&&!D.continu&&q.sg!==1) return; q.m.userData.masque=true;
+    [-pl.tp/2,pl.tp/2].forEach(dn=>{ const m=ISO.maillage3D(T,F,L,amp,dn); m.userData.part=q.part; if(D.tete) place(m,[1,0,0,q.x0-pl.haut+pl.hp/2, 0,1,0,0, 0,0,-1,-pl.tp/2, 0,0,0,1]); else place(m,[0,0,q.sg,q.xm, 0,1,0,0, -1,0,0,q.zMil, 0,0,0,1]); }); });
+  const nb=isoBarres(T,sc,L); leg.className='leg3d'; leg.innerHTML=ISO.legHTML(L,`déformée × ${amp} ; combinaison ${h(isoCas().c.nom)}${nb?'<br>'+nb:''}`); }
+/* isovaleurs des barres et des raidisseurs (3.39, indicatif) : théorie des poutres à partir des torseurs au nœud (sans charge le long de la longueur représentée) :
+   σ_x = N/A + M_y(s)·z/I_y − M_z(s)·y/I_z, M_y(s) = M_y + s·V_z, M_z(s) = M_z − s·V_y ; τ = V_z/A_vz dans l'âme, V_y/(2·b·t_f) dans les semelles, + V_wp/A_vc dans le panneau d'âme du poteau ;
+   contrainte équivalente √(σ_x² + 3τ²) rapportée à f_y (torsion non comprise) ; raidisseurs : effort de semelle F = M/(h_b − t_fb) (tête : effort du côté le plus chargé) sur leur section. Couleurs : contrainte et déformation plastique seulement. */
+function isoBarres(T,sc,L){ if(!['sig','eps'].includes(ISOM)) return ''; const D=RES.D, ic=isoCas().i, cc=RES.L[ic].c, W=torsW(cc), r=RES.L[ic].r, nu=$('nu').value, fyP=p=>ASM.acier(nu,p.tf).fy, v=new T.Vector3(), Fy=new Map();
+  const tauP=(()=>{ if(D.tete||D.continu||r.err) return 0; const z=r.hb-r.tfb, M1=(W.p1||[])[4]||0, M2=W.p2?W.p2[4]:0; return Math.abs(M1-M2)*1e4/z/(D.poteau.Avz*100); })();   // V_wp,Ed = |M_b1 − M_b2|/z (§5.3 (3), sans le terme des efforts tranchants du poteau)
+  const rap=q=>{ const t=W[q.id]; if(!t) return 0; const p=q.p, N=t[0]*10, My=t[4]*1e4+q.s*t[2]*10, Mz=t[5]*1e4-q.s*t[1]*10, sx=N/(p.A*100)+My*q.z/(p.Iy*1e4)-Mz*q.y/(p.Iz*1e4), ame=Math.abs(q.z)<p.h/2-p.tf+1e-6,
+    tau=ame?Math.abs(t[2])*10/(p.Avz*100)+(q.pan?tauP:0):Math.abs(t[1])*10/(2*p.b*p.tf); if(!Fy.has(p)) Fy.set(p,fyP(p)); return Math.sqrt(sx*sx+3*tau*tau)/Fy.get(p); };
+  let n=0; sc.traverse(g=>{ const fn=g.userData&&g.userData.iso; if(!fn) return; g.children.forEach(m=>{ if(!m.isMesh) return; const P=m.geometry.attributes.position, col=new Float32Array(P.count*3);
+    for(let k=0;k<P.count;k++){ v.fromBufferAttribute(P,k).add(m.position); const q=couleurR(L,rap(fn(v.x,v.y,v.z))); col.set(q,3*k); }
+    m.geometry.setAttribute('color',new T.BufferAttribute(col,3)); m.material=new T.MeshLambertMaterial({vertexColors:true}); n++; }); });
+  // raidisseurs : effort de semelle sur leur section (deux demi-raidisseurs)
+  let Fr=0, ts=0, bs=0; if(D.tete&&D.raid&&!r.err){ Fr=Math.max(...r.cotes.map(q=>Math.abs(q.F))); ts=D.raid.ts; bs=(D.poutre.b-D.poutre.tw)/2; } else if(!D.tete&&!D.continu&&!r.err){ Fr=Math.abs(cc.M)*1e4/(r.hb-r.tfb); ts=D.raid.ts; bs=(D.poteau.b-D.poteau.tw)/2; }
+  if(Fr>0&&ts>0) sc.traverse(m=>{ if(m.isMesh&&m.userData.part==='Raidisseurs'){ const q=couleurR(L,Fr/(2*bs*ts)/ASM.acier(nu,ts).fy); m.material=new T.MeshLambertMaterial({color:new T.Color(q[0],q[1],q[2])}); } });
+  return n?'barres : théorie des poutres à partir des torseurs ; raidisseurs : effort de semelle / section (indicatif)':''; }
+const couleurR=(L,r)=>{ const c=ISO.couleurVal(L,L.val(r)); return [c[0]/255,c[1]/255,c[2]/255]; };   // rapport σ/f_y → couleur du champ (contrainte ou déformation plastique)
 const LEG3=document.getElementById('leg3').innerHTML;
 $('isoM').addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(!b) return; ISOM=b.dataset.m; $('isoM').querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); rendreIso(true); });
 $('iso3d').addEventListener('change',()=>{ if($('iso3d').checked&&$('v3d').hidden) document.querySelector('#vOng [data-v="3d"]').click(); else vue3D(); });
@@ -450,16 +580,16 @@ lirePre();
 document.querySelectorAll('#form input, #form select').forEach(el=>{ if(!el.closest('#tComb')&&!el.closest('#cIdent')) el.addEventListener('input',()=>rendre()); });
 rendre();
 </script>
-<script src="../commun/replier.js?v=3.37"></script>
-<script src="../commun/aide.js?v=3.37"></script>
+<script src="../commun/replier.js?v=3.40"></script>
+<script src="../commun/aide.js?v=3.40"></script>
 <script>AIDE.init({titre:"Aide – AS2 Assemblages",manuel:"as2",intro:"AS2 calcule des nœuds d'assemblage types, paramétriques. Trois types disponibles : la platine d'about boulonnée d'une poutre sur la semelle d'un poteau (une ou deux poutres, jarret, raidisseurs), le faîtage ou joint de continuité de poutre par deux platines d'about face à face, et le poteau sous poutre (platine de tête boulonnée sous une poutre continue), par la méthode des composantes de la NF EN 1993-1-8 et de son annexe nationale ; la platine est aussi montrée en isovaleurs par un modèle en plaques indicatif. Module en cours de développement : prédimensionnement.",
   etapes:[{t:"Type de nœud",html:"Catalogue fermé de nœuds types FIP : cliquer sur « Platine d'about poutre – poteau », « Faîtage / continuité de poutre » ou « Poteau sous poutre » ; les types grisés sont prévus. Passer au poteau sous poutre (ou en revenir) propose une première disposition des boulons et de la platine, car les rangées ne sont plus repérées sur la même barre.",cible:"#cType"},
     {t:"Barres",html:"Poutre – poteau : poteau, poutre, nuance, une ou deux poutres, pente de la poutre, raidisseurs du poteau au droit des semelles de la poutre. Faîtage / continuité : poutre, nuance, pente de chaque versant (platines verticales) et, si les deux poutres se rejoignent à travers l'âme d'un poteau, l'épaisseur de cette âme. Poteau sous poutre : poteau (âme dans le plan de la poutre), poutre continue au-dessus, raidisseurs de la poutre sous les semelles du poteau et leur épaisseur.",cible:"#cBarres"},
     {t:"Platine et boulons",html:"Épaisseur, largeur et débords de la platine ; boulons, entraxe horizontal w ; rangées repérées depuis la face supérieure de la semelle haute (valeur négative : rangée en partie débordante) ; en poteau sous poutre, débords gauche / droite le long de la poutre et rangées repérées le long de la poutre depuis la face extérieure de la semelle gauche du poteau. Boutons de dessinateur : disposition automatique, symétrie haut / bas, ajustement de la platine, arrondi à 5 mm.",cible:"#cPlat"},
     {t:"Jarret et soudures",html:"Jarret à semelle sous la poutre (hauteur au droit de la platine, longueur, épaisseurs) ; gorges des cordons des semelles et de l'âme.",cible:"#cJar"},
-    {t:"Efforts",html:"Une ligne par combinaison, avec ses propres M et V (efforts concomitants) ; la combinaison la plus défavorable est affichée. M négatif : semelle basse tendue. Poteau sous poutre : N (négatif en compression), M du poteau dans le plan de la poutre (positif : côté gauche tendu), V, et moment de la poutre sur l'appui (il réduit la résistance de son âme comprimée). Depuis S1, le bouton « Vérifier l'assemblage dans AS2 » de la synthèse par barre envoie les profilés et les combinaisons extrêmes du nœud ; le taux est renvoyé à S1 à chaque calcul.",cible:"#cEff"},
+    {t:"Efforts",html:"Une ligne par combinaison, avec ses propres M et V (efforts concomitants) ; la combinaison la plus défavorable est affichée. M négatif : semelle basse tendue. Poteau sous poutre : N (négatif en compression), M du poteau dans le plan de la poutre (positif : côté gauche tendu), V, et moment de la poutre sur l'appui (il réduit la résistance de son âme comprimée). Depuis S1, le bouton « Vérifier l'assemblage dans AS2 » de la synthèse par barre envoie les profilés et les combinaisons extrêmes du nœud ; le taux est renvoyé à S1 à chaque calcul. Case « Torseurs par barre » : saisie de N, V<sub>y</sub>, V<sub>z</sub>, M<sub>x</sub>, M<sub>y</sub>, M<sub>z</sub> de chaque barre dans son repère local (poutre, poutre 2, poteau haut, poteau bas ; tête : poutres gauche et droite, poteau) ; « Charges en équilibre » décochée : la barre d'appui (grisée) reprend les réactions ; cochée : toutes les barres sont saisies et le déséquilibre est affiché. Les efforts de l'assemblage (M, V…) en sont déduits ; les efforts du poteau donnent k<sub>wc</sub>.",cible:"#cEff"},
     {t:"Résultats",html:"Synthèse, vue 3D (boulons colorés selon leur taux) et vues 2D cotées, règles de conception, vérifications, détail des rangées de boulons, voilement. En faîtage / continuité : rigidité initiale S<sub>j,ini</sub> et portée à partir de laquelle l'assemblage est rigide.",cible:"#rSyn"},
-    {t:"Isovaleurs de la platine",html:"Modèle en plaques de la platine (indicatif, hors taux) : boutons Contrainte σ<sub>Ed</sub>, Déformation plastique ε<sub>pl</sub>, Déformée w et Pression de contact ; effort de traction de chaque boulon sur la carte ; liste pour choisir la combinaison (déterminante par défaut) ; case « sur la vue 3D » pour colorer et déformer la platine dans la vue 3D (déformée amplifiée, facteur dans la légende). La carte affichée et la vue 3D sont reprises à l'impression.",cible:"#cIso"}],
+    {t:"Vues : SCU, pièces, efforts boulons",html:"Au-dessus de la vue : case « SCU et repères locaux » (repère global X rouge le long de la poutre, Y vert transversal, Z bleu vertical, comme S1, et repère local x, y, z de chaque barre ; sur les vues 2D, SCU de chaque vue en bas : ⊙ axe vers l'observateur, ⊗ axe vers l'arrière) ; case « Efforts boulons » (traction T et cisaillement V de chaque boulon, en daN, en 3D et sur les vues 2D) ; boutons « Pièces » pour masquer ou afficher le poteau, la platine, la poutre, le jarret, les raidisseurs, les boulons. Dans la vue 3D : clic sur une pièce = la sélectionner (en rouge, informations sous la vue), double-clic = l'afficher seule, clic dans le vide = tout réafficher. À l'impression : vues 2D et vue en perspective (image de la vue 3D telle qu'affichée).",cible:"#v3Bar"},{t:"Isovaleurs de la platine",html:"Modèle en plaques de la platine (indicatif, hors taux) : boutons Contrainte σ<sub>Ed</sub>, Déformation plastique ε<sub>pl</sub>, Déformée w et Pression de contact ; effort de traction de chaque boulon sur la carte ; liste pour choisir la combinaison (déterminante par défaut) ; case « sur la vue 3D » pour colorer et déformer la platine dans la vue 3D (déformée amplifiée, facteur dans la légende). La carte affichée et la vue 3D sont reprises à l'impression.",cible:"#cIso"}],
   faq:[{q:"Comment est vérifié l'effort tranchant ?",r:"Les boulons d'une rangée non tendue comptent pour leur pleine résistance (cisaillement ou pression diamétrale). Ceux d'une rangée tendue sont réduits selon l'effort de traction de la rangée sous le moment de la combinaison (interaction traction – cisaillement), sans descendre sous 0,4/1,4 de leur résistance. La résistance à l'effort tranchant dépend donc du moment appliqué."},
     {q:"Comment est calculé le moment résistant ?",r:"Chaque rangée de boulons tendue reçoit la résistance de sa composante la plus faible (platine ou semelle du poteau en flexion, âme du poteau ou de la poutre tendue) ; les rangées sont prises de la plus éloignée de la zone comprimée à la plus proche, sans dépasser la résistance de la zone comprimée ni du panneau d'âme. Le moment résistant est la somme des efforts multipliés par leur bras de levier. Les rangées proches sont aussi vérifiées en groupe ; quand la norme laisse deux lectures de la longueur de tôle qui travaille avec un groupe partiel, la plus sévère est retenue."},
     {q:"Que signifie l'indicateur élastique ?",r:"La norme admet une redistribution plastique des efforts entre rangées. L'indicateur montre le taux de la rangée la plus sollicitée si les efforts se répartissent selon les rigidités, sans redistribution : il est plus sévère et se compare au critère « premier boulon à sa limite » d'un calcul en plaques. Sans jarret il n'entre pas dans le taux. Avec un jarret il y entre : la redistribution de la norme vers les rangées basses donne alors plus de résistance qu'un calcul en plaques, et FIP retient le critère le plus sévère. Il y entre aussi en faîtage / continuité de poutre, pour la même raison."},
@@ -470,7 +600,7 @@ rendre();
     {q:"Comment est calculé un poteau sous poutre ?",r:"La platine de tête du poteau est boulonnée sous la semelle de la poutre, qui file. On reprend la méthode de la platine d'about en échangeant les rôles : le poteau joue la poutre de la norme, la poutre joue le poteau (sa semelle fléchit sous les boulons, son âme est tendue, comprimée ou cisaillée). L'effort normal et le moment du poteau donnent un effort de chaque côté du poteau, tendu (repris par les boulons de ce côté) ou comprimé (repris par la semelle du poteau et par l'âme de la poutre, raidisseurs compris), comme pour un pied de poteau. Le panneau d'âme de la poutre et les soudures du poteau sur la platine sont aussi vérifiés ; la compression est supposée passer par les soudures (contact non compté, prudent)."},
     {q:"Quelles têtes de poteau ne sont pas couvertes ?",r:"Le poteau tourné de 90° (âme en travers de la poutre), le moment hors plan et la torsion du poteau, l'effort normal de la poutre, la transmission de la compression par contact d'un bout de poteau dressé, les platines élargies avec nervures ou goussets. La stabilité de la poutre sur l'appui (déversement, maintien de la semelle inférieure) se vérifie à part. La liaison avec le support en T de S1 est à venir."},
     {q:"Et si le moment change de signe ?",r:"Pour un moment négatif (semelle basse tendue), le même calcul est fait sur la géométrie retournée : les rangées basses deviennent les rangées tendues. Avec un jarret, alors en zone tendue, le jarret est négligé (prudent)."},
-    {q:"Le voilement est-il vérifié ?",r:"Les élancements des parois (âme du poteau, raidisseurs, jarret) sont contrôlés et le voilement de l'âme du poteau comprimée est pris dans sa résistance (coefficient ρ). Le facteur critique d'ensemble d'une analyse de flambement linéaire demande un modèle en éléments finis : il est prévu au niveau 2 du module."},
+    {q:"Comment saisir les efforts de chaque barre, comme dans un logiciel d'assemblages ?",r:"Cocher « Torseurs par barre » dans la carte Efforts : une colonne par barre, une ligne par composante (N, V<sub>y</sub>, V<sub>z</sub>, M<sub>x</sub>, M<sub>y</sub>, M<sub>z</sub>), en daN et daN·m, dans le repère local de la barre (vue 3D, case « SCU et repères locaux » : x le long de la barre depuis le nœud, z dans le plan de l'âme). Valeurs = action de la barre sur le nœud, réduite à l'intersection des axes : N &gt; 0 traction, M<sub>y</sub> &gt; 0 semelle haute tendue (comme S1), V<sub>z</sub> &lt; 0 pour une charge descendante. Sans « Charges en équilibre », on ne saisit que les barres chargées (par exemple la seule poutre) : la barre d'appui (poteau bas, poutre 2 en continuité, poteau en tête) prend les réactions. Les efforts reçus de S1 sont convertis en torseurs. Les flèches des torseurs sont dessinées en 3D (case « Efforts des barres »)."},{q:"Que montrent les couleurs de la poutre, du poteau et des raidisseurs ?",r:"Avec la platine en isovaleurs sur la vue 3D (contrainte ou déformation plastique), les barres sont colorées par la théorie des poutres à partir des torseurs au nœud (N/A, M/I avec la variation du moment due à l'effort tranchant, cisaillement de l'âme et du panneau d'âme du poteau) et les raidisseurs par l'effort de semelle rapporté à leur section. C'est une illustration indicative : près de la platine et dans le panneau d'âme, seul un modèle en plaques de tout le nœud (prévu) donne les contraintes locales."},{q:"D'où viennent les efforts des boulons affichés ?",r:"Traction T : par la méthode des composantes, effort de la rangée retenu pour l'interaction traction – cisaillement, partagé entre ses deux boulons (effet de levier compris) ; si la platine est affichée en isovaleurs sur la vue 3D, traction du modèle en plaques (indicatif). Cisaillement V : effort tranchant de la combinaison réparti au prorata de la résistance de chaque boulon (les boulons des rangées tendues reprennent moins). Valeurs de la combinaison déterminante (ou de celle choisie pour les isovaleurs)."},{q:"Le voilement est-il vérifié ?",r:"Les élancements des parois (âme du poteau, raidisseurs, jarret) sont contrôlés et le voilement de l'âme du poteau comprimée est pris dans sa résistance (coefficient ρ). Le facteur critique d'ensemble d'une analyse de flambement linéaire demande un modèle en éléments finis : il est prévu au niveau 2 du module."},
     {q:"À quoi servent les boutons de dessinateur ?",r:"« Disposition automatique » place les rangées aux pinces et entraxes minimaux arrondis ; « Symétrie » recopie les rangées de la moitié haute vers le bas ; « Ajuster la platine » déduit largeur et débords du profilé et des boulons ; « Gorges à 0,5·t » dimensionne les cordons des deux côtés à la demi-épaisseur."},
     {q:"Que montre le modèle en plaques de la platine ?",r:"La platine est calculée en éléments finis de plaque (le moteur de la platine flexible d'AN1) : acier élasto-plastique, poutre ou poteau soudé indéformable, contact unilatéral sur la semelle en vis-à-vis limité à sa largeur, boulons travaillant en traction seule. On y voit où la platine plastifie (violet), sa déformation plastique (limite 5 %), son décollement et sa zone d'appui, et l'effort de chaque boulon, effet de levier compris. C'est une aide à la compréhension et à la note : le taux reste celui de la méthode des composantes. Comparé à sept notes de calcul en plaques, le boulon le plus tendu est retrouvé à −25 % / +22 % près et la déformation plastique est du même ordre ; en tête de poteau comprimée, la contrainte de la platine est très sous-estimée car la semelle de la poutre est supposée rigide (voir le manuel)."},
     {q:"Et la note de calcul ?",r:"Comme pour les autres modules du projet, la note sera produite par le rapport de calcul RC ; la liaison est en préparation."}]});</script>

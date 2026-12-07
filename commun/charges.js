@@ -168,12 +168,12 @@ const CH = (() => {
     return { q: qServ, qVide, qServ, qEau, qEp, mt, mf, mw, mi, D, en, di, fl, rf, leger: rf < 1000,
       desc: `DN${P.dn} – Ø${fx(D, 1)} × ${fx(en, 2)} (sch ${t.sch}) – ${m.id}${rf ? ` – ${fl} ${fx(rf, 0)} kg/m³` : " – vide / gaz"}${ec ? ` – calorifuge ${ec} mm à ${fx(+t.rhoCal || 0, 0)} kg/m³` : ""}` };
   }
-  /* ---------- lignes de tuyauterie du cahier de supportage (G1, 3.37) ----------
+  /* ---------- lignes de tuyauterie du cahier de supportage (G1, 3.40) ----------
      Liste guidée par le cahier : 1. nomenclature des supports posés (maquette : ligne, DN, fluide, épaisseur d'isolation),
      2. colonne « Lignes / iso » des configurations ; une entrée par (ligne, DN). Propriétés du tube (schedule, matériau, fluide,
      calorifuge) reprises du support S1 qui porte la ligne (tube de même nom, sinon de même DN, sinon tube unique du type) ;
      sinon valeurs par défaut à compléter (sch 40, P265GH, eau, calorifuge de la maquette). Sans ligne repérée dans le cahier :
-     tubes des supports S1 (comportement antérieur à la 3.37, doublons de propriétés ignorés).
+     tubes des supports S1 (comportement antérieur à la 3.40, doublons de propriétés ignorés).
      Retour : { lignes: [{ nom, dn, sch, mat, fluide, rhoF, ecal, rhoCal, origine, aCompleter }], source: 'cahier'|'s1'|'', sansDN: [noms] } */
   function dnNum(v) {
     if (typeof PIPES === "undefined" || v == null) return null; const s = String(v).trim(); if (!s) return null;
