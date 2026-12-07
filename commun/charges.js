@@ -168,6 +168,52 @@ const CH = (() => {
     return { q: qServ, qVide, qServ, qEau, qEp, mt, mf, mw, mi, D, en, di, fl, rf, leger: rf < 1000,
       desc: `DN${P.dn} – Ø${fx(D, 1)} × ${fx(en, 2)} (sch ${t.sch}) – ${m.id}${rf ? ` – ${fl} ${fx(rf, 0)} kg/m³` : " – vide / gaz"}${ec ? ` – calorifuge ${ec} mm à ${fx(+t.rhoCal || 0, 0)} kg/m³` : ""}` };
   }
+  /* ---------- lignes de tuyauterie du cahier de supportage (G1, 3.37) ----------
+     Liste guidée par le cahier : 1. nomenclature des supports posés (maquette : ligne, DN, fluide, épaisseur d'isolation),
+     2. colonne « Lignes / iso » des configurations ; une entrée par (ligne, DN). Propriétés du tube (schedule, matériau, fluide,
+     calorifuge) reprises du support S1 qui porte la ligne (tube de même nom, sinon de même DN, sinon tube unique du type) ;
+     sinon valeurs par défaut à compléter (sch 40, P265GH, eau, calorifuge de la maquette). Sans ligne repérée dans le cahier :
+     tubes des supports S1 (comportement antérieur à la 3.37, doublons de propriétés ignorés).
+     Retour : { lignes: [{ nom, dn, sch, mat, fluide, rhoF, ecal, rhoCal, origine, aCompleter }], source: 'cahier'|'s1'|'', sansDN: [noms] } */
+  function dnNum(v) {
+    if (typeof PIPES === "undefined" || v == null) return null; const s = String(v).trim(); if (!s) return null;
+    const m = s.match(/^(?:DN\s*)?(\d+(?:[.,]\d+)?)\s*(?:mm)?$/i);
+    if (m && !/["″]/.test(s)) { const n = +m[1].replace(",", "."); const P = PIPES.find((p) => p.dn === n); if (P) return P.dn; }
+    const k = (x) => String(x).replace(/["″]|''|NPS|in(ch)?|pouces?/gi, "").replace(/[\s-]+/g, " ").trim();
+    const P = PIPES.find((p) => k(p.nps) === k(s)); return P ? P.dn : null;
+  }
+  function lignesCahier(K) {
+    const R = { lignes: [], source: "", sansDN: [] }; if (!K || !Array.isArray(K.types)) return R;
+    const S1 = new Map(K.types.filter((t) => t.kind === "s1").map((t) => [t.id, t])), tubes = (t) => ((t && t.etat && t.etat.tuyaux) || []).filter((x) => x.mode === "base");
+    const M = new Map(), U = (x) => String(x || "").trim().toUpperCase();
+    const ent = (nom, dn) => { const k = U(nom) + "|" + (dn ?? ""); let e = M.get(k); if (!e) { e = { nom: String(nom).trim(), dn, types: new Set(), n: 0, ecal: null, src: new Set() }; M.set(k, e); } return e; };
+    ((K.nomenclature && K.nomenclature.items) || []).forEach((s) => { if (s.absent || !String(s.ligne || "").trim()) return;
+      const e = ent(s.ligne, dnNum(s.dn)); e.n++; e.src.add("nomenclature"); if (s.typeId) e.types.add(s.typeId); if (e.ecal == null && +s.isolEp > 0) e.ecal = +s.isolEp; });
+    K.types.forEach((T) => (T.configs || []).forEach((c) => String(c.lignes || "").split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean).forEach((nom) => {
+      const ex = [...M.values()].filter((e) => U(e.nom) === U(nom)); if (ex.length) { ex.forEach((e) => e.types.add(T.id)); return; }
+      const tu = tubes(S1.get(T.id)), t = tu.find((x) => U(x.nom) === U(nom)) || (tu.length === 1 ? tu[0] : null);
+      const e = ent(nom, t ? +t.dn : null); e.types.add(T.id); e.src.add("configurations"); })));
+    if (M.size) { R.source = "cahier";
+      [...M.values()].forEach((e) => {
+        let best = null; const cands = [...e.types].map((id) => S1.get(id)).filter(Boolean);
+        const cherche = (L) => { for (const T of L) { const tu = tubes(T);
+          const t = tu.find((x) => U(x.nom) === U(e.nom) && (e.dn == null || +x.dn === e.dn)) || (e.dn != null ? tu.find((x) => +x.dn === e.dn) : tu.length === 1 ? tu[0] : null);
+          if (t) return { T, t }; } return null; };
+        best = cherche(cands) || (() => { for (const T of S1.values()) { const t = tubes(T).find((x) => U(x.nom) === U(e.nom) && (e.dn == null || +x.dn === e.dn)); if (t) return { T, t }; } return null; })();
+        const dn = e.dn ?? (best ? +best.t.dn : null); if (dn == null) { R.sansDN.push(e.nom); return; }
+        const src = [...e.src].join(" et ");
+        if (best) { const t = best.t; R.lignes.push({ nom: e.nom, dn, sch: t.sch, mat: t.mat, fluide: +t.fluide || 0, rhoF: +t.rho || 0, ecal: +t.ecal || 0, rhoCal: +t.rhoCal || 0,
+          origine: `cahier (${src}) ; tube du support ${best.T.nom}`, aCompleter: false }); }
+        else { const P = PIPES.find((p) => p.dn === dn), sch = P && P.s["40"] !== undefined ? "40" : P ? Object.keys(P.s)[0] : "40";
+          R.lignes.push({ nom: e.nom, dn, sch, mat: "P265GH", fluide: 0, rhoF: 1000, ecal: e.ecal || 0, rhoCal: 100,
+            origine: `cahier (${src}) ; aucun support S1 ne décrit la ligne : schedule, matériau, fluide et calorifuge par défaut`, aCompleter: true }); } });
+      return R; }
+    const vu = new Set();
+    S1.forEach((T) => tubes(T).forEach((t) => { const k = [t.dn, t.sch, t.mat, +t.rho || 0, +t.ecal || 0, +t.rhoCal || 0].join("|"); if (vu.has(k)) return; vu.add(k); R.source = "s1";
+      R.lignes.push({ nom: t.nom || "DN" + t.dn, dn: +t.dn, sch: t.sch, mat: t.mat, fluide: +t.fluide || 0, rhoF: +t.rho || 0, ecal: +t.ecal || 0, rhoCal: +t.rhoCal || 0,
+        origine: `tube du support ${T.nom} (pas de ligne repérée dans le cahier)`, aCompleter: false }); }));
+    return R;
+  }
   /* ---------- rendus pour la note d'hypothèses (niveau : simple | classique | complet) ---------- */
   const T = (cols, rows) => `<table><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr>${rows.join("")}</table>`;
   function noteG(G, niv) {
@@ -228,5 +274,5 @@ const CH = (() => {
     s += `<text x="498" y="30" fill="#e30009" font-weight="700">Q<tspan font-size="9" dy="3">k</tspan></text><text x="485" y="125" text-anchor="middle" font-weight="700">Q<tspan font-size="9" dy="3">k</tspan><tspan dy="-3"> concentrée, position la plus défavorable (non cumulée)</tspan></text></svg>`;
     return s;
   }
-  return { lire, ecrire, catalogue, DEFAUTS_CPX, poidsComplexe, ANNEXE_A, valA, medA, CAT_Q, tableRefQ, alphaA, alphaN, ALPHA_A, GARDE_CORPS, CLOISONS, symboles, coupeComplexe, schemaQ, qTuyau, noteG, noteQ, fx, esc, g, PLANCHERS };
+  return { lire, ecrire, catalogue, DEFAUTS_CPX, poidsComplexe, ANNEXE_A, valA, medA, CAT_Q, tableRefQ, alphaA, alphaN, ALPHA_A, GARDE_CORPS, CLOISONS, symboles, coupeComplexe, schemaQ, qTuyau, dnNum, lignesCahier, noteG, noteQ, fx, esc, g, PLANCHERS };
 })();

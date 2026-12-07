@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.34"></script>
-<script src="../commun/suivi.js?v=3.34"></script>
-<script src="../commun/projet.js?v=3.34"></script>
+<script src="../commun/auth.js?v=3.37"></script>
+<script src="../commun/suivi.js?v=3.37"></script>
+<script src="../commun/projet.js?v=3.37"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — G1 Charges permanentes</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.34">
-<script src="../commun/apps.js?v=3.34"></script>
-<script src="../commun/cahier.js?v=3.34"></script>
-<script src="../climat/data/zonage.js?v=3.34"></script>
-<script src="../commun/data/tuyauterie.js?v=3.34"></script>
-<script src="../commun/charges.js?v=3.34"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.37">
+<script src="../commun/apps.js?v=3.37"></script>
+<script src="../commun/cahier.js?v=3.37"></script>
+<script src="../climat/data/zonage.js?v=3.37"></script>
+<script src="../commun/data/tuyauterie.js?v=3.37"></script>
+<script src="../commun/charges.js?v=3.37"></script>
 <style>
   main{display:block;max-width:1400px}
   table.ed td,table.ed th{font-size:12.5px;vertical-align:middle}
@@ -57,7 +57,8 @@
     <div id="lin"></div></div>
 
   <div class="card" id="cTuy"><h2>Lignes de tuyauterie – poids linéiques</h2>
-    <div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" id="addTuy">➕ Ligne</button><button type="button" id="impTuy" class="sec" title="Reprendre les tuyauteries des supports enregistrés dans le cahier de supportage (S1)">📥 Importer les lignes du cahier (S1)</button></div>
+    <div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" id="addTuy">➕ Ligne</button><button type="button" id="impTuy" class="sec" title="Reprendre les lignes repérées dans le cahier de supportage (nomenclature des supports posés, lignes des configurations), avec les propriétés du tube du support S1 qui les porte">📥 Importer les lignes du cahier de supportage</button></div>
+    <div id="tuyCahier" class="note noprint" style="margin-top:4px"></div>
     <div id="tuy"></div>
     <div class="note">Même base que T1 et S1 (ASME B36.10M / B36.19M). <b>G</b> = tube + calorifuge + fluide en service. Si le fluide est moins dense que l'eau (gaz, vapeur, hydrocarbures légers…), une situation d'épreuve hydraulique est prévue : l'eau remplace le fluide et est classée en action variable <b>Q<sub>ép</sub> = q<sub>eau</sub> − q<sub>vide</sub></b> (cas E<sub>P</sub> de S1), avec G = q<sub>vide</sub> ; sinon elle est couverte par G.</div></div>
 
@@ -123,7 +124,7 @@ document.querySelector('#cLin').addEventListener('change',e=>{ const tr=e.target
 const nvTuy=(o={})=>({id:uid(),type:'tuy',nom:'L'+(G.lineiques.filter(l=>l.type==='tuy').length+1),dn:100,sch:'40',mat:'P265GH',fluide:0,rhoF:1000,ecal:0,rhoCal:100,q:0,note:true,...o});
 function rendreTuy(){ const L=G.lineiques.map((l,i)=>[l,i]).filter(([l])=>l.type==='tuy');
   $('tuy').innerHTML=L.length?`<table class="ed"><tr><th>Ligne</th><th>DN / sch / matériau</th><th>Fluide</th><th class="n">ρ<sub>f</sub> (kg/m³)</th><th>Calorifuge</th><th class="n">q vide</th><th class="n">Service : G</th><th class="n">Épreuve : Q<sub>ép</sub> eau</th><th>note</th><th></th></tr>`+L.map(([l,i])=>{ const r=CH.qTuyau(l), P=PIPES.find(p=>p.dn==l.dn)||PIPES[0], sch=SCH_ORDER.filter(x=>P.s[x]!==undefined);
-    return `<tr data-i="${i}"><td><input data-l="nom" value="${h(l.nom)}" style="width:90px"></td>
+    return `<tr data-i="${i}"><td><input data-l="nom" value="${h(l.nom)}" style="width:110px">${l.aCompleter?'<div class="note" style="color:#b45309" title="Aucun support S1 ne décrit cette ligne : schedule, matériau, fluide et calorifuge par défaut">⚠️ à compléter</div>':''}${l.origine?`<div class="note" title="${h(l.origine)}">${h(l.origine.split(' ; ')[0])}</div>`:''}</td>
       <td><span class="inl">DN <select data-l="dn">${PIPES.map(p=>`<option ${p.dn==l.dn?'selected':''}>${p.dn}</option>`).join('')}</select> <select data-l="sch">${sch.map(x=>`<option ${x===l.sch?'selected':''}>${x}</option>`).join('')}</select> <select data-l="mat">${MATS.map(m=>`<option ${m.id===l.mat?'selected':''}>${m.id}</option>`).join('')}</select></span><div class="note">Ø${f(r.D,1)} × ${f(r.en,2)}</div></td>
       <td><select data-l="fluide">${FLUIDS_ORDRE.map(k=>`<option value="${k}" ${+l.fluide===k?'selected':''}>${h(FLUIDS[k].n)}</option>`).join('')}</select></td>
       <td style="width:80px"><input data-l="rhoF" type="number" value="${l.rhoF}"></td>
@@ -131,15 +132,24 @@ function rendreTuy(){ const L=G.lineiques.map((l,i)=>[l,i]).filter(([l])=>l.type
       <td class="n">${f(r.qVide,3)}</td><td class="n"><b>${f(r.qServ,3)}</b></td><td class="n">${r.qEp>0?`<b style="color:#0098db">${f(r.qEp,3)}</b>`:'<span class="note">couverte</span>'}</td>
       <td><input type="checkbox" data-l="note" ${l.note!==false?'checked':''}></td><td class="noprint"><button type="button" class="sec mini" data-x>✕</button></td></tr>`; }).join('')+'</table><div class="note">Valeurs en kN/m. Service : G = tube + calorifuge + fluide. Épreuve (fluide plus léger que l\'eau) : G = q vide et eau Q<sub>ép</sub> (action variable, bleu) ; « couverte » : fluide au moins aussi dense que l\'eau.</div>':'<div class="note">Aucune ligne.</div>'; }
 $('addTuy').onclick=()=>{ G.lineiques.push(nvTuy()); maj(); };
-$('impTuy').onclick=()=>{ const K=CAHIER.existe()?CAHIER.lire():null, T=K?K.types.filter(t=>t.kind==='s1'&&t.etat&&t.etat.tuyaux):[];
-  if(!T.length){ alert('Aucun support S1 dans le cahier de supportage de ce navigateur.'); return; }
-  const cle=t=>[t.dn,t.sch,t.mat,+t.rho||0,+t.ecal||0,+t.rhoCal||0].join('|'), deja=new Set(G.lineiques.filter(l=>l.type==='tuy').map(l=>[l.dn,l.sch,l.mat,+l.rhoF||0,+l.ecal||0,+l.rhoCal||0].join('|'))); let n=0, dir=0;
-  T.forEach(ty=>ty.etat.tuyaux.forEach(t=>{ if(t.mode!=='base'){ dir++; return; } const k=cle(t); if(deja.has(k)) return; deja.add(k); n++;
-    G.lineiques.push(nvTuy({nom:t.nom||('DN'+t.dn),dn:t.dn,sch:t.sch,mat:t.mat,fluide:+t.fluide||0,rhoF:+t.rho||0,ecal:+t.ecal||0,rhoCal:+t.rhoCal||0,detail:'importée de '+ty.nom})); }));
-  maj(); alert(`${n} ligne(s) importée(s) (doublons ignorés)`+(dir?` ; ${dir} tuyauterie(s) en saisie directe non reprise(s).`:'.')); };
+/* lignes du cahier de supportage (3.37) : liste guidée par le cahier (nomenclature, « Lignes / iso » des configurations), propriétés du tube S1 qui porte la ligne */
+const lignesCS=()=>CH.lignesCahier(CAHIER.existe()?CAHIER.lire():null);
+const cleTuy=l=>String(l.nom||'').trim().toUpperCase()+'|'+(+l.dn);
+function etatCahier(){ const R=lignesCS(), deja=new Set(G.lineiques.filter(l=>l.type==='tuy').map(cleTuy)), lien='<a href="../cahier/">cahier de supportage</a>', Lien='<a href="../cahier/">Cahier de supportage</a>';
+  if(!R.lignes.length&&!R.sansDN.length){ $('tuyCahier').innerHTML=`Pas de données de lignes dans le projet (${lien}) : saisie manuelle.`; return; }
+  const n=R.lignes.length, nv=R.lignes.filter(l=>!deja.has(cleTuy(l))).length, ac=R.lignes.filter(l=>l.aCompleter).length;
+  $('tuyCahier').innerHTML=R.source==='s1'?`${Lien} : aucune ligne repérée (nomenclature, colonne « Lignes / iso ») ; l'import reprend les ${n} tube(s) distinct(s) des supports S1${nv<n?` (${n-nv} déjà présent(s))`:''}.`
+    :`${Lien} : ${n} ligne(s) repérée(s)${nv<n?`, dont ${n-nv} déjà présente(s) ici`:''}${ac?` ; ${ac} sans support S1 qui la décrive (propriétés à compléter)`:''}${R.sansDN.length?` ; sans DN connu, non reprise(s) : ${h(R.sansDN.join(', '))}`:''}.`; }
+$('impTuy').onclick=()=>{ const R=lignesCS();
+  if(!R.lignes.length){ alert(R.sansDN.length?`Lignes du cahier sans DN connu (ni dans la nomenclature, ni dans un support S1) : ${R.sansDN.join(', ')}.`:'Aucune ligne de tuyauterie dans le cahier de supportage de ce navigateur (nomenclature des supports posés, colonne « Lignes / iso » des configurations, supports S1).'); return; }
+  const deja=new Set(G.lineiques.filter(l=>l.type==='tuy').map(cleTuy)); let n=0, ac=0;
+  R.lignes.forEach(l=>{ const k=cleTuy(l); if(deja.has(k)) return; deja.add(k); n++; if(l.aCompleter) ac++; G.lineiques.push(nvTuy({nom:l.nom,dn:l.dn,sch:l.sch,mat:l.mat,fluide:l.fluide,rhoF:l.rhoF,ecal:l.ecal,rhoCal:l.rhoCal,origine:l.origine,aCompleter:l.aCompleter})); });
+  maj();
+  alert(`${n} ligne(s) importée(s) du cahier de supportage (déjà présentes ignorées : même repère et même DN)`+(R.source==='s1'?' ; aucune ligne repérée dans le cahier : tubes des supports S1 repris.':'.')+(ac?`\n${ac} ligne(s) sans support S1 qui la décrive : schedule, matériau, fluide et calorifuge à compléter (⚠️).`:'')+(R.sansDN.length?`\nSans DN connu, non reprise(s) : ${R.sansDN.join(', ')}.`:'')); };
 document.querySelector('#cTuy').addEventListener('click',e=>{ if(e.target.closest('[data-x]')){ G.lineiques.splice(+e.target.closest('tr').dataset.i,1); maj(); } });
 document.querySelector('#cTuy').addEventListener('change',e=>{ const tr=e.target.closest('tr[data-i]'); if(!tr) return; const l=G.lineiques[+tr.dataset.i], el=e.target, k=el.dataset.l;
   l[k]=el.type==='checkbox'?el.checked:el.type==='number'?+el.value:el.value;
+  if(l.aCompleter&&['dn','sch','mat','fluide','rhoF','ecal','rhoCal'].includes(k)) l.aCompleter=false;
   if(k==='fluide'){ l.fluide=+el.value; const fl=FLUIDS[l.fluide]; if(fl&&fl.r!==null) l.rhoF=fl.r; }
   if(k==='rhoF'){ const p=FLUIDS.findIndex(x=>x.r===null); if(FLUIDS[+l.fluide]&&FLUIDS[+l.fluide].r!==l.rhoF&&p>=0) l.fluide=p; }
   if(k==='dn'){ const P=PIPES.find(p=>p.dn==l.dn); if(P&&P.s[l.sch]===undefined) l.sch=Object.keys(P.s)[0]; } maj(); });
@@ -156,15 +166,15 @@ function rendreMat(){ const fams=[...new Set(CH.ANNEXE_A.map(a=>a.fam))];
   $('mat').innerHTML=`<table class="ed"><tr><th>note</th><th>Matériau</th><th>Famille</th><th class="n">γ (kN/m³)</th></tr>`+CH.ANNEXE_A.map(a=>`<tr><td><input type="checkbox" data-m="${a.id}" ${G.materiaux.includes(a.id)?'checked':''} ${a.v==null?'disabled':''}></td><td>${h(a.nom)}</td><td>${h(a.fam)}</td><td class="n">${CH.valA(a.v)}</td></tr>`).join('')+'</table>'; }
 $('mat').addEventListener('change',e=>{ const id=e.target.dataset.m; if(!id) return; G.materiaux=e.target.checked?[...new Set([...G.materiaux,id])]:G.materiaux.filter(x=>x!==id); enr(); });
 $('sym').innerHTML=CH.symboles();
-function maj(){ calcLin(); rendreCpx(); rendreLin(); rendreTuy(); rendrePon(); enr(); }
+function maj(){ calcLin(); rendreCpx(); rendreLin(); rendreTuy(); rendrePon(); etatCahier(); enr(); }
 maj(); rendreMat();
 </script>
-<script src="../commun/replier.js?v=3.34"></script>
-<script src="../commun/aide.js?v=3.34"></script>
+<script src="../commun/replier.js?v=3.37"></script>
+<script src="../commun/aide.js?v=3.37"></script>
 <script>AIDE.init({titre:"Aide – G1 Charges permanentes",manuel:"g1",intro:"G1 recense les charges permanentes de l'affaire autres que le poids propre des éléments calculés (ajouté automatiquement par S1, P1, P2, T1). Chaque élément coché « note » est repris dans la note d'hypothèses (NH).",
   etapes:[{t:"Complexes",html:"« ➕ Couverture / Bardage / Plancher / Autre » : choisir les couches dans le catalogue, saisir les épaisseurs (mode vol) ou une valeur libre ; la coupe de principe se dessine à droite.",cible:"#cCpx"},
     {t:"Charges linéiques",html:"Garde-corps (valeurs indicatives ou saisies) ou autre charge linéique.",cible:"#cLin"},
-    {t:"Lignes de tuyauterie",html:"« ➕ Ligne » ou « 📥 Importer les lignes du cahier » (tuyauteries des supports S1, doublons ignorés). Pour chaque ligne : q à vide, G en service et, si le fluide est moins dense que l'eau, le poids de l'eau d'épreuve Q<sub>ép</sub> (action variable, en remplacement du fluide).",cible:"#cTuy"},
+    {t:"Lignes de tuyauterie",html:"« ➕ Ligne » ou « 📥 Importer les lignes du cahier de supportage » : la liste des lignes vient du cahier (nomenclature des supports posés issue de la maquette : repère de ligne, DN, isolation ; à défaut colonne « Lignes / iso » des configurations), une ligne par repère et par DN ; schedule, matériau, fluide et calorifuge sont repris du tube du support S1 qui porte la ligne, sinon mis par défaut et signalés ⚠️ à compléter. Sans ligne repérée dans le cahier, les tubes des supports S1 sont repris. Lignes déjà présentes (même repère, même DN) ignorées. Pour chaque ligne : q à vide, G en service et, si le fluide est moins dense que l'eau, le poids de l'eau d'épreuve Q<sub>ép</sub> (action variable, en remplacement du fluide).",cible:"#cTuy"},
     {t:"Équipements",html:"Masses à vide et en service (fiche fabricant), nombre d'appuis : charge par appui.",cible:"#cPon"},
     {t:"Poids volumiques",html:"Cocher les valeurs de l'Annexe A à citer dans la note.",cible:"#cMat"},
     {t:"Note d'hypothèses",html:"« 📑 Note d'hypothèses » rassemble G1, Q1, C1 et les hypothèses générales."}],
