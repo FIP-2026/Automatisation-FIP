@@ -279,7 +279,36 @@ const PLAB = (() => {
       soud: { Ffl, FwFl, FwAme, Lt, Lc }, taux: t, uMax: Math.max(t.c1, t.c2, t.wp, t.V, t.soudFl, t.soudAme), alertes, info };
   }
   /* paramètre de transformation β (Tab. 5.4, valeurs approchées) : une poutre 1 ; deux poutres : moments égaux 0, de même signe 1, de signes opposés 2 */
+  /* ---------- modèle en plaques de la platine (3.36) : isovaleurs, indicatif et hors taux ----------
+     Moteur CBFEM d'AN1 (commun/cbfem.js, à charger par la page) : platine MITC4 élasto-plastique (von Mises, f_y de la platine) ;
+     barre attachée (poutre ; poteau en tête de poteau) indéformable, soudée sur la platine (lignes moyennes de ses parois, jarret compris) ;
+     appui de contact unilatéral sur la pièce en vis-à-vis, limité à sa largeur (semelle du poteau ; semelle inférieure de la poutre en tête de
+     poteau ; continuité : plan de symétrie entre les deux platines, contact sur toute la platine) ; boulons en traction seule.
+     À VÉRIFIER (calage sur les notes de comparaison, manuel) : raideur de contact k_c = E/t_f de la semelle en vis-à-vis (continuité : E/t_p) ;
+     raideur d'un boulon E·A_s/L_b (L_b de la méthode des composantes ; continuité : demi-longueur, par symétrie).
+     o : données de calculer() ou de tete() ; efforts : MEd (N·mm, convention du type), NEd (N, tête de poteau seulement, > 0 traction).
+     Retour : { F (résultats CBFEM), inp, xc (abscisse du centre de la platine dans le repère des rangées), boulons:[{x, y, T}], Lb, ka, kc } ou { err }. */
+  function ef(o) {
+    if (typeof CBFEM === "undefined") return { err: "Moteur en plaques (commun/cbfem.js) non chargé." };
+    const tt = !!o.tete, cont = !tt && !!o.continu, pl = o.platine, E = 210000;
+    const A = tt ? o.poteau : o.poutre, S = tt ? o.poutre : cont ? null : o.poteau;
+    const cosA = tt ? 1 : Math.cos((o.angle || 0) * Math.PI / 180), hb = A.h / cosA, tfb = A.tf / cosA;
+    const J = !tt && o.jarret && o.jarret.h > 0 ? o.jarret : null, tfj = J ? J.tf / Math.cos(Math.atan2(J.h, Math.max(J.l, 1))) : 0, hTot = hb + (J ? J.h : 0);
+    const xc = pl.hp / 2 - pl.haut, X = (x) => x - xc;
+    const parois = [{ a: [X(tfb / 2), -A.b / 2], b: [X(tfb / 2), A.b / 2], t: tfb }, { a: [X(hb - tfb / 2), -A.b / 2], b: [X(hb - tfb / 2), A.b / 2], t: tfb }, { a: [X(tfb / 2), 0], b: [X(hb - tfb / 2), 0], t: A.tw }];
+    if (J) parois.push({ a: [X(hb - tfb / 2), 0], b: [X(hTot - tfj / 2), 0], t: J.tw }, { a: [X(hTot - tfj / 2), -J.b / 2], b: [X(hTot - tfj / 2), J.b / 2], t: tfj });
+    const Bt = ASM.boulon(o.boulon), inter = cont ? Math.max(0, o.inter || 0) : 0;
+    const Lb = o.Lb > 0 ? o.Lb : (cont ? 2 * pl.tp + inter : pl.tp + S.tf) + 8 + 0.75 * Bt.d, ka = E * Bt.As / (cont ? Lb / 2 : Lb);
+    const B = []; [...o.rangees].sort((a, b) => a - b).forEach((x) => { if (X(x) > -pl.hp / 2 && X(x) < pl.hp / 2) [-1, 1].forEach((s) => B.push({ x, y: s * o.w / 2 })); });
+    if (!B.length) return { err: "Aucun boulon sur la platine." };
+    const kS = cont ? E / pl.tp : E / S.tf, bS = cont ? Infinity : S.b / 2, kc = cont ? kS : (x, y) => (Math.abs(y) <= bS + 1e-6 ? kS : 0);
+    const N = tt ? o.NEd || 0 : 0, My = (o.MEd || 0) - N * X(hb / 2);
+    const fy = ASM.acier(o.nuPl || o.nuP || o.nuB || "S235", pl.tp).fy;
+    const inp = { plaque: { lx: pl.hp, ly: pl.bp, t: pl.tp, fy }, A: B.map((b) => ({ x: X(b.x), y: b.y })), ka, kc, dw: ASM.dm(o.boulon), parois, comb: { N, Mx: 0, My } };
+    let F; try { F = CBFEM.calculer(inp); } catch (e) { return { err: e.message }; }
+    return { F, inp, xc, Lb, ka, kc: kS, bS, boulons: B.map((b, i) => ({ ...b, T: F.T[i] })), parois };
+  }
   function betaTab(M1, M2) { if (M2 == null) return 1; if (Math.abs(M1 - M2) <= 1e-6 * Math.max(Math.abs(M1), Math.abs(M2), 1)) return 0; return M1 * M2 > 0 ? 1 : 2; }
-  return { alpha, tronconT, omega, betaTab, calculer, tete };
+  return { alpha, tronconT, omega, betaTab, calculer, tete, ef };
 })();
 if (typeof module !== "undefined") module.exports = PLAB;

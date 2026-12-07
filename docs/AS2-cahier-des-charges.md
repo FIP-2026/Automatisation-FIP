@@ -311,6 +311,12 @@ Les autres têtes de poteau des lots IDEA sont hors domaine : lot 3 CON3 et CON4
 
 À faire ensuite : poteau tourné de 90° ; liaison avec le support en T de S1 (traverse filante sur le montant) ; décision sur les soudures en compression (contrainte moyenne ou pointe du calcul en plaques) ; isovaleurs (contrainte, déformée, déformation plastique) par le modèle en plaques d'AN1, dans la page et dans RC.
 
+### 8.8 Isovaleurs de la platine – modèle en plaques (v3.36, 07/12/2026)
+
+Demande de l'utilisateur : afficher, comme un logiciel d'assemblages en plaques et comme AN1, les isovaleurs (contrainte, déformée, déformation plastique…) dans l'interface et dans les notes. Première étape (niveau 2, §4.1, point 1 simplifié) : `PLAB.ef` construit le modèle CBFEM d'AN1 de la platine des trois types N-AP (barre attachée indéformable, contact unilatéral sur la semelle en vis-à-vis limité à sa largeur — `commun/cbfem.js` accepte désormais k_c(x, y) —, boulons en traction seule) ; affichage commun `commun/isovaleurs.js` (carte 2D, légende, maillage 3D coloré et déformé). Indicatif, hors taux ; alerte si ε_pl > 5 % ou boulon > F_t,Rd.
+
+Comparaison aux notes du lot 1 sans recalage (manuel, chapitre AS2) : boulon le plus tendu −25 % à +22 % sur six platines d'about (N-AP 1, 2, 3, 4, 6, 8), ε_pl 0,04 à 0,17 % contre 0,1 % ; tête de poteau comprimée (N-TP 1) : contrainte de platine 9 contre 132 N/mm² (semelle de la poutre supposée rigide). **Suite** : semelle en vis-à-vis en plaque (contact plaque / plaque, §4.1 point 1 complet) ; raidisseurs du poteau ; isovaleurs dans la note RC (liaison AS2 → RC `fip.rc.as2` à créer, comme `fip.rc.as1`) ; adoption de `commun/isovaleurs.js` par AN1 (session ancrages).
+
 ## 9. Phases
 
 | Priorité | Sujet | Méthode | Où |

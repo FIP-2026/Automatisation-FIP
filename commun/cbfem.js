@@ -4,7 +4,8 @@
    - platine : plaque épaisse de Reissner-Mindlin, quadrilatères MITC4 (3 ddl par nœud : w, βx, βy), maillage
      rectangulaire passant par les chevilles ; acier élastique – parfaitement plastique traité par rigidité sécante
      en flexion (théorie de la déformation, critère de von Mises sur le moment équivalent) ;
-   - béton : appui de Winkler unilatéral (compression seule), raideur k_c = E_cm / h_c ;
+   - béton : appui de Winkler unilatéral (compression seule), raideur k_c = E_cm / h_c ; k_c peut être une fonction k_c(x, y) (3.36, AS2 : appui
+     sur la semelle d'acier en vis-à-vis, nul au-delà de sa largeur) ;
    - chevilles : ressorts en traction seule de raideur k_a (déplacement de l'ETE ou tige E_s·A_s/L) ;
    - profilé : parois indéformables dans leur plan (section plane w = w0 + θ1·y − θ2·x imposée par pénalité le long
      des lignes moyennes des parois) ; N, Mx, My appliqués à ce corps rigide (au centre de la platine) ;
@@ -212,6 +213,8 @@ const CBFEM = (() => {
       const N4 = [nd(i, j), nd(i + 1, j), nd(i + 1, j + 1), nd(i, j + 1)], dl = []; N4.forEach((n) => dl.push(3 * n, 3 * n + 1, 3 * n + 2)); EL.push({ i, j, a, b, K: cache[k], dl, s: 1, r: 0 }); }
     // aires tributaires des nœuds (Winkler)
     const aire = new Float64Array(nn); EL.forEach((e) => { for (let q = 0; q < 4; q++) aire[e.dl[3 * q] / 3] += e.a * e.b / 4; });
+    // raideur d'appui par nœud : o.kc constant (béton) ou fonction kc(x, y) (3.36 : appui acier limité à la semelle en vis-à-vis, AS2)
+    const KC = new Float64Array(nn); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) KC[nd(i, j)] = typeof o.kc === "function" ? Math.max(0, o.kc(X[i], Y[j]) || 0) : o.kc;
     // points de liaison profilé – platine
     const PT = []; o.parois.forEach((w, iw) => { const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), n = Math.max(1, Math.ceil(L / (0.6 * h)));
       const ox = -(w.b[1] - w.a[1]) / L * w.t / 2, oy = (w.b[0] - w.a[0]) / L * w.t / 2;      // deux faces de la paroi (cordons de part et d'autre)
@@ -246,7 +249,7 @@ const CBFEM = (() => {
     for (; it < ITMAX; it++) {
       const S = ciel(nddl, haut), add = (i, j, v) => { if (i <= j) S.v[idx(S, i, j)] += v; };
       for (const e of EL) { const Kb = e.K.Kb, Ks = e.K.Ks, dl = e.dl, sb = D * e.s; for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) if (dl[r] <= dl[c]) S.v[idx(S, dl[r], dl[c])] += sb * Kb[r * 12 + c] + Gs * Ks[r * 12 + c]; }
-      for (let n = 0; n < nn; n++) if (cont[n]) add(3 * n, 3 * n, o.kc * aire[n]);
+      for (let n = 0; n < nn; n++) if (cont[n]) add(3 * n, 3 * n, KC[n] * aire[n]);
       AN.forEach((a, k) => { if (!a.actif) return; for (const [n1, c1] of a.N) for (const [n2, c2] of a.N) add(3 * n1, 3 * n2, ka[k] * c1 * c2); });
       if (GA) add(GW, GW, (GA.k || 0) + 1e-6 * kp);
       for (const p of PT) { const g = p.N.map(([n, c]) => [3 * n, c]).concat([[W0, -1], [T1, -p.y], [T2, p.x]]); if (GA) g.push([GW, -om(p.x, p.y)]); for (const [i1, c1] of g) for (const [i2, c2] of g) add(i1, i2, kp * c1 * c2);
@@ -288,7 +291,7 @@ const CBFEM = (() => {
     // ---- dépouillement
     const T = AN.map((a, k) => (a.actif ? ka[k] * a.w : 0));
     let C = 0, Cx = 0, Cy = 0, pmax = 0, Ac = 0; const pres = new Float64Array(nn);
-    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const n = nd(i, j); if (cont[n] && u[3 * n] < 0) { const p = -o.kc * u[3 * n], F = p * aire[n]; pres[n] = p; C += F; Ac += aire[n]; Cx += F * X[i]; Cy += F * Y[j]; } }
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const n = nd(i, j); if (cont[n] && u[3 * n] < 0 && KC[n] > 0) { const p = -KC[n] * u[3 * n], F = p * aire[n]; pres[n] = p; C += F; Ac += aire[n]; Cx += F * X[i]; Cy += F * Y[j]; } }
     // pression lissée par élément (moyenne des 4 nœuds)
     const elems = EL.map((e) => { const p = (pres[e.dl[0] / 3] + pres[e.dl[3] / 3] + pres[e.dl[6] / 3] + pres[e.dl[9] / 3]) / 4; if (p > pmax) pmax = p;
       const kk = [0, 0, 0]; for (let m = 0; m < 3; m++) { let v = 0; for (let q = 0; q < 12; q++) v += e.K.Bc[m][q] * u[e.dl[q]]; kk[m] = v; }
