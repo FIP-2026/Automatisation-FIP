@@ -4,37 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.36"></script>
-<script src="../commun/suivi.js?v=3.36"></script>
-<script src="../commun/projet.js?v=3.36"></script>
+<script src="../commun/auth.js?v=3.38"></script>
+<script src="../commun/suivi.js?v=3.38"></script>
+<script src="../commun/projet.js?v=3.38"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.36">
-<script src="../commun/apps.js?v=3.36"></script>
-<script src="../commun/data/profils.js?v=3.36"></script>
-<script src="../commun/barres3d.js?v=3.36"></script>
-<script src="../commun/acier.js?v=3.36"></script>
-<script src="../commun/data/tuyauterie.js?v=3.36"></script>
-<script src="../commun/charges.js?v=3.36"></script>
-<script src="../commun/coefvent.js?v=3.36"></script>
-<script src="../commun/assemblages.js?v=3.36"></script>
-<script src="../commun/platine-about.js?v=3.36"></script>
-<script src="../commun/tendues.js?v=3.36"></script>
-<script src="../commun/portique.js?v=3.36"></script>
-<script src="../commun/chevilles.js?v=3.36"></script>
-<script src="../commun/prescellements.js?v=3.36"></script>
-<script src="../commun/cbfem.js?v=3.36"></script>
-<script src="../commun/isovaleurs.js?v=3.36"></script>
-<script src="../commun/topo.js?v=3.36"></script>
-<script src="../commun/zip.js?v=3.36"></script>
-<script src="../commun/laser.js?v=3.36"></script>
-<script src="../commun/fluides.js?v=3.36"></script>
-<script src="../commun/libertes.js?v=3.36"></script>
-<script src="../commun/fipsup.js?v=3.36"></script>
-<script src="../commun/cahier.js?v=3.36"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.38">
+<script src="../commun/apps.js?v=3.38"></script>
+<script src="../commun/data/profils.js?v=3.38"></script>
+<script src="../commun/barres3d.js?v=3.38"></script>
+<script src="../commun/acier.js?v=3.38"></script>
+<script src="../commun/data/tuyauterie.js?v=3.38"></script>
+<script src="../commun/charges.js?v=3.38"></script>
+<script src="../commun/coefvent.js?v=3.38"></script>
+<script src="../commun/assemblages.js?v=3.38"></script>
+<script src="../commun/platine-about.js?v=3.38"></script>
+<script src="../commun/tendues.js?v=3.38"></script>
+<script src="../commun/portique.js?v=3.38"></script>
+<script src="../commun/chevilles.js?v=3.38"></script>
+<script src="../commun/prescellements.js?v=3.38"></script>
+<script src="../commun/cbfem.js?v=3.38"></script>
+<script src="../commun/isovaleurs.js?v=3.38"></script>
+<script src="../commun/topo.js?v=3.38"></script>
+<script src="../commun/zip.js?v=3.38"></script>
+<script src="../commun/laser.js?v=3.38"></script>
+<script src="../commun/fluides.js?v=3.38"></script>
+<script src="../commun/libertes.js?v=3.38"></script>
+<script src="../commun/fipsup.js?v=3.38"></script>
+<script src="../commun/cahier.js?v=3.38"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -480,6 +480,11 @@ Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</
 <tr><td>N-AP 8 (jarret, quatre rangées)</td><td>72,9 ; 38,2 ; 18,7 ; 0,7</td><td>54,6 ; 33,0 ; 31,5 ; 5,6</td><td>−25 %</td><td>0,1 % / 0,05 %</td></tr>
 <tr><td>N-TP 1 (tête de poteau, N = −300 kN)</td><td>0,9 ; 1,0</td><td>0,3 ; 0,3</td><td>—</td><td>0 / 0 ; σ<sub>Ed</sub> platine 132 / 9 N/mm² : <span class="ko">très sous-estimée</span></td></tr></table>
 <p><b>Lecture.</b> Platine plastifiée par endroits dans tous les cas de platine d'about, comme dans les notes, avec des déformations plastiques du même ordre (0,04 à 0,17 % contre 0,1 %). Le boulon le plus tendu est obtenu à −25 % / +22 % près, avec une répartition entre rangées plus régulière que dans les notes (la souplesse de la semelle du poteau n'est pas modélisée ; un essai avec les raideurs k<sub>3</sub>, k<sub>4</sub> du Tab. 6.11 en série avec les boulons n'améliore pas l'ensemble : non retenu). Tête de poteau comprimée : la semelle d'appui est supposée rigide sur sa largeur, la contrainte de la platine est très sous-estimée (9 contre 132 N/mm²). <b>Limites</b> : semelle en vis-à-vis rigide (un modèle à deux plaques en contact est prévu au niveau 2, cahier des charges §4.1), raidisseurs du poteau non modélisés, effort tranchant et frottement non modélisés, pas de recalage des raideurs ; à n'utiliser que pour visualiser le fonctionnement de la platine.</p>
+<h3>Vues : SCU, repères locaux, pièces et efforts des boulons (3.38)</h3>
+<ul><li><b>SCU</b> (repère global, trièdre direct, couleurs de S1) : X rouge le long de la poutre (depuis le poteau), Y vert transversal, Z bleu vertical ↑ ; en tête de poteau, X le long de la poutre, Z vertical. Vue 3D : trièdre au coin du modèle ; <b>repère local</b> de chaque barre à son extrémité (x le long de la barre depuis le nœud, z dans le plan de l'âme, y = z ∧ x), convention des efforts de S1 vers AS2. Vues 2D : SCU de chaque vue dans la bande inférieure (⊙ axe vers l'observateur, ⊗ axe vers l'arrière) ; carte des isovaleurs : SCU de la platine (vue de face depuis la poutre : Y, Z, X ⊙ ; tête de poteau vue de dessus : X, Y, Z ⊙).</li>
+<li><b>Efforts des boulons</b> (case « Efforts boulons », 3D et 2D, impression comprise) : traction T par boulon = effort de la rangée retenu pour l'interaction traction – cisaillement (méthode des composantes, effet de levier compris) / 2, ou traction du modèle en plaques quand la platine est affichée en isovaleurs sur la vue 3D (indicatif) ; cisaillement V<sub>i</sub> = V<sub>Ed</sub>·F<sub>v,Rd,i</sub>/V<sub>Rd</sub> avec V<sub>Rd</sub> = Σ F<sub>v,Rd,i</sub> (répartition au prorata des résistances réduites par la traction, cohérente avec la vérification à l'effort tranchant : Σ V<sub>i</sub> = V<sub>Ed</sub>, tous les boulons au même taux V<sub>Ed</sub>/V<sub>Rd</sub>). Hypothèse de répartition <b>à vérifier</b> pour un usage autre que l'affichage.</li>
+<li><b>Pièces</b> (poteau, platine, poutre, jarret, raidisseurs, boulons) : masquage par boutons ; clic = sélection (surlignage ; informations : maxima du modèle en plaques pour la platine, boulon le plus tendu) ; double-clic = pièce seule. Affichage seulement, aucun effet sur les calculs.</li>
+<li><b>Impression</b> : vues 2D et vue en perspective (image de la vue 3D telle qu'affichée, avec sa légende), comme S1.</li></ul>
 <p><b>Liaison S1 → AS2 → S1 (3.30).</b> S1 repère les nœuds poutre – poteau du support : console ou traverse (profilé en I ou H, non articulée) dont une extrémité est sur un montant en I ou H, la poutre arrivant sur la semelle du montant (types en L, en L suspendu, en U, en L avec appui mural ; le support en T, poteau sous poutre, et la poutre sur l'âme du poteau ne sont pas couverts et sont signalés). Pour chaque nœud, le bouton « Vérifier l'assemblage dans AS2 » de la synthèse par barre envoie (<code>ASM.LIEN.envoyer</code>, clé <code>fip.as2.pre</code>) les deux profilés, la nuance et les combinaisons ELU et sismiques <b>extrêmes à efforts concomitants</b> : M maximal, M minimal (négatif), V, |N|, moment hors plan, torsion et, pour deux consoles opposées de même profilé, déséquilibre |M − M<sub>2</sub>|. Les efforts sont ceux de l'extrémité de la barre à l'axe du poteau, dans son repère local (kN → daN, kN·m → daN·m) ; M &gt; 0 = M<sub>y</sub> local positif = semelle haute tendue (contrôlé : console et traverse de portique sous charges de gravité). AS2 reprend les profilés, propose une première disposition (entraxe, rangées, platine, gorges à la demi-épaisseur) et renvoie à chaque calcul (<code>fip.as2.retour[clé]</code>, clé = S1 | repère | poutre sur montant) le taux, la platine, les boulons et sa saisie, restituée quand le même nœud est rouvert avec les mêmes profilés. S1 affiche le taux (✔ / ✘), ⚠ si les efforts ont changé depuis l'envoi ou si le résultat est partiel. <b>Résultat partiel</b> : l'effort normal, les efforts hors plan (V<sub>y</sub>, M<sub>z</sub>) et la torsion ne sont pas couverts par le nœud type ; ils sont affichés avec leur part de la résistance de la section de la poutre et signalés au-delà de 5 % (limite de 5 % de N<sub>pl,Rd</sub> du §6.2.7.1 : <b>à vérifier</b> sur le texte) ; un nœud d'angle (montant arrêté au niveau de la poutre) est signalé car la méthode suppose un poteau continu. Les efforts pris à l'axe du poteau et non au nu de la semelle sont du côté de la sécurité pour une console. Les supports de S1 étant le plus souvent soudés, ce lien ne concerne que les assemblages boulonnés par platine d'about.</p>
 </article>
 
@@ -572,6 +577,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.38</td><td>AS2</td><td><b>Vues</b> : SCU (repère global X, Y, Z aux couleurs de S1) et repères locaux des barres sur la vue 3D, SCU de chaque vue 2D et de la carte des isovaleurs ; case « Efforts boulons » (traction et cisaillement de chaque boulon, en daN, sur la vue 3D et les vues 2D) ; boutons de masquage des pièces, sélection d'une pièce par clic et affichage seul par double-clic dans la vue 3D ; vue en perspective reprise à l'impression avec les vues 2D. 2 tests en direct (répartition du cisaillement entre boulons).</td><td>Aucun calcul modifié (affichage).</td></tr>
 <tr><td>3.36</td><td>AS2 ; moteur CBFEM d'AN1 (liaison)</td><td><b>Isovaleurs de la platine</b> : modèle en plaques de la platine pour les trois types de nœud (moteur CBFEM d'AN1, <code>PLAB.ef</code>) ; carte « Modèle en plaques de la platine – isovaleurs » (contrainte équivalente, déformation plastique, déformée, pression de contact, effort de chaque boulon, choix de la combinaison), platine colorée et déformée dans la vue 3D, reprise à l'impression ; module d'affichage commun <code>commun/isovaleurs.js</code>. Moteur CBFEM : raideur d'appui k<sub>c</sub> pouvant dépendre de la position (appui limité à une semelle) ; comportement inchangé pour un k<sub>c</sub> constant (AN1). Comparaison à sept notes, tests en direct (équilibre, boulon le plus tendu).</td><td>Aucun sur les taux (modèle indicatif hors taux) ; AN1 inchangé (non-régression identique).</td></tr>
 <tr><td>3.35</td><td>AS2</td><td><b>Nouveau type de nœud : poteau sous poutre (tête de poteau)</b>, platine de tête boulonnée sous une poutre continue, âme du poteau dans le plan de la poutre (<code>PLAB.tete</code>) : rôles de la norme inversés (poteau = barre attachée, poutre = barre support), effort normal et moment du poteau par l'équilibre d'un effort par côté (Tab. 6.7 transposé, à vérifier), âme de la poutre comprimée avec k<sub>wc</sub> selon son moment sur l'appui, panneau d'âme de la poutre, soudures du poteau (contact non compté) ; saisie N, M, V par combinaison, vues 2D et 3D. Qualifié sur une note de comparaison en compression centrée (N-TP 1). Option interne <code>sansLimC</code> du moteur poutre – poteau.</td><td>Nouvel outil ; types poutre – poteau et faîtage inchangés (non-régression : AS1, AN1, S1 et notes N-AP, N-CP identiques).</td></tr>
 <tr><td>3.34</td><td>S1, CS</td><td>Console en applique : poteau existant orientable (« Tourné de 90° », tranche des semelles contre la console) en sandwich, p<sub>1</sub> recalculé sur la hauteur du poteau, dessins 2D / 3D / plan / DXF ; contre-plaque du sandwich placée sur la face opposée du poteau (et non plus derrière la première semelle, à travers l'âme), tiges sur toute la profondeur. Tous supports : alerte bloquante « crapauds sur un profilé existant tourné de 90° » (aucune semelle à pincer) et alerte « crapauds sur un U » (bord côté âme non pinçable).</td><td>Console en applique en sandwich : géométrie et nomenclature corrigées, efforts inchangés. Nouvelles alertes possibles sur les supports crapautés existants (profilé tourné ou U).</td></tr>
@@ -758,6 +764,8 @@ function tests(){
           c3=cas({poutre:Pp('IPE 240'),angle:10,poteau:Pp('HEB 180'),platine:{bp:130,hp:263.7,tp:14,haut:10},w:60,rangees:[45,95,198.7],af:6,aw:4,raid:{t:true,c:true,ts:10,a:4},MEd:55e6,VEd:70e3});
         ajout('AS2 N-AP 1 – IPE 220 / HEA 200, platine 110 × 250 × 10, M = 25 kN·m : taux','note de comparaison (calcul en plaques) : boulons à 0,807 ; méthode des composantes plus prudente (tolérance 10 %)',c1.taux.M,0.807,'',0.10);
         ajout('AS2 N-AP 2 – platine débordante 110 × 350 × 10, M = 40 kN·m : taux','note de comparaison : boulons à 0,696 ; méthode des composantes plus prudente (tolérance 20 %)',c2.taux.M,0.696,'',0.20);
+        ajout('AS2 – efforts boulons affichés (3.38) : Σ V des boulons = V_Ed','N-AP 1, V = 15 kN réparti au prorata de F_v,Rd,i (réduite par la traction) : V_i = V_Ed·F_v,Rd,i/V_Rd',c1.boulons.reduce((t,b)=>t+2*15e3*b.Fv/c1.VRd,0)/1e3,15,'kN',1e-6);
+        ajout('AS2 – efforts boulons affichés : boulon de la rangée la plus tendue moins cisaillé','N-AP 1 : V(rangée 1) < V(rangée 2) (1 = conforme)',c1.boulons[0].Fv<c1.boulons[c1.boulons.length-1].Fv?1:0,1,'');
         ajout('AS2 N-AP 3 – IPE 240 inclinée / HEB 180, platine de 14 mm, M = 55 kN·m : taux','note de comparaison : boulons à 0,894 ; méthode des composantes plus prudente (tolérance 15 %)',c3.taux.M,0.894,'',0.15);
         ajout('AS2 – les trois cas : méthode des composantes du côté de la sécurité','taux PLAB ≥ taux de la note pour N-AP 1, 2 et 3 (1 = conforme)',c1.taux.M>=0.807&&c2.taux.M>=0.696&&c3.taux.M>=0.894?1:0,1,'');
         { const Rd={t:true,c:true,ts:10,a:5}, c4=cas({poutre:Pp('IPE 220'),poteau:Pp('HEA 200'),platine:{bp:110,hp:240,tp:12,haut:10},w:60,rangees:[40,180],af:4,aw:4,raid:{t:true,c:true,ts:8,a:3},beta:PLAB.betaTab(30,30),MEd:30e6,VEd:15e3}),
@@ -1086,6 +1094,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.36"></script>
+<script src="../commun/replier.js?v=3.38"></script>
 </body>
 </html>
