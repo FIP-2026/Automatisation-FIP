@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.39"></script>
-<script src="../commun/suivi.js?v=3.39"></script>
-<script src="../commun/projet.js?v=3.39"></script>
+<script src="../commun/auth.js?v=3.40"></script>
+<script src="../commun/suivi.js?v=3.40"></script>
+<script src="../commun/projet.js?v=3.40"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AS2 Assemblages des supports et ossatures</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.39">
+<link rel="stylesheet" href="../commun/calc.css?v=3.40">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/apps.js?v=3.39"></script>
-<script src="../commun/data/profils.js?v=3.39"></script>
-<script src="../commun/acier.js?v=3.39"></script>
-<script src="../commun/assemblages.js?v=3.39"></script>
-<script src="../commun/platine-about.js?v=3.39"></script>
-<script src="../commun/cbfem.js?v=3.39"></script>
-<script src="../commun/isovaleurs.js?v=3.39"></script>
-<script src="../commun/ident.js?v=3.39"></script>
+<script src="../commun/apps.js?v=3.40"></script>
+<script src="../commun/data/profils.js?v=3.40"></script>
+<script src="../commun/acier.js?v=3.40"></script>
+<script src="../commun/assemblages.js?v=3.40"></script>
+<script src="../commun/platine-about.js?v=3.40"></script>
+<script src="../commun/cbfem.js?v=3.40"></script>
+<script src="../commun/isovaleurs.js?v=3.40"></script>
+<script src="../commun/ident.js?v=3.40"></script>
 <style>
   .vue{position:relative;height:430px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(#f6f8fb,#e9edf2);overflow:hidden}
   .vue canvas{display:block;width:100%;height:100%}
@@ -580,8 +580,8 @@ lirePre();
 document.querySelectorAll('#form input, #form select').forEach(el=>{ if(!el.closest('#tComb')&&!el.closest('#cIdent')) el.addEventListener('input',()=>rendre()); });
 rendre();
 </script>
-<script src="../commun/replier.js?v=3.39"></script>
-<script src="../commun/aide.js?v=3.39"></script>
+<script src="../commun/replier.js?v=3.40"></script>
+<script src="../commun/aide.js?v=3.40"></script>
 <script>AIDE.init({titre:"Aide – AS2 Assemblages",manuel:"as2",intro:"AS2 calcule des nœuds d'assemblage types, paramétriques. Trois types disponibles : la platine d'about boulonnée d'une poutre sur la semelle d'un poteau (une ou deux poutres, jarret, raidisseurs), le faîtage ou joint de continuité de poutre par deux platines d'about face à face, et le poteau sous poutre (platine de tête boulonnée sous une poutre continue), par la méthode des composantes de la NF EN 1993-1-8 et de son annexe nationale ; la platine est aussi montrée en isovaleurs par un modèle en plaques indicatif. Module en cours de développement : prédimensionnement.",
   etapes:[{t:"Type de nœud",html:"Catalogue fermé de nœuds types FIP : cliquer sur « Platine d'about poutre – poteau », « Faîtage / continuité de poutre » ou « Poteau sous poutre » ; les types grisés sont prévus. Passer au poteau sous poutre (ou en revenir) propose une première disposition des boulons et de la platine, car les rangées ne sont plus repérées sur la même barre.",cible:"#cType"},
     {t:"Barres",html:"Poutre – poteau : poteau, poutre, nuance, une ou deux poutres, pente de la poutre, raidisseurs du poteau au droit des semelles de la poutre. Faîtage / continuité : poutre, nuance, pente de chaque versant (platines verticales) et, si les deux poutres se rejoignent à travers l'âme d'un poteau, l'épaisseur de cette âme. Poteau sous poutre : poteau (âme dans le plan de la poutre), poutre continue au-dessus, raidisseurs de la poutre sous les semelles du poteau et leur épaisseur.",cible:"#cBarres"},
