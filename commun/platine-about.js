@@ -125,7 +125,7 @@ const PLAB = (() => {
       if (raid.t && raid.c) { const ds = zc - tfb / 2, MplFc = 0.25 * pc.b * pc.tf * pc.tf * acC.fy, MplSt = 0.25 * (2 * bs) * ts * ts * acC.fy; VwpRd += Math.min(4 * MplFc / ds, (2 * MplFc + 2 * MplSt) / ds); }   // (6.8)
       if (dwc / pc.tw > 69 * Math.sqrt(235 / acC.fy)) alertes.push("Âme du poteau élancée (d/t_w > 69·ε) : résistance du panneau d'âme hors du domaine du §6.2.6.1.");
     }
-    const Flim = Math.min(FcFb, FcWc, !cont && beta > 0 ? VwpRd / beta : Infinity), limite = Flim === FcFb ? (J ? "semelle du jarret comprimée" : "semelle et âme de la poutre comprimées") : Flim === FcWc ? "âme du poteau comprimée" : "panneau d'âme du poteau en cisaillement";
+    const Flim = o.sansLimC ? Infinity : Math.min(FcFb, FcWc, !cont && beta > 0 ? VwpRd / beta : Infinity), limite = Flim === FcFb ? (J ? "semelle du jarret comprimée" : "semelle et âme de la poutre comprimées") : Flim === FcWc ? "âme du poteau comprimée" : "panneau d'âme du poteau en cisaillement";
     // ---- assemblage (§6.2.7.2 (6) à (8)) ----
     let cum = 0, parCompression = false;
     rows.forEach((r, j) => {
@@ -213,8 +213,102 @@ const PLAB = (() => {
     r.info.unshift("Moment négatif : semelle basse de la poutre tendue ; rangées comptées depuis la semelle basse" + (J ? " ; jarret en zone tendue négligé, rangées situées dans sa hauteur traitées comme une partie débordante (prudent)" : "") + ".");
     return r;
   }
+  /* POTEAU SOUS POUTRE (tête de poteau, 3.35) : platine de tête soudée au poteau, boulonnée sous la semelle inférieure d'une poutre continue, âme du poteau
+     dans le plan de la poutre. Rôles de la norme inversés : le poteau est la barre attachée (platine d'about, rangées repérées le long de la poutre depuis la face
+     extérieure de la semelle 1 du poteau), la poutre est la barre support (sa semelle inférieure est le tronçon en T en vis-à-vis, son âme est tendue ou comprimée
+     transversalement, raidisseurs facultatifs sous les deux semelles du poteau, panneau d'âme de la poutre en cisaillement).
+     Effort normal (N > 0 traction) et moment du poteau (M > 0 tend le côté 1) : équilibre de deux efforts, un par côté, comme pour un pied de poteau (§6.2.8.3, Tab. 6.7,
+     de mémoire : à vérifier) ; un côté est tendu (somme des résistances F_tr,Rd des rangées situées de ce côté de l'axe du poteau, répartition du §6.2.7.2 et de l'annexe
+     nationale, appliquée au centre de ces résistances) ou comprimé (centre de la semelle du poteau ; résistance min(semelle et âme du poteau comprimées, 6.21 ;
+     âme de la poutre en compression transversale, 6.9, raidisseur compris)). Le taux de chaque côté est l'effort sur la résistance ; à excentricité e = M/N constante,
+     il vaut M_Ed/M_j,Rd du Tab. 6.7. Panneau d'âme de la poutre : V_wp,Ed = |M|/z + |N|/2 (5.3 transposée, signes cumulés : prudent).
+     Soudures du poteau sur la platine : la compression passe par les cordons (contact non compté, prudent) ; longueur utile en compression limitée à la largeur d'appui
+     (semelle de la poutre si elle est raidie, largeur efficace du §4.10 sinon : à vérifier).
+     o = { poteau, poutre (profilés), nuP (poteau), nuB (poutre), nuPl (platine), platine:{bp (en travers de la poutre), hp (le long de la poutre), tp, haut (débord côté 1)},
+           w, rangees, boulon, classe, af, aw (gorges des semelles et de l'âme du poteau), raid:{ts, a} ou null, NEd (N), MEd (N·mm), VEd (N), Mb (N·mm : moment de la poutre
+           sur l'appui, pour k_wc), Lb } */
+  function tete(o) {
+    const pc = o.poteau, pb = o.poutre, h = pc.h, zC = (h - pc.tf) / 2;
+    const acB = ASM.acier(o.nuB || "S235", pb.tf), sigCom = Math.abs(o.Mb || 0) * (pb.h / 2 - pb.tf - pb.r) / (pb.Iy * 1e4);
+    const kwc = sigCom <= 0.7 * acB.fy ? 1 : Math.max(0, 1.7 - sigCom / acB.fy);                                          // §6.2.6.2 (2) : contrainte de compression longitudinale de l'âme de la poutre
+    const base = { poutre: pc, poteau: pb, nuB: o.nuP, nuC: o.nuB, nuP: o.nuPl || o.nuP, platine: o.platine, w: o.w, rangees: o.rangees, boulon: o.boulon, classe: o.classe, af: o.af, aw: o.aw,
+      raid: o.raid ? { t: true, c: true, ts: o.raid.ts, a: o.raid.a } : {}, beta: 1, kwc, sansLimC: true, VEd: 0, Lb: o.Lb };
+    const S = [calculer({ ...base, MEd: 1 }), calculer({ ...base, MEd: -1 })];                                             // S[0] : côté 1 tendu (côté 2 comprimé) ; S[1] : côté 2 tendu
+    const errS = S.find((s) => s.err && !/Aucune rangée/.test(s.err)); if (errS) return errS;
+    if (S.every((s) => s.err)) return { err: "Aucune rangée de boulons hors de l'axe du poteau." };
+    const C = [0, 1].map((i) => { const R = S[i], Rc = S[1 - i];                                                           // côté i : traction par R, compression par l'autre calcul
+      const rows = R.err ? [] : R.rows.map((r) => ({ r, d: i === 0 ? h / 2 - r.x : r.x - h / 2 })).filter((q) => q.d > 1e-6);
+      const FT = rows.reduce((s, q) => s + q.r.FRd, 0), zT = FT > 0 ? rows.reduce((s, q) => s + q.r.FRd * q.d, 0) / FT : zC;
+      const cm = (Rc.err ? R : Rc).comp, FC = Math.min(cm.FcFb, cm.FcWc);                                                  // pas de rangée de l'autre côté : zone comprimée du calcul de ce côté (débord de platine près)
+      return { i, rows, FT, zT, FC, cm, limC: FC === cm.FcFb ? "semelle et âme du poteau comprimées" : "âme de la poutre en compression transversale" + (o.raid ? " (raidisseur compris)" : "") }; });
+    const cmRef = (S[0].err ? S[1] : S[0]).comp;
+    const MEd = o.MEd || 0, NEd = o.NEd || 0, VEd = Math.abs(o.VEd || 0);
+    // équilibre : F1 + F2 = N ; F1·u1 + F2·u2 = M (u > 0 côté 1) ; on retient la combinaison tendu / comprimé cohérente avec les signes, sinon la plus défavorable
+    const taux = (c, F) => (F > 1e-9 ? (c.FT > 0 ? F / c.FT : Infinity) : F < -1e-9 ? -F / c.FC : 0);
+    let sol = null; const cand = [];
+    for (const t1 of ["T", "C"]) for (const t2 of ["T", "C"]) { const u1 = t1 === "T" ? C[0].zT : zC, u2 = -(t2 === "T" ? C[1].zT : zC), z = u1 - u2, F1 = (MEd - NEd * u2) / z, F2 = (NEd * u1 - MEd) / z;
+      const ok = (t1 === "T" ? F1 >= -1e-6 : F1 <= 1e-6) && (t2 === "T" ? F2 >= -1e-6 : F2 <= 1e-6), u = Math.max(taux(C[0], F1), taux(C[1], F2)); cand.push({ t1, t2, z, F1, F2, ok, u }); }
+    const coh = cand.filter((q) => q.ok); sol = (coh.length ? coh : cand).reduce((a, q) => (q.u > a.u ? q : a));
+    C[0].F = sol.F1; C[1].F = sol.F2; C[0].etat = sol.t1; C[1].etat = sol.t2; C.forEach((c) => { c.u = taux(c, c.F); c.rows.forEach((q) => { q.FEd = c.F > 0 && c.FT > 0 ? c.F * q.r.FRd / c.FT : 0; }); });
+    const uC = Math.max(C[0].u, C[1].u), MjRd = Math.abs(MEd) > 0 && uC > 0 ? Math.abs(MEd) / uC : null;
+    const NcRd = C[0].FC + C[1].FC, NtRd = C[0].FT > 0 && C[1].FT > 0 ? Math.min(C[0].FT * (C[0].zT + C[1].zT) / C[1].zT, C[1].FT * (C[0].zT + C[1].zT) / C[0].zT) : 0;
+    // panneau d'âme de la poutre
+    const VwpEd = Math.abs(MEd) / sol.z + Math.abs(NEd) / 2, VwpRd = cmRef.VwpRd;
+    // effort tranchant du poteau : boulons, interaction traction – cisaillement par rangée (comme en poutre – poteau)
+    const B = (S[0].err ? S[1] : S[0]).boulons, FvRd = (S[0].err ? S[1] : S[0]).FvRd, sFt = 2 * (S[0].err ? S[1] : S[0]).FtRd, tous = C.flatMap((c) => c.rows);
+    B.forEach((b) => { const q = tous.find((z) => Math.abs(z.r.x - b.x) < 1e-6); b.FtEd = q ? Math.min(sFt, q.FEd) : 0; b.tendu = b.FtEd > 0; b.red = b.tendu ? Math.max(0.4 / 1.4, 1 - b.FtEd / (1.4 * sFt)) : 1; b.Fv = Math.min(FvRd, b.FbRd) * b.red; });
+    const VRd = B.reduce((s, b) => s + 2 * b.Fv, 0);
+    // soudures du poteau sur la platine (§4.5.3.2, méthode directionnelle pour un effort normal au cordon)
+    //    longueur utile en compression : largeur de la semelle de la poutre si elle est raidie sous la semelle du poteau, sinon largeur efficace b_eff = t_w + 2·r + 7·k·t_f
+    //    d'un plat soudé sur une semelle non raidie (§4.10, éq. 4.6a, transposée : à vérifier), k = (t_f,poutre/t_f,poteau)·(f_y,poutre/f_y,poteau) ≤ 1
+    const fyPc = ASM.acier(o.nuP || "S235", pc.tf).fy, kS = Math.min(1, pb.tf / pc.tf * acB.fy / fyPc), bAppui = o.raid ? pb.b : Math.min(pb.b, pb.tw + 2 * pb.r + 7 * kS * pb.tf);
+    const fw = ASM.limSoudure(o.nuP || "S235"), R2s = Math.SQRT2, Ffl = C.map((c) => Math.abs(c.F)), Lt = 2 * pc.b - pc.tw, Lc = 2 * Math.min(pc.b, bAppui) - pc.tw;
+    const FwFl = C.map((c) => (o.af > 0 ? o.af * (c.F >= 0 ? Lt : Lc) * fw / R2s : 0)), lame = 2 * (pc.h - 2 * pc.tf - 2 * pc.r), FwAme = o.aw > 0 ? o.aw * lame * fw / Math.sqrt(3) : 0;
+    const t = { c1: C[0].u, c2: C[1].u, wp: VwpRd > 0 ? VwpEd / VwpRd : Infinity, V: VRd > 0 ? VEd / VRd : Infinity,
+      soudFl: Math.max(...C.map((c, k) => (FwFl[k] > 0 ? Ffl[k] / FwFl[k] : Ffl[k] > 0 ? Infinity : 0))), soudAme: FwAme > 0 ? VEd / FwAme : VEd > 0 ? Infinity : 0 };
+    // règles de conception
+    const alertes = [...new Set(S.filter((s) => !s.err).flatMap((s) => s.alertes.filter((a) => /^(Pince|Entraxe)/.test(a))))], info = [];
+    const dwb = pb.h - 2 * (pb.tf + pb.r), epsB = Math.sqrt(235 / acB.fy);
+    if (dwb / pb.tw > 69 * epsB) alertes.push("Âme de la poutre élancée (d/t_w > 69·ε) : panneau d'âme hors du domaine du §6.2.6.1.");
+    if (kwc < 1) info.push(`Âme de la poutre comprimée longitudinalement par le moment de la poutre sur l'appui (σ_com,Ed = ${sigCom.toFixed(0)} MPa > 0,7·f_y) : k_wc = ${kwc.toFixed(2)} (§6.2.6.2 (2)).`);
+    if (!o.raid) info.push("Pas de raidisseur dans la poutre sous les semelles du poteau : l'âme de la poutre reprend seule la compression (§6.2.6.2) et la traction (§6.2.6.3) ; raidisseurs recommandés au droit d'un appui (stabilité de la poutre).");
+    if (pc.b > pb.b) info.push(`Semelles du poteau (${pc.b} mm) plus larges que la semelle de la poutre (${pb.b} mm) : la platine travaille en console au-delà ; longueur utile des cordons en compression limitée à la largeur d'appui sur la poutre.`);
+    if (C.some((c) => c.etat === "T" && !c.rows.length)) alertes.push("Côté tendu sans rangée de boulons : le moment ou l'effort de traction ne peut pas être repris.");
+    const tDuct = 0.36 * ASM.boulon(o.boulon).d * Math.sqrt(ASM.classe(o.classe).fub / (S[0].err ? S[1] : S[0]).comp.fyP);
+    return { tete: true, S, cotes: C, sol, z: sol.z, zC, MjRd, NcRd, NtRd, VwpEd, VwpRd, VRd, FvRd, FtRd: sFt / 2, boulons: B, kwc, sigCom, comp: cmRef, tDuct,
+      soud: { Ffl, FwFl, FwAme, Lt, Lc }, taux: t, uMax: Math.max(t.c1, t.c2, t.wp, t.V, t.soudFl, t.soudAme), alertes, info };
+  }
   /* paramètre de transformation β (Tab. 5.4, valeurs approchées) : une poutre 1 ; deux poutres : moments égaux 0, de même signe 1, de signes opposés 2 */
+  /* ---------- modèle en plaques de la platine (3.36) : isovaleurs, indicatif et hors taux ----------
+     Moteur CBFEM d'AN1 (commun/cbfem.js, à charger par la page) : platine MITC4 élasto-plastique (von Mises, f_y de la platine) ;
+     barre attachée (poutre ; poteau en tête de poteau) indéformable, soudée sur la platine (lignes moyennes de ses parois, jarret compris) ;
+     appui de contact unilatéral sur la pièce en vis-à-vis, limité à sa largeur (semelle du poteau ; semelle inférieure de la poutre en tête de
+     poteau ; continuité : plan de symétrie entre les deux platines, contact sur toute la platine) ; boulons en traction seule.
+     À VÉRIFIER (calage sur les notes de comparaison, manuel) : raideur de contact k_c = E/t_f de la semelle en vis-à-vis (continuité : E/t_p) ;
+     raideur d'un boulon E·A_s/L_b (L_b de la méthode des composantes ; continuité : demi-longueur, par symétrie).
+     o : données de calculer() ou de tete() ; efforts : MEd (N·mm, convention du type), NEd (N, tête de poteau seulement, > 0 traction).
+     Retour : { F (résultats CBFEM), inp, xc (abscisse du centre de la platine dans le repère des rangées), boulons:[{x, y, T}], Lb, ka, kc } ou { err }. */
+  function ef(o) {
+    if (typeof CBFEM === "undefined") return { err: "Moteur en plaques (commun/cbfem.js) non chargé." };
+    const tt = !!o.tete, cont = !tt && !!o.continu, pl = o.platine, E = 210000;
+    const A = tt ? o.poteau : o.poutre, S = tt ? o.poutre : cont ? null : o.poteau;
+    const cosA = tt ? 1 : Math.cos((o.angle || 0) * Math.PI / 180), hb = A.h / cosA, tfb = A.tf / cosA;
+    const J = !tt && o.jarret && o.jarret.h > 0 ? o.jarret : null, tfj = J ? J.tf / Math.cos(Math.atan2(J.h, Math.max(J.l, 1))) : 0, hTot = hb + (J ? J.h : 0);
+    const xc = pl.hp / 2 - pl.haut, X = (x) => x - xc;
+    const parois = [{ a: [X(tfb / 2), -A.b / 2], b: [X(tfb / 2), A.b / 2], t: tfb }, { a: [X(hb - tfb / 2), -A.b / 2], b: [X(hb - tfb / 2), A.b / 2], t: tfb }, { a: [X(tfb / 2), 0], b: [X(hb - tfb / 2), 0], t: A.tw }];
+    if (J) parois.push({ a: [X(hb - tfb / 2), 0], b: [X(hTot - tfj / 2), 0], t: J.tw }, { a: [X(hTot - tfj / 2), -J.b / 2], b: [X(hTot - tfj / 2), J.b / 2], t: tfj });
+    const Bt = ASM.boulon(o.boulon), inter = cont ? Math.max(0, o.inter || 0) : 0;
+    const Lb = o.Lb > 0 ? o.Lb : (cont ? 2 * pl.tp + inter : pl.tp + S.tf) + 8 + 0.75 * Bt.d, ka = E * Bt.As / (cont ? Lb / 2 : Lb);
+    const B = []; [...o.rangees].sort((a, b) => a - b).forEach((x) => { if (X(x) > -pl.hp / 2 && X(x) < pl.hp / 2) [-1, 1].forEach((s) => B.push({ x, y: s * o.w / 2 })); });
+    if (!B.length) return { err: "Aucun boulon sur la platine." };
+    const kS = cont ? E / pl.tp : E / S.tf, bS = cont ? Infinity : S.b / 2, kc = cont ? kS : (x, y) => (Math.abs(y) <= bS + 1e-6 ? kS : 0);
+    const N = tt ? o.NEd || 0 : 0, My = (o.MEd || 0) - N * X(hb / 2);
+    const fy = ASM.acier(o.nuPl || o.nuP || o.nuB || "S235", pl.tp).fy;
+    const inp = { plaque: { lx: pl.hp, ly: pl.bp, t: pl.tp, fy }, A: B.map((b) => ({ x: X(b.x), y: b.y })), ka, kc, dw: ASM.dm(o.boulon), parois, comb: { N, Mx: 0, My } };
+    let F; try { F = CBFEM.calculer(inp); } catch (e) { return { err: e.message }; }
+    return { F, inp, xc, Lb, ka, kc: kS, bS, boulons: B.map((b, i) => ({ ...b, T: F.T[i] })), parois };
+  }
   function betaTab(M1, M2) { if (M2 == null) return 1; if (Math.abs(M1 - M2) <= 1e-6 * Math.max(Math.abs(M1), Math.abs(M2), 1)) return 0; return M1 * M2 > 0 ? 1 : 2; }
-  return { alpha, tronconT, omega, betaTab, calculer };
+  return { alpha, tronconT, omega, betaTab, calculer, tete, ef };
 })();
 if (typeof module !== "undefined") module.exports = PLAB;

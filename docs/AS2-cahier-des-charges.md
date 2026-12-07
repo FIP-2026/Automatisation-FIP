@@ -299,6 +299,24 @@ Points décidés dans le code en v3.31 :
 
 À faire ensuite : envoi des faîtages depuis A1 et S1 (ASM.LIEN), effort normal (N_Ed > 5 % N_pl,Rd), S_j du type poutre – poteau (k_1, k_2), retour de S_j vers le modèle global.
 
+### 8.7 Poteau sous poutre – tête de poteau (v3.35, 07/12/2026)
+
+Troisième type du catalogue AS2 (`PLAB.tete`) : platine de tête soudée au poteau, boulonnée sous la semelle inférieure d'une poutre continue, **âme du poteau dans le plan de la poutre**. Moteur de la platine d'about avec les rôles de la norme inversés (poteau = barre attachée, poutre = barre support) ; effort normal et moment du poteau par l'équilibre d'un effort par côté, tendu (somme des F_tr,Rd des rangées du côté) ou comprimé (min de la semelle du poteau comprimée et de l'âme de la poutre en compression transversale, raidisseurs compris, k_wc selon le moment de la poutre sur l'appui), sur le modèle du Tab. 6.7 des pieds de poteau (**à vérifier** sur le texte) ; panneau d'âme de la poutre (V_wp,Ed = |M|/z + |N|/2, prudent) ; soudures du poteau (contact non compté) ; boulons au cisaillement.
+
+| Cas | Source | Référence | FIP | Lecture |
+|---|---|---|---|---|
+| N-TP 1 | IDEA lot 1, CON34 (HEA 200 sous IPE 220, platine 340 × 200 × 10, 4 M16 8.8, raidisseurs, N = −300 kN) | pas de plastification ; boulons 19 % ; soudures des semelles 64 % | taux 0,48 (panneau d'âme de la poutre) ; boulons 0 ; soudures 46 % | boulons : glissement de la platine (non compté) ; **soudures : FIP moins sévère, point ouvert** |
+
+Les autres têtes de poteau des lots IDEA sont hors domaine : lot 3 CON3 et CON4 (poteau tourné de 90°, âme en travers de la poutre, CON3 avec élargisseurs et nervures), lot 1 CON36 (âme prolongée par des plats), CON37 à CON41 (tronçons, cornières, plats). **Aucune note avec moment du poteau** : le moment est couvert par le moteur poutre – poteau qualifié (N-AP) ; une note de comparaison avec N + M sur le poteau est à demander.
+
+À faire ensuite : poteau tourné de 90° ; liaison avec le support en T de S1 (traverse filante sur le montant) ; décision sur les soudures en compression (contrainte moyenne ou pointe du calcul en plaques) ; isovaleurs (contrainte, déformée, déformation plastique) par le modèle en plaques d'AN1, dans la page et dans RC.
+
+### 8.8 Isovaleurs de la platine – modèle en plaques (v3.36, 07/12/2026)
+
+Demande de l'utilisateur : afficher, comme un logiciel d'assemblages en plaques et comme AN1, les isovaleurs (contrainte, déformée, déformation plastique…) dans l'interface et dans les notes. Première étape (niveau 2, §4.1, point 1 simplifié) : `PLAB.ef` construit le modèle CBFEM d'AN1 de la platine des trois types N-AP (barre attachée indéformable, contact unilatéral sur la semelle en vis-à-vis limité à sa largeur — `commun/cbfem.js` accepte désormais k_c(x, y) —, boulons en traction seule) ; affichage commun `commun/isovaleurs.js` (carte 2D, légende, maillage 3D coloré et déformé). Indicatif, hors taux ; alerte si ε_pl > 5 % ou boulon > F_t,Rd.
+
+Comparaison aux notes du lot 1 sans recalage (manuel, chapitre AS2) : boulon le plus tendu −25 % à +22 % sur six platines d'about (N-AP 1, 2, 3, 4, 6, 8), ε_pl 0,04 à 0,17 % contre 0,1 % ; tête de poteau comprimée (N-TP 1) : contrainte de platine 9 contre 132 N/mm² (semelle de la poutre supposée rigide). **Suite** : semelle en vis-à-vis en plaque (contact plaque / plaque, §4.1 point 1 complet) ; raidisseurs du poteau ; isovaleurs dans la note RC (liaison AS2 → RC `fip.rc.as2` à créer, comme `fip.rc.as1`) ; adoption de `commun/isovaleurs.js` par AN1 (session ancrages).
+
 ## 9. Phases
 
 | Priorité | Sujet | Méthode | Où |
