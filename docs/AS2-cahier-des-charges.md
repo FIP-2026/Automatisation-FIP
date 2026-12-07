@@ -317,6 +317,14 @@ Demande de l'utilisateur : afficher, comme un logiciel d'assemblages en plaques 
 
 Comparaison aux notes du lot 1 sans recalage (manuel, chapitre AS2) : boulon le plus tendu −25 % à +22 % sur six platines d'about (N-AP 1, 2, 3, 4, 6, 8), ε_pl 0,04 à 0,17 % contre 0,1 % ; tête de poteau comprimée (N-TP 1) : contrainte de platine 9 contre 132 N/mm² (semelle de la poutre supposée rigide). **Suite** : semelle en vis-à-vis en plaque (contact plaque / plaque, §4.1 point 1 complet) ; raidisseurs du poteau ; isovaleurs dans la note RC (liaison AS2 → RC `fip.rc.as2` à créer, comme `fip.rc.as1`) ; adoption de `commun/isovaleurs.js` par AN1 (session ancrages).
 
+### 8.9 Vues et saisie par barre (v3.38 – v3.39, 07/12/2026)
+
+Demandes de l'utilisateur (capture des isovaleurs 3D) : (1) propager les valeurs aux autres pièces (poutre, raidisseurs…) ; (2) sélectionner une pièce dans la 3D pour la voir seule ; (3) saisir, comme AN1, le torseur de chaque barre (toutes les barres, ou seulement les barres chargées avec une barre d'appui, « charges en équilibre » décochée) ou importer les efforts de S1, pour calculer un assemblage sans dépendre d'une structure du projet, et le voir en 3D ; (4) SCU et vue en perspective dans le rapport, comme S1 ; (5) bouton « efforts boulons » en 3D et 2D.
+
+- v3.38 (affichage) : SCU (couleurs de S1) et repères locaux des barres en 3D, SCU de chaque vue 2D et de la carte des isovaleurs, efforts boulons (T et V par boulon) en 3D et 2D, masquage / sélection (clic) / isolement (double-clic) des pièces, vue en perspective à l'impression.
+- v3.39 : `ASM.TORS` (barres et repères locaux de chaque type de nœud, bilan au nœud, réactions de la barre d'appui, efforts de l'assemblage déduits, k_wc du poteau) ; mode « Torseurs par barre » de la carte Efforts, case « Charges en équilibre » (déséquilibre affiché) ; flèches des torseurs en 3D ; barres et raidisseurs colorés en théorie des poutres (indicatif) avec la platine en plaques.
+- Reste : modèle en plaques de tout le nœud (poutre, poteau, raidisseurs en coques : niveau 2, § 4.1) à la place de la théorie des poutres ; sections reconstituées soudées (PRS) saisies à la main si besoin (catalogue IPE / HEA / HEB / HEM et import S1 aujourd'hui).
+
 ## 9. Phases
 
 | Priorité | Sujet | Méthode | Où |

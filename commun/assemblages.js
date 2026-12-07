@@ -6,6 +6,7 @@
    Le code des briques reprend celui d'AS1, validé sur le classeur BE CM (tests du manuel).
    Unités : N, mm, MPa (N/mm²) en entrée et en sortie.
    ASM.LIEN : liaison des modules du projet avec AS2 (envoi des efforts d'un nœud, retour du taux).
+   ASM.TORS : torseurs des barres d'un nœud (repères locaux, réactions de la barre d'appui, efforts de l'assemblage).
    Dépend de commun/acier.js (NUANCES : f_y selon l'épaisseur, f_u ; NF EN 1993-1-1 Tab. 3.1).
    ===================================================================== */
 const ASM = (() => {
@@ -93,5 +94,61 @@ const ASM = (() => {
     return { PRE, RET, empreinte, envoyer, recevoir, retour, renvoyer, badge };
   })();
 
-  return { LIEN, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
+  /* ---- torseurs des barres d'un nœud (3.39) ----
+     SCU : X le long de la poutre (depuis le poteau), Y transversal, Z vertical ↑ (trièdre direct, comme S1).
+     Barre : repère local x le long de la barre depuis le nœud, z dans le plan de l'âme, y = z ∧ x.
+     Torseur d'une barre t = [N, Vy, Vz, Mx, My, Mz] (daN, daN·m) : action de la barre sur le nœud, réduite au nœud (intersection des axes), dans son repère local.
+       N > 0 : traction ; Vy, Vz : la barre tire le nœud vers +y, +z ; Mx : torsion ; My > 0 : fibres côté +z tendues (semelle haute d'une poutre : convention de S1) ;
+       Mz > 0 : fibres côté −y tendues. Torseur dans la barre à la distance s du nœud (sans charge entre le nœud et s) : My(s) = My + s·Vz, Mz(s) = Mz − s·Vy.
+     Barre d'appui (charges non en équilibre) : torseur égal à l'opposé de la somme des autres (réactions). */
+  const TORS = (() => {
+    const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], Z6 = [0, 0, 0, 0, 0, 0];
+    const COMP = ["N", "Vy", "Vz", "Mx", "My", "Mz"];
+    /* barres du nœud : type 'pp' (poutre – poteau), 'cont' (continuité, faîtage), 'tete' (poteau sous poutre) ; o : { angle (°), deux (seconde poutre), hb (hauteur de la poutre), tp (platine) } */
+    function barres(type, o = {}) {
+      const a = (o.angle || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); let B;
+      if (type === "tete") B = [{ id: "pg", nom: "Poutre gauche", x: [-1, 0, 0], z: [0, 0, 1] }, { id: "pd", nom: "Poutre droite", x: [1, 0, 0], z: [0, 0, 1] }, { id: "pot", nom: "Poteau", x: [0, 0, -1], z: [1, 0, 0], appui: true }];
+      else if (type === "cont") B = [{ id: "p1", nom: "Poutre", x: [c, 0, -s], z: [s, 0, c] }, { id: "p2", nom: "Poutre 2", x: [-c, 0, -s], z: [-s, 0, c], appui: true }];
+      else { B = [{ id: "p1", nom: "Poutre", x: [c, 0, s], z: [-s, 0, c] }]; if (o.deux) B.push({ id: "p2", nom: "Poutre 2", x: [-c, 0, s], z: [s, 0, c] });
+        B.push({ id: "ph", nom: "Poteau haut", x: [0, 0, 1], z: [1, 0, 0] }, { id: "pb", nom: "Poteau bas", x: [0, 0, -1], z: [1, 0, 0], appui: true }); }
+      return B.map((b) => ({ ...b, y: cr(b.z, b.x) }));
+    }
+    const glob = (b, t) => { t = t || Z6; const F = [0, 1, 2].map((k) => b.x[k] * t[0] + b.y[k] * t[1] + b.z[k] * t[2]), M = [0, 1, 2].map((k) => b.x[k] * t[3] + b.y[k] * t[4] + b.z[k] * t[5]); return [F, M]; };
+    const loc = (b, F, M) => [dot(b.x, F), dot(b.y, F), dot(b.z, F), dot(b.x, M), dot(b.y, M), dot(b.z, M)];
+    /* bilan au nœud. V : { id: t } ; eq : charges en équilibre (toutes les barres saisies).
+       Retour : { V (torseurs complets : appui calculé si eq faux), res (résultante [FX, FY, FZ, MX, MY, MZ] des torseurs saisis, appui exclu si eq faux), ok (équilibre à 1 % près), appui (id) } */
+    function bilan(B, V, eq) {
+      const S = [0, 0, 0, 0, 0, 0], ap = B.find((b) => b.appui), W = {};
+      B.forEach((b) => { W[b.id] = (V && V[b.id] ? V[b.id] : Z6).map((v) => +v || 0); if (!eq && b.appui) return; const [F, M] = glob(b, W[b.id]); for (let k = 0; k < 3; k++) { S[k] += F[k]; S[3 + k] += M[k]; } });
+      if (!eq && ap) W[ap.id] = loc(ap, S.slice(0, 3).map((v) => -v), S.slice(3).map((v) => -v)).map((v) => (Math.abs(v) < 1e-9 ? 0 : v));
+      const mF = Math.max(1, ...B.flatMap((b) => W[b.id].slice(0, 3).map(Math.abs))), mM = Math.max(1, ...B.flatMap((b) => W[b.id].slice(3).map(Math.abs)));
+      const ok = !eq || (Math.hypot(S[0], S[1], S[2]) <= 0.01 * mF && Math.hypot(S[3], S[4], S[5]) <= 0.01 * mM);
+      return { V: W, res: S, ok, appui: ap ? ap.id : null };
+    }
+    /* efforts de l'assemblage déduits des torseurs (unités de saisie) : { M, V, M2, N, Vy, Mz, T, Mb, NCol (poteau), sigCol (contrainte de compression de l'âme du poteau
+       au droit des congés, N/mm², poutre – poteau), kwc (si o.fyc) }. o : { poteau (profilé, cm²/cm⁴), fyc (f_y de l'âme du poteau), hb, tp (mm) } */
+    function assemblage(type, B, W, o = {}) {
+      const t = (id) => W[id] || Z6;
+      if (type === "tete") { const P = t("pot"), sp = ((o.hb || 0) / 2 + (o.tp || 0)) / 1000;   // tête du poteau sous la platine : s = h_b/2 + t_p depuis le nœud
+        return { N: P[0], M: -(P[4] + sp * P[2]), V: Math.abs(P[2]), Mb: Math.max(Math.abs(t("pg")[4]), Math.abs(t("pd")[4])), Vy: P[1], Mz: P[5], T: P[3] }; }
+      const p1 = t("p1"), p2 = W.p2 ? t("p2") : null, a = type === "cont" && p2 && Math.abs(p2[4]) > Math.abs(p1[4]) ? p2 : p1;
+      const R = { M: a[4], V: Math.abs(a[2]), N: a[0], Vy: a[1], Mz: a[5], T: a[3] };
+      if (type === "pp") { if (p2) R.M2 = p2[4]; const pc = o.poteau;
+        if (pc) { const zr = pc.h / 2 - pc.tf - pc.r, sg = (q) => -q[0] * 10 / (pc.A * 100) + Math.abs(q[4]) * 1e4 * zr / (pc.Iy * 1e4); R.sigCol = Math.max(0, sg(t("ph")), sg(t("pb"))); R.NCol = Math.min(t("ph")[0], t("pb")[0]);
+          if (o.fyc) R.kwc = R.sigCol > 0.7 * o.fyc ? Math.max(0, 1.7 - R.sigCol / o.fyc) : 1; } }   // §6.2.6.2 (2) : k_wc de l'âme du poteau comprimée
+      return R;
+    }
+    /* torseurs à partir des efforts de l'assemblage (saisie simplifiée ou envoi de S1) : c = { M, V, M2, N, Vy, Mz, T, Mb } ; o : { deux, hb, tp } */
+    function depuis(type, c, o = {}) {
+      const g = (k) => +c[k] || 0;
+      if (type === "tete") { const sp = ((o.hb || 0) / 2 + (o.tp || 0)) / 1000, Mt = g("M") + sp * g("V"), Mb = Math.abs(g("Mb")), pd = Mt >= 0 ? Mb : Mb + Mt, pg = Mt >= 0 ? Mb - Mt : Mb;
+        return { pg: [g("V") / 2, 0, g("N") / 2, 0, pg, 0], pd: [-g("V") / 2, 0, g("N") / 2, 0, pd, 0] }; }
+      const W = { p1: [g("N"), g("Vy"), -g("V"), g("T"), g("M"), g("Mz")] };
+      if (type === "pp") { if (o.deux) W.p2 = [0, 0, -g("V"), 0, c.M2 == null ? g("M") : g("M2"), 0]; W.ph = [0, 0, 0, 0, 0, 0]; }
+      return W;
+    }
+    return { COMP, barres, glob, loc, bilan, assemblage, depuis };
+  })();
+
+  return { LIEN, TORS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
 })();
