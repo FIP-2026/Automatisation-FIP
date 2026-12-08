@@ -323,7 +323,7 @@ Demandes de l'utilisateur (capture des isovaleurs 3D) : (1) propager les valeurs
 
 - v3.38 (affichage) : SCU (couleurs de S1) et repères locaux des barres en 3D, SCU de chaque vue 2D et de la carte des isovaleurs, efforts boulons (T et V par boulon) en 3D et 2D, masquage / sélection (clic) / isolement (double-clic) des pièces, vue en perspective à l'impression.
 - v3.39 : `ASM.TORS` (barres et repères locaux de chaque type de nœud, bilan au nœud, réactions de la barre d'appui, efforts de l'assemblage déduits, k_wc du poteau) ; mode « Torseurs par barre » de la carte Efforts, case « Charges en équilibre » (déséquilibre affiché) ; flèches des torseurs en 3D ; barres et raidisseurs colorés en théorie des poutres (indicatif) avec la platine en plaques.
-- Reste : modèle en plaques de tout le nœud (poutre, poteau, raidisseurs en coques : niveau 2, § 4.1) à la place de la théorie des poutres ; sections reconstituées soudées (PRS) saisies à la main si besoin (catalogue IPE / HEA / HEB / HEM et import S1 aujourd'hui).
+- Reste : modèle en plaques de tout le nœud (poutre, poteau, raidisseurs en coques : niveau 2, § 4.1) à la place de la théorie des poutres ; sections reconstituées soudées (PRS) : **livrées en v3.42** (`ASM.sectionPRS`, s = √2·a, A_vz = h_w·t_w, classe du Tab. 5.2 ; soudures âme – semelles de la PRS non vérifiées).
 
 ## 9. Phases
 

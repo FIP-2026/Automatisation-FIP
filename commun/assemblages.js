@@ -6,6 +6,7 @@
    Le code des briques reprend celui d'AS1, validé sur le classeur BE CM (tests du manuel).
    Unités : N, mm, MPa (N/mm²) en entrée et en sortie.
    ASM.LIEN : liaison des modules du projet avec AS2 (envoi des efforts d'un nœud, retour du taux).
+   ASM.sectionPRS : section en I reconstituée soudée (PRS) saisie à la main.
    ASM.TORS : torseurs des barres d'un nœud (repères locaux, réactions de la barre d'appui, efforts de l'assemblage).
    Dépend de commun/acier.js (NUANCES : f_y selon l'épaisseur, f_u ; NF EN 1993-1-1 Tab. 3.1).
    ===================================================================== */
@@ -94,6 +95,20 @@ const ASM = (() => {
     return { PRE, RET, empreinte, envoyer, recevoir, retour, renvoyer, badge };
   })();
 
+  /* ---- section en I reconstituée soudée (PRS, 3.42) : mm → propriétés au format PROFILS (cm, cm², cm³, cm⁴), mêmes formules que PORTIQUE.sectionI (A1),
+     sans congé ; r = s = √2·a (a : gorge des soudures âme – semelles) : la NF EN 1993-1-8 prend s = √2·a_c pour une section soudée là où elle prend r
+     pour un laminé (§6.2.6.2 (1) b_eff,c,wc ; Tab. 6.2 : m = … − 0,8·a·√2) ; A_vz = h_w·t_w (η = 1, côté sécurité ; η = 1,2 de la NF EN 1993-1-5 : à vérifier) ---- */
+  function sectionPRS(h, b, tw, tf, a, nom) {
+    h = +h; b = +b; tw = +tw; tf = +tf; a = Math.max(0, +a || 0);
+    if (!(h > 2 * tf && b >= tw && tw > 0 && tf > 0)) return null;
+    const hw = h - 2 * tf, A = 2 * b * tf + hw * tw, Iy = (b * h ** 3 - (b - tw) * hw ** 3) / 12, Iz = (2 * tf * b ** 3 + hw * tw ** 3) / 12;
+    const Wply = b * tf * (h - tf) + tw * hw * hw / 4, Wplz = tf * b * b / 2 + hw * tw * tw / 4, It = (2 * b * tf ** 3 + (h - tf) * tw ** 3) / 3, Iw = tf * b ** 3 * (h - tf) ** 2 / 24;
+    const fm = (v) => String(+(+v).toFixed(1)).replace(".", ",");
+    return { f: "PRS", n: nom || `PRS ${fm(h)}×${fm(b)}×${fm(tw)}×${fm(tf)}`, h, b, tw, tf, a, r: Math.SQRT2 * a, soude: true,
+      A: A / 100, Iy: Iy / 1e4, Iz: Iz / 1e4, Wely: 2 * Iy / h / 1e3, Wply: Wply / 1e3, Welz: 2 * Iz / b / 1e3, Wplz: Wplz / 1e3,
+      iy: Math.sqrt(Iy / A) / 10, iz: Math.sqrt(Iz / A) / 10, It: It / 1e4, Iw: Iw / 1e6, Avz: hw * tw / 100, Avy: 2 * b * tf / 100, m: A * 7850 / 1e6 };
+  }
+
   /* ---- torseurs des barres d'un nœud (3.39) ----
      SCU : X le long de la poutre (depuis le poteau), Y transversal, Z vertical ↑ (trièdre direct, comme S1).
      Barre : repère local x le long de la barre depuis le nœud, z dans le plan de l'âme, y = z ∧ x.
@@ -150,5 +165,5 @@ const ASM = (() => {
     return { COMP, barres, glob, loc, bilan, assemblage, depuis };
   })();
 
-  return { LIEN, TORS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
+  return { LIEN, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
 })();
