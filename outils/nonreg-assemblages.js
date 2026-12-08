@@ -88,7 +88,7 @@ async function s1(p) {
         if (!set("fix", mode)) continue;
         const cas = mode === "crap" ? [["crType", "maison"]].flatMap(() => [["8.8", 12, "0.2"], ["8.8", 16, "0.3"], ["10.9", 20, "0.5"]]) : [["4.6", 10], ["5.6", 16], ["8.8", 12], ["8.8", 24]];
         for (const c of cas) {
-          if (mode === "crap") { set("crType", "maison"); set("crCl", c[0]); set("crD", c[1]); set("crMu", c[2]); } else { set("tCl", c[0]); set("tD", c[1]); }
+          if (mode === "crap") { set("crType", "maison"); set("crCl", c[0]); set("crD", c[1]); set("crMu", c[2]); set("crKs", "1"); } else { set("tCl", c[0]); set("tD", c[1]); }
           calc(); if (!dernier) { out.push([`${typ} ${mode} ${c}`, "pas de calcul"]); continue; }
           const F = fixations(dernier.D, dernier.V).map((o) => { const { ap, ...r } = o; return { k: ap.k, ...r }; });
           out.push([`${typ} ${mode} ${c}`, JSON.parse(JSON.stringify(F))]);
