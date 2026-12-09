@@ -208,7 +208,7 @@ const CALC_APPS = [
     description: "Passerelle droite sur poteaux avec 0, 1 ou 2 escaliers : marches selon Blondel (auto ou imposé), limons en plat ou en profilé, caillebotis 30 × 30 / 30 × 19 (catalogue JK Technic), garde-corps industriels fixés à l'anglaise, contreventements des volées et des poteaux (croix, V, buton ; auto ou choisis), fréquences propres, vent, modèle 3D, descente de charges vers AN1, plan d'ensemble A3 et nomenclature.",
     url: "passerelle/",
     categorie: "acier",
-    normes: ["NF EN ISO 14122-2/-3", "NF E 85-015", "NF EN 1993-1-1 + AN", "Guide RAGE 2014", "APS/APD"],
+    normes: ["NF E 85-015", "NF EN ISO 14122-2/-3", "NF EN 1993-1-1 + AN", "Guide RAGE 2014", "APS/APD"],
     statut: "ok",
     vignette: `
 <svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif">
