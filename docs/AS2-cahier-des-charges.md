@@ -59,7 +59,7 @@ Classement provisoire, **à compléter avec la liste des nœuds récurrents de l
 | N-AP | Platine d'about boulonnée poutre – poteau, faîtage, jarret (I / H) | A1, portique fermé | 1 (phase 4) | §6.2.4 (tronçon en T), §6.2.6, §6.2.7, §6.3, §5.2.2 |
 | N-GC | Gousset de contreventement (cornières, UPN, plats) | A1, palées | 1 | AS1 existant + gousset (Whitmore, flambement du gousset), §3.10.2 |
 | N-EC | Éclissage (couvre-joints d'âme et d'ailes) | poutres longues, traverses | 1 (**livré v3.50**, boulons non précontraints, § 8.14) | §3.6, §3.7, §3.8, §3.10.2 ; NF EN 1993-1-1 §6.2.3, §6.2.6 ; recommandations CNC2M N0175 §2.1 (5), §2.2 (1) et (6) |
-| N-DC | Double cornière d'âme (articulation) | pannes, solives, chevêtres | 1 | §3.6, §3.10.2, §3.10.3 |
+| N-DC | Attache articulée de poutre : plat d'âme, cornières d'âme, platine d'about partielle, poutre grugée | pannes, solives, chevêtres | 1 (**livré v3.53**, effort tranchant seul, § 8.15) | Tab. 3.4, §3.10.2, §4.5.3.2, éq. (6.32) ; NF EN 1993-1-1 §6.2.6 ; recommandations CNC2M N0175 §2.1 (5), §2.2 (1), §2.2 (4) et Tab. 6 ; CECM n°126 (à vérifier) |
 | N-AU | Platine d'about sur **UPN**, cornière ou tube | S1 (consoles, traverses en UPN) | 2 (phase 5) | Tronçon en T pour la platine + modèle en plaques (torsion : effort tranchant hors du centre de cisaillement) |
 | N-CS | **Console soudée** sur platine (murale ou au plafond) | S1 (console murale, suspente, L plafonnier) | 2 | Soudures §4.5 + platine (AN1 ou contre-plaque) |
 | N-TM | Traverse sur montant (soudée ou boulonnée) | S1 (T, U, L, L mural) | 1 ou 2 selon profils | §4.5, §6.2.6 ; UPN : niveau 2 |
@@ -394,7 +394,7 @@ Lot « export 7 » : 21 assemblages modèles (621 pages, IFC ; S355, M16 8.8).
 
 **Point ouvert (N-CP 9 et 10)** : sur ces deux raboutages à platines épaisses (18 et 16 mm, rangées en mode 3), le taux retenu par FIP est **0,84 et 0,85 fois** celui des notes : FIP moins sévère de 15 %. Les boulons de la rangée haute portent 76 et 82 kN dans le calcul en plaques pour 64 et 69 kN dans la répartition élastique FIP : effet de levier élastique que le tronçon en T ne compte pas en mode 3. Piste : le coefficient k_10 = 1,6·A_s/L_b du Tab. 6.11 suppose lui-même 0,63·F par boulon au lieu de 0,5·F (**à vérifier**) ; appliqué au critère élastique, le taux passerait à 0,89 et 0,97 (1,06 et 1,07 fois les notes), mais N-CP 1 passerait de 1,24 à 1,55 alors que la note par la méthode des composantes donne 1,24. **Décision de l'utilisateur (09/12/2026) : « on garde la norme »** ; rien n'est codé, l'écart reste documenté au manuel (tests N-CP 9 et 10). Réserve sur CON10 : la platine de la note (280 mm) ne couvre pas les semelles de la poutre (300 mm).
 
-À ajouter au catalogue d'après ce lot : éclissage par couvre-joints (N-EC, livré en v3.50, § 8.14), attaches articulées poutre sur poutre (N-DC), solive encastrée sur porteuse.
+À ajouter au catalogue d'après ce lot : éclissage par couvre-joints (N-EC, livré en v3.50, § 8.14), attaches articulées poutre sur poutre (N-DC, livré en v3.53, § 8.15), solive encastrée sur porteuse.
 
 ### 8.14 Éclissage de poutre par couvre-joints boulonnés (v3.50, 09/12/2026)
 
@@ -425,6 +425,44 @@ Demande de l'utilisateur : « on garde la norme, vas-y pour l'éclissage ». Qua
 
 **Non traité** : couvre-joints soudés (CON14, CON15, CON17), boulons précontraints (catégories B et C), fourrures, profilés différents, joint de poteau par contact, bloc de l'âme sous effort normal, efforts hors plan et torsion ; liaison avec S1 (aucun nœud d'éclissage envoyé par S1 à ce jour).
 
+**Décision de l'utilisateur (09/12/2026) : « on garde l'enveloppe »**. La répartition prudente du moment entre semelles et âme (tout le moment sur les semelles, part I_w/I en plus sur l'âme) est conservée ; pas de répartition au prorata des inerties. Rien n'est modifié dans le code.
+
+### 8.15 Attache articulée de poutre (v3.53, 09/12/2026)
+
+Demande de l'utilisateur : « on garde l'enveloppe, vas-y pour les attaches articulées ». Cinquième type du catalogue d'AS2 (N-DC), moteur `commun/attache.js` (objet `ATT`), carte de saisie « Attache articulée » dans `assemblages/`.
+
+**Domaine** : about d'une poutre en I ou H (laminée ou PRS) attaché par son âme sur l'âme d'une poutre porteuse (dénivelé entre les dessus), ou sur l'âme ou la semelle d'un poteau ; trois attaches : plat d'âme soudé (deux cordons d'angle) et boulonné sur l'âme, cornières d'âme boulonnées (une ou deux), platine d'about partielle soudée sur l'âme et boulonnée sur le support ; grugeage haut, bas ou double ; attache des deux côtés de la paroi (autre poutre en vis-à-vis) ; boulons non précontraints (catégorie A) ; effort tranchant V seul (N et M signalés, vérification partielle).
+
+**Méthode** (NF EN 1993-1-8 section 3 et §4.5.3.2, NF EN 1993-1-1 §6.2, recommandations CNC2M N0175 §2.1 (5), §2.2 (1), §2.2 (4) et Tab. 6, clause 3 (4)) :
+
+- position de la rotule, **enveloppe prudente (choix FIP, cohérent avec « on garde l'enveloppe »)** : boulons de l'âme avec la rotule au nu du support (V et V·e sur le groupe, répartition polaire élastique) ; cordons du plat avec la rotule sur les boulons (V et V·e) ; section grugée fléchie depuis le nu du support, M = V·(jeu + l_n) ;
+- boulons : cisaillement (un ou deux plans), pression diamétrale sous effort oblique par l'interaction quadratique des composantes ; pince verticale de l'âme réduite par le grugeage ;
+- pièce d'attache : cisaillement brut (divisé par 1,27) et net, cisaillement de bloc, flexion élastique sous V·e ;
+- âme de la poutre : cisaillement de bloc sur l'épaisseur de l'âme seule ; platine partielle : cisaillement de l'âme sur la hauteur de la platine ;
+- section grugée : cisaillement sur l'âme seule (brut et net), flexion élastique de la section en té ;
+- boulons sur le support : V/n ≤ 0,8·F_v,Rd, pression diamétrale sur la pièce et la paroi, cisaillement de bloc ;
+- soudures : méthode directionnelle ; alerte hors taux si la gorge est inférieure à la pleine résistance ;
+- paroi du support : cisaillement local ; moment V·e transmis au support par un plat d'un seul côté : affiché, non vérifié ;
+- critères d'articulation (hors taux) : ductilité t_p/d ≤ 0,36·√(f_ub/f_y), rotation disponible avant contact de la semelle inférieure.
+
+**Qualification** (lot 7, § 8.13 ; HEA 240 S355 grugée, paroi de 11 mm, M16 8.8 ; valeurs anonymisées, boîte noire) :
+
+| Cas | Note | Grandeur | Note | FIP | FIP / note |
+|---|---|---|---|---|---|
+| N-DC 1 | CON5 (plat d'âme 100 × 160 × 10, 2 boulons, V = 40) | boulon le plus chargé | 19,8 à 20,2 kN | 34,2 kN (V·e en plus) | 1,69 |
+| | | F_b,Rd âme (pince réduite par le grugeage) ; plat | 78,4 ; 116,1 kN | 78,4 ; 116,1 kN | 1,00 |
+| | | taux retenu (boulons) | 0,364 | 0,567 | 1,56 |
+| N-DC 2 | CON7 (2 cornières 100 × 100 × 8, 2 + 4 boulons, V = 80) | boulons sur l'âme, F_b,Rd | 89,3 kN | 89,3 kN | 1,00 |
+| | | boulons sur le support | 0,604 (traction jusqu'à 34 kN) | 0,415 (forfait 0,8·F_v,Rd) | **0,69** (composant, documenté) |
+| | | taux retenu | 0,604 | 0,733 (pression diamétrale sur l'âme) | 1,21 |
+| N-DC 3 | CON4 (platine partielle 160 × 140 × 10, 4 boulons, V = 100) | boulons sur le support | 0,438 | 0,518 | 1,18 |
+
+24 tests en direct au manuel (396 tests conformes).
+
+**Écarts et réserves** : FIP plus sévère de 18 à 56 % sur le taux retenu (enveloppe de la rotule) ; **boulons des cornières sur le support (CON7) : FIP moins sévère sur ce composant (0,415 contre 0,604)**, le calcul en plaques y trouvant une traction avec effet de levier que FIP couvre par le forfait 0,8 sans la calculer, le taux retenu de l'assemblage restant supérieur à la note ; soudures : taux du calcul en plaques (93 à 98 %, pointes plastiques) non comparables au calcul élastique, même conclusion sur la gorge de pleine résistance (CON5 : 3 mm insuffisants). Valeurs reprises sans le texte, **à vérifier** : facteurs 0,8 (boulons côté support) et 1,27 (cisaillement brut des pièces) de la publication CECM n°126, à laquelle renvoient les recommandations CNC2M §2.2 (4) ; expressions de la rotation disponible du Tab. 6 (extraction dégradée) ; critère de déversement d'un plat d'âme long ; limites d'usage du grugeage (l_n ≤ h, d_n ≤ h/2).
+
+**Non traité** : effort normal (traction de chaînage, tronçon en T des cornières et de la platine) et moment ; traction et effet de levier des boulons côté support ; voilement local de l'âme grugée ; âme élancée (h_w/t_w > 72·ε, CNC2M §2.2 (5)) ; boulons précontraints ; plat traversant ; attache sur profil creux ; attache soudée des deux côtés ; vérification du support sous le moment V·e (torsion de la porteuse) ; liaison avec S1 et A1 (aucun nœud articulé envoyé à ce jour).
+
 ## 9. Phases
 
 | Priorité | Sujet | Méthode | Où |
@@ -433,7 +471,7 @@ Demande de l'utilisateur : « on garde la norme, vas-y pour l'éclissage ». Qua
 | 1 | Prescellements (**première version livrée v3.24**, qualification à compléter) | Analytique | AN1 (nouveau type d'ancrage) |
 | 2 | Tiges traversantes + contre-plaque sur voile (S1 vérifie déjà les tiges : compléter contre-plaque, platine et voile) | Analytique | AN1 (nouveau mode) |
 | 3 | Oreille de levage | Analytique | AS2 (premier type du catalogue) |
-| 4 | AS2 niveau 1 + import des efforts Robot (**commencé en v3.28** : moteur de la platine d'about, § 8.2 ; faîtage / continuité en v3.31, § 8.6 ; éclissage boulonné en v3.50, § 8.14) | Composantes | AS2 |
+| 4 | AS2 niveau 1 + import des efforts Robot (**commencé en v3.28** : moteur de la platine d'about, § 8.2 ; faîtage / continuité en v3.31, § 8.6 ; éclissage boulonné en v3.50, § 8.14 ; attache articulée en v3.53, § 8.15) | Composantes | AS2 |
 | 5 | AS2 niveau 2 (UPN, console, crapaud, sandwich) | Composantes + plaques | AS2 + `commun/cbfem.js` |
 | 6 | Niveau 3 Inventor Nastran (standard puis expert) | `.nas` / `.f06` | AS2 |
 | 7 | Bois / métal | NF EN 1995-1-1 §8 + AN | à la demande |
@@ -451,8 +489,9 @@ L'ordre est à ajuster selon la liste des nœuds récurrents.
 - Notes de calcul à venir : IDEA StatiCa, Hilti PROFIS (CBFEM, torsion), autres notes Robot ; extraits manquants de la NF EN 1993-1-8 (§3.6.1, Tab. 3.3 et 3.4, §3.9, §3.10.2, §4.5.3, Tab. 6.11).
 - Prescellements : cas P1 reçu (01/12/2026) ; restent un pied sur quatre tiges avec rondelles soudées en soulèvement et une tige à crosse, si possible avec une seconde source (IDEA StatiCa, calcul manuel).
 - Extraits des NF EN 1992-4 (§6.2.2.3, §7.2.1.3 à 7.2.1.8, §7.2.2.3) et NF EN 1993-1-8 (§6.2.2, §6.2.6.12) ; recommandations CNC2M (ronds lisses, crosses) ; validation de la méthode de la rondelle soudée.
-- Lots IDEA 4 à 7 (§ 8.10 à 8.13, 09/12/2026) : ~~effet de levier élastique des platines épaisses (N-CP 9 et 10)~~ : « on garde la norme » (09/12/2026) ; restent les décisions sur la méthode 2 du Tab. 6.2 et la pression diamétrale de l'âme traversée ; ordre de priorité des types suivants (~~éclissage~~ livré en v3.50, attaches articulées, débord raidi, profils creux) ;
-- Éclissage (§ 8.14) : extraits de la NF EN 1993-1-8 (§3.6.1 (10), §3.7, §3.8, Tab. 3.3 et ses notes) et de la NF EN 1993-1-1 (§6.2.3, §6.2.5, §6.2.6, §6.2.8) pour lever les « à vérifier » ; choix de la répartition du moment entre semelles et âme (enveloppe retenue par défaut) ; besoin ou non des boulons précontraints et des couvre-joints soudés ; extrait du §7 de la NF EN 1993-1-8 (Tab. 7.1 à 7.14) et du §4.5.3.
+- Lots IDEA 4 à 7 (§ 8.10 à 8.13, 09/12/2026) : ~~effet de levier élastique des platines épaisses (N-CP 9 et 10)~~ : « on garde la norme » (09/12/2026) ; restent les décisions sur la méthode 2 du Tab. 6.2 et la pression diamétrale de l'âme traversée ; ordre de priorité des types suivants (~~éclissage~~ livré en v3.50, ~~attaches articulées~~ livrées en v3.53, débord raidi, profils creux) ;
+- Éclissage (§ 8.14) : extraits de la NF EN 1993-1-8 (§3.6.1 (10), §3.7, §3.8, Tab. 3.3 et ses notes) et de la NF EN 1993-1-1 (§6.2.3, §6.2.5, §6.2.6, §6.2.8) pour lever les « à vérifier » ; ~~choix de la répartition du moment entre semelles et âme~~ : « on garde l'enveloppe » (09/12/2026) ; besoin ou non des boulons précontraints et des couvre-joints soudés ; extrait du §7 de la NF EN 1993-1-8 (Tab. 7.1 à 7.14) et du §4.5.3.
+- Attache articulée (§ 8.15) : extraits de la publication CECM n°126 (résistance des attaches par cornières, plat d'âme et platine partielle : facteurs 0,8 et 1,27) et du Tab. 6 des recommandations CNC2M N0175 (rotation disponible) pour lever les « à vérifier » ; décision sur les boulons des cornières côté support (calculer la traction et l'effet de levier, ou garder le forfait 0,8) ; besoin ou non de l'effort normal de chaînage, du plat traversant et de l'attache sur profil creux ; une note sans grugeage et une note par une méthode analytique.
 - Version d'Inventor Nastran, lancement en ligne de commande possible ou non, un petit modèle exemple (`.nas` + `.f06`).
 - Statut des oreilles de levage (structure ou accessoire de levage).
 
