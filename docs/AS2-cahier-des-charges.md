@@ -325,6 +325,49 @@ Demandes de l'utilisateur (capture des isovaleurs 3D) : (1) propager les valeurs
 - v3.39 : `ASM.TORS` (barres et repères locaux de chaque type de nœud, bilan au nœud, réactions de la barre d'appui, efforts de l'assemblage déduits, k_wc du poteau) ; mode « Torseurs par barre » de la carte Efforts, case « Charges en équilibre » (déséquilibre affiché) ; flèches des torseurs en 3D ; barres et raidisseurs colorés en théorie des poutres (indicatif) avec la platine en plaques.
 - Reste : modèle en plaques de tout le nœud (poutre, poteau, raidisseurs en coques : niveau 2, § 4.1) à la place de la théorie des poutres ; sections reconstituées soudées (PRS) : **livrées en v3.42** (`ASM.sectionPRS`, s = √2·a, A_vz = h_w·t_w, classe du Tab. 5.2 ; soudures âme – semelles de la PRS non vérifiées).
 
+### 8.10 Quatrième lot de notes IDEA StatiCa (09/12/2026) : deux poutres de part et d'autre de l'âme du poteau (v3.46)
+
+Lot « export 4 » : 15 assemblages modèles (notes complètes, 747 pages, et IFC ; S355, M16 8.8, un cas de charge en équilibre ; numérotation CON1 à CON15 propre au lot). Dans les 15 cas un poteau continu (HEA 200 ou HEB 180) est tourné de 90° et **deux poutres identiques (IPE 220 ou IPE 360) s'attachent de part et d'autre de son âme**, avec les mêmes efforts des deux côtés : le moment passe d'une poutre à l'autre, l'âme du poteau ne reprend que la somme des efforts tranchants. Conservé hors dépôt.
+
+| Famille | Cas | Taux de la note | Position dans AS2 |
+|---|---|---|---|
+| Soudé, raidisseurs dans l'axe des semelles | CON1 | soudures 74 % | hors catalogue (attache soudée) |
+| Tronçons soudés sur l'âme + continuité par platines d'about | CON2 | boulons 81 % | **N-CP 7** (continuité sans âme entre les platines) |
+| Platines d'about boulonnées à travers l'âme | CON3, CON4 (débordantes), CON11 (partielles, V seul) | 81 %, 55 %, 38 % | **N-CP 4, 5, 8** (`inter` = 6,5 mm) |
+| Idem avec jarret en zone comprimée | CON5 | 81 % | **N-CP 6** |
+| Idem avec goussets raidissant les débords (deux rangées par débord) | CON6 | 77 % | hors domaine : débord raidi |
+| Plats d'âme, semelles soudées ou éclissées | CON7, CON8 | 2 %, 43 % | hors catalogue |
+| Plat d'âme seul (articulation) | CON12 | 75 % | hors catalogue (niveau 1 : boulons, pression diamétrale, bloc) |
+| Cornières ou tés d'âme, avec ou sans cornières de semelles | CON9, CON10, CON13, CON14, CON15 | 49 % à 69 % | hors catalogue |
+
+Recoupement des cinq cas du domaine (détail au manuel, chapitre AS2, N-CP 4 à 8) : taux retenu par FIP de **0,98 à 1,37 fois** le taux des boulons de la note ; moment résistant seul de 0,98 à 1,12. Lectures :
+
+- **Répartition élastique** (décision de la v3.30, étendue à la continuité en v3.31) : c'est elle qui place FIP 19 % à 37 % au-dessus des notes pour les platines minces sans jarret ; avec jarret l'accord est à 2 %.
+- **Rangée du débord** (CON4) : la note y lit 100 kN sans plastifier la platine, la résistance FIP est de 80 kN (mode 1, méthode 1 du Tab. 6.2). La méthode 2 du Tab. 6.2 (taille de la rondelle) donnerait environ 100 kN : non retenue (moins sévère), **à décider**.
+- **Pression diamétrale sur l'âme traversée** (CON11) : FIP prend la demi-épaisseur de l'âme avec les pinces de la platine ; l'âme du poteau est continue, donc sans pince. Raffinement possible (pression diamétrale de l'âme avec ses propres distances : taux 0,33 pour 0,38 dans la note, au lieu de 0,51) : **à décider**, car moins sévère que l'existant.
+- **Soudures d'âme en zone tendue** : cordons de 3 mm sur une âme de 5,9 mm à 98 % dans les notes (plastifiés au droit de la rangée tendue), quand FIP n'y vérifiait que l'effort tranchant (6 % à 11 %). **Fait en v3.46** : alerte de conception quand la gorge ne donne pas la résistance de l'âme tendue (a_w < t_w·f_y·√2·β_w·γ_M2/(2·f_u·γ_M0), soit 0,58·t_w en S355), types poutre – poteau et continuité. Une vérification chiffrée (traction de chaque rangée sur les cordons d'âme) reste **à décider** : un essai à la main avec la longueur efficace de la rangée donne de l'ordre de 0,5 à 0,75 pour une « capacité » de 0,60 à 0,80 dans les notes.
+
+À ajouter au catalogue d'après ce lot : débord raidi par gousset ; attache soudée poutre – poteau ; attaches articulées (plat d'âme, cornières d'âme) ; éclissage des semelles.
+
+### 8.11 Cinquième lot de notes IDEA StatiCa (09/12/2026) : profils creux
+
+Lot « export 5 » : 30 assemblages modèles (notes complètes, 777 pages, et IFC ; S355, M16 8.8 ; numérotation CON1 à CON30 propre au lot), **tous en profils creux carrés ou rectangulaires** (200 × 200 × 8 ou 10, 300 × 200 × 8, 140 × 140 × 6,3, 160 × 160 × 8, 300 × 250 × 10). Quatre configurations, chacune déclinée par mode d'attache :
+
+| Configuration | Cas | Modes d'attache (taux des notes) |
+|---|---|---|
+| Angle de portique : poteau arrêté, une poutre (pente 0° ou 10°) | CON1 à CON6 | coupe d'onglet soudée (déformation plastique 2,6 %) ; poutre soudée sur la face avec plat de fermeture (soudures 98 %) ; platine d'about sur doublure débordante (boulons 61 %) ; plats sur les semelles (14 %) ; tés (35 %) ; cornières (51 %) |
+| Poutre sur la face d'un poteau continu | CON7 à CON15 | soudée directe (98 %) ; soudée avec plat traversant (98 %) ; platine d'about boulonnée à travers la paroi avec contre-plaque intérieure (64 %) ; platine sur doublure débordante (54 %) ; plats de semelles (14 %) ; tés (39 %) ; cornières (47 %) ; chape sur gousset (14 %) ; flasques latérales (80 %) |
+| Poteau sous une poutre continue | CON16 à CON21 | soudé direct (95 %) ; soudé avec nervures (72 %) ; platine boulonnée à travers la paroi (26 %) ; cornières (68 %) ; flasques latérales (89 %) ; plat traversant et languette (93 %) |
+| Deux poutres de part et d'autre d'un poteau continu | CON22 à CON30 | soudées directes (92 %) ; plat traversant (98 %) ; platines sur doublures (91 %) ; plats de semelles (44 %) ; tés (65 %, deux cas identiques) ; chapes sur plat traversant (32 %) ; flasques (67 %) ; cornières (61 %) |
+
+**Aucun de ces nœuds n'est dans le domaine actuel d'AS2** (profilés en I ou H, laminés ou PRS). Le catalogue de profilés contient déjà les SHS et RHS (S1 les utilise). Conséquences pour le module, par ordre de coût :
+
+1. **Nœuds soudés de profils creux** (8 cas : T, X, angle) : NF EN 1993-1-8 **§7** (Tab. 7.10 à 7.14 pour les RHS : plastification de la face, écrasement ou voilement des parois latérales, largeur efficace de la barre attachée, poinçonnement ; moments dans le plan et hors plan ; angles soudés). Méthode analytique à domaine de validité fermé (β, b/t, angles), bien adaptée à un nouveau type d'AS2. **Extrait du §7 à fournir** : aucune valeur de ces tableaux n'est vérifiée sur le texte.
+2. **Attaches par plats, tés, cornières, chapes et flasques** (17 cas) : niveau 1 (boulons, pression diamétrale, bloc, soudures) avec, pour la paroi du profil creux, la plastification de la face (§7, plat longitudinal ou transversal, Tab. 7.13).
+3. **Platines d'about sur profils creux** (5 cas : doublures débordantes, boulons à travers la paroi avec contre-plaque) : pas de composante au Tab. 6.1 pour la paroi d'un profil creux fléchie ; relève du modèle en plaques (niveau 2) ou de la littérature (guides CIDECT), à qualifier sur ces notes.
+
+Ces notes serviront de références de qualification le moment venu ; aucun calcul FIP n'est encore comparé sur ce lot.
+
 ## 9. Phases
 
 | Priorité | Sujet | Méthode | Où |
@@ -351,6 +394,7 @@ L'ordre est à ajuster selon la liste des nœuds récurrents.
 - Notes de calcul à venir : IDEA StatiCa, Hilti PROFIS (CBFEM, torsion), autres notes Robot ; extraits manquants de la NF EN 1993-1-8 (§3.6.1, Tab. 3.3 et 3.4, §3.9, §3.10.2, §4.5.3, Tab. 6.11).
 - Prescellements : cas P1 reçu (01/12/2026) ; restent un pied sur quatre tiges avec rondelles soudées en soulèvement et une tige à crosse, si possible avec une seconde source (IDEA StatiCa, calcul manuel).
 - Extraits des NF EN 1992-4 (§6.2.2.3, §7.2.1.3 à 7.2.1.8, §7.2.2.3) et NF EN 1993-1-8 (§6.2.2, §6.2.6.12) ; recommandations CNC2M (ronds lisses, crosses) ; validation de la méthode de la rondelle soudée.
+- Lots IDEA 4 et 5 (§ 8.10 et 8.11, 09/12/2026) : décisions sur la méthode 2 du Tab. 6.2, la pression diamétrale de l'âme traversée et la vérification chiffrée des cordons d'âme en zone tendue ; ordre de priorité des nouveaux types (débord raidi, attaches articulées, profils creux) ; extrait du §7 de la NF EN 1993-1-8 (Tab. 7.10 à 7.14) et du §4.5.3.
 - Version d'Inventor Nastran, lancement en ligne de commande possible ou non, un petit modèle exemple (`.nas` + `.f06`).
 - Statut des oreilles de levage (structure ou accessoire de levage).
 
