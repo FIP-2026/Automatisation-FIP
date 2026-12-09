@@ -4,8 +4,9 @@
    But : apprendre et garder les bases (unités, ordres de grandeur, formules
    simples, lecture des normes) avant de travailler avec l'IA, et s'entraîner
    à VÉRIFIER un résultat produit par une IA ou un logiciel (anti-« deskilling »).
-   Pistes : socle commun, fluides (tuyauterie, process), structure, EIA
-   (électricité, instrumentation, automatisme).
+   Pistes : socle commun ; métiers (tuyauterie / procédés, structure métallique, EIA,
+   installation générale) ; expertises FIP (anti-incendie, réservoirs, inspection et
+   sûreté, métrologie légale, skids).
    Niveaux : 1 Bases · 2 Applications · 3 Vérifier l'IA.
    Chaque exercice est un générateur à valeurs tirées au hasard (graine) :
    la réponse attendue est calculée ici, par la formule citée dans l'explication
@@ -28,6 +29,8 @@ const FORM = (() => {
   }
   const nf = (x, d = 2) => (typeof x === "number" && isFinite(x)) ? x.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: d }) : "—";
   const rd = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
+  const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  const ex10 = (x) => { const [m, e] = x.toExponential(0).split("e"); return `${m}·10${String(+e).split("").map((c) => SUP[c]).join("")}`; };   // 2e-4 → 2·10⁻⁴
   const PI = Math.PI, G = 9.81, E_ACIER = 210000, ALPHA = 12e-6, RHO_EAU = 1000, RHO_ACIER = 7850;
 
   /* ---------- petites bases (valeurs reprises des bases du site ; recoupées dans les tests du manuel) ---------- */
@@ -39,12 +42,20 @@ const FORM = (() => {
   const di = (t) => t[1] - 2 * t[2];                                       // diamètre intérieur (mm)
 
   /* ---------- pistes et niveaux ---------- */
+  // groupe : socle (tous), metier (corps de métier du bureau d'études), expertise (domaines d'expertise de FIP)
   const PISTES = [
-    { id: "socle", nom: "Socle commun", ic: "🧭", sous: "Unités, ordres de grandeur, lecture des Eurocodes, réflexe de vérification", fiche: "verifier" },
-    { id: "fluides", nom: "Fluides", ic: "💧", sous: "Tuyauterie et process : volumes, pressions, débits, dilatation, supports", fiche: "supportage", outil: "portee-tuyauterie/" },
-    { id: "structure", nom: "Structure", ic: "🏗️", sous: "Charges, combinaisons, poutres, contraintes, flèches, escaliers", fiche: "combinaisons", outil: "poutre/" },
-    { id: "eia", nom: "EIA", ic: "⚡", sous: "Électricité, instrumentation, automatisme : Ohm, puissances, 4–20 mA, IP, ATEX", fiche: "eia" },
+    { id: "socle", groupe: "socle", nom: "Socle commun", court: "Socle", ic: "🧭", sous: "Unités, ordres de grandeur, lecture des Eurocodes, réflexe de vérification", fiche: "verifier" },
+    { id: "fluides", groupe: "metier", nom: "Tuyauterie / Procédés", court: "Tuyauterie", ic: "💧", sous: "Tuyauterie et études procédés liquides & gaz : volumes, pressions, débits, régime d'écoulement, pompes, dilatation, supports", fiche: "supportage", outil: "portee-tuyauterie/" },
+    { id: "structure", groupe: "metier", nom: "Structure métallique", court: "Structure", ic: "🏗️", sous: "Charges, combinaisons, poutres, contraintes, flèches, contreventements, escaliers", fiche: "combinaisons", outil: "poutre/" },
+    { id: "eia", groupe: "metier", nom: "Électricité / Instrumentation / Automatisme", court: "EIA", ic: "⚡", sous: "Ohm, puissances, chutes de tension, 4–20 mA, code IP, zones ATEX, sécurité positive", fiche: "eia" },
+    { id: "ig", groupe: "metier", nom: "Installation générale", court: "Installation", ic: "📐", sous: "Plans et maquette 3D : échelles, niveaux NGF, pentes, PFD / P&ID / isométriques, revues de maquette, scan laser", fiche: "installation" },
+    { id: "incendie", groupe: "expertise", nom: "Protection anti-incendie", court: "Anti-incendie", ic: "🧯", sous: "Débits de solution moussante, taux d'émulseur, réserves d'eau, Q = K·√P, foisonnement, émulseurs non fluorés", fiche: "incendie", outil: "fluides/" },
+    { id: "reservoirs", groupe: "expertise", nom: "Réservoirs de stockage", court: "Réservoirs", ic: "🛢️", sous: "Volumes, masses, pression au fond, capacité de rétention, normes de construction et d'inspection", fiche: "reservoirs" },
+    { id: "inspection", groupe: "expertise", nom: "Inspection et sûreté", court: "Sûreté", ic: "🛡️", sous: "HAZOP, LOPA, niveaux SIL, durée de vie résiduelle, analyse de risques", fiche: "surete" },
+    { id: "metrologie", groupe: "expertise", nom: "Métrologie légale", court: "Métrologie", ic: "⚖️", sous: "Erreur relative, EMT, volume à 15 °C, Coriolis, MID / OIML R 117", fiche: "metrologie", outil: "fluides/" },
+    { id: "skids", groupe: "expertise", nom: "Solutions sur skids", court: "Skids", ic: "🧱", sous: "Masses, centre de gravité, levage par élingues, réactions d'appui, ATEX", fiche: "skids" },
   ];
+  const GROUPES = [{ id: "socle", nom: "Socle commun" }, { id: "metier", nom: "Métiers" }, { id: "expertise", nom: "Expertises FIP" }];
   const NIVEAUX = [{ n: 1, nom: "Bases" }, { n: 2, nom: "Applications" }, { n: 3, nom: "Vérifier l'IA" }];
   const SERIE = 5, SEUIL = 4;                                             // série de 5 questions ; niveau validé à 4/5
 
@@ -382,6 +393,345 @@ const FORM = (() => {
         { cle: "m2", lib: "✘ Faux : section en m² au lieu de mm² (résultat absurde)", val: `${nf(ok * 1e6, 0)} V`, calc: `ΔU = 2 × 0,0225 × ${nf(L)} × ${nf(I)} / ${nf(S / 1e6, 7)}` }];
       return { ...ia(r, V, `Question : « chute de tension en monophasé, cuivre, <b>${nf(L)} m</b>, <b>${nf(S, 1)} mm²</b>, <b>${nf(I)} A</b> ? » (ρ = 0,0225 Ω·mm²/m)`),
         indice: "Le courant fait l'aller et le retour.", expl: `Valeur juste : <b>${nf(ok, 2)} V</b> (${nf(ok / 230 * 100, 1)} % de 230 V).`, ref: "Guide UTE C 15-105 (à vérifier sur le texte)." }; } },
+
+    /* ------------------------- TUYAUTERIE / PROCÉDÉS (études procédés liquides & gaz) ------------------------- */
+    { id: "f2-pompe", piste: "fluides", niv: 2, titre: "Puissance d'une pompe", fiche: "fluides", gen(r) {
+      const Q = r.pas(10, 200, 10), H = r.pas(20, 120, 10), eta = r.choix([0.6, 0.7, 0.75]), rep = RHO_EAU * G * (Q / 3600) * H / eta / 1000;
+      return { q: `Une pompe refoule <b>${nf(Q)} m³/h</b> d'eau sous une hauteur manométrique totale de <b>${nf(H)} m</b>, avec un rendement <b>η = ${nf(eta, 2)}</b>. Puissance absorbée sur l'arbre, en <b>kW</b> ?`,
+        type: "num", rep, unite: "kW", tol: 0.03, indice: "P = ρ·g·Q·H/η, avec Q en m³/s.",
+        expl: `P<sub>hyd</sub> = 1 000 × 9,81 × ${nf(Q / 3600, 5)} × ${nf(H)} = ${nf(RHO_EAU * G * Q / 3600 * H / 1000, 2)} kW ; P = P<sub>hyd</sub>/η = <b>${nf(rep, 2)} kW</b>. Le moteur est choisi au-dessus (marge, point de fonctionnement le plus chargé).`,
+        ref: "Mécanique des fluides : puissance hydraulique P = ρ·g·Q·H ; hauteur et rendement : courbes du constructeur de la pompe." }; } },
+    { id: "f2-reynolds", piste: "fluides", niv: 2, titre: "Régime d'écoulement (Reynolds)", fiche: "fluides", outil: "fluides/", gen(r) {
+      const t = r.choix(TUBES), d = di(t), F = r.choix([["eau à 20 °C", 1.0], ["gazole à 20 °C", 5], ["fioul lourd chaud", 50], ["émulseur (viscosité apparente)", 30]]), V = r.choix([0.5, 1, 1.5, 2]), rep = V * d / F[1] * 1000;
+      return { q: `<b>${F[0]}</b> (ν = ${nf(F[1])} mm²/s) dans un tube <b>DN ${t[0]}</b> (d = ${nf(d, 1)} mm) à <b>${nf(V, 1)} m/s</b>. Nombre de Reynolds Re ?`,
+        type: "num", rep, unite: "", tol: 0.03, indice: "Re = V·d/ν, toutes les grandeurs en m et s (1 mm²/s = 10⁻⁶ m²/s).",
+        expl: `Re = ${nf(V, 1)} × ${nf(d / 1000, 4)} / ${nf(F[1])}·10⁻⁶ = <b>${nf(rep, 0)}</b> : ${rep < 2000 ? "régime laminaire (Re < 2 000 environ)" : rep > 4000 ? "régime turbulent (Re > 4 000 environ)" : "zone de transition"}. Le régime change la loi de pertes de charge : c'est pourquoi un émulseur ou un fioul visqueux ne se calcule pas comme de l'eau.`,
+        ref: "Nombre de Reynolds Re = V·d/ν ; seuils usuels ≈ 2 000 (laminaire) et ≈ 4 000 (turbulent) ; viscosités : H1." }; } },
+    { id: "f3-ia-pompe", piste: "fluides", niv: 3, titre: "Vérifier : puissance de pompe", fiche: "verifier", gen(r) {
+      const Q = r.pas(20, 150, 10), H = r.pas(30, 100, 10), eta = 0.7, ok = RHO_EAU * G * Q / 3600 * H / eta / 1000;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 1)} kW`, calc: `P = 1 000 × 9,81 × (${nf(Q)}/3 600) × ${nf(H)} / 0,7` },
+        { cle: "h", lib: "✘ Faux : débit en m³/h non converti en m³/s (3 600 fois trop)", val: `${nf(ok * 3600, 0)} kW`, calc: `P = 1 000 × 9,81 × ${nf(Q)} × ${nf(H)} / 0,7` },
+        { cle: "eta", lib: "✘ Faux : multiplié par le rendement au lieu de diviser", val: `${nf(ok * eta * eta, 1)} kW`, calc: `P = 1 000 × 9,81 × (${nf(Q)}/3 600) × ${nf(H)} × 0,7` }];
+      return { ...ia(r, V, `Question : « puissance absorbée d'une pompe : <b>${nf(Q)} m³/h</b>, HMT <b>${nf(H)} m</b>, η = 0,7, eau ? »`),
+        indice: "La puissance absorbée est toujours SUPÉRIEURE à la puissance hydraulique.", expl: `Valeur juste : <b>${nf(ok, 1)} kW</b>.`, ref: "P = ρ·g·Q·H/η." }; } },
+    /* ------------------------- INSTALLATION GÉNÉRALE ------------------------- */
+    { id: "ig1-echelle", piste: "ig", niv: 1, titre: "Échelle d'un plan", fiche: "installation", gen(r) {
+      const e = r.choix([20, 50, 100, 200, 500]), c = r.pas(2, 30, 0.5), rep = c * e / 100;
+      return { q: `Sur un plan à l'échelle <b>1:${nf(e)}</b>, une cote mesurée fait <b>${nf(c, 1)} cm</b>. Longueur réelle en <b>m</b> ?`, type: "num", rep, unite: "m", tol: 0.01,
+        indice: "À l'échelle 1:n, 1 cm sur le plan = n cm en vrai.", expl: `${nf(c, 1)} cm × ${nf(e)} = ${nf(c * e)} cm = <b>${nf(rep, 2)} m</b>. Mesurer sur un plan reste un contrôle : la cote écrite fait foi.`,
+        ref: "NF EN ISO 5455 (dessins techniques – échelles)." }; } },
+    { id: "ig1-pente", piste: "ig", niv: 1, titre: "Pente d'une ligne", fiche: "installation", gen(r) {
+      const p = r.choix([0.5, 1, 2, 3]), L = r.pas(5, 60, 5), rep = p / 100 * L * 1000;
+      return { q: `Une ligne d'égouttage doit avoir une pente de <b>${nf(p, 1)} %</b> sur <b>${nf(L)} m</b>. Dénivelé entre les deux extrémités, en <b>mm</b> ?`, type: "num", rep, unite: "mm", tol: 0.01,
+        indice: "1 % = 1 cm par mètre.", expl: `Δz = ${nf(p, 1)}/100 × ${nf(L)} m = ${nf(rep / 1000, 3)} m = <b>${nf(rep)} mm</b>. Attention : 1 % = 10 ‰ = 10 mm/m.`, ref: "Pente = dénivelé / longueur horizontale." }; } },
+    { id: "ig1-ngf", piste: "ig", niv: 1, titre: "Niveaux NGF", fiche: "installation", gen(r) {
+      const A = rd(r.pas(10, 40, 0.05), 2), L = r.pas(10, 80, 5), p = r.choix([0.5, 1, 1.5, 2]), B = rd(A - p / 100 * L, 3), rep = (A - B) / L * 100;
+      return { q: `Le fil d'eau amont d'un caniveau est à <b>${nf(A, 3)} m NGF</b>, le fil d'eau aval à <b>${nf(B, 3)} m NGF</b>, à <b>${nf(L)} m</b> de distance. Pente en <b>%</b> ?`, type: "num", rep, unite: "%", tol: 0.02,
+        indice: "Pente = (z amont − z aval) / L.", expl: `(${nf(A, 3)} − ${nf(B, 3)}) / ${nf(L)} = ${nf((A - B) / L, 4)} = <b>${nf(rep, 2)} %</b>.`, ref: "Nivellement général de la France (NGF) : altitudes du référentiel IGN." }; } },
+    { id: "ig1-schemas", piste: "ig", niv: 1, titre: "PFD, P&ID, isométrique", fiche: "installation", gen(r) {
+      const D = [["PFD (schéma de procédé)", "Les principaux équipements, les flux et les bilans matière et énergie, sans le détail des lignes"],
+        ["P&ID (schéma tuyauterie et instrumentation)", "Toutes les lignes, les équipements, la robinetterie, les instruments et les boucles de régulation"],
+        ["Isométrique", "Une ligne dessinée en perspective, cotée, avec la nomenclature de ses éléments, pour la préfabrication et le montage"],
+        ["Plan d'implantation", "La position des équipements, des structures et des accès sur le terrain, vue en plan"]];
+      const k = r.ent(0, D.length - 1);
+      return { q: `Que représente un <b>${D[k][0]}</b> ?`, type: "qcm", choix: D.map((d) => d[1]), bonne: k, indice: "Du plus général (procédé) au plus détaillé (une seule ligne).",
+        expl: `<b>${D[k][1]}</b>. Ordre habituel : PFD → P&ID → plans d'implantation et de cheminement → isométriques.`, ref: "NF EN ISO 10628-1 (schémas de procédé PFD et P&ID) ; ISO 6412-2 (représentation isométrique des tuyauteries)." }; } },
+    { id: "ig2-dist3d", piste: "ig", niv: 2, titre: "Distance dans la maquette 3D", fiche: "installation", gen(r) {
+      const P1 = [r.pas(0, 30, 0.5), r.pas(0, 20, 0.5), r.pas(0, 8, 0.25)], P2 = [r.pas(0, 30, 0.5), r.pas(0, 20, 0.5), r.pas(0, 8, 0.25)], d = P1.map((v, i) => P2[i] - v), rep = Math.hypot(...d);
+      return { q: `Dans la maquette, une ligne va du point A (<b>${P1.map((v) => nf(v, 2)).join(" ; ")}</b>) au point B (<b>${P2.map((v) => nf(v, 2)).join(" ; ")}</b>), coordonnées x ; y ; z en m. Distance droite AB en <b>m</b> ?`,
+        type: "num", rep, unite: "m", tol: 0.01, indice: "d = √(Δx² + Δy² + Δz²) : ne pas oublier Δz.",
+        expl: `Δx = ${nf(d[0], 2)}, Δy = ${nf(d[1], 2)}, Δz = ${nf(d[2], 2)} ; d = √(${nf(d[0] ** 2, 2)} + ${nf(d[1] ** 2, 2)} + ${nf(d[2] ** 2, 2)}) = <b>${nf(rep, 2)} m</b>.`, ref: "Géométrie dans l'espace (repère de la maquette 3D)." }; } },
+    { id: "ig2-clash", piste: "ig", niv: 2, titre: "Revue de maquette", fiche: "entraxes", gen(r) {
+      return { q: "En revue de maquette, une ligne <b>calorifugée</b> DN 100 passe à 30 mm d'une poutre ; dans la maquette, le tube nu ne touche rien. Que faut-il vérifier ?",
+        ...qcm(r, "L'encombrement réel : épaisseur du calorifuge, brides, jeux de montage et dilatation – le tube nu ne suffit pas", ["Rien : pas d'interférence dans la maquette, donc pas de problème", "Seulement la couleur du calorifuge", "Uniquement la pente de la ligne"]),
+        indice: "Qu'est-ce qui est plus gros que le tube nu sur le chantier ?", expl: "Une détection d'interférences ne vaut que si la maquette porte les vrais encombrements (calorifuge, brides, supports) et les jeux de montage et de dilatation.",
+        ref: "Référentiel « Entraxes entre tuyauteries » : E ≥ (D₁ + D₂)/2 + e<sub>cal</sub> + jeu." }; } },
+    { id: "ig2-scan", piste: "ig", niv: 2, titre: "Scan laser 3D", fiche: "installation", gen(r) {
+      return { q: "À quoi sert un <b>scan laser 3D</b> sur un site existant ?",
+        ...qcm(r, "Relever l'existant (nuage de points) pour y intégrer la nouvelle unité et détecter les interférences avant le chantier", ["Calculer les contraintes dans les tuyauteries existantes", "Remplacer les plans d'exécution", "Mesurer l'épaisseur des tôles des réservoirs"]),
+        indice: "On scanne ce qui existe déjà.", expl: "Le nuage de points sert de fond à la maquette : il évite les relevés manuels incomplets et les mauvaises surprises au montage. Il ne remplace ni le calcul ni les plans.", ref: "Pratique de l'installation générale (maquette 3D / BIM)." }; } },
+    { id: "ig3-ia-echelle", piste: "ig", niv: 3, titre: "Vérifier : échelle", fiche: "verifier", gen(r) {
+      const e = r.choix([50, 100, 200]), c = r.pas(3, 25, 0.5), ok = c * e / 100;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 2)} m`, calc: `${nf(c, 1)} cm × ${nf(e)} / 100` },
+        { cle: "x10", lib: "✘ Faux : 10 fois trop (cm pris pour des mm, ou mauvaise échelle)", val: `${nf(ok * 10, 1)} m`, calc: `${nf(c, 1)} × ${nf(e)} / 10` },
+        { cle: "div", lib: "✘ Faux : divisé par l'échelle au lieu de multiplier", val: `${nf(c / e / 100, 5)} m`, calc: `${nf(c, 1)} / ${nf(e)} / 100` }];
+      return { ...ia(r, V, `Question : « longueur réelle d'une cote de <b>${nf(c, 1)} cm</b> mesurée sur un plan au <b>1:${nf(e)}</b> ? »`), indice: "Ordre de grandeur : un équipement fait de quelques dizaines de cm à quelques dizaines de m.",
+        expl: `Valeur juste : <b>${nf(ok, 2)} m</b>.`, ref: "NF EN ISO 5455." }; } },
+    { id: "ig3-ia-dist", piste: "ig", niv: 3, titre: "Vérifier : longueur de ligne", fiche: "verifier", gen(r) {
+      const dx = r.pas(3, 20, 0.5), dy = r.pas(2, 15, 0.5), dz = r.pas(2, 8, 0.5), ok = Math.hypot(dx, dy, dz);
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 2)} m`, calc: `√(${nf(dx, 1)}² + ${nf(dy, 1)}² + ${nf(dz, 1)}²)` },
+        { cle: "2d", lib: "✘ Faux : Δz oublié (distance en plan seulement)", val: `${nf(Math.hypot(dx, dy), 2)} m`, calc: `√(${nf(dx, 1)}² + ${nf(dy, 1)}²)` },
+        { cle: "somme", lib: "✘ Faux : somme des écarts au lieu de la distance droite", val: `${nf(dx + dy + dz, 2)} m`, calc: `${nf(dx, 1)} + ${nf(dy, 1)} + ${nf(dz, 1)}` }];
+      return { ...ia(r, V, `Question : « distance droite entre deux piquages distants de Δx = <b>${nf(dx, 1)} m</b>, Δy = <b>${nf(dy, 1)} m</b>, Δz = <b>${nf(dz, 1)} m</b> ? »`), indice: "Pythagore en 3D.",
+        expl: `Valeur juste : <b>${nf(ok, 2)} m</b>. (La somme Δx + Δy + Δz est la longueur d'un cheminement à angles droits, pas la distance droite.)`, ref: "Géométrie dans l'espace." }; } },
+    /* ------------------------- PROTECTION ANTI-INCENDIE ------------------------- */
+    { id: "ig3-ia-pente", piste: "ig", niv: 3, titre: "Vérifier : pente", fiche: "verifier", gen(r) {
+      const i = r.choix([0.5, 1, 1.5, 2]), Lg = r.pas(4, 30, 1), ok = i / 100 * Lg * 1000;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok)} mm`, calc: `${nf(i, 1)}/100 × ${nf(Lg)} m` },
+        { cle: "pm", lib: "✘ Faux : % lu comme ‰ (10 fois trop faible)", val: `${nf(ok / 10, 1)} mm`, calc: `${nf(i, 1)}/1 000 × ${nf(Lg)} m` },
+        { cle: "100", lib: "✘ Faux : pourcentage non divisé par 100", val: `${nf(ok * 100)} mm`, calc: `${nf(i, 1)} × ${nf(Lg)} m` }];
+      return { ...ia(r, V, `Question : « dénivelé d'une ligne de <b>${nf(Lg)} m</b> posée à <b>${nf(i, 1)} %</b> de pente, en mm ? »`),
+        indice: "1 % = 10 mm par mètre.", expl: `Valeur juste : <b>${nf(ok)} mm</b>.`, ref: "Pente = dénivelé / longueur horizontale." }; } },
+    { id: "inc1-solution", piste: "incendie", niv: 1, titre: "Débit de solution moussante", fiche: "incendie", gen(r) {
+      const D = r.pas(8, 40, 1), t = r.choix([4, 5, 6, 8]), S = PI * D * D / 4, rep = t * S;
+      return { q: `Un bac de <b>${nf(D)} m</b> de diamètre doit recevoir une solution moussante avec un taux d'application de <b>${nf(t)} L/min/m²</b> (taux donné pour l'exercice). Débit de solution en <b>L/min</b> ?`,
+        type: "num", rep, unite: "L/min", tol: 0.02, indice: "Q = taux × surface ; surface d'un disque = π·D²/4.",
+        expl: `S = π × ${nf(D)}² / 4 = ${nf(S, 1)} m² ; Q = ${nf(t)} × ${nf(S, 1)} = <b>${nf(rep, 0)} L/min</b> (${nf(rep * 60 / 1000, 1)} m³/h).`,
+        ref: "Le taux d'application dépend du scénario, du produit et de l'émulseur : réglementation ICPE (arrêté du 3 octobre 2010 pour les liquides inflammables) et NF EN 13565-2 – valeurs à vérifier sur les textes pour chaque projet." }; } },
+    { id: "inc1-emulseur", piste: "incendie", niv: 1, titre: "Quantité d'émulseur", fiche: "incendie", gen(r) {
+      const Q = r.pas(500, 6000, 250), x = r.choix([1, 3, 6]), t = r.choix([20, 30, 45, 60]), rep = Q * x / 100 * t;
+      return { q: `Débit de solution moussante <b>${nf(Q)} L/min</b>, émulseur dosé à <b>${nf(x)} %</b>, durée d'application <b>${nf(t)} min</b>. Volume d'émulseur nécessaire en <b>L</b> ?`,
+        type: "num", rep, unite: "L", tol: 0.02, indice: "Émulseur = débit de solution × taux de dosage × durée.",
+        expl: `${nf(Q)} × ${nf(x / 100, 2)} = ${nf(Q * x / 100, 1)} L/min d'émulseur ; × ${nf(t)} min = <b>${nf(rep, 0)} L</b>. Le reste (${nf(100 - x)} %) est de l'eau.`, ref: "Dosage d'un émulseur (1 %, 3 % ou 6 %) : fiche du produit ; NF EN 13565-2." }; } },
+    { id: "inc1-k", piste: "incendie", niv: 1, titre: "Débit d'un diffuseur : Q = K·√P", fiche: "incendie", gen(r) {
+      const K = r.choix([57, 80, 115, 160, 200, 240]), P = r.pas(0.5, 7, 0.5), rep = K * Math.sqrt(P);
+      return { q: `Un diffuseur a un coefficient <b>K = ${nf(K)} L/min/bar<sup>½</sup></b> et reçoit <b>${nf(P, 1)} bar</b>. Débit en <b>L/min</b> ?`, type: "num", rep, unite: "L/min", tol: 0.02,
+        indice: "Q = K·√P.", expl: `Q = ${nf(K)} × √${nf(P, 1)} = ${nf(K)} × ${nf(Math.sqrt(P), 3)} = <b>${nf(rep, 1)} L/min</b>. Doubler la pression ne multiplie le débit que par √2 ≈ 1,41.`,
+        ref: "NF EN 12845 (sprinkleurs : Q = K·√P) ; même loi pour les orifices, lances et diffuseurs (fiche du fabricant)." }; } },
+    { id: "inc1-foison", piste: "incendie", niv: 1, titre: "Foisonnement d'une mousse", fiche: "incendie", gen(r) {
+      const C = r.choix([[8, 0], [15, 0], [60, 1], [150, 1], [400, 2], [800, 2]]), choix = ["Bas foisonnement (≤ 20)", "Moyen foisonnement (20 à 200)", "Haut foisonnement (> 200)"];
+      return { q: `Une mousse a un <b>foisonnement de ${nf(C[0])}</b> (volume de mousse / volume de solution). De quelle famille s'agit-il ?`, type: "qcm", choix, bonne: C[1],
+        indice: "Les seuils sont 20 et 200.", expl: `<b>${choix[C[1]]}</b>. Bas foisonnement : mousse lourde projetée à distance (bacs, cuvettes) ; haut foisonnement : remplissage de volumes fermés.`,
+        ref: "NF EN 1568-1 à -4 (émulseurs) et NF EN 13565-2 – seuils à vérifier sur les textes." }; } },
+    { id: "inc2-reserve", piste: "incendie", niv: 2, titre: "Réserve d'eau incendie", fiche: "incendie", gen(r) {
+      const Qr = r.pas(100, 600, 20), Qe = r.pas(60, 400, 20), x = r.choix([3, 6]), tr = r.choix([60, 120, 180]), te = r.choix([20, 30, 45]), rep = Qr * tr / 60 + Qe * (1 - x / 100) * te / 60;
+      return { q: `Scénario : refroidissement <b>${nf(Qr)} m³/h pendant ${nf(tr)} min</b> et extinction <b>${nf(Qe)} m³/h de solution à ${nf(x)} % pendant ${nf(te)} min</b>. Volume d'<b>eau</b> nécessaire en <b>m³</b> ?`,
+        type: "num", rep, unite: "m³", tol: 0.02, indice: "Volume = débit × durée (en heures) ; la solution contient (100 − x) % d'eau.",
+        expl: `Refroidissement : ${nf(Qr)} × ${nf(tr / 60, 2)} = ${nf(Qr * tr / 60, 1)} m³ ; extinction : ${nf(Qe)} × ${nf(1 - x / 100, 2)} × ${nf(te / 60, 2)} = ${nf(Qe * (1 - x / 100) * te / 60, 1)} m³ ; total <b>${nf(rep, 1)} m³</b>.`,
+        ref: "Débits et durées : réglementation ICPE du site et scénario retenu (à vérifier sur les textes) ; méthode du calcul des besoins en eau et émulseur." }; } },
+    { id: "inc2-pression", piste: "incendie", niv: 2, titre: "Pression nécessaire à un diffuseur", fiche: "incendie", gen(r) {
+      const K = r.choix([80, 115, 160, 200]), Q = rd(K * Math.sqrt(r.pas(1, 7, 0.5)) * r.pas(0.9, 1.1, 0.05), 0), rep = (Q / K) ** 2;
+      return { q: `On veut <b>${nf(Q)} L/min</b> à un diffuseur de <b>K = ${nf(K)}</b> L/min/bar<sup>½</sup>. Pression nécessaire à l'entrée du diffuseur, en <b>bar</b> ?`, type: "num", rep, unite: "bar", tol: 0.02,
+        indice: "P = (Q/K)².", expl: `P = (${nf(Q)}/${nf(K)})² = ${nf(Q / K, 3)}² = <b>${nf(rep, 2)} bar</b>. Ajouter ensuite les pertes de charge et la hauteur jusqu'à la pompe.`, ref: "NF EN 12845 (Q = K·√P)." }; } },
+    { id: "inc2-nonfluore", piste: "incendie", niv: 2, titre: "Émulseurs non fluorés", fiche: "incendie", gen(r) {
+      return { q: "Un site remplace son émulseur fluoré par un <b>émulseur non fluoré</b>. Pourquoi faut-il requalifier l'installation ?",
+        ...qcm(r, "Plus visqueux et pseudo-plastique (non newtonien) : pertes de charge, aspiration, pompes et doseurs sont à revérifier", ["Il n'y a rien à requalifier : seul le produit change", "Parce qu'il gèle à 0 °C", "Parce qu'il faut des tuyauteries en inox"]),
+        indice: "Comment le nouveau produit s'écoule-t-il ?", expl: "Les émulseurs sans fluor ont une viscosité plus élevée et dépendante du cisaillement : les pertes de charge, l'aspiration et le dosage changent. C'est un travail d'ingénierie hydraulique, pas un simple changement de produit.",
+        ref: "Expertise FIP « Transition vers les émulseurs non fluorés » ; H1 (viscosité apparente des émulseurs) ; fiche technique du produit." }; } },
+    { id: "inc3-ia-emul", piste: "incendie", niv: 3, titre: "Vérifier : émulseur", fiche: "verifier", gen(r) {
+      const Q = r.pas(1000, 5000, 500), t = r.choix([30, 45, 60]), ok = Q * 0.03 * t;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 0)} L`, calc: `${nf(Q)} × 0,03 × ${nf(t)}` },
+        { cle: "x10", lib: "✘ Faux : 3 % pris pour 0,3 (10 fois trop)", val: `${nf(ok * 10, 0)} L`, calc: `${nf(Q)} × 0,3 × ${nf(t)}` },
+        { cle: "t", lib: "✘ Faux : durée oubliée (c'est un débit, pas un volume)", val: `${nf(Q * 0.03, 0)} L`, calc: `${nf(Q)} × 0,03` }];
+      return { ...ia(r, V, `Question : « volume d'émulseur à 3 % pour <b>${nf(Q)} L/min</b> de solution pendant <b>${nf(t)} min</b> ? »`), indice: "Débit d'émulseur × durée.", expl: `Valeur juste : <b>${nf(ok, 0)} L</b>.`, ref: "Dosage de l'émulseur ; NF EN 13565-2." }; } },
+    { id: "inc3-ia-k", piste: "incendie", niv: 3, titre: "Vérifier : Q = K·√P", fiche: "verifier", gen(r) {
+      const K = r.choix([80, 115, 160]), P = r.pas(2, 7, 1), ok = K * Math.sqrt(P);
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 0)} L/min`, calc: `Q = ${nf(K)} × √${nf(P)}` },
+        { cle: "p", lib: "✘ Faux : K·P au lieu de K·√P", val: `${nf(K * P, 0)} L/min`, calc: `Q = ${nf(K)} × ${nf(P)}` },
+        { cle: "div", lib: "✘ Faux : K/√P", val: `${nf(K / Math.sqrt(P), 1)} L/min`, calc: `Q = ${nf(K)} / √${nf(P)}` }];
+      return { ...ia(r, V, `Question : « débit d'un diffuseur K = <b>${nf(K)}</b> sous <b>${nf(P)} bar</b> ? »`), indice: "À 1 bar, Q = K ; plus de pression, un peu plus de débit.", expl: `Valeur juste : <b>${nf(ok, 0)} L/min</b>.`, ref: "NF EN 12845." }; } },
+    { id: "inc3-ia-surface", piste: "incendie", niv: 3, titre: "Vérifier : surface d'un bac", fiche: "verifier", gen(r) {
+      const D = r.pas(10, 40, 2), ok = PI * D * D / 4;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 1)} m²`, calc: `S = π × ${nf(D)}² / 4` },
+        { cle: "x4", lib: "✘ Faux : π·D² (diamètre pris pour le rayon, 4 fois trop)", val: `${nf(ok * 4, 1)} m²`, calc: `S = π × ${nf(D)}²` },
+        { cle: "perim", lib: "✘ Faux : périmètre π·D au lieu de la surface", val: `${nf(PI * D, 1)} m²`, calc: `S = π × ${nf(D)}` }];
+      return { ...ia(r, V, `Question : « surface de liquide d'un bac de <b>${nf(D)} m</b> de diamètre ? »`), indice: "Un carré de D × D fait D² : le disque est un peu plus petit (≈ 0,79 D²).", expl: `Valeur juste : <b>${nf(ok, 1)} m²</b> (≈ 0,785 × D²).`, ref: "Surface d'un disque π·D²/4." }; } },
+    /* ------------------------- RÉSERVOIRS DE STOCKAGE ------------------------- */
+    { id: "res1-volume", piste: "reservoirs", niv: 1, titre: "Volume d'un réservoir", fiche: "reservoirs", gen(r) {
+      const D = r.pas(5, 40, 1), H = r.pas(5, 20, 0.5), rep = PI * D * D / 4 * H;
+      return { q: `Réservoir cylindrique vertical : diamètre <b>${nf(D)} m</b>, hauteur de liquide <b>${nf(H, 1)} m</b>. Volume de liquide en <b>m³</b> ?`, type: "num", rep, unite: "m³", tol: 0.01,
+        indice: "V = π·D²/4 × H.", expl: `V = π × ${nf(D)}² / 4 × ${nf(H, 1)} = <b>${nf(rep, 0)} m³</b>.`, ref: "Géométrie ; capacité réelle : barèmage du réservoir." }; } },
+    { id: "res1-masse", piste: "reservoirs", niv: 1, titre: "Masse de produit stocké", fiche: "reservoirs", outil: "fluides/", gen(r) {
+      const V = r.pas(500, 20000, 500), F = r.choix([["gazole", 840], ["essence", 745], ["kérosène (Jet A1)", 800], ["eau", 1000]]), rep = V * F[1] / 1000;
+      return { q: `Un réservoir contient <b>${nf(V)} m³</b> de <b>${F[0]}</b> (ρ = ${nf(F[1])} kg/m³). Masse de produit en <b>tonnes</b> ?`, type: "num", rep, unite: "t", tol: 0.01,
+        indice: "m = ρ·V ; 1 t = 1 000 kg.", expl: `m = ${nf(F[1])} × ${nf(V)} = ${nf(F[1] * V)} kg = <b>${nf(rep, 0)} t</b>.`, ref: "ρ typiques à 15 °C (H1 – Propriétés des fluides pour la valeur à la température)." }; } },
+    { id: "res1-fond", piste: "reservoirs", niv: 1, titre: "Pression au fond du réservoir", fiche: "reservoirs", gen(r) {
+      const H = r.pas(5, 20, 0.5), F = r.choix([["gazole", 840], ["essence", 745], ["eau (épreuve hydraulique)", 1000]]), rep = F[1] * G * H / 1000;
+      return { q: `Hauteur de <b>${F[0]}</b> (ρ = ${nf(F[1])} kg/m³) : <b>${nf(H, 1)} m</b>. Pression hydrostatique au fond en <b>kPa</b> ?`, type: "num", rep, unite: "kPa", tol: 0.02,
+        indice: "P = ρ·g·h.", expl: `P = ${nf(F[1])} × 9,81 × ${nf(H, 1)} = ${nf(F[1] * G * H, 0)} Pa = <b>${nf(rep, 1)} kPa</b> (${nf(rep / 100, 2)} bar). C'est elle qui dimensionne la virole basse.`, ref: "Hydrostatique ; NF EN 14015 / API 650 (épaisseur des viroles)." }; } },
+    { id: "res1-normes", piste: "reservoirs", niv: 1, titre: "Quelle norme ?", fiche: "reservoirs", gen(r) {
+      const C = r.choix([["concevoir et construire un réservoir vertical neuf en acier soudé", 0], ["inspecter un réservoir en service et décider des réparations", 1]]);
+      const choix = ["NF EN 14015 ou API 650", "EEMUA 159 ou API 653", "NF EN 1993-1-1 (bâtiments en acier)", "NF EN 13480-3 (tuyauteries)"];
+      return { q: `Pour <b>${C[0]}</b>, quel référentiel utilise-t-on ?`, type: "qcm", choix, bonne: C[1], indice: "Construction neuve d'un côté, réservoir existant de l'autre.",
+        expl: `<b>${choix[C[1]]}</b>. NF EN 14015 / API 650 : conception et construction ; EEMUA 159 / API 653 : inspection, maintenance, réparation des réservoirs existants (inspecteurs FIP certifiés EEMUA 159 TankAssessor®).`, ref: "NF EN 14015 ; API 650 ; API 653 ; EEMUA 159." }; } },
+    { id: "res2-retention", piste: "reservoirs", niv: 2, titre: "Capacité de rétention", fiche: "reservoirs", gen(r) {
+      const L = [r.pas(200, 3000, 100), r.pas(200, 3000, 100), r.pas(100, 1500, 100)], tot = L.reduce((a, b) => a + b, 0), rep = Math.max(Math.max(...L), tot / 2);
+      return { q: `Trois réservoirs de <b>${L.map((v) => nf(v)).join(" m³, ")} m³</b> sont dans la même cuvette. Selon la règle générale « 100 % du plus grand réservoir ou 50 % du volume total, la plus grande des deux », quelle capacité de rétention minimale en <b>m³</b> ?`,
+        type: "num", rep, unite: "m³", tol: 0.01, indice: "Calculer les deux valeurs et garder la plus grande.",
+        expl: `Plus grand : ${nf(Math.max(...L))} m³ ; 50 % du total : ${nf(tot / 2)} m³ ; capacité minimale : <b>${nf(rep)} m³</b>.`,
+        ref: "Arrêté du 2 février 1998, art. 10 (règle générale ICPE) ; règles propres aux dépôts de liquides inflammables : arrêté du 3 octobre 2010 – à vérifier selon le régime du site." }; } },
+    { id: "res2-hauteur", piste: "reservoirs", niv: 2, titre: "Hauteur d'une cuvette de rétention", fiche: "reservoirs", gen(r) {
+      const a = r.pas(30, 80, 5), b = r.pas(30, 60, 5), D = r.pas(8, 20, 1), n = r.choix([1, 2]), V = r.pas(500, 3000, 100), Sn = a * b - n * PI * D * D / 4, rep = V / Sn;
+      return { q: `Cuvette de <b>${nf(a)} m × ${nf(b)} m</b> contenant <b>${n} réservoir${n > 1 ? "s" : ""} de ${nf(D)} m</b> de diamètre. Capacité de rétention exigée <b>${nf(V)} m³</b>. Hauteur utile des murets en <b>m</b> (sans revanche) ?`,
+        type: "num", rep, unite: "m", tol: 0.02, indice: "Surface nette = surface de la cuvette − emprise des réservoirs.",
+        expl: `S<sub>nette</sub> = ${nf(a * b)} − ${n} × π × ${nf(D)}²/4 = ${nf(Sn, 1)} m² ; h = ${nf(V)} / ${nf(Sn, 1)} = <b>${nf(rep, 2)} m</b> (ajouter une revanche).`, ref: "Géométrie ; prescriptions ICPE du site (à vérifier)." }; } },
+    { id: "res2-toit", piste: "reservoirs", niv: 2, titre: "Toit flottant", fiche: "reservoirs", gen(r) {
+      return { q: "Pourquoi stocke-t-on souvent les <b>essences</b> dans des réservoirs à <b>toit flottant</b> ?",
+        ...qcm(r, "Le toit repose sur le liquide : presque plus de ciel gazeux, donc moins d'évaporation et d'émissions de COV", ["Pour que le réservoir résiste mieux au séisme", "Pour stocker plus de volume dans le même diamètre", "Parce que l'essence est plus lourde que l'eau"]),
+        indice: "Que se passe-t-il au-dessus d'un liquide volatil ?", expl: "Le toit flottant suit le niveau : il supprime l'essentiel de l'espace vapeur, réduit les pertes par respiration et le risque d'atmosphère explosive dans le ciel du réservoir.", ref: "Règle de l'art ; NF EN 14015 / API 650 (toits flottants)." }; } },
+    { id: "res3-ia-volume", piste: "reservoirs", niv: 3, titre: "Vérifier : volume", fiche: "verifier", gen(r) {
+      const D = r.pas(10, 30, 2), H = r.pas(8, 16, 1), ok = PI * D * D / 4 * H;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 0)} m³`, calc: `π × ${nf(D)}² / 4 × ${nf(H)}` },
+        { cle: "r", lib: "✘ Faux : diamètre pris pour le rayon (4 fois trop)", val: `${nf(ok * 4, 0)} m³`, calc: `π × ${nf(D)}² × ${nf(H)}` },
+        { cle: "l", lib: "✘ Faux : litres présentés comme des m³ (1 000 fois trop)", val: `${nf(ok * 1000, 0)} m³`, calc: `π × ${nf(D)}² / 4 × ${nf(H)} × 1 000` }];
+      return { ...ia(r, V, `Question : « volume d'un réservoir de <b>${nf(D)} m</b> de diamètre rempli sur <b>${nf(H)} m</b> ? »`), indice: "≈ 0,8 × D² × H.", expl: `Valeur juste : <b>${nf(ok, 0)} m³</b>.`, ref: "V = π·D²/4·H." }; } },
+    { id: "res3-ia-retention", piste: "reservoirs", niv: 3, titre: "Vérifier : rétention", fiche: "verifier", gen(r) {
+      const L = [r.pas(1000, 3000, 500), r.pas(1000, 3000, 500), r.pas(500, 2000, 500)], tot = L.reduce((a, b) => a + b, 0), ok = Math.max(Math.max(...L), tot / 2);
+      const alt = tot / 2 === ok ? Math.max(...L) : tot / 2;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok)} m³`, calc: `max(${nf(Math.max(...L))} ; ${nf(tot)}/2)` },
+        { cle: "une", lib: "✘ Faux : une seule des deux règles appliquée (la plus petite valeur)", val: `${nf(alt)} m³`, calc: tot / 2 === ok ? `plus grand réservoir = ${nf(Math.max(...L))}` : `50 % × ${nf(tot)}` },
+        { cle: "tot", lib: "✘ Faux : volume total (surdimensionné)", val: `${nf(tot)} m³`, calc: `${L.map((v) => nf(v)).join(" + ")}` }];
+      return { ...ia(r, V, `Question : « capacité de rétention pour des réservoirs de <b>${L.map((v) => nf(v)).join(", ")} m³</b> (règle 100 % du plus grand / 50 % du total) ? »`), indice: "La plus grande des deux valeurs.",
+        expl: `Valeur juste : <b>${nf(ok)} m³</b>.${alt === ok ? " (Ici les deux règles donnent la même valeur.)" : ""}`, ref: "Arrêté du 2 février 1998, art. 10 (à vérifier selon le régime du site)." }; } },
+    /* ------------------------- INSPECTION ET SÛRETÉ ------------------------- */
+    { id: "res3-ia-fond", piste: "reservoirs", niv: 3, titre: "Vérifier : pression au fond", fiche: "verifier", gen(r) {
+      const H = r.pas(8, 20, 1), rho = r.pas(700, 1000, 20), ok = rho * G * H / 1e5;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 2)} bar`, calc: `${nf(rho)} × 9,81 × ${nf(H)} / 10⁵` },
+        { cle: "g", lib: "✘ Faux : g oublié (environ 10 fois trop faible)", val: `${nf(rho * H / 1e5, 3)} bar`, calc: `${nf(rho)} × ${nf(H)} / 10⁵` },
+        { cle: "kpa", lib: "✘ Faux : kPa présentés comme des bars (100 fois trop)", val: `${nf(ok * 100, 1)} bar`, calc: `${nf(rho)} × 9,81 × ${nf(H)} / 1 000` }];
+      return { ...ia(r, V, `Question : « pression hydrostatique au fond d'un réservoir rempli sur <b>${nf(H)} m</b> de produit à <b>${nf(rho)} kg/m³</b>, en bar ? »`),
+        indice: "10 m d'eau ≈ 1 bar.", expl: `Valeur juste : <b>${nf(ok, 2)} bar</b>.`, ref: "Hydrostatique P = ρ·g·H ; NF EN 14015 / API 650." }; } },
+    { id: "ins1-methodes", piste: "inspection", niv: 1, titre: "Méthodes d'analyse de risques", fiche: "surete", gen(r) {
+      const D = [["HAZOP", "Examen systématique des dérives (débit, pression, température…) ligne par ligne, avec des mots-guides"], ["HAZID", "Identification des dangers en début de projet, de façon large, avant le détail des schémas"],
+        ["LOPA", "Analyse semi-quantitative des couches de protection indépendantes pour un scénario"], ["SIL", "Niveau d'intégrité de sécurité exigé d'une fonction instrumentée de sécurité (1 à 4)"]];
+      const k = r.ent(0, D.length - 1);
+      return { q: `Que désigne <b>${D[k][0]}</b> ?`, type: "qcm", choix: D.map((d) => d[1]), bonne: k, indice: "HAZ = hazard (danger) ; OP = operability ; ID = identification ; LOPA = layers of protection.",
+        expl: `<b>${D[k][0]}</b> : ${D[k][1]}.`, ref: "NF EN 61882 (HAZOP) ; NF EN 61511-1 et -3 (SIL, LOPA)." }; } },
+    { id: "ins1-motguide", piste: "inspection", niv: 1, titre: "Mots-guides HAZOP", fiche: "surete", gen(r) {
+      const C = r.choix([["Plus aucun débit dans la ligne (vanne fermée par erreur)", 0], ["Pression trop élevée en aval de la pompe", 1], ["Température trop basse : le fioul fige", 2], ["Écoulement en sens inverse vers la cuve", 3]]);
+      const choix = ["PAS DE (absence)", "PLUS DE (augmentation)", "MOINS DE (diminution)", "INVERSE"];
+      return { q: `En HAZOP, quel mot-guide décrit la dérive : « <b>${C[0]}</b> » ?`, type: "qcm", choix, bonne: C[1], indice: "Mot-guide + paramètre = dérive.", expl: `<b>${choix[C[1]]}</b>. On croise chaque mot-guide avec chaque paramètre (débit, pression, température, niveau…) puis on cherche causes, conséquences et barrières.`, ref: "NF EN 61882 (mots-guides)." }; } },
+    { id: "ins1-sil", piste: "inspection", niv: 1, titre: "PFD et niveau SIL", fiche: "surete", gen(r) {
+      const C = r.choix([[5e-2, 0], [2e-2, 0], [5e-3, 1], [2e-3, 1], [5e-4, 2], [2e-4, 2], [5e-5, 3]]), choix = ["SIL 1", "SIL 2", "SIL 3", "SIL 4"];
+      return { q: `Une fonction instrumentée de sécurité (mode faible sollicitation) a une probabilité moyenne de défaillance à la sollicitation <b>PFD<sub>moy</sub> = ${ex10(C[0])}</b>. Quel SIL atteint-elle ?`,
+        type: "qcm", choix, bonne: C[1], indice: "SIL 1 : 10⁻² à 10⁻¹ ; SIL 2 : 10⁻³ à 10⁻² ; SIL 3 : 10⁻⁴ à 10⁻³ ; SIL 4 : 10⁻⁵ à 10⁻⁴.",
+        expl: `<b>${choix[C[1]]}</b> (facteur de réduction du risque RRF = 1/PFD ≈ ${nf(1 / C[0], 0)}).`, ref: "NF EN 61511-1, tableau 4 (mode faible sollicitation)." }; } },
+    { id: "ins2-lopa", piste: "inspection", niv: 2, titre: "LOPA : fréquence résiduelle", fiche: "surete", gen(r) {
+      const f = r.choix([0.1, 0.2, 0.5, 1]), p1 = 0.1, p2 = r.choix([0.1, 0.01]), rep = f * p1 * p2;
+      return { q: `Événement initiateur : <b>${nf(f, 1)} /an</b>. Couches de protection indépendantes : alarme + action opérateur (PFD = <b>0,1</b>) et ${p2 === 0.01 ? "soupape" : "second capteur avec arrêt automatique"} (PFD = <b>${nf(p2, 2)}</b>). Fréquence de l'événement redouté en <b>/an</b> ?`,
+        type: "num", rep, unite: "/an", tol: 0.01, indice: "Les probabilités de défaillance des couches indépendantes se MULTIPLIENT.",
+        expl: `f = ${nf(f, 1)} × 0,1 × ${nf(p2, 2)} = <b>${nf(rep, 5)} /an</b> (soit ${ex10(rep)} /an), à comparer à la fréquence tolérable du site.`, ref: "NF EN 61511-3, annexe F (LOPA)." }; } },
+    { id: "ins2-silreq", piste: "inspection", niv: 2, titre: "SIL exigé d'une fonction", fiche: "surete", gen(r) {
+      const f = r.choix([0.2, 0.5]), ipl = r.choix([1, 0.1, 0.01]), cible = r.choix([1e-4, 1e-5]), pfd = cible / (f * ipl), k = pfd >= 0.1 ? 0 : pfd >= 1e-2 ? 1 : pfd >= 1e-3 ? 2 : pfd >= 1e-4 ? 3 : 4;
+      const choix = ["Aucune fonction instrumentée de sécurité nécessaire (PFD exigée ≥ 0,1)", "SIL 1", "SIL 2", "SIL 3", "SIL 4"], exp = ex10;
+      return { q: `Initiateur <b>${nf(f, 1)} /an</b>, autres couches de protection : PFD totale <b>${ipl === 1 ? "1 (aucune)" : nf(ipl, 2)}</b>, fréquence tolérable <b>${exp(cible)} /an</b>. Quel SIL faut-il demander à la fonction instrumentée ?`,
+        type: "qcm", choix, bonne: k, indice: "PFD exigée = fréquence tolérable / (fréquence initiatrice × PFD des autres couches).",
+        expl: `PFD exigée = ${exp(cible)} / (${nf(f, 1)} × ${nf(ipl, 2)}) = ${exp(pfd)} → <b>${choix[k]}</b>.`, ref: "NF EN 61511-1 tableau 4 ; NF EN 61511-3 (détermination du SIL)." }; } },
+    { id: "ins2-vie", piste: "inspection", niv: 2, titre: "Durée de vie résiduelle", fiche: "surete", gen(r) {
+      const e = r.pas(6, 12, 0.5), emin = r.pas(3, 5, 0.5), v = r.choix([0.1, 0.15, 0.2, 0.25]), rep = (e - emin) / v;
+      return { q: `Une tôle mesure <b>${nf(e, 1)} mm</b> ; l'épaisseur minimale requise est <b>${nf(emin, 1)} mm</b> ; vitesse de corrosion mesurée <b>${nf(v, 2)} mm/an</b>. Durée de vie résiduelle en <b>années</b> ?`,
+        type: "num", rep, unite: "ans", tol: 0.01, indice: "Durée = surépaisseur disponible / vitesse de corrosion.",
+        expl: `(${nf(e, 1)} − ${nf(emin, 1)}) / ${nf(v, 2)} = <b>${nf(rep, 1)} ans</b>. L'intervalle d'inspection est pris plus court (souvent la moitié de la durée de vie résiduelle – à vérifier dans le code appliqué).`, ref: "API 653 / EEMUA 159 (réservoirs), API 570 (tuyauteries) – règles d'intervalle à vérifier sur les textes." }; } },
+    { id: "ins3-ia-lopa", piste: "inspection", niv: 3, titre: "Vérifier : LOPA", fiche: "verifier", gen(r) {
+      const f = r.choix([0.1, 0.5, 1]), ok = f * 0.1 * 0.01;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 5)} /an`, calc: `${nf(f, 1)} × 0,1 × 0,01` },
+        { cle: "add", lib: "✘ Faux : PFD additionnées au lieu d'être multipliées", val: `${nf(f * 0.11, 4)} /an`, calc: `${nf(f, 1)} × (0,1 + 0,01)` },
+        { cle: "une", lib: "✘ Faux : une seule couche de protection prise en compte", val: `${nf(f * 0.1, 3)} /an`, calc: `${nf(f, 1)} × 0,1` }];
+      return { ...ia(r, V, `Question : « initiateur <b>${nf(f, 1)} /an</b>, deux couches indépendantes de PFD <b>0,1</b> et <b>0,01</b> : fréquence résiduelle ? »`), indice: "Chaque couche divise la fréquence.", expl: `Valeur juste : <b>${nf(ok, 5)} /an</b>.`, ref: "NF EN 61511-3 (LOPA)." }; } },
+    { id: "ins3-ia-vie", piste: "inspection", niv: 3, titre: "Vérifier : durée de vie", fiche: "verifier", gen(r) {
+      const e = r.pas(7, 12, 0.5), emin = r.pas(3, 5, 0.5), v = 0.2, ok = (e - emin) / v;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 1)} ans`, calc: `(${nf(e, 1)} − ${nf(emin, 1)}) / 0,2` },
+        { cle: "tot", lib: "✘ Faux : épaisseur totale au lieu de la surépaisseur disponible", val: `${nf(e / v, 1)} ans`, calc: `${nf(e, 1)} / 0,2` },
+        { cle: "um", lib: "✘ Faux : vitesse en µm/an lue comme des mm/an (1 000 fois trop peu)", val: `${nf(ok / 1000, 3)} ans`, calc: `(${nf(e, 1)} − ${nf(emin, 1)}) / 200` }];
+      return { ...ia(r, V, `Question : « épaisseur mesurée <b>${nf(e, 1)} mm</b>, minimale <b>${nf(emin, 1)} mm</b>, corrosion <b>0,2 mm/an</b> : durée de vie résiduelle ? »`), indice: "On ne consomme que la surépaisseur.", expl: `Valeur juste : <b>${nf(ok, 1)} ans</b>.`, ref: "API 653 / API 570 (à vérifier)." }; } },
+    /* ------------------------- MÉTROLOGIE LÉGALE ------------------------- */
+    { id: "ins3-ia-rrf", piste: "inspection", niv: 3, titre: "Vérifier : réduction de risque exigée", fiche: "verifier", gen(r) {
+      const fi = r.choix([0.1, 0.2, 0.5, 1]), p = r.choix([0.1, 0.01]), ft = r.choix([1e-4, 1e-5]), ok = fi * p / ft;
+      const V = [{ cle: "ok", lib: OK, val: `RRF = ${nf(ok)}`, calc: `${nf(fi, 1)} × ${nf(p, 2)} / ${ex10(ft)}` },
+        { cle: "couche", lib: "✘ Faux : couche de protection existante oubliée", val: `RRF = ${nf(fi / ft)}`, calc: `${nf(fi, 1)} / ${ex10(ft)}` },
+        { cle: "inv", lib: "✘ Faux : rapport inversé (c'est une PFD, pas un facteur de réduction)", val: `RRF = ${ex10(ft / (fi * p))}`, calc: `${ex10(ft)} / (${nf(fi, 1)} × ${nf(p, 2)})` }];
+      return { ...ia(r, V, `Question : « événement initiateur <b>${nf(fi, 1)} /an</b>, autre couche de protection de PFD <b>${nf(p, 2)}</b>, fréquence tolérable <b>${ex10(ft)} /an</b> : facteur de réduction de risque (RRF) exigé de la fonction de sécurité ? »`),
+        indice: "RRF = fréquence sans la fonction / fréquence tolérable ; c'est un nombre > 1.", expl: `Valeur juste : <b>RRF = ${nf(ok)}</b> (PFD exigée = ${ex10(1 / ok)}).`, ref: "NF EN 61511-3 (détermination du SIL, LOPA)." }; } },
+    { id: "met1-erreur", piste: "metrologie", niv: 1, titre: "Erreur relative d'un compteur", fiche: "metrologie", gen(r) {
+      const Vr = r.pas(1000, 5000, 500), e = r.choix([-0.55, -0.4, -0.25, -0.15, -0.05, 0.05, 0.1, 0.2, 0.35, 0.5]), Vi = rd(Vr * (1 + e / 100), 1), rep = (Vi - Vr) / Vr * 100;
+      return { q: `Lors d'un étalonnage, le compteur indique <b>${nf(Vi, 1)} L</b> ; l'étalon (jauge) donne <b>${nf(Vr)} L</b>. Erreur relative du compteur en <b>%</b> (signe compris) ?`,
+        type: "num", rep, unite: "%", tolAbs: 0.01, indice: "Erreur = (indication − valeur de référence) / valeur de référence.",
+        expl: `(${nf(Vi, 1)} − ${nf(Vr)}) / ${nf(Vr)} × 100 = <b>${nf(rep, 3)} %</b> : ${rep > 0 ? "le compteur compte en excès (le client paie plus que livré)" : rep < 0 ? "le compteur compte en défaut" : "erreur nulle"}.`, ref: "Vocabulaire international de métrologie (VIM) : erreur de mesure ; OIML R 117-1." }; } },
+    { id: "met1-masse", piste: "metrologie", niv: 1, titre: "Volume et masse", fiche: "metrologie", outil: "fluides/", gen(r) {
+      const V = r.pas(5000, 38000, 1000), rho = r.pas(740, 860, 5), rep = V / 1000 * rho / 1000;
+      return { q: `Un camion est chargé de <b>${nf(V)} L</b> de produit de masse volumique <b>${nf(rho)} kg/m³</b> à la température de livraison. Masse livrée en <b>tonnes</b> ?`, type: "num", rep, unite: "t", tol: 0.005,
+        indice: "1 000 L = 1 m³.", expl: `${nf(V / 1000, 1)} m³ × ${nf(rho)} kg/m³ = ${nf(V / 1000 * rho, 0)} kg = <b>${nf(rep, 3)} t</b>.`, ref: "m = ρ·V (ρ à la même température que V)." }; } },
+    { id: "met1-textes", piste: "metrologie", niv: 1, titre: "Textes de la métrologie légale", fiche: "metrologie", gen(r) {
+      const D = [["La directive MID (2014/32/UE)", "Les exigences pour mettre sur le marché les instruments de mesure (dont les ensembles de mesurage de liquides, annexe MI-005)"],
+        ["La recommandation OIML R 117", "Les exigences techniques et métrologiques des ensembles de mesurage dynamique des liquides autres que l'eau"],
+        ["Le module G de la MID", "L'évaluation de conformité par vérification à l'unité d'un instrument (ensemble fabriqué sur mesure)"],
+        ["Un débitmètre Coriolis", "Un capteur qui mesure directement le débit massique (et la masse volumique) du produit"]];
+      const k = r.ent(0, D.length - 1);
+      return { q: `Que désigne <b>${D[k][0]}</b> ?`, type: "qcm", choix: D.map((d) => d[1]), bonne: k, indice: "MID : directive européenne ; OIML : organisation internationale de métrologie légale.",
+        expl: `<b>${D[k][0]}</b> : ${D[k][1]}.`, ref: "Directive 2014/32/UE (MID), annexe MI-005 et module G ; OIML R 117-1." }; } },
+    { id: "met2-emt", piste: "metrologie", niv: 2, titre: "Erreur maximale tolérée (EMT)", fiche: "metrologie", gen(r) {
+      const emt = r.choix([0.3, 0.5]), e = r.choix([-0.8, -0.45, -0.2, 0.1, 0.25, 0.4, 0.7]), k = Math.abs(e) <= emt ? 0 : e > 0 ? 1 : 2;
+      const choix = ["Conforme", "Non conforme : erreur en excès au-delà de l'EMT", "Non conforme : erreur en défaut au-delà de l'EMT"];
+      return { q: `L'ensemble de mesurage a une EMT de <b>± ${nf(emt, 1)} %</b> (valeur donnée pour l'exercice). L'essai donne une erreur de <b>${e > 0 ? "+" : ""}${nf(e, 2)} %</b>. Verdict ?`, type: "qcm", choix, bonne: k,
+        indice: "Comparer la valeur absolue de l'erreur à l'EMT, puis regarder le signe.", expl: `|${nf(e, 2)}| ${Math.abs(e) <= emt ? "≤" : ">"} ${nf(emt, 1)} % → <b>${choix[k]}</b>. Un écart hors EMT impose un réglage puis un nouvel essai avant toute utilisation transactionnelle.`,
+        ref: "OIML R 117-1 (classes d'exactitude et EMT) ; MID annexe MI-005 – valeurs de l'EMT à vérifier selon la classe de l'ensemble." }; } },
+    { id: "met2-v15", piste: "metrologie", niv: 2, titre: "Volume ramené à 15 °C", fiche: "metrologie", outil: "fluides/", gen(r) {
+      const Vt = r.pas(10000, 38000, 1000), vcf = r.choix([0.9880, 0.9920, 0.9960, 1.0040, 1.0080]), rep = Vt * vcf;
+      return { q: `Volume mesuré à la température de livraison : <b>${nf(Vt)} L</b>. Facteur de correction de volume <b>VCF = ${nf(vcf, 4)}</b> (tables du produit). Volume à 15 °C en <b>L</b> ?`, type: "num", rep, unite: "L", tol: 0.001,
+        indice: "V₁₅ = V<sub>t</sub> × VCF.", expl: `V₁₅ = ${nf(Vt)} × ${nf(vcf, 4)} = <b>${nf(rep, 0)} L</b> (${vcf < 1 ? "produit livré plus chaud que 15 °C : il est dilaté" : "produit livré plus froid que 15 °C"}).`,
+        ref: "API MPMS 11.1 / ASTM D1250 (tables 54) ; H1 – Propriétés des fluides." }; } },
+    { id: "met2-duree", piste: "metrologie", niv: 2, titre: "Temps de chargement", fiche: "metrologie", gen(r) {
+      const V = r.pas(20, 38, 1), Q = r.choix([60, 90, 120, 150, 180]), rep = V / Q * 60;
+      return { q: `Un poste de chargement débite <b>${nf(Q)} m³/h</b>. Combien de <b>minutes</b> pour charger <b>${nf(V)} m³</b> (débit constant, sans démarrage ni fin à débit réduit) ?`, type: "num", rep, unite: "min", tol: 0.01,
+        indice: "t = V/Q, en heures puis × 60.", expl: `t = ${nf(V)}/${nf(Q)} = ${nf(V / Q, 3)} h = <b>${nf(rep, 1)} min</b>. En réalité, démarrage et fin à petit débit allongent la durée.`, ref: "Q = V/t." }; } },
+    { id: "met3-ia-erreur", piste: "metrologie", niv: 3, titre: "Vérifier : erreur de comptage", fiche: "verifier", gen(r) {
+      const Vr = r.pas(2000, 5000, 500), e = r.choix([0.15, 0.25, 0.35]), Vi = Vr * (1 + e / 100), ok = e;
+      const V = [{ cle: "ok", lib: OK, val: `+${nf(ok, 2)} %`, calc: `(${nf(Vi, 2)} − ${nf(Vr)}) / ${nf(Vr)} × 100` },
+        { cle: "c", lib: "✘ Faux : multiplication par 100 oubliée (fraction affichée comme des %)", val: `+${nf(ok / 100, 4)} %`, calc: `(${nf(Vi, 2)} − ${nf(Vr)}) / ${nf(Vr)}` },
+        { cle: "signe", lib: "✘ Faux : signe inversé (excès présenté comme un défaut)", val: `−${nf(ok, 2)} %`, calc: `(${nf(Vr)} − ${nf(Vi, 2)}) / ${nf(Vr)} × 100` }];
+      return { ...ia(r, V, `Question : « compteur : <b>${nf(Vi, 2)} L</b>, étalon : <b>${nf(Vr)} L</b>. Erreur relative ? »`), indice: "Le compteur indique plus que l'étalon : erreur positive (en excès).", expl: `Valeur juste : <b>+${nf(ok, 2)} %</b> (en excès).`, ref: "VIM ; OIML R 117-1." }; } },
+    { id: "met3-ia-v15", piste: "metrologie", niv: 3, titre: "Vérifier : volume à 15 °C", fiche: "verifier", gen(r) {
+      const Vt = r.pas(20000, 38000, 1000), vcf = 0.9880, ok = Vt * vcf;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 0)} L`, calc: `${nf(Vt)} × 0,9880` },
+        { cle: "div", lib: "✘ Faux : divisé par le VCF au lieu de multiplier", val: `${nf(Vt / vcf, 0)} L`, calc: `${nf(Vt)} / 0,9880` },
+        { cle: "sans", lib: "✘ Faux : volume non corrigé", val: `${nf(Vt, 0)} L`, calc: `${nf(Vt)}` }];
+      return { ...ia(r, V, `Question : « produit livré à 35 °C, <b>${nf(Vt)} L</b>, VCF = <b>0,9880</b> : volume à 15 °C ? »`), indice: "Chaud = dilaté : le volume à 15 °C est PLUS PETIT.", expl: `Valeur juste : <b>${nf(ok, 0)} L</b>.`, ref: "API MPMS 11.1 / ASTM D1250." }; } },
+    /* ------------------------- SOLUTIONS SUR SKIDS ------------------------- */
+    { id: "met3-ia-masse", piste: "metrologie", niv: 3, titre: "Vérifier : masse livrée", fiche: "verifier", gen(r) {
+      const V = r.pas(10, 36, 1), rho = r.pas(720, 860, 10), ok = V * rho / 1000;
+      const V2 = [{ cle: "ok", lib: OK, val: `${nf(ok, 2)} t`, calc: `${nf(V)} m³ × ${nf(rho)} kg/m³` },
+        { cle: "div", lib: "✘ Faux : volume divisé par la masse volumique au lieu de multiplié", val: `${nf(V / (rho / 1000), 2)} t`, calc: `${nf(V)} / ${nf(rho / 1000, 2)}` },
+        { cle: "l", lib: "✘ Faux : litres pris pour des m³ (1 000 fois trop)", val: `${nf(ok * 1000, 0)} t`, calc: `${nf(V * 1000)} × ${nf(rho)} / 1 000` }];
+      return { ...ia(r, V2, `Question : « masse de <b>${nf(V)} m³</b> de produit à <b>${nf(rho)} kg/m³</b>, en tonnes ? »`),
+        indice: "Un gazole pèse un peu moins que l'eau : la masse en t est un peu inférieure au volume en m³.", expl: `Valeur juste : <b>${nf(ok, 2)} t</b>.`, ref: "m = ρ·V." }; } },
+    { id: "sk1-masse", piste: "skids", niv: 1, titre: "Masse d'un skid", fiche: "skids", gen(r) {
+      const c = r.pas(800, 3000, 100), p = r.pas(200, 1500, 50), e = r.pas(100, 800, 50), t = r.pas(150, 900, 50), f = r.pas(50, 600, 50), rep = (c + p + e + t + f) * G / 1000;
+      return { q: `Skid : châssis <b>${nf(c)} kg</b>, motopompe <b>${nf(p)} kg</b>, filtre et compteur <b>${nf(e)} kg</b>, tuyauterie <b>${nf(t)} kg</b>, fluide en service <b>${nf(f)} kg</b>. Poids en service en <b>kN</b> ?`,
+        type: "num", rep, unite: "kN", tol: 0.02, indice: "Somme des masses × g.", expl: `Σm = ${nf(c + p + e + t + f)} kg ; P = Σm × 9,81 / 1 000 = <b>${nf(rep, 2)} kN</b>. Au levage, le skid est en général vide (sans fluide).`, ref: "NF EN 1991-1-1 (poids propres)." }; } },
+    { id: "sk1-cdg", piste: "skids", niv: 1, titre: "Centre de gravité", fiche: "skids", gen(r) {
+      const M = [[r.pas(800, 2000, 100), r.pas(2, 3, 0.1)], [r.pas(300, 1200, 50), r.pas(0.5, 1.5, 0.1)], [r.pas(200, 800, 50), r.pas(3.5, 5, 0.1)]], m = M.reduce((a, x) => a + x[0], 0), rep = M.reduce((a, x) => a + x[0] * x[1], 0) / m;
+      return { q: `Le long d'un skid (origine à gauche) : châssis <b>${nf(M[0][0])} kg à ${nf(M[0][1], 1)} m</b>, pompe <b>${nf(M[1][0])} kg à ${nf(M[1][1], 1)} m</b>, compteur <b>${nf(M[2][0])} kg à ${nf(M[2][1], 1)} m</b>. Position du centre de gravité x<sub>G</sub> en <b>m</b> ?`,
+        type: "num", rep, unite: "m", tol: 0.01, indice: "x<sub>G</sub> = Σ(m·x) / Σm.", expl: `Σm·x = ${nf(M.reduce((a, x) => a + x[0] * x[1], 0), 0)} kg·m ; Σm = ${nf(m)} kg ; x<sub>G</sub> = <b>${nf(rep, 2)} m</b>. Il fixe la position des points de levage et la répartition sur les appuis.`, ref: "Statique : barycentre des masses." }; } },
+    { id: "sk1-def", piste: "skids", niv: 1, titre: "Conception d'un skid", fiche: "skids", gen(r) {
+      return { q: "Pourquoi un skid est-il conçu en <b>maquette 3D</b> dès l'avant-projet ?",
+        ...qcm(r, "Pour vérifier l'ergonomie, l'accès aux organes de maintenance et l'intégration dans l'unité avant fabrication", ["Parce que la 3D remplace le calcul des châssis", "Uniquement pour faire de belles images commerciales", "Parce que la réglementation interdit les plans 2D"]),
+        indice: "Qui va utiliser et entretenir le skid ?", expl: "Un skid est un module compact : sans maquette, les vannes inaccessibles, les filtres impossibles à démonter ou les conflits avec l'unité apparaissent au montage, quand il est trop tard.", ref: "Expertise FIP « Solutions sur skids »." }; } },
+    { id: "sk2-elingue", piste: "skids", niv: 2, titre: "Levage : effort dans une élingue", fiche: "skids", gen(r) {
+      const M = r.pas(2, 20, 0.5), a = r.choix([15, 20, 30, 45, 60]), rep = M * G / 4 / Math.cos(a * PI / 180);
+      return { q: `Un skid de <b>${nf(M, 1)} t</b> est levé par <b>4 élingues</b> inclinées de <b>${nf(a)}°</b> par rapport à la verticale. En supposant les 4 brins également tendus, effort dans une élingue en <b>kN</b> ?`,
+        type: "num", rep, unite: "kN", tol: 0.02, indice: "T = (m·g/n) / cos α, α mesuré depuis la verticale.",
+        expl: `T = ${nf(M * G, 1)} / 4 / cos ${nf(a)}° = <b>${nf(rep, 2)} kN</b>. Plus les brins sont inclinés, plus l'effort augmente (× 2 à 60°). Les normes de levage ne comptent en général que 3 brins sur 4 (système hyperstatique : les 4 brins ne sont jamais également tendus) – à vérifier dans NF EN 13414-1 / NF EN 818-4.`,
+        ref: "Statique ; NF EN 13414-1 (élingues en câbles) et NF EN 818-4 (élingues en chaînes) – facteurs de mode d'élingage à vérifier." }; } },
+    { id: "sk2-appuis", piste: "skids", niv: 2, titre: "Réactions sur les appuis", fiche: "skids", outil: "poutre/", gen(r) {
+      const L = r.pas(3, 8, 0.5), W = r.pas(10, 80, 5), x = rd(L * r.pas(0.3, 0.7, 0.05), 2), rep = W * (L - x) / L;
+      return { q: `Un skid de poids <b>${nf(W)} kN</b> repose sur deux longrines d'appui A et B distantes de <b>${nf(L, 1)} m</b> ; son centre de gravité est à <b>${nf(x, 2)} m</b> de A. Réaction sur l'appui <b>A</b> en <b>kN</b> ?`,
+        type: "num", rep, unite: "kN", tol: 0.01, indice: "Moments autour de B : R<sub>A</sub>·L = W·(L − x).",
+        expl: `R<sub>A</sub> = ${nf(W)} × (${nf(L, 1)} − ${nf(x, 2)}) / ${nf(L, 1)} = <b>${nf(rep, 2)} kN</b> ; R<sub>B</sub> = ${nf(W - rep, 2)} kN. L'appui le plus proche du centre de gravité est le plus chargé.`, ref: "Statique (équilibre des moments)." }; } },
+    { id: "sk2-atex", piste: "skids", niv: 2, titre: "Skid en zone ATEX", fiche: "eia", gen(r) {
+      const C = r.choix([["zone 1", "Catégorie 2 ou 1 (2G / 1G)"], ["zone 2", "Catégorie 3, 2 ou 1 (3G / 2G / 1G)"], ["zone 0", "Catégorie 1 seulement (1G)"]]);
+      const choix = ["Catégorie 1 seulement (1G)", "Catégorie 2 ou 1 (2G / 1G)", "Catégorie 3, 2 ou 1 (3G / 2G / 1G)", "N'importe quel matériel IP65"];
+      return { q: `Un skid de comptage est installé en <b>${C[0]}</b> (gaz). Quelle catégorie de matériel électrique et mécanique faut-il ?`, type: "qcm", choix, bonne: choix.indexOf(C[1]),
+        indice: "Plus la zone est dangereuse (0), plus la catégorie doit être élevée (1).", expl: `<b>${C[1]}</b>. Un indice IP ne rend pas un matériel utilisable en ATEX.`, ref: "Directive 1999/92/CE annexe II ; directive 2014/34/UE ; NF EN IEC 60079-14." }; } },
+    { id: "sk3-ia-cdg", piste: "skids", niv: 3, titre: "Vérifier : centre de gravité", fiche: "verifier", gen(r) {
+      const M = [[r.pas(1000, 2000, 100), 2.5], [r.pas(300, 900, 100), 1], [r.pas(200, 600, 100), 4.5]], m = M.reduce((a, x) => a + x[0], 0), ok = M.reduce((a, x) => a + x[0] * x[1], 0) / m;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 2)} m`, calc: `Σ(m·x)/Σm` },
+        { cle: "moy", lib: "✘ Faux : moyenne des positions sans tenir compte des masses", val: `${nf(2.6667, 2)} m`, calc: `(2,5 + 1 + 4,5) / 3` },
+        { cle: "sm", lib: "✘ Faux : Σ(m·x) non divisé par la masse totale", val: `${nf(ok * m, 0)} m`, calc: `Σ(m·x)` }];
+      return { ...ia(r, V, `Question : « centre de gravité : <b>${nf(M[0][0])} kg à 2,5 m</b>, <b>${nf(M[1][0])} kg à 1 m</b>, <b>${nf(M[2][0])} kg à 4,5 m</b> ? »`), indice: "Le centre de gravité est attiré par la masse la plus lourde et reste entre les extrêmes.",
+        expl: `Valeur juste : <b>${nf(ok, 2)} m</b>.`, ref: "Barycentre des masses." }; } },
+    { id: "sk3-ia-elingue", piste: "skids", niv: 3, titre: "Vérifier : élingues", fiche: "verifier", gen(r) {
+      const M = r.pas(4, 16, 1), a = r.choix([30, 45, 60]), ok = M * G / 4 / Math.cos(a * PI / 180);
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 1)} kN`, calc: `${nf(M * G, 1)} / 4 / cos ${a}°` },
+        { cle: "cos", lib: "✘ Faux : angle oublié (comme si les brins étaient verticaux)", val: `${nf(M * G / 4, 1)} kN`, calc: `${nf(M * G, 1)} / 4` },
+        { cle: "mult", lib: "✘ Faux : multiplié par cos α au lieu de diviser", val: `${nf(M * G / 4 * Math.cos(a * PI / 180), 1)} kN`, calc: `${nf(M * G, 1)} / 4 × cos ${a}°` }];
+      return { ...ia(r, V, `Question : « skid de <b>${nf(M)} t</b>, 4 élingues à <b>${a}°</b> de la verticale : effort par élingue ? »`), indice: "Incliner les brins AUGMENTE l'effort.", expl: `Valeur juste : <b>${nf(ok, 1)} kN</b>.`, ref: "Statique ; NF EN 13414-1 (à vérifier)." }; } },
+    { id: "sk3-ia-appuis", piste: "skids", niv: 3, titre: "Vérifier : réactions d'appui", fiche: "verifier", gen(r) {
+      const Lg = r.pas(4, 8, 1), W = r.pas(20, 80, 5), x = Lg * r.choix([0.3, 0.35, 0.4, 0.6, 0.65, 0.7]), ok = W * (Lg - x) / Lg;
+      const V = [{ cle: "ok", lib: OK, val: `R<sub>A</sub> = ${nf(ok, 1)} kN`, calc: `${nf(W)} × (${nf(Lg)} − ${nf(x, 2)}) / ${nf(Lg)}` },
+        { cle: "inv", lib: "✘ Faux : bras de levier pris depuis le mauvais appui (c'est R<sub>B</sub>)", val: `R<sub>A</sub> = ${nf(W * x / Lg, 1)} kN`, calc: `${nf(W)} × ${nf(x, 2)} / ${nf(Lg)}` },
+        { cle: "moitie", lib: "✘ Faux : moitié du poids, centre de gravité ignoré", val: `R<sub>A</sub> = ${nf(W / 2, 1)} kN`, calc: `${nf(W)} / 2` }];
+      return { ...ia(r, V, `Question : « skid de <b>${nf(W)} kN</b> sur deux appuis A et B distants de <b>${nf(Lg)} m</b>, centre de gravité à <b>${nf(x, 2)} m</b> de A : réaction en A ? »`),
+        indice: "L'appui le plus proche du centre de gravité est le plus chargé.", expl: `Valeur juste : <b>${nf(ok, 1)} kN</b> (R<sub>B</sub> = ${nf(W - ok, 1)} kN).`, ref: "Statique (équilibre des moments)." }; } },
   ];
 
   /* ---------- instance, vérification ---------- */
@@ -402,7 +752,7 @@ const FORM = (() => {
   /* ---------- progression (par utilisateur, dans ce navigateur) ---------- */
   const CLE = "calculettes.formation";
   const RANGS = [[0, "Débutant"], [100, "Apprenti"], [300, "Compagnon"], [600, "Confirmé"], [1000, "Prêt pour l'IA"]];
-  const etatVide = () => ({ xp: 0, boites: {}, meilleur: {}, jours: [], hist: [], badges: {}, metier: "" });
+  const etatVide = () => ({ xp: 0, boites: {}, meilleur: {}, jours: [], hist: [], badges: {}, metier: "", expertise: "" });
   const utilisateur = () => { try { return (typeof calcSession === "function" && (calcSession() || {}).u) || "anonyme"; } catch (e) { return "anonyme"; } };
   function lireTout() { try { return JSON.parse(localStorage.getItem(CLE)) || { u: {} }; } catch (e) { return { u: {} }; } }
   function lire(u = utilisateur()) { const T = lireTout(); return Object.assign(etatVide(), (T.u || {})[u] || {}); }
@@ -413,7 +763,7 @@ const FORM = (() => {
   /* niveau ouvert : le niveau 1 de chaque piste est ouvert ; le suivant s'ouvre quand tous les précédents sont validés (4/5) */
   const ouvert = (etat, piste, niv) => niv === 1 || ((etat.meilleur[cleNiv(piste, niv - 1)] || 0) >= SEUIL && ouvert(etat, piste, niv - 1));
   const valide = (etat, piste, niv) => (etat.meilleur[cleNiv(piste, niv)] || 0) >= SEUIL;
-  const permisIA = (etat) => valide(etat, "socle", 3) && ["fluides", "structure", "eia"].some((p) => valide(etat, p, 3));
+  const permisIA = (etat) => valide(etat, "socle", 3) && PISTES.filter((p) => p.groupe !== "socle").some((p) => valide(etat, p.id, 3));
   /* série : tirage pondéré par la boîte de Leitner (les questions ratées reviennent plus souvent) */
   function serie(etat, piste, niv, n = SERIE, graine = graineAlea()) {
     const r = rng(graine), L = exos(piste, niv); if (!L.length) return [];
@@ -453,13 +803,13 @@ const FORM = (() => {
   }
   const etoiles = (score) => score >= 5 ? 3 : score >= 4 ? 2 : score >= 3 ? 1 : 0;
   function libBadge(b) {
-    if (b === "permis") return "🎓 Permis IA : bases validées (socle + un métier au niveau « Vérifier l'IA »)";
+    if (b === "permis") return "🎓 Permis IA : bases validées (socle + un métier ou une expertise au niveau « Vérifier l'IA »)";
     if (b === "assidu") return "🔥 Assidu : 5 jours d'entraînement d'affilée";
     const [t, k] = b.split(":"), [p, n] = k.split("-"), P = PISTES.find((x) => x.id === p) || { nom: p, ic: "" }, N = NIVEAUX[+n - 1] || { nom: n };
     return t === "niv" ? `${P.ic} ${P.nom} – niveau ${n} « ${N.nom} » validé` : `⭐ Sans faute : ${P.nom} – niveau ${n}`;
   }
 
-  return { PISTES, NIVEAUX, EXOS, SERIE, SEUIL, TUBES, PROFILS_F, RANGS, rng, nf, instancier, verifier, lireNombre, exos, serie,
+  return { PISTES, GROUPES, NIVEAUX, EXOS, SERIE, SEUIL, TUBES, PROFILS_F, RANGS, rng, nf, instancier, verifier, lireNombre, exos, serie,
     lire, ecrire, effacer, utilisateur, rang, ouvert, valide, permisIA, noterReponse, finSerie, serieJours, etoiles, libBadge, cleNiv, CLE };
 })();
 if (typeof module !== "undefined") module.exports = FORM;

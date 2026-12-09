@@ -30,7 +30,13 @@ const FICHES = [
   <tr><td>Directive 1999/92/CE (annexe I), directive 2014/34/UE, NF EN IEC 60079-10-1 / -10-2</td><td>Atmosphères explosives (ATEX) : classement des zones 0/1/2 (gaz) et 20/21/22 (poussières), catégories de matériel</td><td>F1</td></tr>
   <tr><td>NF EN 60381-1, recommandation NAMUR NE 43</td><td>Signaux analogiques 4–20 mA ; niveaux de signal de défaut des transmetteurs</td><td>F1</td></tr>
   <tr><td>NF C 15-100 §525, guide UTE C 15-105</td><td>Installations électriques basse tension : chutes de tension (méthode de calcul) – valeurs utilisées dans F1 à vérifier sur le texte</td><td>F1</td></tr>
-  <tr><td>NF EN 60204-1 §9.4, NF EN 61511</td><td>Équipement électrique des machines (comportement en cas de défaillance) ; systèmes instrumentés de sécurité</td><td>F1</td></tr></table>
+  <tr><td>NF EN 60204-1 §9.4, NF EN 61511</td><td>Équipement électrique des machines (comportement en cas de défaillance) ; systèmes instrumentés de sécurité</td><td>F1</td></tr>
+  <tr><td>NF EN ISO 5455, NF EN ISO 10628-1, ISO 6412-2</td><td>Dessins techniques : échelles ; schémas de procédé (PFD, P&ID) ; représentation isométrique des tuyauteries</td><td>F1</td></tr>
+  <tr><td>NF EN 12845, NF EN 13565-2, NF EN 1568-1 à -4, arrêté du 3 octobre 2010</td><td>Protection incendie : sprinkleurs (Q = K·√P), systèmes à mousse, émulseurs, dépôts de liquides inflammables – valeurs à vérifier sur les textes</td><td>F1</td></tr>
+  <tr><td>NF EN 14015, API 650, API 653, EEMUA 159, arrêté du 2 février 1998 (art. 10)</td><td>Réservoirs de stockage : construction ; inspection et réparation ; rétentions (règle générale ICPE)</td><td>F1</td></tr>
+  <tr><td>NF EN 61882, NF EN 61511-1 / -3, API 570</td><td>HAZOP ; SIL et LOPA ; inspection des tuyauteries en service</td><td>F1</td></tr>
+  <tr><td>Directive 2014/32/UE (MID, annexe MI-005, module G), OIML R 117-1, API MPMS 11.1</td><td>Métrologie légale : ensembles de mesurage de liquides autres que l'eau, correction en température</td><td>F1</td></tr>
+  <tr><td>NF EN 13414-1, NF EN 818-4</td><td>Élingues en câbles et en chaînes (levage des skids) – facteurs de mode d'élingage à vérifier</td><td>F1</td></tr></table>
   <p>Une <b>Annexe nationale</b> ne réécrit pas la norme : elle choisit les « paramètres déterminés au niveau national » (valeurs de vent, coefficients partiels, cartes…). Quand l'AN dit « valeur recommandée », c'est la valeur proposée dans la norme européenne.</p>`,
   refs: "Catalogue AFNOR ; NF EN 1990 §1.1." },
 
@@ -377,6 +383,63 @@ const FICHES = [
   bref: "Deux tuyaux voisins doivent garder un jeu pour le calorifuge, les brides, le montage et les mouvements.",
   corps: `<div class="form">E ≥ (D<sub>1</sub> + D<sub>2</sub>)/2 + e<sub>cal,1</sub> + e<sub>cal,2</sub> + J &nbsp; (J = 50 à 100 mm)</div><p>Prévoir plus si brides décalées ou fortes dilatations latérales.</p>`,
   refs: "Règle de l'art (piping design).", calc: "S1" },
+
+/* ---------------- INSTALLATION GÉNÉRALE ---------------- */
+{ id: "installation", theme: "Installation générale", titre: "Plans, maquette 3D et schémas : les bases de l'installation générale",
+  bref: "Lire et produire des plans justes : échelle, niveaux, pentes, schémas de procédé et isométriques ; une maquette 3D ne vaut que par les encombrements réels qu'elle porte.",
+  corps: `<div class="form">Échelle 1:n : longueur réelle = longueur sur le plan × n &nbsp; · &nbsp; pente (%) = Δz / L × 100 (1 % = 10 mm/m) &nbsp; · &nbsp; distance 3D = √(Δx² + Δy² + Δz²)</div>
+  <ul><li><b>Niveaux</b> : altitudes en m NGF (référentiel IGN) ; contrôler les fils d'eau et les points hauts / bas des lignes (purges, évents).</li>
+  <li><b>Schémas</b> : PFD (procédé : équipements, flux, bilans) → P&ID (toutes les lignes, robinetterie, instruments) → plans d'implantation et de cheminement → isométriques (une ligne, cotée, nomenclature).</li>
+  <li><b>Maquette 3D / BIM</b> : un relevé par scan laser (nuage de points) sert de fond pour intégrer une unité dans un site existant ; la détection d'interférences n'a de sens qu'avec les vrais encombrements (calorifuge, brides, supports) et les jeux de montage et de dilatation.</li>
+  <li><b>Revue de maquette</b> : accès d'exploitation et de maintenance, démontage, constructibilité, cohérence avec les P&ID.</li></ul>`,
+  refs: "NF EN ISO 5455 (échelles) ; NF EN ISO 10628-1 (PFD, P&ID) ; ISO 6412-2 (isométriques).", calc: "F1, CS (cahier de supportage)" },
+
+/* ---------------- EXPERTISES FIP ---------------- */
+{ id: "incendie", theme: "Expertises FIP", titre: "Protection anti-incendie : débits, émulseurs, réserves d'eau",
+  bref: "On dimensionne une protection incendie par des débits (taux × surface), des durées et un dosage d'émulseur ; les taux et durées viennent de la réglementation et du scénario du site.",
+  corps: `<div class="form">Solution moussante : Q = taux (L/min/m²) × S &nbsp; · &nbsp; émulseur = Q × x % (1, 3 ou 6 %) × durée &nbsp; · &nbsp; eau = Q × (1 − x %) × durée<br>
+  Diffuseur, sprinkleur, orifice : Q = K·√P (Q en L/min, P en bar) ⇔ P = (Q/K)²</div>
+  <ul><li><b>Foisonnement</b> (volume de mousse / volume de solution) : bas (≤ 20), moyen (20 à 200), haut (&gt; 200) – seuils à vérifier dans les NF EN 1568 / NF EN 13565-2.</li>
+  <li><b>Besoins en eau</b> : refroidissement des bacs voisins et des structures + extinction, chacun avec son débit et sa durée ; la réserve est la somme des volumes.</li>
+  <li><b>Émulseurs non fluorés</b> : plus visqueux et pseudo-plastiques (non newtoniens) ; pertes de charge, aspiration, pompes et doseurs sont à revérifier : c'est un travail d'ingénierie hydraulique (H1 donne la viscosité apparente).</li>
+  <li><b>Réseau</b> : mesure des performances (débitmètres, essais), équilibrage par orifices.</li></ul>
+  <p class="note">Les taux d'application, débits et durées réglementaires dépendent du produit, de l'installation et du scénario (ICPE, arrêté du 3 octobre 2010 pour les dépôts de liquides inflammables) : ils ne sont pas repris ici et sont à vérifier sur les textes pour chaque projet.</p>`,
+  refs: "NF EN 12845 ; NF EN 13565-2 ; NF EN 1568-1 à -4 ; arrêté du 3 octobre 2010 (à vérifier).", calc: "F1, H1" },
+{ id: "reservoirs", theme: "Expertises FIP", titre: "Réservoirs de stockage : volumes, rétentions, normes",
+  bref: "Un réservoir se construit selon une norme de construction (NF EN 14015, API 650) et s'inspecte selon une norme d'inspection (EEMUA 159, API 653) ; sa cuvette retient une fuite.",
+  corps: `<div class="form">V = π·D²/4 × H &nbsp; · &nbsp; m = ρ·V &nbsp; · &nbsp; pression au fond P = ρ·g·H &nbsp; · &nbsp; rétention ≥ max(100 % du plus grand ; 50 % du total) &nbsp; · &nbsp; h<sub>muret</sub> = V<sub>rét</sub> / (S<sub>cuvette</sub> − emprise des réservoirs)</div>
+  <ul><li><b>Construction</b> : NF EN 14015 ou API 650 (viroles dimensionnées par la pression hydrostatique, toits fixes ou flottants).</li>
+  <li><b>Inspection</b> : EEMUA 159 ou API 653 (inspecteurs FIP certifiés EEMUA 159 TankAssessor®) ; inspections décennales, quinquennales ou en exploitation.</li>
+  <li><b>Toit flottant</b> : réduit l'espace vapeur, donc l'évaporation et les émissions de COV des produits volatils.</li>
+  <li><b>Rétention</b> : la règle « 100 % / 50 % » est la règle générale ICPE (arrêté du 2 février 1998, art. 10) ; les dépôts de liquides inflammables ont leurs propres prescriptions – à vérifier selon le régime du site.</li></ul>`,
+  refs: "NF EN 14015 ; API 650 ; API 653 ; EEMUA 159 ; arrêté du 2 février 1998 art. 10 ; arrêté du 3 octobre 2010 (à vérifier).", calc: "F1, H1" },
+{ id: "surete", theme: "Expertises FIP", titre: "Inspection et sûreté : HAZOP, LOPA, SIL, durée de vie",
+  bref: "Analyser les dérives (HAZOP), compter les barrières (LOPA), exiger un niveau de fiabilité aux fonctions de sécurité (SIL) et suivre l'usure des équipements.",
+  corps: `<table><tr><th>SIL (faible sollicitation)</th><th>PFD<sub>moy</sub></th><th>Facteur de réduction du risque</th></tr>
+  <tr><td>SIL 1</td><td>10⁻² à 10⁻¹</td><td>10 à 100</td></tr><tr><td>SIL 2</td><td>10⁻³ à 10⁻²</td><td>100 à 1 000</td></tr><tr><td>SIL 3</td><td>10⁻⁴ à 10⁻³</td><td>1 000 à 10 000</td></tr><tr><td>SIL 4</td><td>10⁻⁵ à 10⁻⁴</td><td>10 000 à 100 000</td></tr></table>
+  <div class="form">LOPA : f<sub>résiduelle</sub> = f<sub>initiateur</sub> × Π PFD des couches indépendantes &nbsp; · &nbsp; PFD exigée de la fonction = f<sub>tolérable</sub> / (f<sub>initiateur</sub> × Π PFD des autres couches)<br>
+  Durée de vie résiduelle = (e<sub>mesurée</sub> − e<sub>min</sub>) / vitesse de corrosion</div>
+  <ul><li><b>HAZID</b> : identification large des dangers en début de projet. <b>HAZOP</b> : mots-guides (PAS DE, PLUS DE, MOINS DE, INVERSE…) × paramètres, ligne par ligne, puis causes, conséquences, barrières.</li>
+  <li><b>Autres études</b> : zonage ATEX, foudre et mise à la terre, arrêts d'urgence et matrices cause / effet, SIMOPS (travaux sur site en exploitation).</li>
+  <li><b>Intervalle d'inspection</b> : souvent la moitié de la durée de vie résiduelle (API 570, API 653) – à vérifier dans le code appliqué.</li></ul>`,
+  refs: "NF EN 61882 (HAZOP) ; NF EN 61511-1 tableau 4 et NF EN 61511-3 (SIL, LOPA) ; API 570, API 653, EEMUA 159.", calc: "F1" },
+{ id: "metrologie", theme: "Expertises FIP", titre: "Métrologie légale : comptage transactionnel",
+  bref: "Un ensemble de mesurage transactionnel (chargement, déchargement, réception pipeline) doit rester dans son erreur maximale tolérée ; le volume se ramène à 15 °C.",
+  corps: `<div class="form">Erreur relative = (indication − référence) / référence × 100 (positive = en excès) &nbsp; · &nbsp; V₁₅ = V<sub>t</sub> × VCF &nbsp; · &nbsp; m = ρ·V (à la même température)</div>
+  <ul><li><b>MID</b> (directive 2014/32/UE) : mise sur le marché des instruments ; annexe MI-005 pour les ensembles de mesurage de liquides autres que l'eau ; le <b>module G</b> est la vérification à l'unité (ensemble sur mesure).</li>
+  <li><b>OIML R 117-1</b> : exigences techniques et métrologiques, classes d'exactitude et EMT (à vérifier selon la classe de l'ensemble).</li>
+  <li><b>Coriolis</b> : mesure directe du débit massique et de la masse volumique ; <b>turbine</b> : mesure volumique.</li>
+  <li><b>Correction en température</b> : un produit chaud est dilaté (VCF &lt; 1) ; tables API MPMS 11.1 / ASTM D1250, comme dans H1.</li>
+  <li><b>Étapes</b> : conception du skid, réception usine (FAT), mise en service (SAT), certification, formation des équipes.</li></ul>`,
+  refs: "Directive 2014/32/UE (MID) annexe MI-005, module G ; OIML R 117-1 ; API MPMS 11.1 / ASTM D1250.", calc: "F1, H1" },
+{ id: "skids", theme: "Expertises FIP", titre: "Solutions sur skids : masses, centre de gravité, levage",
+  bref: "Un skid est un module de procédé monté sur châssis : il faut connaître sa masse, son centre de gravité, ses efforts de levage et d'appui, et l'accès à ses organes.",
+  corps: `<div class="form">x<sub>G</sub> = Σ(m·x) / Σm &nbsp; · &nbsp; élingue : T = (m·g / n) / cos α (α depuis la verticale) &nbsp; · &nbsp; appuis : R<sub>A</sub> = W·(L − x<sub>G</sub>)/L, R<sub>B</sub> = W − R<sub>A</sub></div>
+  <ul><li><b>Levage</b> : incliner les brins augmente l'effort (× 2 à 60° de la verticale) ; un levage à 4 brins est hyperstatique : les normes d'élingues ne comptent en général que 3 brins (NF EN 13414-1, NF EN 818-4 – à vérifier).</li>
+  <li><b>Conception 3D</b> : ergonomie, accès aux filtres, vannes et instruments, démontage, intégration dans l'unité.</li>
+  <li><b>Applications FIP</b> : comptage transactionnel (MID / OIML), injection d'additifs et dosage, groupes motopompes incendie, gares de racleurs, séparateurs triphasiques, analyse qualité Jet.</li>
+  <li><b>Certifications</b> selon le besoin : métrologique, ATEX (catégorie du matériel adaptée à la zone), APSAD.</li></ul>`,
+  refs: "Statique ; NF EN 13414-1, NF EN 818-4 (à vérifier) ; directive 2014/34/UE ; NF EN IEC 60079-14.", calc: "F1, P1" },
 
 /* ---------------- ÉLECTRICITÉ, INSTRUMENTATION, AUTOMATISME ---------------- */
 { id: "eia", theme: "Électricité, instrumentation, automatisme", titre: "Bases EIA : Ohm, puissances, 4–20 mA, IP, ATEX",

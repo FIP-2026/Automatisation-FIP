@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.55"></script>
-<script src="../commun/suivi.js?v=3.55"></script>
-<script src="../commun/projet.js?v=3.55"></script>
+<script src="../commun/auth.js?v=3.56"></script>
+<script src="../commun/suivi.js?v=3.56"></script>
+<script src="../commun/projet.js?v=3.56"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — F1 Parcours junior</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.55">
-<script src="../commun/formation.js?v=3.55"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.56">
+<script src="../commun/formation.js?v=3.56"></script>
 <style>
   /* ---------- ruban (inspiré des logiciels de CAO : onglets sombres, groupes de commandes) ---------- */
   .ruban{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
@@ -57,6 +57,7 @@
   .carte .c.lock{cursor:not-allowed;color:#9aa1ab;background:var(--panel)}
   .carte .c.val{border-color:var(--ok);background:var(--ok-soft)}
   .carte .h{font-weight:700;color:var(--muted);text-align:center;font-size:11px}
+  .carte .g{grid-column:1/-1;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fip-rouge);margin-top:6px}
   .stars{color:#d4a300;letter-spacing:1px}
   .regles li{list-style:none;margin:4px 0;font-size:13px}.regles{padding-left:0;margin:0}
   .fin{text-align:center;padding:10px}.fin .gros{font-size:42px;font-weight:800;color:var(--fip-bleu)}
@@ -71,7 +72,7 @@
   <a href="../accueil.html" class="back">← Accueil</a>
   <div style="flex:1 1 auto">
     <h1><span class="code">F1</span>Parcours junior – les bases avant l'IA</h1>
-    <div class="sub">S'entraîner en jouant sur les calculs et les vérifications de base · socle commun, fluides, structure, EIA · auto-entraînement : vos résultats restent sur ce poste</div>
+    <div class="sub">S'entraîner en jouant sur les calculs et les vérifications de base · socle commun, métiers et expertises FIP · auto-entraînement : vos résultats restent sur ce poste</div>
   </div>
   <button onclick="window.print()">🖨️ Imprimer / PDF</button>
 </header>
@@ -95,45 +96,52 @@
 const $=id=>document.getElementById(id), nf=FORM.nf, h=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const P=FORM.PISTES, N=FORM.NIVEAUX, U=FORM.utilisateur();
 let E=FORM.lire(), onglet='parcours', vue='accueil', S=null;   // S : série en cours {piste, niv, L, i, rep:[], indice, repondu, pts}
+const sel={metier:E.metier||'fluides',expertise:E.expertise||'incendie'};   // piste affichée dans les onglets Métiers / Expertises
 const piste=id=>P.find(p=>p.id===id);
 const sauver=()=>FORM.ecrire(E);
 const etoiles=k=>{const s=E.meilleur[k]; return s==null?'<span class="note">—</span>':`<span class="stars">${'★'.repeat(FORM.etoiles(s))}${'☆'.repeat(3-FORM.etoiles(s))}</span>`;};
-/* parcours conseillé : socle 1, métier 1, socle 2, métier 2, socle 3, métier 3 */
+const ongletDe=id=>{const g=piste(id).groupe; if(g!=='socle') sel[g]=id; return g;};   // onglet qui affiche une piste
+const pisteOnglet=()=>onglet==='socle'?'socle':sel[onglet];
+/* parcours conseillé : pour chaque niveau, le socle, puis le métier, puis l'expertise choisis */
 function conseil(){
-  const m=E.metier?[E.metier]:['fluides','structure','eia'];
+  const m=[E.metier||'fluides',...(E.expertise?[E.expertise]:[])];
   for(const n of [1,2,3]) for(const p of ['socle',...m]) if(FORM.ouvert(E,p,n)&&!FORM.valide(E,p,n)) return [p,n];
   for(const n of [1,2,3]) for(const p of P.map(x=>x.id)) if(FORM.ouvert(E,p,n)&&!FORM.valide(E,p,n)) return [p,n];
   return null;
 }
 /* ---------- ruban ---------- */
 function ruban(){
-  const O=[['parcours','🏁 Parcours'],...P.map(p=>[p.id,p.ic+' '+p.nom]),['progres','📈 Mes progrès']];
+  const O=[['parcours','🏁 Parcours'],['socle','🧭 Socle commun'],['metier','🛠️ Métiers'],['expertise','🏭 Expertises FIP'],['progres','📈 Mes progrès']];
   $('onglets').innerHTML=O.map(([id,l])=>`<button type="button" data-o="${id}" class="${onglet===id?'on':''}">${l}</button>`).join('');
+  const choix=(id,g,v,vide)=>`<select id="${id}"><option value="">${vide}</option>${P.filter(p=>p.groupe===g).map(p=>`<option value="${p.id}" ${v===p.id?'selected':''}>${p.ic} ${h(p.nom)}</option>`).join('')}</select>`;
   let s='';
   if(onglet==='parcours'){
     const c=conseil();
-    s=`<div class="grp"><div class="cmd"><div><label for="metier" style="margin-top:2px">Mon métier</label><select id="metier"><option value="">(pas encore choisi)</option>${P.filter(p=>p.id!=='socle').map(p=>`<option value="${p.id}" ${E.metier===p.id?'selected':''}>${p.ic} ${p.nom}</option>`).join('')}</select></div></div><div class="nom">Profil</div></div>
-      <div class="grp"><div class="cmd"><button class="big" type="button" data-act="conseil" ${c?'':'disabled'}><span class="i">▶</span>Continuer<span class="s">${c?h(piste(c[0]).nom)+' · niv. '+c[1]:'parcours terminé'}</span></button></div><div class="nom">Parcours conseillé</div></div>
-      <div class="grp"><div class="cmd">${P.map(p=>`<button class="big" type="button" data-o="${p.id}"><span class="i">${p.ic}</span>${p.nom}</button>`).join('')}</div><div class="nom">Pistes</div></div>
+    s=`<div class="grp"><div class="cmd" style="gap:12px"><div><label for="metier" style="margin-top:2px">Mon métier</label>${choix('metier','metier',E.metier,'(pas encore choisi)')}</div><div><label for="expertise" style="margin-top:2px">Mon expertise principale</label>${choix('expertise','expertise',E.expertise,'(aucune pour l\'instant)')}</div></div><div class="nom">Profil</div></div>
+      <div class="grp"><div class="cmd"><button class="big" type="button" data-act="conseil" ${c?'':'disabled'}><span class="i">▶</span>Continuer<span class="s">${c?h(piste(c[0]).court)+' · niv. '+c[1]:'parcours terminé'}</span></button></div><div class="nom">Parcours conseillé</div></div>
+      <div class="grp"><div class="cmd">${[['socle','🧭','Socle commun'],['metier','🛠️','Métiers'],['expertise','🏭','Expertises FIP']].map(([g,i,l])=>`<button class="big" type="button" data-o="${g}"><span class="i">${i}</span>${l}</button>`).join('')}</div><div class="nom">Pistes</div></div>
       <div class="grp"><div class="cmd"><a class="big" href="../referentiel/#verifier" target="_blank" rel="noopener" style="text-decoration:none"><span class="i">📘</span>Vérifier un résultat</a><a class="big" href="../manuel/#f1" target="_blank" rel="noopener" style="text-decoration:none"><span class="i">📖</span>Manuel F1</a></div><div class="nom">Ressources</div></div>`;
   } else if(onglet==='progres'){
     s=`<div class="grp"><div class="cmd"><button class="big" type="button" data-act="imprimer"><span class="i">🖨️</span>Attestation<span class="s">impression / PDF</span></button></div><div class="nom">Imprimer</div></div>
       <div class="grp"><div class="cmd"><button class="big" type="button" data-act="raz"><span class="i">🗑</span>Réinitialiser<span class="s">mes résultats</span></button></div><div class="nom">Données de ce poste</div></div>`;
   } else {
-    const p=piste(onglet);
-    s=`<div class="grp"><div class="cmd">${N.map(n=>{const ok=FORM.ouvert(E,p.id,n.n);return `<button class="big ${S&&S.piste===p.id&&S.niv===n.n?'on':''}" type="button" data-niv="${n.n}" ${ok?'':'disabled'} title="${ok?'Démarrer une série de '+FORM.SERIE+' questions':'Validez le niveau précédent (4/5) pour ouvrir celui-ci'}"><span class="i">${ok?['①','②','③'][n.n-1]:'🔒'}</span>${n.nom}<span class="s">${etoiles(FORM.cleNiv(p.id,n.n))}</span></button>`;}).join('')}</div><div class="nom">Niveaux – série de ${FORM.SERIE} questions</div></div>
+    const p=piste(pisteOnglet());
+    if(onglet!=='socle') s+=`<div class="grp"><div class="cmd">${P.filter(x=>x.groupe===onglet).map(x=>`<button class="big ${x.id===p.id?'on':''}" type="button" data-sel="${x.id}" title="${h(x.nom)}"><span class="i">${x.ic}</span>${h(x.court)}</button>`).join('')}</div><div class="nom">${onglet==='metier'?'Métiers':'Expertises FIP'}</div></div>`;
+    s+=`<div class="grp"><div class="cmd">${N.map(n=>{const ok=FORM.ouvert(E,p.id,n.n);return `<button class="big ${S&&S.piste===p.id&&S.niv===n.n?'on':''}" type="button" data-niv="${n.n}" ${ok?'':'disabled'} title="${ok?'Démarrer une série de '+FORM.SERIE+' questions':'Validez le niveau précédent (4/5) pour ouvrir celui-ci'}"><span class="i">${ok?['①','②','③'][n.n-1]:'🔒'}</span>${n.nom}<span class="s">${etoiles(FORM.cleNiv(p.id,n.n))}</span></button>`;}).join('')}</div><div class="nom">${h(p.court)} – série de ${FORM.SERIE} questions</div></div>
       <div class="grp"><div class="cmd"><a class="big" href="../referentiel/#${p.fiche}" target="_blank" rel="noopener" style="text-decoration:none"><span class="i">📘</span>Référentiel</a>${p.outil?`<a class="big" href="../${p.outil}" target="_blank" rel="noopener" style="text-decoration:none"><span class="i">🧮</span>Outil lié</a>`:''}</div><div class="nom">Ressources</div></div>
-      <div class="grp" style="max-width:340px"><div class="cmd" style="font-size:12px;color:#4a525c;align-items:center">${h(p.sous)}</div><div class="nom">Contenu</div></div>`;
+      <div class="grp" style="max-width:340px"><div class="cmd" style="font-size:12px;color:#4a525c;align-items:center"><div><b>${p.ic} ${h(p.nom)}</b><br>${h(p.sous)}</div></div><div class="nom">Contenu</div></div>`;
   }
   $('panneau').innerHTML=s;
-  const m=$('metier'); if(m) m.onchange=()=>{E.metier=m.value;sauver();tout();};
+  const m=$('metier'); if(m) m.onchange=()=>{E.metier=m.value;if(m.value)sel.metier=m.value;sauver();tout();};
+  const x=$('expertise'); if(x) x.onchange=()=>{E.expertise=x.value;if(x.value)sel.expertise=x.value;sauver();tout();};
 }
 $('onglets').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;onglet=b.dataset.o;if(onglet==='progres')vue='progres';else if(vue==='progres')vue='accueil';tout();});
 $('panneau').addEventListener('click',e=>{
   const o=e.target.closest('[data-o]'); if(o){onglet=o.dataset.o;tout();return;}
-  const n=e.target.closest('[data-niv]'); if(n){demarrer(onglet,+n.dataset.niv);return;}
+  const p=e.target.closest('[data-sel]'); if(p){sel[onglet]=p.dataset.sel;tout();return;}
+  const n=e.target.closest('[data-niv]'); if(n){demarrer(pisteOnglet(),+n.dataset.niv);return;}
   const a=e.target.closest('[data-act]'); if(!a)return;
-  if(a.dataset.act==='conseil'){const c=conseil();if(c){onglet=c[0];demarrer(c[0],c[1]);}}
+  if(a.dataset.act==='conseil'){const c=conseil();if(c){onglet=ongletDe(c[0]);demarrer(c[0],c[1]);}}
   if(a.dataset.act==='imprimer'){vue='progres';rendreZone();setTimeout(()=>window.print(),50);}
   if(a.dataset.act==='raz'&&confirm(`Effacer tous les résultats d'entraînement de « ${U} » sur ce poste ?`)){FORM.effacer();E=FORM.lire();S=null;vue='accueil';tout();}
 });
@@ -143,20 +151,20 @@ function profil(){
   $('rProfil').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b>${h(U)}</b><span class="badge b-ok">${h(r.nom)}</span></div>
     <div class="xp" title="${E.xp} points"><i style="width:${pc}%"></i></div><div class="note">${nf(E.xp)} points${r.max?` · prochain rang à ${nf(r.max)}`:' · rang maximal'}</div>
     <div class="hero" style="margin-top:8px"><div class="kpi"><div class="l">Jours d'affilée</div><div class="v">${j} 🔥</div></div><div class="kpi"><div class="l">Badges</div><div class="v">${nb} 🏅</div></div></div>
-    ${E.metier?`<div class="note" style="margin-top:6px">Métier : ${piste(E.metier).ic} ${h(piste(E.metier).nom)}</div>`:'<div class="msg info">Choisissez votre métier dans le ruban (onglet « Parcours ») pour un parcours conseillé.</div>'}
+    ${E.metier?`<div class="note" style="margin-top:6px">Métier : ${piste(E.metier).ic} ${h(piste(E.metier).nom)}${E.expertise?`<br>Expertise : ${piste(E.expertise).ic} ${h(piste(E.expertise).nom)}`:''}</div>`:'<div class="msg info">Choisissez votre métier (et votre expertise principale) dans le ruban, onglet « Parcours », pour un parcours conseillé.</div>'}
     ${E.badges.permis?`<div class="msg ok">🎓 Permis IA obtenu le ${new Date(E.badges.permis).toLocaleDateString('fr-FR')}</div>`:''}`;
-  $('carte').innerHTML=`<div></div>${N.map(n=>`<div class="h">${n.n}. ${n.nom}</div>`).join('')}`+P.map(p=>`<div style="font-weight:600">${p.ic} ${p.nom}</div>`+N.map(n=>{const k=FORM.cleNiv(p.id,n.n),o=FORM.ouvert(E,p.id,n.n),v=FORM.valide(E,p.id,n.n);
-    return `<div class="c ${o?'':'lock'} ${v?'val':''}" data-p="${p.id}" data-n="${n.n}" title="${o?'Démarrer':'Verrouillé'}">${o?etoiles(k):'🔒'}</div>`;}).join('')).join('');
+  $('carte').innerHTML=`<div></div>${N.map(n=>`<div class="h">${n.n}. ${n.nom}</div>`).join('')}`+FORM.GROUPES.map(g=>(g.id==='socle'?'':`<div class="g">${h(g.nom)}</div>`)+P.filter(p=>p.groupe===g.id).map(p=>`<div style="font-weight:600" title="${h(p.nom)}">${p.ic} ${h(p.court)}</div>`+N.map(n=>{const k=FORM.cleNiv(p.id,n.n),o=FORM.ouvert(E,p.id,n.n),v=FORM.valide(E,p.id,n.n);
+    return `<div class="c ${o?'':'lock'} ${v?'val':''}" data-p="${p.id}" data-n="${n.n}" title="${h(p.nom)} – ${o?'Démarrer':'Verrouillé'}">${o?etoiles(k):'🔒'}</div>`;}).join('')).join('')).join('');
   const c=conseil(), R=[];
   R.push('ℹ️ Auto-entraînement : vos résultats sont gardés <b>dans ce navigateur seulement</b>, sous votre nom ; ils ne sont transmis à personne et ne vont pas dans le fichier projet.');
   R.push('ℹ️ Une réponse numérique est juste à la tolérance près (en général 1 à 3 %) : arrondir raisonnablement. L\'indice 💡 divise les points de la question par deux.');
   R.push('ℹ️ Les questions ratées reviennent plus souvent (répétition espacée) : c\'est voulu.');
   if(c) R.push(`✔ Prochaine étape conseillée : <b>${h(piste(c[0]).nom)} – niveau ${c[1]} « ${N[c[1]-1].nom} »</b>.`); else R.push('✔ Tous les niveaux ouverts sont validés : bravo ! Refaites des séries pour garder la main.');
-  if(!E.badges.permis) R.push('⚠️ Avant de produire avec l\'IA : validez le <b>socle</b> et votre <b>métier</b> jusqu\'au niveau 3 « Vérifier l\'IA » (permis IA).');
+  if(!E.badges.permis) R.push('⚠️ Avant de produire avec l\'IA : validez le <b>socle</b> et votre <b>métier</b> (ou votre expertise) jusqu\'au niveau 3 « Vérifier l\'IA » (permis IA).');
   R.push('⚠️ Ces exercices ne remplacent ni la formation encadrée ni le contrôle d\'un ingénieur : ils entretiennent les réflexes. Une erreur dans une question ? Signalez-la au référent (chapitre F1 du manuel).');
   $('rRegles').innerHTML=R.map(x=>`<li>${x}</li>`).join('');
 }
-$('carte').addEventListener('click',e=>{const c=e.target.closest('.c');if(!c||c.classList.contains('lock'))return;onglet=c.dataset.p;demarrer(c.dataset.p,+c.dataset.n);});
+$('carte').addEventListener('click',e=>{const c=e.target.closest('.c');if(!c||c.classList.contains('lock'))return;onglet=ongletDe(c.dataset.p);demarrer(c.dataset.p,+c.dataset.n);});
 /* ---------- série ---------- */
 function demarrer(p,n){ if(!FORM.ouvert(E,p,n)) return; S={piste:p,niv:n,L:FORM.serie(E,p,n),i:0,rep:[],indice:false,repondu:false,pts:0}; vue='question'; tout(); }
 function rendreZone(){
@@ -199,11 +207,11 @@ function rendreZone(){
   const c=conseil();
   z.innerHTML=`<h2>Bienvenue dans le parcours junior</h2>
     <p class="enonce" style="font-size:15px">L'IA et les calculettes produisent vite des résultats ; encore faut-il savoir <b>s'ils sont justes</b>. Ce parcours vous fait pratiquer les bases de votre métier, puis vous entraîne à <b>vérifier un résultat donné par une IA</b> : unités, ordres de grandeur, formule, référence de la norme.</p>
-    <div class="hero">${P.map(p=>`<div class="kpi" style="cursor:pointer" data-o2="${p.id}"><div class="v" style="font-size:18px">${p.ic} ${p.nom}</div><div class="l">${h(p.sous)}</div><div class="l" style="margin-top:4px">${N.map(n=>FORM.ouvert(E,p.id,n.n)?etoiles(FORM.cleNiv(p.id,n.n)):'🔒').join(' · ')}</div></div>`).join('')}</div>
-    <ol style="font-size:14px;line-height:1.6;margin-top:14px"><li><b>Choisir son métier</b> dans le ruban (onglet « Parcours »).</li><li><b>Niveau 1 – Bases</b> : unités, ordres de grandeur, formules simples.</li><li><b>Niveau 2 – Applications</b> : petits calculs du quotidien et lecture des normes.</li><li><b>Niveau 3 – Vérifier l'IA</b> : un assistant donne un résultat, juste ou faux ; à vous de trouver l'erreur.</li><li><b>Permis IA</b> : socle et métier validés au niveau 3.</li></ol>
-    <div class="actions">${c?`<button type="button" id="go">▶ Continuer : ${h(piste(c[0]).nom)} – niveau ${c[1]}</button>`:''}</div>`;
-  if(c) $('go').onclick=()=>{onglet=c[0];demarrer(c[0],c[1]);};
-  z.querySelectorAll('[data-o2]').forEach(k=>k.onclick=()=>{onglet=k.dataset.o2;tout();});
+    ${FORM.GROUPES.map(g=>`<h3 style="margin:14px 0 6px">${h(g.nom)}</h3><div class="hero">${P.filter(p=>p.groupe===g.id).map(p=>`<div class="kpi" style="cursor:pointer" data-o2="${p.id}"><div class="v" style="font-size:16px">${p.ic} ${h(p.nom)}</div><div class="l">${h(p.sous)}</div><div class="l" style="margin-top:4px">${N.map(n=>FORM.ouvert(E,p.id,n.n)?etoiles(FORM.cleNiv(p.id,n.n)):'🔒').join(' · ')}</div></div>`).join('')}</div>`).join('')}
+    <ol style="font-size:14px;line-height:1.6;margin-top:14px"><li><b>Choisir son métier</b> (tuyauterie / procédés, structure métallique, EIA, installation générale) et, si besoin, son <b>expertise principale</b> (anti-incendie, réservoirs, inspection et sûreté, métrologie légale, skids) dans le ruban, onglet « Parcours ».</li><li><b>Niveau 1 – Bases</b> : unités, ordres de grandeur, formules simples.</li><li><b>Niveau 2 – Applications</b> : petits calculs du quotidien et lecture des normes.</li><li><b>Niveau 3 – Vérifier l'IA</b> : un assistant donne un résultat, juste ou faux ; à vous de trouver l'erreur.</li><li><b>Permis IA</b> : socle et un métier (ou une expertise) validés au niveau 3.</li></ol>
+    <div class="actions">${c?`<button type="button" id="go">▶ Continuer : ${h(piste(c[0]).court)} – niveau ${c[1]}</button>`:''}</div>`;
+  if(c) $('go').onclick=()=>{onglet=ongletDe(c[0]);demarrer(c[0],c[1]);};
+  z.querySelectorAll('[data-o2]').forEach(k=>k.onclick=()=>{onglet=ongletDe(k.dataset.o2);tout();});
 }
 function repondre(v){
   const q=S.L[S.i]; if(S.repondu) return;
@@ -224,22 +232,23 @@ function suivante(){ if(!S) return; if(S.i+1<S.L.length){S.i++;S.indice=false;S.
 function tout(){ ruban(); profil(); rendreZone(); $('phInfo').textContent=`${U} · ${new Date().toLocaleDateString('fr-FR')}`; }
 tout();
 </script>
-<script src="../commun/replier.js?v=3.55"></script>
-<script src="../commun/aide.js?v=3.55"></script>
+<script src="../commun/replier.js?v=3.56"></script>
+<script src="../commun/aide.js?v=3.56"></script>
 <script>AIDE.init({titre:"Aide – F1 Parcours junior",
-  intro:"F1 est un entraînement ludique pour apprendre et garder les bases du métier (fluides, structure, EIA) avant de travailler avec l'IA, et pour prendre le réflexe de vérifier un résultat (unités, ordre de grandeur, formule, norme). C'est de l'auto-entraînement : les résultats restent sur votre poste.",
-  etapes:[{t:"Choisir son métier",html:"Onglet « 🏁 Parcours » du ruban : choisir Fluides, Structure ou EIA. Le parcours conseillé alterne le socle commun et votre métier.",cible:"#ruban"},
-    {t:"Lancer une série",html:"« ▶ Continuer » (parcours conseillé), un onglet de piste puis un niveau, ou une case de la carte du parcours. Une série compte 5 questions.",cible:"#carteCard"},
+  intro:"F1 est un entraînement ludique pour apprendre et garder les bases des métiers de FIP (tuyauterie / procédés, structure métallique, EIA, installation générale) et de ses expertises (anti-incendie, réservoirs, inspection et sûreté, métrologie légale, skids) avant de travailler avec l'IA, et pour prendre le réflexe de vérifier un résultat (unités, ordre de grandeur, formule, norme). C'est de l'auto-entraînement : les résultats restent sur votre poste.",
+  etapes:[{t:"Choisir son métier et son expertise",html:"Onglet « 🏁 Parcours » du ruban : choisir son métier (tuyauterie / procédés, structure métallique, EIA, installation générale) et, si besoin, son expertise principale (anti-incendie, réservoirs, inspection et sûreté, métrologie légale, skids). Le parcours conseillé enchaîne, niveau par niveau, le socle commun, le métier puis l'expertise.",cible:"#ruban"},
+    {t:"Lancer une série",html:"« ▶ Continuer » (parcours conseillé) ; ou l'onglet « Socle commun », « Métiers » ou « Expertises FIP », la piste puis le niveau ; ou une case de la carte du parcours. Une série compte 5 questions.",cible:"#carteCard"},
     {t:"Répondre",html:"Nombre (virgule ou point) dans l'unité affichée, ou choix dans la liste. « 💡 Indice » donne la formule mais divise les points par deux. Après chaque réponse : la valeur attendue, l'explication, le paragraphe de norme et les liens vers le référentiel et l'outil.",cible:"#zone"},
     {t:"Vérifier l'IA (niveau 3)",html:"Un assistant IA donne un calcul et un résultat, juste ou avec une erreur type (unité, facteur oublié, mauvaise formule). Choisir le bon diagnostic, en refaisant un ordre de grandeur.",cible:"#zone"},
     {t:"Suivre ses progrès",html:"Profil (rang, points, jours d'affilée, badges), carte du parcours (étoiles, cadenas) et onglet « 📈 Mes progrès » (scores, répétition espacée, historique, attestation imprimable).",cible:"#profil"}],
   faq:[{q:"Mes résultats sont-ils transmis à mon responsable ?",r:"Non. Ils sont gardés dans ce navigateur seulement, sous votre nom d'utilisateur (clé « calculettes.formation »), hors du fichier projet. Vous pouvez les imprimer (attestation) ou les effacer (« Réinitialiser »)."},
     {q:"Pourquoi ma réponse est-elle comptée fausse alors qu'elle est proche ?",r:"Chaque question a une tolérance (souvent 1 à 3 %, affichée après la réponse). Vérifier l'unité demandée (kN et non N, mm et non m) et les données de l'énoncé (g = 9,81, ρ = 1 000 kg/m³)."},
     {q:"Comment fonctionne la répétition ?",r:"Chaque question est dans une « boîte » de 1 à 5 : juste → boîte suivante, faux → retour en boîte 1. Les séries tirent plus souvent les questions des petites boîtes. Les valeurs changent à chaque tirage."},
-    {q:"C'est quoi le « permis IA » ?",r:"Un badge obtenu quand le socle commun et au moins une piste métier sont validés (4/5) au niveau 3 « Vérifier l'IA ». C'est un repère d'organisation, pas une certification."},
+    {q:"C'est quoi le « permis IA » ?",r:"Un badge obtenu quand le socle commun et au moins un métier ou une expertise sont validés (4/5) au niveau 3 « Vérifier l'IA ». C'est un repère d'organisation, pas une certification."},
+    {q:"Je travaille sur plusieurs expertises : comment faire ?",r:"Toutes les pistes sont ouvertes au niveau 1 : l'expertise principale ne sert qu'au parcours conseillé. Les autres se lancent depuis l'onglet « Expertises FIP » ou la carte du parcours."},
     {q:"Une question me semble fausse.",r:"Le signaler au référent du domaine : les formules et les références sont décrites au chapitre F1 du manuel technique, et contrôlées par des tests en direct."}],
-  bulles:{metier:"Votre métier : il oriente le parcours conseillé (socle commun puis votre piste)."},
-  liens:[["#zone","verifier","Vérifier un résultat (IA, logiciel)"],["#carteCard","eia","Bases EIA : Ohm, 4–20 mA, IP, ATEX"]],
+  bulles:{metier:"Votre métier : il oriente le parcours conseillé (socle commun puis votre piste).",expertise:"Expertise FIP sur laquelle vous travaillez le plus : ajoutée au parcours conseillé après votre métier."},
+  liens:[["#zone","verifier","Vérifier un résultat (IA, logiciel)"],["#f1-sans-icone","conv","Unités et ordres de grandeur"],["#f1-sans-icone","installation","Installation générale"],["#f1-sans-icone","incendie","Protection anti-incendie"],["#f1-sans-icone","reservoirs","Réservoirs de stockage"],["#f1-sans-icone","surete","Inspection et sûreté"],["#f1-sans-icone","metrologie","Métrologie légale"],["#f1-sans-icone","skids","Solutions sur skids"],["#f1-sans-icone","eia","Bases EIA"]],   /* « #f1-sans-icone » : fiche listée dans l'aide sans icône 📘 dans les cartes */
   manuel:"f1"});</script>
 </body>
 </html>
