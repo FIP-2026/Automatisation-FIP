@@ -38,6 +38,12 @@ const PASS = (() => {
   };
   /* entraxe de perçage d des joues selon la largeur (profondeur) de marche — fiche technique JK Technic */
   const percage = (prof) => { const T = [[150, 70], [160, 80], [170, 90], [180, 100], [190, 110], [200, 120], [250, 150], [280, 180], [310, 210], [340, 240]]; let d = null; T.forEach(([a, v]) => { if (prof >= a) d = v; }); return prof > 369 ? null : d; };
+  /* hauteur minimale d'un limon pour recevoir la marche : joue de hauteur HJ = 70 mm (fiche JK Technic), horizontale, sur un limon incliné de α :
+     rec = prof·sin α + HJ·cos α (joue entièrement en appui sur le limon) ; trous = d·sin α + 2 × 20 mm (les 2 boulons et leurs pinces ≥ 1,5·d0) */
+  const HJ = 70;
+  const limonMin = (alphaDeg, prof, d) => { const a = alphaDeg * Math.PI / 180; return { rec: prof * Math.sin(a) + HJ * Math.cos(a), trous: (d || 0) * Math.sin(a) + 40 }; };
+  /* hauteur utile d'un limon pour la joue : plat = h ; profilé en U ou I = partie droite de l'âme */
+  const limonUtile = (p) => (p.f === "PLAT" ? p.h : p.h - 2 * ((p.tf || 0) + (p.r || 0)));
   /* marche standard : longueur (entre limons) ≥ largeur de passage et profondeur ≥ giron + recouvrement */
   function choisirMarche(fab, maille, largeur, giron, recouv = 10) {
     const T = (MARCHES[fab] || {})[maille] || {}, Ls = Object.keys(T).map(Number).sort((a, b) => a - b), Lm = Ls.find((l) => l >= largeur - 0.5);
@@ -147,29 +153,37 @@ const PASS = (() => {
     const bar = (a, b, p, grp, o = {}) => { const i = nd(...a), j = nd(...b); B.push({ i, j, p, grp, ...mec(p), L: Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), A3: a, B3: b, ...o }); return B.length - 1; };
     const FILES = [["A", 0], ["B", W]], S = D.sec, appuis = {}, pieds = [];
     // niveaux des nœuds de poteaux (motifs de contreventement transversal et longitudinal)
-    const lev = new Set([0, 1]); if (C.trans !== "aucun") for (let j = 1; j < C.nT; j++) lev.add(j / C.nT); if (C.long !== "aucun") for (let j = 1; j < C.nL; j++) lev.add(j / C.nL);
+    const brT = C.trans === "B", brL = C.long === "B", cvT = C.trans !== "aucun" && !brT, cvL = C.long !== "aucun" && !brL, vis = [];
+    const lev = new Set([0, 1]); if (cvT) for (let j = 1; j < C.nT; j++) lev.add(j / C.nT); if (cvL) for (let j = 1; j < C.nL; j++) lev.add(j / C.nL);
+    if (brT) lev.add(+(1 - C.aT / H).toFixed(6)); if (brL) lev.add(+(1 - C.aL / H).toFixed(6));
+    const pts = (a, b, n, extra) => { const P = [...Array(n + 1)].map((_, s) => a + (b - a) * s / n); extra.forEach((x) => { if (x > a + 0.02 && x < b - 0.02 && P.every((q) => Math.abs(q - x) > 0.02)) P.push(x); }); return P.sort((u, v) => u - v); };
     const zs = [...lev].sort((a, b) => a - b).map((t) => +(t * H).toFixed(6));
-    const baieCv = (k) => C.long !== "aucun" && (D.cvPot.baies !== "1" || k === 0);
-    const tenuLong = C.long !== "aucun" || Gm.esc.length > 0, kSway = D.pied === "enc" ? 1.2 : D.tete === "art" ? 1 : 2;
+    const baieCv = (k) => C.long !== "aucun" && k >= 0 && k < Gm.baies.length && (D.cvPot.baies !== "1" || k === 0);
+    const tenuLong = cvL || Gm.esc.length > 0, kSway = D.pied === "enc" ? 1.2 : D.tete === "art" ? 1 : 2, kB = D.pied === "enc" ? 1.2 : 2;      // bracons : ossature à nœuds déplaçables
     // longerons
-    FILES.forEach(([f, y]) => Gm.baies.forEach((lb, k) => { const ns = Math.min(4, Math.max(2, Math.ceil(lb / 1.5)));
-      for (let s = 0; s < ns; s++) bar([xs[k] + lb * s / ns, y, H], [xs[k] + lb * (s + 1) / ns, y, H], S.long, "long", { file: f, baie: k, Lm: lb, mb: `LG-${f}`, Lc: { y: lb, z: lb, lt: lb } }); }));
+    FILES.forEach(([f, y]) => Gm.baies.forEach((lb, k) => { const ns = Math.min(4, Math.max(2, Math.ceil(lb / 1.5))), P = pts(xs[k], xs[k + 1], ns, brL && baieCv(k) ? [xs[k] + C.aL, xs[k + 1] - C.aL] : []);
+      for (let s = 0; s < P.length - 1; s++) bar([P[s], y, H], [P[s + 1], y, H], S.long, "long", { file: f, baie: k, Lm: lb, mb: `LG-${f}`, Lc: { y: lb, z: lb, lt: lb } }); }));
     // traverses (une par file de poteaux)
-    xs.forEach((x, k) => { [[0, W / 2], [W / 2, W]].forEach(([a, b]) => bar([x, a, H], [x, b, H], S.trav, "trav", { ligne: k, Lm: W, mb: `TR-${k + 1}`, Lc: { y: W, z: W, lt: W } })); });
+    xs.forEach((x, k) => { const P = pts(0, W, 2, brT ? [C.aT, W - C.aT] : []); for (let s = 0; s < P.length - 1; s++) bar([x, P[s], H], [x, P[s + 1], H], S.trav, "trav", { ligne: k, Lm: W, mb: `TR-${k + 1}`, Lc: { y: W, z: W, lt: W } }); });
     // poteaux
     xs.forEach((x, k) => FILES.forEach(([f, y]) => {
-      const LT = C.trans !== "aucun" ? H / C.nT : kSway * H, LL = (baieCv(k - 1) && k > 0) || (baieCv(k) && k < xs.length - 1) ? H / C.nL : tenuLong ? H : kSway * H;
+      const LT = cvT ? H / C.nT : brT ? kB * H : kSway * H, LL = cvL && ((baieCv(k - 1) && k > 0) || (baieCv(k) && k < xs.length - 1)) ? H / C.nL : tenuLong ? H : brL ? kB * H : kSway * H;
       const fort = D.orient === "long" ? { y: LL, z: LT } : { y: LT, z: LL };        // axe fort : résiste au balancement transversal (défaut) ou longitudinal
       for (let j = 0; j < zs.length - 1; j++) bar([x, y, zs[j]], [x, y, zs[j + 1]], S.pot, "pot", { file: f, ligne: k, Lm: H, mb: `P-${f}${k + 1}`, beta: D.orient === "long" ? 0 : 90, Lc: { ...fort, lt: H },
         rel: D.tete === "art" && j === zs.length - 2 ? [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1] : null });
       const n0 = nd(x, y, 0); appuis[n0] = D.pied === "enc" ? [1, 1, 1, 1, 1, 1] : [1, 1, 1, 0, 0, 0]; pieds.push({ n: n0, rep: `${f}${k + 1}`, type: "poteau", x, y });
     }));
     // contreventement des poteaux : transversal (dans chaque file de poteaux) et longitudinal (long-pans, travées choisies)
+    const seg = (a, b, p, grp) => vis.push({ a, b, p, grp });                                          // segments à dessiner (croix : les deux diagonales)
     const motifs = (n, P0, P1, grp, type, extra) => { for (let j = 0; j < n; j++) { const z0 = H * j / n, z1 = H * (j + 1) / n, inv = j % 2 === 1;
         bar([...(inv ? P1 : P0), z0], [...(inv ? P0 : P1), z1], D.cvPot.sec, grp, { rel: BIELLE, tendue: type === "X", motif: type, ...extra });
-        if (j > 0) bar([...P0, z0], [...P1, z0], D.cvPot.buton, "buton", { rel: BIELLE, ...extra }); } };
-    if (C.trans !== "aucun") xs.forEach((x, k) => motifs(C.nT, [x, 0], [x, W], "cvT", C.trans, { ligne: k }));
-    if (C.long !== "aucun") Gm.baies.forEach((lb, k) => { if (baieCv(k)) FILES.forEach(([f, y]) => motifs(C.nL, [xs[k], y], [xs[k + 1], y], "cvL", C.long, { baie: k, file: f })); });
+        seg([...(inv ? P1 : P0), z0], [...(inv ? P0 : P1), z1], D.cvPot.sec, grp); if (type === "X") seg([...(inv ? P0 : P1), z0], [...(inv ? P1 : P0), z1], D.cvPot.sec, grp);
+        if (j > 0) { bar([...P0, z0], [...P1, z0], D.cvPot.buton, "buton", { rel: BIELLE, ...extra }); seg([...P0, z0], [...P1, z0], D.cvPot.buton, "buton"); } } };
+    const bracon = (a, b, grp, extra) => { bar(a, b, D.cvPot.sec, grp, { rel: BIELLE, motif: "B", ...extra }); seg(a, b, D.cvPot.sec, grp); };
+    if (cvT) xs.forEach((x, k) => motifs(C.nT, [x, 0], [x, W], "cvT", C.trans, { ligne: k }));
+    if (brT) xs.forEach((x, k) => { bracon([x, 0, H - C.aT], [x, C.aT, H], "cvT", { ligne: k }); bracon([x, W, H - C.aT], [x, W - C.aT, H], "cvT", { ligne: k }); });
+    if (cvL) Gm.baies.forEach((lb, k) => { if (baieCv(k)) FILES.forEach(([f, y]) => motifs(C.nL, [xs[k], y], [xs[k + 1], y], "cvL", C.long, { baie: k, file: f })); });
+    if (brL) Gm.baies.forEach((lb, k) => { if (baieCv(k)) FILES.forEach(([f, y]) => { bracon([xs[k], y, H - C.aL], [xs[k] + C.aL, y, H], "cvL", { baie: k, file: f }); bracon([xs[k + 1], y, H - C.aL], [xs[k + 1] - C.aL, y, H], "cvL", { baie: k, file: f }); }); });
     // volées d'escalier : 2 limons, marches (bielles), contreventement en sous-face (plan des limons)
     const volees = [];
     Gm.esc.forEach((e) => {
@@ -180,11 +194,13 @@ const PASS = (() => {
           rel: s === 0 ? [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] : null });
         const n0 = nd(...P(1, y)); appuis[n0] = [1, 1, 1, 0, 0, 0]; pieds.push({ n: n0, rep: `E${e.id}-${f}`, type: "escalier", x: P(1, y)[0], y }); });
       for (let s = 1; s < ns; s++) bar(P(s / ns, 0), P(s / ns, W), D.secMarche || plat(30, 4), "marche", { rel: BIELLE, esc: e.id });
-      if (type === "X") for (let m = 0; m < nm; m++) { const a = m * pas / ns, b = (m + 1) * pas / ns, inv = m % 2 === 1; bar(P(a, inv ? W : 0), P(b, inv ? 0 : W), D.cvEsc.sec, "cvE", { rel: BIELLE, tendue: true, motif: "X", esc: e.id }); }
-      if (type === "V") for (let m = 0; m < nm; m++) { const a = 2 * m * pas / ns, c = (2 * m + 1) * pas / ns, b = (2 * m + 2) * pas / ns; bar(P(a, 0), P(c, W), D.cvEsc.sec, "cvE", { rel: BIELLE, motif: "V", esc: e.id }); bar(P(c, W), P(b, 0), D.cvEsc.sec, "cvE", { rel: BIELLE, motif: "V", esc: e.id }); }
+      if (type === "X") for (let m = 0; m < nm; m++) { const a = m * pas / ns, b = (m + 1) * pas / ns, inv = m % 2 === 1; bar(P(a, inv ? W : 0), P(b, inv ? 0 : W), D.cvEsc.sec, "cvE", { rel: BIELLE, tendue: true, motif: "X", esc: e.id });
+        vis.push({ a: P(a, 0), b: P(b, W), p: D.cvEsc.sec, grp: "cvE", esc: e.id }, { a: P(a, W), b: P(b, 0), p: D.cvEsc.sec, grp: "cvE", esc: e.id }); }
+      if (type === "V") for (let m = 0; m < nm; m++) { const a = 2 * m * pas / ns, c = (2 * m + 1) * pas / ns, b = (2 * m + 2) * pas / ns; bar(P(a, 0), P(c, W), D.cvEsc.sec, "cvE", { rel: BIELLE, motif: "V", esc: e.id }); bar(P(c, W), P(b, 0), D.cvEsc.sec, "cvE", { rel: BIELLE, motif: "V", esc: e.id });
+        vis.push({ a: P(a, 0), b: P(c, W), p: D.cvEsc.sec, grp: "cvE", esc: e.id }, { a: P(c, W), b: P(b, 0), p: D.cvEsc.sec, grp: "cvE", esc: e.id }); }
       volees.push({ ...e, ns, nm: type === "aucun" ? 0 : nm, type, Lz, P });
     });
-    return { N, B, appuis, pieds, zs, volees, nd };
+    return { N, B, appuis, pieds, zs, volees, nd, vis };
   }
 
   /* ---------- charges par cas : réparties {b, q:[qx,qy,qz]} (kN/m de barre, repère global) ---------- */
@@ -242,7 +258,7 @@ const PASS = (() => {
     L.push({ n: "Platelage : flèche", ref: `${ref2} · f ≤ L/200 sous g + q ; ≤ min(L/200 ; 4 mm) sous Q<sub>k</sub> (dénivelé avec le panneau voisin)`, val: `${fmtN(cail.fq, 1)} / ${fmtN(cail.fQ, 1)} mm`, lim: `${fmtN(Lmm / 200, 1)} / ${fmtN(Math.min(Lmm / 200, 4), 1)} mm`, r: Math.max(cail.fq / (Lmm / 200), cail.fQ / Math.min(Lmm / 200, 4)) });
     // marches : modèle standard du catalogue (longueur entre limons, profondeur ≥ giron + recouvrement). La tenue à la charge de 1,5 kN sur 100 × 100 mm
     // au nez de marche (NF EN ISO 14122-3 ; NF E 85-015 §5.1.2.2 ; flèche ≤ L/300 et ≤ 6 mm) dépend du nez et de la répartition entre barreaux : justifiée par le fabricant
-    const RF = refDe(D), mar = choisirMarche(D.cail.fab, D.cail.maille, Lmm, Bl.g, D.recouv ?? RF.recouv); mar.recouvMin = D.recouv ?? RF.recouv;
+    const RF = refDe(D), mar = choisirMarche(D.cail.fab, D.cail.maille, Lmm, Bl.g, D.recouv ?? RF.recouv); mar.recouvMin = D.recouv ?? RF.recouv; mar.limon = limonMin(Bl.alpha, mar.prof, mar.d);
     mar.masse = masseCaille(D.cail.maille, mar.por) * Lmm / 1000 * mar.prof / 1000 * 1.15 + 2;      // + nez, joues, bordures
     // garde-corps industriel fixé à l'anglaise (sur le flanc du longeron / limon) — NF E 85-015 §7.3.2 ; NF EN ISO 14122-3 §8.2.2
     const gc = D.gc, fy = NUANCES[D.nuance][0], Rm = resist(gc.montant, fy, "flexion"), kU = gc.kU || RF.kU, kS = RF.kS;
@@ -298,20 +314,21 @@ const PASS = (() => {
       L.push({ n: `${LIB[k]} : stabilité (flambement, déversement)`, ref: `§6.3.1, §6.3.2.2, §6.3.3 + Annexe B · L<sub>cr,y</sub> = ${fmtN(Lc.y, 2)} m (λ̄<sub>y</sub> = ${fmtN(s.v.lamy, 2)}, χ<sub>y</sub> = ${fmtN(s.v.chy, 2)}) · L<sub>cr,z</sub> = ${fmtN(Lc.z, 2)} m (λ̄<sub>z</sub> = ${fmtN(s.v.lamz, 2)}, χ<sub>z</sub> = ${fmtN(s.v.chz, 2)}) · λ̄<sub>LT</sub> = ${fmtN(s.v.lamLT, 2)}, χ<sub>LT</sub> = ${fmtN(s.v.chiLT, 2)}`, val: ef(s.e), lim: "1,00", r: s.r, comb: s.c.nom, grp: k });
       if (g.v.r > 0.5) L.push({ n: `${LIB[k]} : cisaillement`, ref: "§6.2.6 (V > 0,5·V<sub>pl,Rd</sub> : interaction M–V non traitée)", val: fmtN(Math.hypot(g.v.e[1], g.v.e[2]), 1) + " kN", lim: "V<sub>pl,Rd</sub>", r: g.v.r, comb: g.v.c.nom, grp: k }); });
     ["cvE", "cvT", "cvL", "buton"].forEach((k) => { const g = G[k]; if (!g || g.cv.r < 0) return; const v = g.cv;
-      L.push({ n: `${LIB[k]} ${escH(g.p.n)}${v.b.motif ? ` (${v.b.motif === "1" ? "barre unique" : "motif en " + v.b.motif})` : ""} : ${v.mode}`, ref: `${v.mode === "traction" ? "§6.2.3 · N<sub>pl,Rd</sub>" + (v.b.tendue ? " · croix : seule la diagonale tendue est comptée" : "") : "§6.3.1 · χ = " + fmtN(v.chi, 2)} · longueur ${fmtN(v.b.L, 2)} m · élancement L/i<sub>min</sub> = ${fmtN(v.el, 0)}`, val: fmtN(v.b.tendue ? Math.abs(v.N) : v.N, 1) + " kN", lim: fmtN(v.NRd, 1) + " kN", r: v.r, comb: v.c.nom, grp: k, el: v.el, tendue: v.b.tendue }); });
+      L.push({ n: `${LIB[k]} ${escH(g.p.n)}${v.b.motif ? ` (${v.b.motif === "1" ? "barre unique" : v.b.motif === "B" ? "bracons" : "motif en " + v.b.motif})` : ""} : ${v.mode}`, ref: `${v.mode === "traction" ? "§6.2.3 · N<sub>pl,Rd</sub>" + (v.b.tendue ? " · croix : seule la diagonale tendue est comptée" : "") : "§6.3.1 · χ = " + fmtN(v.chi, 2)} · longueur ${fmtN(v.b.L, 2)} m · élancement L/i<sub>min</sub> = ${fmtN(v.el, 0)}`, val: fmtN(v.b.tendue ? Math.abs(v.N) : v.N, 1) + " kN", lim: fmtN(v.NRd, 1) + " kN", r: v.r, comb: v.c.nom, grp: k, el: v.el, tendue: v.b.tendue }); });
     // flèches : longerons (par travée) et limons (par volée), flèche relative du nœud le plus déformé par rapport à la corde
-    const fleche = (grp, cs) => { let best = { r: -1 }; const mbs = new Map(); M.B.forEach((b) => { if (b.grp !== grp) return; const k = b.mb + "|" + (b.baie ?? ""); if (!mbs.has(k)) mbs.set(k, []); mbs.get(k).push(b); });
+    const fleche = (grp, cs, lat) => { let best = { r: -1 }; const mbs = new Map(); M.B.forEach((b) => { if (b.grp !== grp) return; const k = b.mb + "|" + (b.baie ?? ""); if (!mbs.has(k)) mbs.set(k, []); mbs.get(k).push(b); });
       mbs.forEach((bs) => { const a = bs[0].i, z = bs[bs.length - 1].j, Lm = bs[0].Lm, Pa = M.N[a], Pz = M.N[z], dx = Pz.x - Pa.x, dz = Pz.z - Pa.z, Lg = Math.hypot(dx, dz), nrm = [-dz / Lg, dx / Lg];
         cs.forEach((c) => { const ua = depl(A, c, a), uzz = depl(A, c, z); bs.slice(0, -1).forEach((b) => { const P = M.N[b.j], t = Math.hypot(P.x - Pa.x, P.z - Pa.z) / Lg, u = depl(A, c, b.j);
-          const d = Math.abs((u[0] - ua[0] - t * (uzz[0] - ua[0])) * nrm[0] + (u[2] - ua[2] - t * (uzz[2] - ua[2])) * nrm[1]) * 1000; if (d / Lm > best.r) best = { r: d / Lm, d, Lm, c }; }); }); });
+          const d = (lat ? Math.abs(u[1] - ua[1] - t * (uzz[1] - ua[1])) : Math.abs((u[0] - ua[0] - t * (uzz[0] - ua[0])) * nrm[0] + (u[2] - ua[2] - t * (uzz[2] - ua[2])) * nrm[1])) * 1000; if (d / Lm > best.r) best = { r: d / Lm, d, Lm, c }; }); }); });
       return best; };
     const cQ = [{ f: { Q: 1 }, nom: "Q seule" }];
     [["long", "Longerons"], ["limon", "Limons"]].forEach(([k, n]) => { if (!G[k]) return; const t = fleche(k, comb.ELS), q = fleche(k, cQ);
       L.push({ n: `${n} : flèche sous combinaisons ELS`, ref: `NF EN 1993-1-1/NA §7.2.1 ; guide RAGE §4.3.1.4 · L = ${fmtN(t.Lm, 2)} m · L/${lim.wL}`, val: fmtN(t.d, 1) + " mm", lim: fmtN(t.Lm * 1000 / lim.wL, 1) + " mm", r: t.d / (t.Lm * 1000 / lim.wL), comb: t.c.nom, grp: k });
-      L.push({ n: `${n} : flèche sous exploitation seule`, ref: `${k === "limon" ? "NF E 85-015 §5.1.2.1 (limon L/300) ; " : ""}guide RAGE §4.3.1.4 · L/${lim.wQ}`, val: fmtN(q.d, 1) + " mm", lim: fmtN(q.Lm * 1000 / lim.wQ, 1) + " mm", r: q.d / (q.Lm * 1000 / lim.wQ), comb: "Q seule", grp: k }); });
+      L.push({ n: `${n} : flèche sous exploitation seule`, ref: `${k === "limon" ? "NF E 85-015 §5.1.2.1 (limon L/300) ; " : ""}guide RAGE §4.3.1.4 · L/${lim.wQ}`, val: fmtN(q.d, 1) + " mm", lim: fmtN(q.Lm * 1000 / lim.wQ, 1) + " mm", r: q.d / (q.Lm * 1000 / lim.wQ), comb: "Q seule", grp: k });
+      const y = fleche(k, comb.ELS, true); if (y.r > 0) L.push({ n: `${n} : flèche horizontale (transversale) entre ${k === "long" ? "files de poteaux" : "extrémités"}`, ref: `vent, 10 % de Q · platelage et marches non comptés comme diaphragme · L = ${fmtN(y.Lm, 2)} m · L/${lim.wL}`, val: fmtN(y.d, 1) + " mm", lim: fmtN(y.Lm * 1000 / lim.wL, 1) + " mm", r: y.d / (y.Lm * 1000 / lim.wL), comb: y.c.nom, grp: k, lat: true }); });
     // déplacements horizontaux du palier
-    let dh = { d: 0, c: comb.ELS[0], ax: "X" }; M.N.forEach((n, i) => { if (Math.abs(n.z - Gm.H) > 1e-6) return; comb.ELS.forEach((c) => { const u = depl(A, c, i); [0, 1].forEach((k) => { if (Math.abs(u[k]) * 1000 > dh.d) dh = { d: Math.abs(u[k]) * 1000, c, ax: k ? "Y" : "X" }; }); }); });
-    L.push({ n: `Déplacement horizontal du palier (${dh.ax === "Y" ? "transversal" : "longitudinal"})`, ref: `NF EN 1993-1-1/NA §7.2.2 ; guide RAGE §4.3.1.4 · H/${lim.hH}`, val: fmtN(dh.d, 1) + " mm", lim: fmtN(Gm.H * 1000 / lim.hH, 1) + " mm", r: dh.d / (Gm.H * 1000 / lim.hH), comb: dh.c.nom, grp: "dep" });
+    let dh = { d: 0, c: comb.ELS[0], ax: "X" }; M.N.forEach((n, i) => { if (Math.abs(n.z - Gm.H) > 1e-6 || !Gm.xs.some((x) => Math.abs(x - n.x) < 1e-6) || (Math.abs(n.y) > 1e-6 && Math.abs(n.y - Gm.B) > 1e-6)) return; comb.ELS.forEach((c) => { const u = depl(A, c, i); [0, 1].forEach((k) => { if (Math.abs(u[k]) * 1000 > dh.d) dh = { d: Math.abs(u[k]) * 1000, c, ax: k ? "Y" : "X" }; }); }); });
+    L.push({ n: `Déplacement horizontal en tête des poteaux (${dh.ax === "Y" ? "transversal" : "longitudinal"})`, ref: `NF EN 1993-1-1/NA §7.2.2 ; guide RAGE §4.3.1.4 · H/${lim.hH}`, val: fmtN(dh.d, 1) + " mm", lim: fmtN(Gm.H * 1000 / lim.hH, 1) + " mm", r: dh.d / (Gm.H * 1000 / lim.hH), comb: dh.c.nom, grp: "dep" });
     // fréquences propres (masses G + 20 % Q)
     const fr = A.freq, refF = "guide RAGE §4.3.1.4 (critère de confort, recommandé) · méthode de Rayleigh, masses G + 0,2·Q";
     if (lim.fv > 0) L.push({ n: "Fréquence propre verticale f<sub>v</sub>", ref: `${refF} · palier ${fmtN(fr.vPal, 1)} Hz${Gm.esc.length ? ` · volées ${fmtN(fr.vVol, 1)} Hz` : ""}`, val: fmtN(fr.v, 1) + " Hz", lim: "≥ " + fmtN(lim.fv, 1) + " Hz", r: lim.fv / fr.v, grp: "fv" });
@@ -336,14 +353,18 @@ const PASS = (() => {
     const Gm = geometrie(D), W = Gm.B, H = Gm.H, Bl = Gm.Bl, cE = D.cvEsc, cP = D.cvPot;
     const C = { esc: Gm.esc.length ? (cE.type === "auto" ? "aucun" : cE.type) : "aucun", trans: cP.trans === "auto" ? "aucun" : cP.trans, long: cP.long === "auto" ? "aucun" : cP.long };
     const nMotifs = () => { C.nE = cE.n > 0 ? Math.round(cE.n) : C.esc === "V" ? Math.max(1, Math.round(Bl.Ls / (2 * W))) : nAuto(Bl.Ls, W);
-      C.nT = cP.nT > 0 ? Math.round(cP.nT) : nAuto(H, W); C.nL = cP.nL > 0 ? Math.round(cP.nL) : nAuto(H, Math.min(...Gm.baies)); };
+      C.nT = cP.nT > 0 ? Math.round(cP.nT) : nAuto(H, W); C.nL = cP.nL > 0 ? Math.round(cP.nL) : nAuto(H, Math.min(...Gm.baies));
+      // bracons à 45° : a = longueur horizontale = hauteur sous le palier ; auto = min(H/3 ; plus petite travée/4), entre 0,30 et 1,00 m
+      const bMin = Math.min(...Gm.baies), a0 = cP.aB > 0 ? cP.aB : Math.min(1, Math.max(0.3, Math.round(Math.min(H / 3, bMin / 4) * 20) / 20));
+      C.aL = Math.min(a0, 0.45 * bMin, 0.6 * H); C.aT = Math.min(a0, W / 2, 0.6 * H); };
     const motifsAuto = [], essai = () => { nMotifs(); try { const A = analyser(D, { ...C }); return { A, V: verifier(A) }; } catch (e) { return { err: e }; } };
     let R = essai();
     for (let it = 0; it < 3; it++) {
       const ko = (...g) => R.err || R.V.lignes.some((l) => g.includes(l.grp) && l.r > 1); let chg = false;
       if (cE.type === "auto" && C.esc === "aucun" && Gm.esc.length && (R.err || ko("limon") || (D.lim.fh > 0 && R.A.freq.yVol < D.lim.fh))) { C.esc = "X"; chg = true; motifsAuto.push("volées : croix (stabilité des limons ou fréquence transversale insuffisante sans contreventement)"); }
-      else if (cP.trans === "auto" && C.trans === "aucun" && (R.err || ko("pot", "fy") || (R.V.dh.ax === "Y" && ko("dep")))) { C.trans = "X"; chg = true; motifsAuto.push("poteaux, sens transversal : croix (stabilité, fréquence ou déplacement insuffisant sans contreventement)"); }
-      else if (cP.long === "auto" && C.long === "aucun" && (R.err || ko("pot", "fx") || (R.V.dh.ax === "X" && ko("dep")))) { C.long = "X"; chg = true; motifsAuto.push("poteaux, sens longitudinal : croix (stabilité, fréquence ou déplacement insuffisant sans contreventement)"); }
+      else if (cP.trans === "auto" && C.trans === "aucun" && (R.err || ko("pot", "trav", "fy") || (R.V.dh.ax === "Y" && ko("dep")))) { C.trans = "X"; chg = true; motifsAuto.push("poteaux, sens transversal : croix (stabilité, fréquence ou déplacement insuffisant sans contreventement)"); }
+      else if (cP.long === "auto" && C.long === "aucun" && (R.err || ko("pot", "fx") || (R.V.dh.ax === "X" && ko("dep")))) { const plate = angle(H / C.nL, Math.max(...Gm.baies)) < 30 && genre(cP.sec) !== "plat"; C.long = plate ? "B" : "X"; chg = true;
+        motifsAuto.push(`poteaux, sens longitudinal : ${plate ? "bracons (travée trop longue pour une croix : diagonale à moins de 30°)" : "croix"} (stabilité, fréquence ou déplacement insuffisant sans contreventement)`); }
       if (!chg) break; R = essai();
     }
     if (R.err) throw R.err;
@@ -365,6 +386,8 @@ const PASS = (() => {
       else ok(Bl.nMarches <= 25, `Volée de ${Bl.nMarches} marche${Bl.nMarches > 1 ? "s" : ""} (limite : hauteur de 25 marches – NF E 85-015 §5.2.8)${Bl.nMarches > 25 ? " : palier intermédiaire obligatoire, hors domaine de l'outil" : ""}.`);
       const m = A.loc.marche, rec = m.prof - Bl.g;
       ok(m.std, m.std ? `Marche standard JK Technic ${m.L} × ${m.prof} mm (${D.cail.fab === "presse" ? "pressée" : "électroforgée"}, maille ${MAILLES[D.cail.maille].n}, porteurs ${m.por}), perçage des joues d = ${m.d ?? "—"} mm.${m.exact ? "" : ` Longueur standard supérieure à la largeur saisie (${f(W * 1000, 0)} mm) : ajuster la largeur ou commander sur mesure.`}` : `Pas de marche standard JK Technic pour ${f(W * 1000, 0)} × ${m.prof} mm en maille ${MAILLES[D.cail.maille].n} (${D.cail.fab === "presse" ? "pressé" : "électroforgé"}) : marche sur mesure, porteurs ${m.por} (à confirmer par le fournisseur) – ou réduire le giron.`);
+      { const hu = limonUtile(D.sec.limon), lm = m.limon, pl = D.sec.limon.f === "PLAT";
+        ok(hu >= lm.rec - 2, `Limon ${escH(D.sec.limon.n)} : hauteur ${pl ? "" : "droite de l'âme "}${f(hu, 0)} mm pour une marche de ${m.prof} mm à ${f(Bl.alpha, 1)}° – minimum ${f(lm.rec, 0)} mm pour que la joue (hauteur 70 mm, fiche JK Technic) porte entièrement sur le limon : ${m.prof}·sin α + 70·cos α${hu < lm.trous ? ` ; inférieure aux ${f(lm.trous, 0)} mm nécessaires aux deux boulons et à leurs pinces : fixation impossible` : ""}.`); }
       ok(rec >= m.recouvMin - 0.5, `Recouvrement des marches : ${f(rec, 0)} mm (${RF.rRecouv}) – marches en caillebotis, sans contremarche.`);
       info(`Marches : 1,5 kN sur 100 × 100 mm au bord du nez${W >= 1.2 ? " (deux charges espacées de 600 mm : emmarchement ≥ 1 200 mm)" : ""}, flèche ≤ 1/300 de la portée${iso ? " et ≤ 6 mm" : ""} (${RF.rMarche}) : tenue justifiée par le fabricant (fiche technique à joindre), non recalculée ici.`);
       ok(Gm.L >= Math.max(0.8, W) - 1e-6, `Palier d'arrivée : longueur ${f(Gm.L, 2)} m (≥ largeur de l'escalier et ≥ 0,80 m – ${iso ? "NF EN ISO 14122-3 §5.9" : "NF E 85-015 §5.2.8"}).`);
@@ -384,15 +407,21 @@ const PASS = (() => {
     // contreventements
     (A.motifsAuto || []).forEach((t) => info("Contreventement automatique – " + t + "."));
     const el = (grp, lib) => V.lignes.filter((l) => l.grp === grp && l.el).forEach((l) => ok(l.el <= (l.tendue ? 300 : 200), `${lib} : élancement L/i<sub>min</sub> = ${f(l.el, 0)} (recommandé ≤ ${l.tendue ? "300 pour une diagonale tendue" : "200 pour une barre comprimée"}).`));
+    const elT = (grp, lib) => V.lignes.filter((l) => l.grp === grp && l.el).forEach((l) => { if (!l.tendue) ok(l.el <= 200, `${lib} : élancement L/i<sub>min</sub> = ${f(l.el, 0)} (recommandé ≤ 200 pour une barre comprimée).`); else if (l.el > 300) info(`${lib} : diagonales tendues très élancées (L/i<sub>min</sub> = ${f(l.el, 0)}) – sans incidence sur la résistance en traction ; prévoir un boulon au croisement des deux plats et un montage tendu.`); });
     if (C.esc !== "aucun") { const v = M.volees[0], a = C.esc === "X" ? angle(W, Bl.Ls / C.nE) : angle(W, Bl.Ls / (2 * C.nE));
       ok(a >= 30 && a <= 60, `Volées : contreventement en ${C.esc}, ${C.nE} motif${C.nE > 1 ? "s" : ""}, diagonales à ${f(a, 0)}° du limon (règle : 30° à 60°) ; limons tenus latéralement tous les ${f(v.Lz, 2)} m.`);
       if (C.esc === "V" && genre(D.cvEsc.sec) === "plat") ok(false, "Volées : motif en V avec des plats – les barres d'un V travaillent aussi en compression : préférer des cornières ou des tubes, ou un motif en X (plats tendus).");
-      el("cvE", "Contreventement des volées"); }
+      elT("cvE", "Contreventement des volées"); }
     else if (Gm.esc.length) info(`Volées sans contreventement : les limons ne sont tenus latéralement qu'à leurs extrémités (L<sub>cr,z</sub> = ${f(Bl.Ls, 2)} m) ; les marches boulonnées ne sont pas comptées comme maintien.`);
-    [["trans", "nT", W, "transversal", "cvT"], ["long", "nL", Math.min(...Gm.baies), "longitudinal", "cvL"]].forEach(([k, n, b, lib, grp]) => { if (C[k] === "aucun") return; const a = angle(H / C[n], b);
-      ok(a >= 30 && a <= 60, `Poteaux, sens ${lib} : ${C[k] === "X" ? "croix" : "barre unique (buton)"}, ${C[n]} motif${C[n] > 1 ? "s superposés" : ""}, diagonales à ${f(a, 0)}° de l'horizontale (règle : 30° à 60°).`);
+    [["trans", "nT", W, "transversal", "cvT", "aT"], ["long", "nL", Math.min(...Gm.baies), "longitudinal", "cvL", "aL"]].forEach(([k, n, b, lib, grp, ka]) => { if (C[k] === "aucun") return;
+      if (C[k] === "B") { ok(true, `Poteaux, sens ${lib} : bracons à 45° (a = ${f(C[ka], 2)} m sous le palier, ${k === "long" ? "poteau – longeron" : "poteau – traverse"}) ; passage libre conservé sous le palier. Ossature à nœuds déplaçables : la flexion des poteaux et des ${k === "long" ? "longerons" : "traverses"} est calculée par le modèle, longueur de flambement des poteaux ${D.pied === "enc" ? "1,2" : "2,0"}·H (prudent).`);
+        if (genre(D.cvPot.sec) === "plat") ok(false, `Poteaux, sens ${lib} : un bracon travaille en traction et en compression – prévoir une cornière ou un tube, pas un plat.`);
+        elT(grp, `Bracons (sens ${lib})`); return; }
+      const a = angle(H / C[n], b);
+      ok(a >= 30 && a <= 60, `Poteaux, sens ${lib} : ${C[k] === "X" ? "croix" : "barre unique (buton)"}, ${C[n]} motif${C[n] > 1 ? "s superposés" : ""}, diagonales à ${f(a, 0)}° de l'horizontale (règle : 30° à 60°)${a < 30 && k === "long" ? " – travée trop longue pour une croix : préférer des bracons" : ""}.`);
       if (C[k] === "1" && genre(D.cvPot.sec) !== "tube") ok(false, `Poteaux, sens ${lib} : une barre unique travaille en traction et en compression (buton) – prévoir un tube.`);
-      el(grp, `Contreventement ${lib} des poteaux`); });
+      elT(grp, `Contreventement ${lib} des poteaux`); });
+    { const y = V.lignes.find((l) => l.grp === "long" && l.lat); if (y && y.r > 1) ok(false, `Longerons : flèche horizontale ${y.val} entre files de poteaux (limite ${y.lim}) – ajouter une file de poteaux intermédiaire, un contreventement horizontal sous le palier ou des longerons plus raides latéralement.`); }
     if (C.trans === "aucun" || (C.long === "aucun" && !Gm.esc.length)) { const t = `Sans contreventement ${C.trans === "aucun" ? "transversal" : "longitudinal"} : la stabilité repose sur l'encastrement des poteaux dans le palier (nœuds rigides à justifier dans AS2)${D.pied === "enc" ? " et en pied" : ""} ; longueur de flambement ${D.pied === "enc" ? "1,2" : "2,0"}·H (nœuds déplaçables).`; if (D.tete === "art") ok(false, t + " Têtes de poteaux articulées : contreventement indispensable."); else info(t); }
     if (C.long === "aucun" && Gm.esc.length) info("Sens longitudinal : le palier est tenu par les volées d'escalier (limons butonnés sur leurs pieds) – les pieds d'escalier reprennent les efforts horizontaux longitudinaux.");
     const lamP = V.G.pot ? Math.max(V.G.pot.stab.v.lamy, V.G.pot.stab.v.lamz) * 93.9 * epsilon(fyDe(D.nuance, D.sec.pot)) : 0; ok(lamP <= 200, `Poteaux ${escH(D.sec.pot.n)} : élancement maximal λ = ${f(lamP, 0)} (recommandé ≤ 200).`);
@@ -411,7 +440,7 @@ const PASS = (() => {
     add("Longeron de palier", D.sec.long, 2, Gm.L); add("Traverse", D.sec.trav, Gm.xs.length, W); add("Poteau", D.sec.pot, 2 * Gm.xs.length, H);
     add("Limon d'escalier", D.sec.limon, 2 * nE, Bl.Ls);
     const grp = (g, des) => { const m = new Map(); M.B.filter((b) => b.grp === g).forEach((b) => { const k = Math.round(b.L * 1000); m.set(k, (m.get(k) || { b, n: 0 })); m.get(k).n += b.tendue ? 2 : 1; }); m.forEach((v) => add(des, v.b.p, v.n, v.b.L)); };
-    grp("cvE", `Contreventement de volée (${C.esc === "X" ? "croix" : "V"})`); grp("cvT", `Contreventement transversal des poteaux (${C.trans === "X" ? "croix" : "barre unique"})`); grp("cvL", `Contreventement longitudinal des poteaux (${C.long === "X" ? "croix" : "barre unique"})`); grp("buton", "Buton intermédiaire");
+    grp("cvE", `Contreventement de volée (${C.esc === "X" ? "croix" : "V"})`); const tcv = { X: "croix", 1: "barre unique", B: "bracons" }; grp("cvT", C.trans === "B" ? "Bracon transversal (poteau – traverse)" : `Contreventement transversal des poteaux (${tcv[C.trans]})`); grp("cvL", C.long === "B" ? "Bracon longitudinal (poteau – longeron)" : `Contreventement longitudinal des poteaux (${tcv[C.long]})`); grp("buton", "Buton intermédiaire");
     const acier = L.reduce((s, l) => s + l.m, 0), c = A.loc.cail, m = A.loc.marche;
     L.push({ des: `Caillebotis ${D.cail.fab === "presse" ? "pressé" : "électroforgé"} ${MAILLES[D.cail.maille].n}, porteurs ${c.por}, portée ${fmtN(W * 1000, 0)} mm`, sec: "", n: 1, L: Gm.L, m: c.masse * Gm.L * W, mat: "S235JR galva.", surf: Gm.L * W });
     if (nE && Bl.nMarches) L.push({ des: `Marche caillebotis ${m.L} × ${m.prof}, porteurs ${m.por}, nez antidérapant${m.std ? "" : " (sur mesure)"}`, sec: "", n: nE * Bl.nMarches, L: W, m: m.masse * nE * Bl.nMarches, mat: "S235JR galva." });
@@ -421,5 +450,5 @@ const PASS = (() => {
     return { lignes: L, acier, total: L.reduce((s, l) => s + l.m, 0), lgGC, nMont };
   }
 
-  return { REFS, CAS, NOMS, MAILLES, PORTEURS, MARCHES, PAS, porteur, masseCaille, choisirMarche, percage, plat, genre, resist, verifSection, verifBielle, blondel, geometrie, modele, charges, combinaisons, locaux, analyser, verifier, etudier, regles, nomenclature, efforts, depl, reaction, LIB, BIELLE };
+  return { REFS, HJ, limonMin, limonUtile, CAS, NOMS, MAILLES, PORTEURS, MARCHES, PAS, porteur, masseCaille, choisirMarche, percage, plat, genre, resist, verifSection, verifBielle, blondel, geometrie, modele, charges, combinaisons, locaux, analyser, verifier, etudier, regles, nomenclature, efforts, depl, reaction, LIB, BIELLE };
 })();
