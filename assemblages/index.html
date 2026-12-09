@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.45"></script>
-<script src="../commun/suivi.js?v=3.45"></script>
-<script src="../commun/projet.js?v=3.45"></script>
+<script src="../commun/auth.js?v=3.47"></script>
+<script src="../commun/suivi.js?v=3.47"></script>
+<script src="../commun/projet.js?v=3.47"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AS2 Assemblages des supports et ossatures</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.45">
+<link rel="stylesheet" href="../commun/calc.css?v=3.47">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/apps.js?v=3.45"></script>
-<script src="../commun/data/profils.js?v=3.45"></script>
-<script src="../commun/acier.js?v=3.45"></script>
-<script src="../commun/assemblages.js?v=3.45"></script>
-<script src="../commun/platine-about.js?v=3.45"></script>
-<script src="../commun/cbfem.js?v=3.45"></script>
-<script src="../commun/isovaleurs.js?v=3.45"></script>
-<script src="../commun/ident.js?v=3.45"></script>
+<script src="../commun/apps.js?v=3.47"></script>
+<script src="../commun/data/profils.js?v=3.47"></script>
+<script src="../commun/acier.js?v=3.47"></script>
+<script src="../commun/assemblages.js?v=3.47"></script>
+<script src="../commun/platine-about.js?v=3.47"></script>
+<script src="../commun/cbfem.js?v=3.47"></script>
+<script src="../commun/isovaleurs.js?v=3.47"></script>
+<script src="../commun/ident.js?v=3.47"></script>
 <style>
   .vue{position:relative;height:430px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(#f6f8fb,#e9edf2);overflow:hidden}
   .vue canvas{display:block;width:100%;height:100%}
@@ -339,7 +339,7 @@ function rendre(sansTable){ const ct=cont(), tt=tete(); cat(); $('dPot').hidden=
     `</table><div class="note">Efforts en daN par rangée (2 boulons), cotes en mm depuis la semelle haute${r.inverse?' (moment négatif : semelle basse tendue, rangées classées depuis le bas)':''}. m1, m2, m3 : mode de ruine du tronçon en T (tôle seule, tôle et boulons, boulons seuls). Zone comprimée : ${h(r.comp.limite)} (${daN(r.comp.Flim)} daN).</div>`;
   // règles de conception et alertes
   const R=[]; r.alertes.forEach(t=>R.push(['⚠️',h(t)])); r.info.forEach(t=>R.push(['ℹ️',h(t)])); reglesTors(R); reglesPRS(R);
-  if(!r.alertes.length) R.unshift(['✔','Pinces et entraxes conformes au Tab. 3.3 (e ≥ 1,2·d<sub>0</sub>, w ≥ 2,4·d<sub>0</sub>, p ≥ 2,2·d<sub>0</sub>).']);
+  if(!r.alertes.some(t=>/^(Pince|Entraxe)/.test(t))) R.unshift(['✔','Pinces et entraxes conformes au Tab. 3.3 (e ≥ 1,2·d<sub>0</sub>, w ≥ 2,4·d<sub>0</sub>, p ≥ 2,2·d<sub>0</sub>).']);
   const acc=(ct?r.comp.mp:r.comp.mc)-ASM.boulon(D.boulon).d*0.9; if(acc<0) R.push(['⚠️',`Boulons très proches de l'âme ${ct?'de la poutre':'du poteau'} (m = ${f(ct?r.comp.mp:r.comp.mc,0)} mm) : place insuffisante pour la rondelle et la clé ; augmenter l'entraxe w.`]);
   if(!ct&&D.platine.bp>D.poteau.b) R.push(['⚠️',`Platine (${f(D.platine.bp,0)} mm) plus large que la semelle du poteau (${f(D.poteau.b,0)} mm).`]);
   if(D.platine.bp<D.poutre.b) R.push(['⚠️',`Platine (${f(D.platine.bp,0)} mm) plus étroite que la poutre (${f(D.poutre.b,0)} mm) : soudure des semelles impossible sur toute la largeur.`]);
@@ -596,8 +596,8 @@ lirePre();
 document.querySelectorAll('#form input, #form select').forEach(el=>{ if(!el.closest('#tComb')&&!el.closest('#cIdent')) el.addEventListener('input',()=>rendre()); });
 rendre();
 </script>
-<script src="../commun/replier.js?v=3.45"></script>
-<script src="../commun/aide.js?v=3.45"></script>
+<script src="../commun/replier.js?v=3.47"></script>
+<script src="../commun/aide.js?v=3.47"></script>
 <script>AIDE.init({titre:"Aide – AS2 Assemblages",manuel:"as2",intro:"AS2 calcule des nœuds d'assemblage types, paramétriques. Trois types disponibles : la platine d'about boulonnée d'une poutre sur la semelle d'un poteau (une ou deux poutres, jarret, raidisseurs), le faîtage ou joint de continuité de poutre par deux platines d'about face à face, et le poteau sous poutre (platine de tête boulonnée sous une poutre continue), par la méthode des composantes de la NF EN 1993-1-8 et de son annexe nationale ; la platine est aussi montrée en isovaleurs par un modèle en plaques indicatif. Module en cours de développement : prédimensionnement.",
   etapes:[{t:"Type de nœud",html:"Catalogue fermé de nœuds types FIP : cliquer sur « Platine d'about poutre – poteau », « Faîtage / continuité de poutre » ou « Poteau sous poutre » ; les types grisés sont prévus. Passer au poteau sous poutre (ou en revenir) propose une première disposition des boulons et de la platine, car les rangées ne sont plus repérées sur la même barre.",cible:"#cType"},
     {t:"Barres",html:"Poutre – poteau : poteau, poutre, nuance, une ou deux poutres, pente de la poutre, raidisseurs du poteau au droit des semelles de la poutre. Faîtage / continuité : poutre, nuance, pente de chaque versant (platines verticales) et, si les deux poutres se rejoignent à travers l'âme d'un poteau, l'épaisseur de cette âme. Poteau sous poutre : poteau (âme dans le plan de la poutre), poutre continue au-dessus, raidisseurs de la poutre sous les semelles du poteau et leur épaisseur. Section reconstituée soudée : choisir « PRS (soudée) » en bas de la liste du poteau ou de la poutre et saisir h, b, t<sub>w</sub>, t<sub>f</sub> et la gorge a des soudures âme – semelles.",cible:"#cBarres"},
@@ -606,7 +606,8 @@ rendre();
     {t:"Efforts",html:"Une ligne par combinaison, avec ses propres M et V (efforts concomitants) ; la combinaison la plus défavorable est affichée. M négatif : semelle basse tendue. Poteau sous poutre : N (négatif en compression), M du poteau dans le plan de la poutre (positif : côté gauche tendu), V, et moment de la poutre sur l'appui (il réduit la résistance de son âme comprimée). Depuis S1, le bouton « Vérifier l'assemblage dans AS2 » de la synthèse par barre envoie les profilés et les combinaisons extrêmes du nœud ; le taux est renvoyé à S1 à chaque calcul. Case « Torseurs par barre » : saisie de N, V<sub>y</sub>, V<sub>z</sub>, M<sub>x</sub>, M<sub>y</sub>, M<sub>z</sub> de chaque barre dans son repère local (poutre, poutre 2, poteau haut, poteau bas ; tête : poutres gauche et droite, poteau) ; « Charges en équilibre » décochée : la barre d'appui (grisée) reprend les réactions ; cochée : toutes les barres sont saisies et le déséquilibre est affiché. Les efforts de l'assemblage (M, V…) en sont déduits ; les efforts du poteau donnent k<sub>wc</sub>.",cible:"#cEff"},
     {t:"Résultats",html:"Synthèse, vue 3D (boulons colorés selon leur taux) et vues 2D cotées, règles de conception, vérifications, détail des rangées de boulons, voilement. En faîtage / continuité : rigidité initiale S<sub>j,ini</sub> et portée à partir de laquelle l'assemblage est rigide.",cible:"#rSyn"},
     {t:"Vues : SCU, pièces, efforts boulons",html:"Au-dessus de la vue : case « SCU et repères locaux » (repère global X rouge le long de la poutre, Y vert transversal, Z bleu vertical, comme S1, et repère local x, y, z de chaque barre ; sur les vues 2D, SCU de chaque vue en bas : ⊙ axe vers l'observateur, ⊗ axe vers l'arrière) ; case « Efforts boulons » (traction T et cisaillement V de chaque boulon, en daN, en 3D et sur les vues 2D) ; boutons « Pièces » pour masquer ou afficher le poteau, la platine, la poutre, le jarret, les raidisseurs, les boulons. Dans la vue 3D : clic sur une pièce = la sélectionner (en rouge, informations sous la vue), double-clic = l'afficher seule, clic dans le vide = tout réafficher. À l'impression : vues 2D et vue en perspective (image de la vue 3D telle qu'affichée).",cible:"#v3Bar"},{t:"Isovaleurs de la platine",html:"Modèle en plaques de la platine (indicatif, hors taux) : boutons Contrainte σ<sub>Ed</sub>, Déformation plastique ε<sub>pl</sub>, Déformée w et Pression de contact ; effort de traction de chaque boulon sur la carte ; liste pour choisir la combinaison (déterminante par défaut) ; case « sur la vue 3D » pour colorer et déformer la platine dans la vue 3D (déformée amplifiée, facteur dans la légende). La carte affichée et la vue 3D sont reprises à l'impression.",cible:"#cIso"}],
-  faq:[{q:"Comment est vérifié l'effort tranchant ?",r:"Les boulons d'une rangée non tendue comptent pour leur pleine résistance (cisaillement ou pression diamétrale). Ceux d'une rangée tendue sont réduits selon l'effort de traction de la rangée sous le moment de la combinaison (interaction traction – cisaillement), sans descendre sous 0,4/1,4 de leur résistance. La résistance à l'effort tranchant dépend donc du moment appliqué."},
+  faq:[{q:"Pourquoi une alerte sur la soudure d'âme alors que son taux est faible ?",r:"Le taux des cordons d'âme ne porte que sur l'effort tranchant. Or, au droit des rangées de boulons tendues situées entre les semelles, l'âme de la poutre tire aussi sur ces cordons. Si leur gorge est plus faible que l'âme (moins de 0,46·t_w en S235, 0,58·t_w en S355), ils plastifient avant elle : les notes de comparaison en plaques les donnent à 98 % avec 3 mm sur une âme de 5,9 mm. AS2 affiche alors une alerte avec la gorge à prévoir sur la zone tendue (règle de bonne pratique, à vérifier ; manuel, chapitre AS2)."},
+    {q:"Comment est vérifié l'effort tranchant ?",r:"Les boulons d'une rangée non tendue comptent pour leur pleine résistance (cisaillement ou pression diamétrale). Ceux d'une rangée tendue sont réduits selon l'effort de traction de la rangée sous le moment de la combinaison (interaction traction – cisaillement), sans descendre sous 0,4/1,4 de leur résistance. La résistance à l'effort tranchant dépend donc du moment appliqué."},
     {q:"Comment est calculé le moment résistant ?",r:"Chaque rangée de boulons tendue reçoit la résistance de sa composante la plus faible (platine ou semelle du poteau en flexion, âme du poteau ou de la poutre tendue) ; les rangées sont prises de la plus éloignée de la zone comprimée à la plus proche, sans dépasser la résistance de la zone comprimée ni du panneau d'âme. Le moment résistant est la somme des efforts multipliés par leur bras de levier. Les rangées proches sont aussi vérifiées en groupe ; quand la norme laisse deux lectures de la longueur de tôle qui travaille avec un groupe partiel, la plus sévère est retenue."},
     {q:"Que signifie l'indicateur élastique ?",r:"La norme admet une redistribution plastique des efforts entre rangées. L'indicateur montre le taux de la rangée la plus sollicitée si les efforts se répartissent selon les rigidités, sans redistribution : il est plus sévère et se compare au critère « premier boulon à sa limite » d'un calcul en plaques. Sans jarret il n'entre pas dans le taux. Avec un jarret il y entre : la redistribution de la norme vers les rangées basses donne alors plus de résistance qu'un calcul en plaques, et FIP retient le critère le plus sévère. Il y entre aussi en faîtage / continuité de poutre, pour la même raison."},
     {q:"Comment est calculé un faîtage ou un joint de continuité ?",r:"Les deux platines sont identiques et boulonnées face à face : il n'y a plus de composantes de poteau. Chaque rangée tendue est limitée par la platine en flexion et par l'âme de la poutre tendue ; la somme est limitée par la semelle comprimée de la poutre, ou du jarret. Le moment est le même de part et d'autre. Sous charges descendantes le bas du faîtage est tendu : saisir un moment négatif. Un jarret placé du côté tendu est négligé (prudent)."},
