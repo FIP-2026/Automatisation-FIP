@@ -4,37 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.47"></script>
-<script src="../commun/suivi.js?v=3.47"></script>
-<script src="../commun/projet.js?v=3.47"></script>
+<script src="../commun/auth.js?v=3.48"></script>
+<script src="../commun/suivi.js?v=3.48"></script>
+<script src="../commun/projet.js?v=3.48"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.47">
-<script src="../commun/apps.js?v=3.47"></script>
-<script src="../commun/data/profils.js?v=3.47"></script>
-<script src="../commun/barres3d.js?v=3.47"></script>
-<script src="../commun/acier.js?v=3.47"></script>
-<script src="../commun/data/tuyauterie.js?v=3.47"></script>
-<script src="../commun/charges.js?v=3.47"></script>
-<script src="../commun/coefvent.js?v=3.47"></script>
-<script src="../commun/assemblages.js?v=3.47"></script>
-<script src="../commun/platine-about.js?v=3.47"></script>
-<script src="../commun/tendues.js?v=3.47"></script>
-<script src="../commun/portique.js?v=3.47"></script>
-<script src="../commun/chevilles.js?v=3.47"></script>
-<script src="../commun/prescellements.js?v=3.47"></script>
-<script src="../commun/cbfem.js?v=3.47"></script>
-<script src="../commun/isovaleurs.js?v=3.47"></script>
-<script src="../commun/topo.js?v=3.47"></script>
-<script src="../commun/zip.js?v=3.47"></script>
-<script src="../commun/laser.js?v=3.47"></script>
-<script src="../commun/fluides.js?v=3.47"></script>
-<script src="../commun/libertes.js?v=3.47"></script>
-<script src="../commun/fipsup.js?v=3.47"></script>
-<script src="../commun/cahier.js?v=3.47"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.48">
+<script src="../commun/apps.js?v=3.48"></script>
+<script src="../commun/data/profils.js?v=3.48"></script>
+<script src="../commun/barres3d.js?v=3.48"></script>
+<script src="../commun/acier.js?v=3.48"></script>
+<script src="../commun/data/tuyauterie.js?v=3.48"></script>
+<script src="../commun/charges.js?v=3.48"></script>
+<script src="../commun/coefvent.js?v=3.48"></script>
+<script src="../commun/assemblages.js?v=3.48"></script>
+<script src="../commun/platine-about.js?v=3.48"></script>
+<script src="../commun/tendues.js?v=3.48"></script>
+<script src="../commun/portique.js?v=3.48"></script>
+<script src="../commun/chevilles.js?v=3.48"></script>
+<script src="../commun/prescellements.js?v=3.48"></script>
+<script src="../commun/cbfem.js?v=3.48"></script>
+<script src="../commun/isovaleurs.js?v=3.48"></script>
+<script src="../commun/topo.js?v=3.48"></script>
+<script src="../commun/zip.js?v=3.48"></script>
+<script src="../commun/laser.js?v=3.48"></script>
+<script src="../commun/fluides.js?v=3.48"></script>
+<script src="../commun/libertes.js?v=3.48"></script>
+<script src="../commun/fipsup.js?v=3.48"></script>
+<script src="../commun/cahier.js?v=3.48"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -595,6 +595,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.48</td><td>S1</td><td>Bouton <b>« 📋 Cahier de supportage »</b> en haut de S1, à côté de « Ajouter au cahier » (au lieu du petit lien « ← retour au cahier » du bandeau d'édition) ; pour un support ouvert depuis le cahier, il devient « ← Retour au cahier » et, si le support a été modifié depuis son ouverture ou son dernier enregistrement dans le cahier, propose de l'enregistrer avant de revenir. Étape ajoutée dans l'aide de S1. Vérification « déjà fait ? » : non (09/12/2026).</td><td>Interface seulement : aucun résultat modifié.</td></tr>
 <tr><td>3.47</td><td>S1, AS2</td><td>Support double U décalé, option <b>« boulonnés, avec excentricités »</b> refaite selon les supports réalisés : montants hauts plaqués contre l'<b>âme</b> de la traverse basse (âmes dos à dos), descendus jusqu'au dessous de la traverse et fixés par 4 boulons dans les âmes (2 paires, assemblage encastré), au lieu d'une platine posée sur la semelle ; second étage (montants hauts et traverse haute) décalé hors plan, liaisons rigides horizontales ; vérification des boulons refaite (cisaillement avec répartition polaire du moment du portique, pression diamétrale dans les âmes, traction due aux efforts hors plan, poinçonnement, interaction ; alertes d'entraxes et de pince) ; vue 3D avec les boulons, nomenclature sans platine. L'option est réservée au double U décalé : le <b>support double U</b> revient au modèle 3.43 (nœuds rigides, axes concourants). AS2 : seules les traverses en tête de montant sont envoyées (nœud « poteau sous poutre ») ; l'éclissage des âmes est vérifié dans S1. Test du groupe de boulons remplacé.</td><td>Double U décalé boulonné : résultats modifiés (torsion de la traverse basse due au décalage hors plan ; ex. défaut : déplacement 478 % → 558 %, boulons 15 %). Double U : résultats identiques à la 3.43 (ex. défaut : déplacement 211 % → 214 %). Autres types : aucun impact.</td></tr>
 <tr><td>3.46</td><td>AS2</td><td><b>Qualification : deux nouveaux lots de notes de comparaison (calcul en plaques)</b> – lot 4, 15 nœuds à deux poutres de part et d'autre de l'âme d'un poteau continu ; lot 5, 30 nœuds en profils creux. Cinq cas du lot 4 entrent dans le domaine du type « faîtage / continuité de poutre » (âme de poteau traversée) : N-CP 4 à 8, taux retenu de 0,98 à 1,37 fois celui des notes (FIP du côté de la sécurité ; écarts expliqués au chapitre AS2). <b>Nouvelle règle de conception</b> (types poutre – poteau et continuité) : alerte « soudure d'âme en zone tendue » quand la gorge des cordons d'âme ne donne pas la résistance de l'âme tendue (a<sub>w</sub> &lt; 0,58·t<sub>w</sub> en S355) et qu'une rangée tendue se trouve dans la hauteur de la poutre ; les notes montrent ces cordons à 98 % quand FIP n'y vérifiait que l'effort tranchant. Profils creux, débord raidi par gousset, attaches par plats et cornières : hors domaine, inscrits au cahier des charges (§8.10 et 8.11). 8 tests ajoutés. Vérification « déjà fait ? » : non (aucune branche ni demande ouverte sur ces sujets au 09/12/2026)</td><td>Aucun taux modifié. Une alerte ⚠️ de plus dans « Règles de conception et alertes » pour les assemblages dont les cordons d'âme sont plus faibles que l'âme (ex. IPE 220 en S355 avec a<sub>w</sub> = 3 mm : porter à 3,5 mm sur la zone tendue)</td></tr>
 <tr><td>3.44</td><td>S1, AS2, CS, RC</td><td>Nouveau type <b>« Support double U décalé »</b> : U bas (deux montants encastrés en pied, traverse basse) et second étage indépendant (deux montants hauts d'entraxe W<sub>2</sub> réglable, décalés de e, posés sur la traverse basse, traverse haute) ; pied des montants hauts encastré par 2 paires de boulons, vérifiés dans S1 (traction, cisaillement, poinçonnement de la semelle, interaction ; alerte si la semelle de la traverse est trop étroite pour 2 boulons de front). Supports double U et double U décalé : option <b>« assemblages boulonnés, avec excentricités »</b> (par défaut : liaisons rigides modélisant la pose en tête et la fixation au nu) ou « soudés dans l'alignement » (axes concourants). Efforts des liaisons envoyés à AS2 : nouveau nœud « poteau sous / sur poutre » reçu de S1 (N, M, V, M<sub>b</sub>), extrémité de poutre fixée au nu. Dessins, nomenclature (platines et boulons de pied), 3D, export Robot (section RIGIDE), note de calcul. 2 tests ajoutés.</td><td>Double U existant (3.43) : avec l'option par défaut (boulonnés), les excentricités modifient légèrement les efforts et déplacements (ex. défaut : déplacement 214 % → 211 %) ; option « soudés » = résultats 3.43. Autres types : aucun impact.</td></tr>
@@ -1165,6 +1166,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.47"></script>
+<script src="../commun/replier.js?v=3.48"></script>
 </body>
 </html>

@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.47"></script>
-<script src="../commun/suivi.js?v=3.47"></script>
-<script src="../commun/projet.js?v=3.47"></script>
+<script src="../commun/auth.js?v=3.48"></script>
+<script src="../commun/suivi.js?v=3.48"></script>
+<script src="../commun/projet.js?v=3.48"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.47">
+<link rel="stylesheet" href="../commun/calc.css?v=3.48">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=3.47"></script>
-<script src="../commun/data/tuyauterie.js?v=3.47"></script>
-<script src="../commun/libertes.js?v=3.47"></script>
-<script src="../commun/acier.js?v=3.47"></script>
-<script src="../commun/assemblages.js?v=3.47"></script>
-<script src="../commun/barres3d.js?v=3.47"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.47"></script>
-<script src="../commun/data/gabarit-a2.js?v=3.47"></script>
-<script src="../commun/dessin.js?v=3.47"></script>
-<script src="../commun/zip.js?v=3.47"></script>
-<script src="../commun/coefvent.js?v=3.47"></script>
-<script src="../commun/cahier.js?v=3.47"></script>
-<script src="../commun/chevilles.js?v=3.47"></script>
-<script src="../commun/topo.js?v=3.47"></script>
+<script src="../commun/data/profils.js?v=3.48"></script>
+<script src="../commun/data/tuyauterie.js?v=3.48"></script>
+<script src="../commun/libertes.js?v=3.48"></script>
+<script src="../commun/acier.js?v=3.48"></script>
+<script src="../commun/assemblages.js?v=3.48"></script>
+<script src="../commun/barres3d.js?v=3.48"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.48"></script>
+<script src="../commun/data/gabarit-a2.js?v=3.48"></script>
+<script src="../commun/dessin.js?v=3.48"></script>
+<script src="../commun/zip.js?v=3.48"></script>
+<script src="../commun/coefvent.js?v=3.48"></script>
+<script src="../commun/cahier.js?v=3.48"></script>
+<script src="../commun/chevilles.js?v=3.48"></script>
+<script src="../commun/topo.js?v=3.48"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -55,6 +55,7 @@
     <h1><span class="code">S1</span>Supports standards de tuyauterie</h1>
     <div class="sub">Prédimensionnement APS/APD · NF EN 1990 + AN · NF EN 1993-1-1 + AN · NF EN 1991-1-3 / 1-4 · NF EN 1998-1 §4.3.5</div>
   </div>
+  <button class="sec" id="retourCahier" title="Ouvrir le cahier de supportage de l'affaire">📋 Cahier de supportage</button>
   <button class="sec" id="versCahier" title="Enregistrer ce support (données et résultats) dans le cahier de supportage">➕ Ajouter au cahier</button>
   <button onclick="imprimerS1()">🖨️ Imprimer / PDF</button>
 </header>
@@ -1953,10 +1954,17 @@ function initCahier(){
   if(ID_CAHIER){ const K=CAHIER.lire(), T=K.types.find(x=>x.id===ID_CAHIER), c=T&&(T.configs.find(x=>x.id===ID_CONF)||T.configs[0]);
     if(T){ if(T.etat) chargerEtat(T.etat); else if(T.typeS1){ const r=document.querySelector(`input[name=type][value="${T.typeS1}"]`); if(r){ r.checked=true; r.dispatchEvent(new Event('change',{bubbles:true})); } } if(c) appliquerCotes({...(T.cotes0||{}),...(c.cotes||{})});
       $('repere').value=T.nom; if(c){ $('qte').value=c.qte; $('reperes').value=c.reperes||''; $('zone').value=c.lignes||''; }
-      cartesTuyaux(); $('versCahier').textContent=lib();
-      $('bandeauCahier').hidden=false; $('bandeauCahier').innerHTML=`Édition de <b>${escH(c?CAHIER.repere(T,c):T.nom)}</b> (type ${escH(T.nom)}${c&&c.n>1?`, configuration ${c.n} : seules les cotes H, L, h, a<sub>i</sub>, Z sont propres à la configuration, le reste est commun au type`:''}) · <a href="../cahier/">← retour au cahier</a>`; } }
+      cartesTuyaux(); $('versCahier').textContent=lib(); $('retourCahier').textContent='← Retour au cahier';
+      $('bandeauCahier').hidden=false; $('bandeauCahier').innerHTML=`Édition de <b>${escH(c?CAHIER.repere(T,c):T.nom)}</b> (type ${escH(T.nom)}${c&&c.n>1?`, configuration ${c.n} : seules les cotes H, L, h, a<sub>i</sub>, Z sont propres à la configuration, le reste est commun au type`:''})`; } }
   else if(CAHIER.existe()){ const K=CAHIER.lire(), R=K.reglages; if($('repere').value==='SUP-01'){ let n=1; while(K.types.some(t=>t.nom===R.prefST+String(n).padStart(2,'0'))) n++; $('repere').value=R.prefST+String(n).padStart(2,'0'); } }
   appliquerParamsAffaire();
+  /* bouton « Retour au cahier » (3.48) : depuis un support du cahier, propose d'enregistrer les modifications non reportées dans le cahier avant de partir */
+  let refCahier=ID_CAHIER?JSON.stringify(etatS1()):null;
+  $('retourCahier').onclick=()=>{
+    if(ID_CAHIER&&JSON.stringify(etatS1())!==refCahier){
+      if(confirm('Ce support a été modifié depuis son ouverture et le cahier n\'est pas à jour.\n\nOK : enregistrer dans le cahier puis revenir au cahier.\nAnnuler : rester sur S1.')){ $('versCahier').onclick(); if(JSON.stringify(etatS1())!==refCahier) return; }
+      else return; }
+    location.href='../cahier/'; };
   $('versCahier').onclick=()=>{
     calc(); const K=CAHIER.lire(), nom=$('repere').value.trim()||'ST', E=etatS1(), R=resumeS1(), C=cotesValeurs(), defs=cotesDef();
     const conf={qte:Math.max(1,Math.round(num('qte',1))),reperes:$('reperes').value,lignes:$('zone').value,resume:R};
@@ -1973,19 +1981,19 @@ function initCahier(){
       c={id:CAHIER.uid(),n,...conf,cotes:ecart(T.cotes0||{})}; c.resume=null; T.configs.push(c); K.aRecalc=true; }
     else { T={id:CAHIER.uid(),nom,kind:'s1',designation:'',etat:E,cotes0:C,cotesDef:defs,resume:R,configs:[{id:CAHIER.uid(),n:1,...conf,cotes:{}}]}; K.types.push(T); }
     K.aRecalc=K.types.some(t=>t.kind==='s1'&&t.etat&&t.configs.some(x=>!x.resume));
-    if(CAHIER.ecrire(K)){ $('versCahier').textContent='✓ Enregistré dans le cahier'; setTimeout(()=>$('versCahier').textContent=lib(),2500); }
+    if(CAHIER.ecrire(K)){ refCahier=JSON.stringify(etatS1()); $('versCahier').textContent='✓ Enregistré dans le cahier'; setTimeout(()=>$('versCahier').textContent=lib(),2500); }
   };
 }
 
 init();
 </script>
-<script src="../commun/replier.js?v=3.47"></script>
-<script src="../commun/aide.js?v=3.47"></script>
-<script src="../commun/notes.js?v=3.47"></script>
-<script src="ndc-s1.js?v=3.47"></script>
+<script src="../commun/replier.js?v=3.48"></script>
+<script src="../commun/aide.js?v=3.48"></script>
+<script src="../commun/notes.js?v=3.48"></script>
+<script src="ndc-s1.js?v=3.48"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=3.47"></script>
-<script src="../commun/export.js?v=3.47"></script>
+<script src="aide-s1.js?v=3.48"></script>
+<script src="../commun/export.js?v=3.48"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>
