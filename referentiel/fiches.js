@@ -25,7 +25,12 @@ const FICHES = [
   <tr><td>NF EN 1993-1-5 annexe C</td><td>Calcul des plaques par éléments finis : loi de l'acier, limite de déformation plastique de 5 % (C.8)</td><td>AN1 (CBFEM)</td></tr>
   <tr><td>ETE (évaluations techniques européennes) des chevilles</td><td>Valeurs caractéristiques par produit : N<sub>Rk,s</sub>, k₁, adhérence τ<sub>Rk</sub>, γ<sub>inst</sub>, h<sub>ef</sub>, s<sub>min</sub>, c<sub>min</sub> (ex. ETA-19/0601 HIT-HY 200-A V3, ETA-21/0878 HST4)</td><td>AN1</td></tr>
   <tr><td>NF EN 1998-1 + AN, arrêté du 22/10/2010</td><td>Séisme : zonage, spectre, éléments non structuraux</td><td>C1, S1</td></tr>
-  <tr><td>CODETI, NF EN 13480-3, ASME B31.3</td><td>Tuyauteries : contraintes admissibles, flexibilité</td><td>T1, S1</td></tr></table>
+  <tr><td>CODETI, NF EN 13480-3, ASME B31.3</td><td>Tuyauteries : contraintes admissibles, flexibilité</td><td>T1, S1</td></tr>
+  <tr><td>NF EN 60529</td><td>Degrés de protection des enveloppes (code IP)</td><td>F1</td></tr>
+  <tr><td>Directive 1999/92/CE (annexe I), directive 2014/34/UE, NF EN IEC 60079-10-1 / -10-2</td><td>Atmosphères explosives (ATEX) : classement des zones 0/1/2 (gaz) et 20/21/22 (poussières), catégories de matériel</td><td>F1</td></tr>
+  <tr><td>NF EN 60381-1, recommandation NAMUR NE 43</td><td>Signaux analogiques 4–20 mA ; niveaux de signal de défaut des transmetteurs</td><td>F1</td></tr>
+  <tr><td>NF C 15-100 §525, guide UTE C 15-105</td><td>Installations électriques basse tension : chutes de tension (méthode de calcul) – valeurs utilisées dans F1 à vérifier sur le texte</td><td>F1</td></tr>
+  <tr><td>NF EN 60204-1 §9.4, NF EN 61511</td><td>Équipement électrique des machines (comportement en cas de défaillance) ; systèmes instrumentés de sécurité</td><td>F1</td></tr></table>
   <p>Une <b>Annexe nationale</b> ne réécrit pas la norme : elle choisit les « paramètres déterminés au niveau national » (valeurs de vent, coefficients partiels, cartes…). Quand l'AN dit « valeur recommandée », c'est la valeur proposée dans la norme européenne.</p>`,
   refs: "Catalogue AFNOR ; NF EN 1990 §1.1." },
 
@@ -82,6 +87,30 @@ const FICHES = [
   corps: `<p>Le <b>taux cible</b> (90 % par défaut) laisse une marge en APS/APD : les charges et la géométrie évoluent souvent en phase d'exécution. Un taux jaune n'est pas faux, mais il faudra peut-être reprendre le profilé.</p>
   <p>Le <b>critère dimensionnant</b> est celui qui a le plus fort taux (résistance, stabilité, déplacement…) : c'est lui qu'il faut améliorer.</p>`,
   refs: "Pratique FIP (prédimensionnement).", calc: "P1, P2, S1, T1" },
+
+{ id: "conv", theme: "Bases de calcul", titre: "Unités et ordres de grandeur à connaître par cœur",
+  bref: "La plupart des erreurs de calcul (humaines ou d'IA) sont des erreurs d'unité ou de facteur 10. Quelques repères suffisent à les voir.",
+  corps: `<table><tr><th>Grandeur</th><th>Repère</th><th>Source</th></tr>
+  <tr><td>Poids</td><td>100 kg ≈ 1 kN (P = m·g, g = 9,81 m/s²)</td><td>SI</td></tr>
+  <tr><td>Pression</td><td>1 bar = 100 kPa = 0,1 MPa ≈ 10 m de colonne d'eau ; 1 MPa = 1 N/mm²</td><td>SI</td></tr>
+  <tr><td>Charges</td><td>1 kN/m² = 100 daN/m² ; plancher de bureaux ≈ 2,5 kN/m² ; passerelle d'accès 2 kN/m²</td><td>NF EN 1991-1-1 + AN, NF EN ISO 14122-2</td></tr>
+  <tr><td>Acier</td><td>78,5 kN/m³ (7 850 kg/m³) ; E = 210 000 MPa ; α = 12·10⁻⁶ /K (≈ 1,2 mm/m pour 100 °C)</td><td>NF EN 1991-1-1 Tab. A.4 ; NF EN 1993-1-1 §3.2.6</td></tr>
+  <tr><td>Béton armé</td><td>25 kN/m³</td><td>NF EN 1991-1-1 Tab. A.1</td></tr>
+  <tr><td>Eau</td><td>≈ 1 000 kg/m³ (998 à 20 °C) ; DN 100 plein ≈ 8 kg/m d'eau</td><td>H1, T1</td></tr>
+  <tr><td>Profilés</td><td>IPE 200 ≈ 22 kg/m ; HEA 200 ≈ 42 kg/m (le nombre est la hauteur en mm, pas la masse)</td><td>Base de données BD</td></tr>
+  <tr><td>Électricité</td><td>≈ 4,3 A par kW en monophasé 230 V (cos φ = 1) ; ≈ 1,7 A par kW absorbé en triphasé 400 V (cos φ = 0,85)</td><td>P = U·I·cos φ ; P = √3·U·I·cos φ</td></tr></table>
+  <div class="form">Conversions utiles en calcul acier : 1 kNm = 10⁶ N·mm ; 1 cm³ = 10³ mm³ ; 1 cm⁴ = 10⁴ mm⁴ ; q en kN/m = N/mm</div>`,
+  refs: "Système international d'unités ; NF EN 1991-1-1 Annexe A ; NF EN 1993-1-1 §3.2.6.", calc: "F1 (tous niveaux), tous les outils" },
+{ id: "verifier", theme: "Bases de calcul", titre: "Vérifier un résultat (IA, logiciel, collègue)",
+  bref: "Un résultat n'est utilisable que s'il est vérifiable : unités, ordre de grandeur, formule et paragraphe de norme, recoupement. Une IA peut se tromper avec assurance.",
+  corps: `<ol><li><b>Unités</b> : chaque grandeur a-t-elle la bonne unité, et le résultat aussi (N ou kN, mm ou m, cm⁴ ou mm⁴) ?</li>
+  <li><b>Ordre de grandeur</b> : refaire de tête un calcul grossier (fiche « Unités et ordres de grandeur ») ; un écart d'un facteur 10 ou 1 000 trahit une erreur d'unité.</li>
+  <li><b>Formule et hypothèses</b> : la formule correspond-elle au schéma (poutre sur deux appuis q·L²/8, console q·L²/2) ? Les coefficients (1,35 G + 1,5 Q ; √3 en triphasé ; 2L aller-retour) sont-ils là ?</li>
+  <li><b>Référence</b> : quel paragraphe de quelle norme (avec son annexe nationale) ? Sans référence, demander ou retrouver la source.</li>
+  <li><b>Recoupement</b> : un cas simple connu, un autre outil (calculettes FIP, tests du manuel), ou un collègue.</li></ol>
+  <p>Erreurs types d'une IA rencontrées dans le parcours F1 : newtons présentés comme des kN, g oublié, diamètre extérieur au lieu de l'intérieur, I en cm⁴ utilisé comme des mm⁴, formule de la console au lieu de la poutre, coefficients ELU oubliés ou inversés, √3 oublié, décalage de 4 mA oublié, aller-retour d'un câble oublié.</p>
+  <p>Les erreurs à repérer ne sont pas que de calcul : une IA peut citer une norme abrogée, un paragraphe inexistant ou une valeur de l'Eurocode sans l'annexe nationale française.</p>`,
+  refs: "Démarche de qualification des outils (Manuel technique, chapitre 1) ; parcours F1, niveau 3 « Vérifier l'IA ».", calc: "F1" },
 
 /* ---------------- CLIMAT ---------------- */
 { id: "vent", theme: "Actions climatiques", titre: "Le vent : de la carte à la pression q_p",
@@ -348,4 +377,18 @@ const FICHES = [
   bref: "Deux tuyaux voisins doivent garder un jeu pour le calorifuge, les brides, le montage et les mouvements.",
   corps: `<div class="form">E ≥ (D<sub>1</sub> + D<sub>2</sub>)/2 + e<sub>cal,1</sub> + e<sub>cal,2</sub> + J &nbsp; (J = 50 à 100 mm)</div><p>Prévoir plus si brides décalées ou fortes dilatations latérales.</p>`,
   refs: "Règle de l'art (piping design).", calc: "S1" },
+
+/* ---------------- ÉLECTRICITÉ, INSTRUMENTATION, AUTOMATISME ---------------- */
+{ id: "eia", theme: "Électricité, instrumentation, automatisme", titre: "Bases EIA : Ohm, puissances, 4–20 mA, IP, ATEX",
+  bref: "Les quelques lois et codes que tout projet process utilise : courant d'un récepteur, chute de tension, signal 4–20 mA, protection des enveloppes et zones explosives.",
+  corps: `<div class="form">U = R·I &nbsp; · &nbsp; monophasé : P = U·I·cos φ &nbsp; · &nbsp; triphasé équilibré : P = √3·U·I·cos φ (U entre phases, 400 V)<br>
+  Chute de tension (monophasé, réactance négligée) : ΔU = 2·ρ·L·I/S (aller et retour ; ρ cuivre en service ≈ 0,0225 Ω·mm²/m, à vérifier sur le guide UTE C 15-105)<br>
+  Signal 4–20 mA : x = x<sub>min</sub> + (I − 4)/16 · (x<sub>max</sub> − x<sub>min</sub>)</div>
+  <ul><li><b>4–20 mA</b> : le zéro à 4 mA permet de distinguer « mesure nulle » et « boucle coupée ». Selon NAMUR NE 43, un courant ≤ 3,6 mA ou ≥ 21 mA signale un défaut et ne doit pas être lu comme une mesure.</li>
+  <li><b>Code IP</b> (NF EN 60529) : 1er chiffre = solides et poussières (5 protégé, 6 étanche) ; 2e chiffre = eau (4 projections, 5 jets, 6 jets puissants, 7 immersion temporaire, 8 immersion prolongée). Les chocs relèvent du code IK.</li>
+  <li><b>Zones ATEX</b> (directive 1999/92/CE, annexe I) : gaz et vapeurs zones 0 (permanent ou fréquent), 1 (occasionnel en fonctionnement normal), 2 (rare et bref) ; poussières zones 20, 21, 22. Le matériel est choisi par catégorie (1, 2, 3 ; directive 2014/34/UE).</li>
+  <li><b>Sécurité positive</b> : l'état sûr est l'absence de courant (contact fermé en marche normale) ; une coupure de câble ou d'alimentation déclenche alors l'alarme ou l'arrêt (NF EN 60204-1 §9.4).</li>
+  <li><b>Puissance d'un moteur</b> : la plaque donne la puissance mécanique utile ; la puissance électrique absorbée l'est divisée par le rendement.</li></ul>
+  <p class="note">Limites de chute de tension (NF C 15-100 §525 : 3 % éclairage, 5 % autres usages pour une alimentation par le réseau public BT) : à vérifier sur le texte selon le mode d'alimentation.</p>`,
+  refs: "NF EN 60529 ; directive 1999/92/CE ; directive 2014/34/UE ; NF EN 60381-1 ; NAMUR NE 43 ; NF C 15-100 §525 et UTE C 15-105 (à vérifier) ; NF EN 60204-1 §9.4.", calc: "F1" },
 ];
