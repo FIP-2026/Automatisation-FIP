@@ -168,9 +168,15 @@ const PLAB = (() => {
     rows.forEach((r, k) => { r.kEff = elN.K[k]; r.kEffR = elR.K[k]; r.FElN = elN.F[k]; r.FElR = elR.F[k]; r.FEl = Math.max(elN.F[k], elR.F[k]); r.uEl = r.Find > 0 ? r.FEl / r.Find : Infinity; });
     const uEl = Math.max(...rows.map((r) => r.uEl)), uElN = Math.max(...rows.map((r) => (r.Find > 0 ? r.FElN / r.Find : Infinity)));
     // rigidité en rotation (§6.3.3.1) : z_eq = Σk_eff·h²/Σk_eff·h (6.31), k_eq = Σk_eff·h/z_eq (6.29) ; continuité de poutre : S_j,ini = E·z_eq²·k_eq (6.27 avec μ = 1 et le seul k_eq, Tab. 6.10).
-    //      Poutre – poteau : k_1 (panneau d'âme) et k_2 (âme comprimée) ne sont pas encore calculés, S_j n'est pas restituée.
+    //      Poutre – poteau (3.54, Tab. 6.10 : k_1, k_2, k_eq ; texte du Tab. 6.11 relu) : S_j,ini = E·z_eq²/(1/k_1 + 1/k_2 + 1/k_eq), avec
+    //        k_1 = 0,38·A_vc/(β·z_eq) (panneau d'âme cisaillé ; β = 0, moments égaux et opposés : k_1 hors de la liste du Tab. 6.10) ;
+    //        k_2 = 0,7·b_eff,c,wc·t_wc/d_c (âme comprimée), infini avec des raidisseurs en zone comprimée.
+    //      Choix FIP (prudent) : des raidisseurs transversaux ne raidissent pas le panneau d'âme en cisaillement, k_1 reste fini. Le Tab. 6.11 écrit « attache raidie : k_1 = ∞ » :
+    //      cette lecture littérale est restituée à part (SjLit) quand le poteau est raidi en zones tendue et comprimée ; elle classe « rigide » un nœud que le calcul en plaques
+    //      de comparaison trouve semi-rigide (cas N-RG 2 du manuel). Décision à confirmer par l'utilisateur.
     const skh = rows.reduce((s2, r) => s2 + r.kEff * r.h, 0), zeq = rows.reduce((s2, r) => s2 + r.kEff * r.h * r.h, 0) / skh, keq = skh / zeq, mu = MRd > 0 && MEd > 2 / 3 * MRd ? Math.pow(1.5 * Math.min(MEd / MRd, 1), 2.7) : 1;        // rapport de rigidité μ (6.28a/b), ψ = 2,7 pour une platine d'about boulonnée (Tab. 6.8)
-    const rig = { Lb, k10, zeq, keq, mu, Sj: cont ? E * zeq * zeq * keq : null };                                  // S_j sous M_Ed = S_j,ini/μ
+    const k1 = cont ? Infinity : beta > 0 ? 0.38 * Avc / (beta * zeq) : Infinity, k2 = cont || raid.c ? Infinity : 0.7 * beffC * pc.tw / dwc, sj = (a, b) => E * zeq * zeq / (1 / a + 1 / b + 1 / keq);
+    const rig = { Lb, k10, zeq, keq, mu, k1, k2, Sj: sj(k1, k2), SjLit: !cont && raid.t && raid.c && isFinite(k1) ? sj(Infinity, k2) : null };   // S_j sous M_Ed = S_j,ini/μ
     // ---- effort tranchant : boulons non tendus à pleine résistance ; boulons d'une rangée tendue réduits par l'interaction traction – cisaillement du Tab. 3.4,
     //      F_v,Rd·(1 − F_t,Ed/(1,4·F_t,Rd)), avec l'effort de traction de la rangée sous M_Ed (le plus grand de la répartition plastique F_tr,Rd·M_Ed/M_j,Rd et de la répartition élastique),
     //      sans descendre sous 0,4/1,4 (boulon à sa pleine résistance en traction : §6.2.2 (2) NOTE). Réduction appliquée aussi à la pression diamétrale (prudent).

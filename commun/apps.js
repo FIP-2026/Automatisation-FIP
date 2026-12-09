@@ -10,7 +10,7 @@
    vignette : petit schéma SVG affiché sur la carte (facultatif)
    marqueur de catégorie : ● ▬ → ■ ◆ … (couleur d'accent FIP)
    ===================================================================== */
-const CALC_VERSION = "v3.53";
+const CALC_VERSION = "v3.54";
 
 const CALC_CATEGORIES = [
   { id: "clim", nom: "Hypothèses de charges", sousTitre: "Charges climatiques et sismiques, permanentes et d'exploitation de l'affaire · NF EN 1990, NF EN 1991-1-1 / 1-3 / 1-4, NF EN 1998-1 + AN, arrêté du 22/10/2010", couleur: "#e30009", marqueur: "▬" },
@@ -245,7 +245,7 @@ const CALC_APPS = [
   {
     code: "AS2",
     titre: "Assemblages des supports et ossatures",
-    description: "Nœuds types paramétriques (catalogue FIP), en cours de développement. Cinq types : platine d'about boulonnée poutre – poteau (une ou deux poutres, jarret, raidisseurs), faîtage / continuité de poutre par platines d'about (rigidité S_j,ini), poteau sous poutre (platine de tête sous une poutre continue, effort normal et moment du poteau), par la méthode des composantes de la NF EN 1993-1-8 + AN, et éclissage de poutre par couvre-joints boulonnés sur les semelles et sur l'âme (boulons non précontraints, efforts M, V, N ; recommandations CNC2M) et attache articulée de poutre sur poutre porteuse ou poteau (plat d'âme, cornières d'âme, platine d'about partielle, poutre grugée ; effort tranchant) ; profilés laminés ou PRS saisies ; fonctions de dessinateur (disposition automatique, symétrie, ajustement de la platine), efforts saisis par combinaison ou en torseurs par barre (repères locaux, barre d'appui, équilibre contrôlé), vue 3D (SCU, efforts des barres et des boulons, sélection des pièces) et vues 2D cotées, isovaleurs de la platine (modèle en plaques indicatif : contrainte, déformation plastique, déformée, contact) et des barres, règles de conception, voilement des parois. Relié à S1 : profilés et efforts du nœud reçus, taux renvoyé.",
+    description: "Nœuds types paramétriques (catalogue FIP), en cours de développement. Cinq types : platine d'about boulonnée poutre – poteau (une ou deux poutres, jarret, raidisseurs), faîtage / continuité de poutre par platines d'about (rigidité en rotation S_j,ini de ces deux types), poteau sous poutre (platine de tête sous une poutre continue, effort normal et moment du poteau), par la méthode des composantes de la NF EN 1993-1-8 + AN, et éclissage de poutre par couvre-joints boulonnés sur les semelles et sur l'âme (boulons non précontraints, efforts M, V, N ; recommandations CNC2M) et attache articulée de poutre sur poutre porteuse ou poteau (plat d'âme, cornières d'âme, platine d'about partielle, poutre grugée ; effort tranchant) ; profilés laminés ou PRS saisies ; fonctions de dessinateur (disposition automatique, symétrie, ajustement de la platine), efforts saisis par combinaison ou en torseurs par barre (repères locaux, barre d'appui, équilibre contrôlé), vue 3D (SCU, efforts des barres et des boulons, sélection des pièces) et vues 2D cotées, isovaleurs de la platine (modèle en plaques indicatif : contrainte, déformation plastique, déformée, contact) et des barres, règles de conception, voilement des parois. Relié à S1 : profilés et efforts du nœud reçus, taux renvoyé.",
     url: "assemblages/",
     categorie: "asm",
     normes: ["NF EN 1993-1-8 + AN"],
