@@ -4,37 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.48"></script>
-<script src="../commun/suivi.js?v=3.48"></script>
-<script src="../commun/projet.js?v=3.48"></script>
+<script src="../commun/auth.js?v=3.51"></script>
+<script src="../commun/suivi.js?v=3.51"></script>
+<script src="../commun/projet.js?v=3.51"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.48">
-<script src="../commun/apps.js?v=3.48"></script>
-<script src="../commun/data/profils.js?v=3.48"></script>
-<script src="../commun/barres3d.js?v=3.48"></script>
-<script src="../commun/acier.js?v=3.48"></script>
-<script src="../commun/data/tuyauterie.js?v=3.48"></script>
-<script src="../commun/charges.js?v=3.48"></script>
-<script src="../commun/coefvent.js?v=3.48"></script>
-<script src="../commun/assemblages.js?v=3.48"></script>
-<script src="../commun/platine-about.js?v=3.48"></script>
-<script src="../commun/tendues.js?v=3.48"></script>
-<script src="../commun/portique.js?v=3.48"></script>
-<script src="../commun/chevilles.js?v=3.48"></script>
-<script src="../commun/prescellements.js?v=3.48"></script>
-<script src="../commun/cbfem.js?v=3.48"></script>
-<script src="../commun/isovaleurs.js?v=3.48"></script>
-<script src="../commun/topo.js?v=3.48"></script>
-<script src="../commun/zip.js?v=3.48"></script>
-<script src="../commun/laser.js?v=3.48"></script>
-<script src="../commun/fluides.js?v=3.48"></script>
-<script src="../commun/libertes.js?v=3.48"></script>
-<script src="../commun/fipsup.js?v=3.48"></script>
-<script src="../commun/cahier.js?v=3.48"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.51">
+<script src="../commun/apps.js?v=3.51"></script>
+<script src="../commun/data/profils.js?v=3.51"></script>
+<script src="../commun/barres3d.js?v=3.51"></script>
+<script src="../commun/acier.js?v=3.51"></script>
+<script src="../commun/data/tuyauterie.js?v=3.51"></script>
+<script src="../commun/charges.js?v=3.51"></script>
+<script src="../commun/coefvent.js?v=3.51"></script>
+<script src="../commun/assemblages.js?v=3.51"></script>
+<script src="../commun/platine-about.js?v=3.51"></script>
+<script src="../commun/tendues.js?v=3.51"></script>
+<script src="../commun/portique.js?v=3.51"></script>
+<script src="../commun/passerelle.js?v=3.51"></script>
+<script src="../commun/chevilles.js?v=3.51"></script>
+<script src="../commun/prescellements.js?v=3.51"></script>
+<script src="../commun/cbfem.js?v=3.51"></script>
+<script src="../commun/isovaleurs.js?v=3.51"></script>
+<script src="../commun/topo.js?v=3.51"></script>
+<script src="../commun/zip.js?v=3.51"></script>
+<script src="../commun/laser.js?v=3.51"></script>
+<script src="../commun/fluides.js?v=3.51"></script>
+<script src="../commun/libertes.js?v=3.51"></script>
+<script src="../commun/fipsup.js?v=3.51"></script>
+<script src="../commun/cahier.js?v=3.51"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -265,6 +266,41 @@ Optimisation : dichotomie dans la famille (masse croissante), traverse puis pote
 Pannes laminées : poutre continue (≥ 4 portiques) ou isostatique, (M<sub>y</sub>/M<sub>pl,y</sub>)² + M<sub>z</sub>/M<sub>pl,z</sub> ≤ 1 (6.41), M<sub>z</sub> = q<sub>t</sub>·(L/(n<sub>l</sub> + 1))²/8 ; soulèvement : M<sub>y</sub>/(χ<sub>LT</sub>·M<sub>pl,y</sub>) + M<sub>z</sub>/M<sub>pl,z</sub> ≤ 1, L<sub>LT</sub> = espacement des liernes ; SADEF : q<sub>Ed</sub> / q<sub>adm</sub> du catalogue</div>
 <p><b>Exemples de contrôle</b> (tests en direct, chapitre 16) : portique rectangulaire bi-articulé, charge uniforme q : poussée H = q·L²/(4·h·(2k + 3)), k = (I<sub>traverse</sub>/I<sub>poteau</sub>)·(h/L) (Kleinlogel) ; panne continue sur 5 travées égales : M<sub>appui</sub> = 0,105·q·L², réaction intermédiaire maximale 1,132·q·L.</p>
 <div class="lim">Non traités : assemblages (jarret, faîtage, pieds, ancrages), accumulations de neige, fermetures partielles (mur isolé), classe 4, voilement par cisaillement, résistance locale de l'âme aux nœuds, actions de montage. C<sub>my</sub> = 0,9 et C<sub>mLT</sub> forfaitaires ; pannes en vent : coefficient extrême de la toiture (prudent pour les pannes courantes).</div>
+</article>
+
+<article class="card" id="ps1"><div class="theme">PS1 – Passerelle et escaliers</div><h2>10 bis A. PS1 – Passerelle droite et escaliers industriels</h2>
+<p><b>Domaine</b> : passerelle droite à un palier (2 longerons, traverses aux files de poteaux, 2 poteaux par file, files intermédiaires équidistantes ou positionnées), 0, 1 ou 2 escaliers droits à une volée dans l'axe (pas de palier intermédiaire), limons en plat ou en profilé, marches et platelage en caillebotis, garde-corps industriels fixés à l'anglaise ; acier S235 à S355 ; phase APS/APD (« non valable pour exécution »). Moteur : <code>commun/passerelle.js</code> (<code>PASS</code>) sur <code>Barres3D</code>.</p>
+<p><b>Référentiel d'accès (au choix, valeurs contrôlées sur le texte)</b> : <b>NF E 85-015 (juillet 2019)</b>, par défaut – escaliers et garde-corps des lieux de travail, bâtiments et installations industriels (§1) ; <b>NF EN ISO 14122-2 / -3 (mars 2017)</b> – moyens d'accès faisant partie intégrante d'une machine (NF E 85-015 §1 NOTE 2). NF EN 1990, NF EN 1991-1-4 et NF EN 1993-1-1 / 1-8 + AN pour les combinaisons, le vent et les vérifications. Le guide RAGE « Escaliers métalliques rapportés » (2014), écrit pour le bâtiment, n'est repris que pour ce que ces normes ne fixent pas : charge horizontale de 10 %, vent sur garde-corps (la NF E 85-015 §1 et §7.1.5 renvoie à la NF EN 1991-1-4 pour les garde-corps à prise au vent importante), flèches d'ossature et fréquences propres (critères de confort, seuils modifiables). La NF E 85-014 (passerelles des installations industrielles) n'a pas été consultée : les charges de plate-forme sont celles de la NF EN ISO 14122-2 §4.2.5.</p>
+<table><tr><th>Point</th><th>NF E 85-015</th><th>NF EN ISO 14122</th></tr>
+<tr><td>Formule de Blondel</td><td>600 ≤ g + 2h ≤ 660 mm – §5.2.1</td><td>idem – -3 §5.1 ; giron 210 à 310 mm – §5.2</td></tr>
+<tr><td>Pente</td><td colspan="2">escalier : plus de 20° et jusqu'à 45° (ISO 14122-1 §3) ; recommandé 30° à 38° (ISO 14122-1 §6.4)</td></tr>
+<tr><td>Recouvrement des marches</td><td>≥ 50 mm sans contremarche (Code du travail R. 4216-12), 10 mm sinon – §5.2.2</td><td>≥ 10 mm – -3 §5.3</td></tr>
+<tr><td>Hauteur de volée</td><td>équivalent de 25 marches – §5.2.8</td><td>4 m (volée droite unique), 3 m par volée sinon – -3 §5.9</td></tr>
+<tr><td>Largeur libre</td><td>≥ 800 mm ; 600 mm pour un second accès – §5.2.7</td><td>≥ 800 mm ; 1 000 mm si plusieurs personnes ; 600 mm si usage occasionnel – -2 §4.2.2, -3 §5.8</td></tr>
+<tr><td>Charge répartie</td><td>escaliers et paliers 2 kN/m² (1,5 si accès occasionnel, une personne de front) – §5.1.2.1</td><td>palier 2 kN/m² – -2 §4.2.5 ; volées 1,5 kN/m² (faible trafic sans charge) ou 5 kN/m² (avec charge, passage intensif) – -3 §4.2.1</td></tr>
+<tr><td>Charge concentrée</td><td>1 kN sur 100 × 100 mm – §5.1.2.1</td><td>1,5 kN sur 200 × 200 mm (platelage) – -2 §4.2.5</td></tr>
+<tr><td>Marches</td><td>1,5 kN sur 100 × 100 mm au bord (2 charges à 600 mm si w ≥ 1 200), flèche ≤ 1/300 – §5.1.2.2</td><td>idem, flèche ≤ 1/300 et ≤ 6 mm – -3 §4.2.2</td></tr>
+<tr><td>Flèches</td><td>limon ≤ 1/300 de sa portée – §5.1.2.1</td><td>platelage ≤ 1/200 de la portée, décalage ≤ 4 mm entre panneaux – -2 §4.2.5</td></tr>
+<tr><td>Garde-corps (hauteur)</td><td>1 000 à 1 100 mm ; 900 à 1 000 mm au-dessus des nez de marche – §7.1.3, §7.2.3</td><td>≥ 1 100 mm ; 900 à 1 100 mm au-dessus des nez de marche – -3 §7.1.3, §7.2.1.4</td></tr>
+<tr><td>Garde-corps (composition)</td><td colspan="2">lisse intermédiaire (vides ≤ 500 mm), plinthe ≥ 100 mm à 12 mm au plus du plancher, montants à 1 500 mm conseillés ; requis si chute &gt; 500 mm</td></tr>
+<tr><td>Garde-corps (charges)</td><td>F<sub>min,ser</sub> = 300 N/m × L ; F<sub>ult</sub> = γ<sub>M1</sub>·1,5·F<sub>min,ser</sub> – §7.3.2 ; par le calcul : flèche ≤ 30 mm sous 1,2·F<sub>min,ser</sub>, élastique sous 1,2·F<sub>ult</sub> – §7.3.4 → <b>2,07·F</b> avec γ<sub>M1</sub> = 1,15 à défaut (valeur retenue, comme Q1) ; 1,8·F avec γ<sub>M1</sub> = 1,0 (NF EN 1993-1-1/NA), au choix</td><td>F<sub>U</sub> = 300 N/m × L, flèche ≤ 30 mm ; F<sub>S</sub> = <b>1,75·F<sub>U</sub></b> – -3 §8.2.2, §8.2.3</td></tr>
+<tr><td>Platelage ouvert</td><td>—</td><td>sphère de 35 mm ne passe pas ; 20 mm au-dessus d'un poste de travail – -2 §4.2.4.5.1</td></tr></table>
+<div class="form"><b>Escalier (Blondel)</b> : h = H/n ; 600 ≤ g + 2h ≤ 660 mm ; α = arctan(h/g) ; limites du tableau ci-dessus selon le référentiel<br>
+Mode auto : pour chaque n (140 ≤ h ≤ 250 mm), g multiple de 5 mm au plus près de 630 − 2h, dans [600 ; 660] et pente 30° – 38° si possible (et 210 ≤ g ≤ 310 mm en ISO 14122) ; n retenu = g + 2h le plus proche de 630 mm. Longueur en plan de la volée = (n − 1)·g ; n hauteurs, n − 1 marches<br>
+<b>Charges</b> : G = poids propre (profilés, caillebotis 7,85·(h·t/33,33 + 10·2/p<sub>t</sub>)·1,06 kg/m², garde-corps en kg/m, divers) ; Q = q<sub>k</sub> du palier et q<sub>k</sub> des volées (valeurs du référentiel, modifiables), Q<sub>k</sub> = 1,5 kN sur 200 × 200 mm (platelage) – NF EN ISO 14122-2 §4.2.5 ; QX, QY = 10 % de Q en horizontal – guide RAGE §4.2.2 ; Q ≥ 2,8·s<sub>k</sub> à l'extérieur – §4.2.3 (alerte)<br>
+<b>Vent</b> WX, WY : q<sub>p</sub>(z) de C1 ; garde-corps c<sub>p</sub> = 2,0 sur l'aire pleine φ·h – guide RAGE §4.2.4 ; profilés c<sub>f</sub> = 2,0 sur leur hauteur – NF EN 1991-1-4 §7.6 / §7.7 (forfait, à affiner)<br>
+<b>Combinaisons</b> (NF EN 1990 + AN, Tab. A1.2(B)) : ELU 1,35G + 1,5Q ± 1,5·QX/QY ; 1,35G + 1,5W ; G + 1,5W (soulèvement) ; avec cumul : 1,35G + 1,5Q + 0,9W et 1,35G + 1,05Q + 1,5W (ψ<sub>0</sub> = 0,7 / 0,6) ; ELS caractéristiques associées<br>
+<b>Modèle</b> : barres 3D au 1<sup>er</sup> ordre ; longerons continus, traverses rigides ou articulées sur les poteaux (relâchements <code>rel</code> de Barres3D), limons articulés en tête et en pied, marches = bielles entre limons, croix = une diagonale tendue par panneau (taux sur |N|), V et barre unique = bielles comprimées / tendues<br>
+<b>Vérifications</b> (NF EN 1993-1-1) : sections §6.2.1 (7) (plats et cornières : élastique), barres §6.3.1 à §6.3.3 par <code>verifBarre</code> (L<sub>cr</sub> entre nœuds maintenus ; limon en plat : L<sub>cr,z</sub> = L<sub>LT</sub> = distance entre nœuds du contreventement, ou longueur du limon sans contreventement) ; diagonales N<sub>t,Rd</sub> = A·f<sub>y</sub> ou N<sub>b,Rd</sub> (courbe c) ; élancement des barres comprimées ≤ 200 – alerte<br>
+<b>Flèches</b> : L/200 (caractéristique), L/300 (Q seule), H/200 en tête – guide RAGE §4.3.1.2 (modifiable)<br>
+<b>Fréquences</b> (Rayleigh) : f = (1/2π)·√(g·ΣF<sub>i</sub>·u<sub>i</sub> / ΣF<sub>i</sub>·u<sub>i</sub>²), F<sub>i</sub> = poids des masses G + 0,2·Q appliqué dans la direction étudiée ; f<sub>v</sub> ≥ 5 Hz, f<sub>h</sub> ≥ 2,5 Hz – guide RAGE §4.3.1.4 (confort, modifiable, 0 = sans objet)<br>
+<b>Platelage</b> : barreaux porteurs h/t au pas de 33,33 mm, portée B ; σ = max[(1,35g + 1,5q)·B²/8 par barreau ; 1,5·Q<sub>k</sub>·(B − 100)/4 sur 6 barreaux] / (t·h²/6) ≤ 235 MPa ; flèche ≤ B/200 et ≤ 4 mm sous Q<sub>k</sub> (NF EN ISO 14122-2 §4.2.5) ; en NF E 85-015, taux indicatif sous 1 kN sur 100 × 100 mm (3 barreaux, sans répartition par les traverses) donné dans les règles de conception<br>
+<b>Marches</b> : choix dans le catalogue JK Technic (longueur ≥ largeur de passage, profondeur ≥ g + recouvrement (50 mm en NF E 85-015, 10 mm en ISO 14122), barreaux porteurs et entraxe de perçage d de la fiche) ; tenue à 1,5 kN au nez garantie par le fabricant, non recalculée<br>
+<b>Garde-corps à l'anglaise</b> : F = 300 N/m × entraxe e en tête ; M<sub>Ed</sub> = k<sub>U</sub>·F·e·(h + d) ≤ W<sub>el</sub>·f<sub>y</sub>, k<sub>U</sub> = 2,07 (NF E 85-015 §7.3.4) ou 1,75 (NF EN ISO 14122-3 §8.2.2.2) ; flèche k<sub>S</sub>·F·e·(h + d)³/(3EI) ≤ 30 mm, k<sub>S</sub> = 1,2 ou 1 ; boulons F<sub>t,Ed</sub> = M<sub>Ed</sub>/z ≤ 0,9·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> (NF EN 1993-1-8 Tab. 3.4)</div>
+<p><b>Contreventement automatique</b> : calcul sans contreventement, puis ajout dans l'ordre – croix sous les volées (si stabilité des limons, fréquence ou déplacement transversal non vérifiés), croix transversales entre poteaux, croix longitudinales – jusqu'à vérification ; nombre de motifs « auto » = celui qui rapproche les diagonales de 45°. Un choix imposé n'est pas modifié. La carte « Règles de conception et alertes » signale les angles hors 30° – 60°, les plats employés en compression (V, barre unique), les écarts à Blondel et aux dimensions des normes d'accès.</p>
+<p><b>Sorties</b> : descente de charges par cas simple et enveloppe ELU en chaque pied (repères A1, B1… et EG-A, ED-B…), symétrisée entre les files A et B (une seule diagonale de croix est modélisée) ; envoi des pieds à AN1 (<code>fip.an1.pre</code>) ; plan d'ensemble A3 (<code>DESSIN.planche</code>, DXF) et nomenclature ; données <code>fip.ps1</code>, résultats <code>fip.ps1.res</code>.</p>
+<p><b>Exemple de contrôle</b> (valeurs par défaut : NF E 85-015, L = 3 m, B = 0,8 m, H = 1,5 m, 2 escaliers, UPN 160 / UPN 100 / SHS 80×80×4, limons plat 200×10, S235) : n = 8 hauteurs de 187,5 mm, g = 255 mm, g + 2h = 630 mm, α = 36,3°, volée 2 040 mm en plan ; ΣR<sub>z</sub>(Q) = 2 × 0,8 × (3 + 2 × 2,04) = 11,33 kN ; platelage 30/2 : σ = 1,5 × 1 500 × 700/4/6/300 = 219 MPa (93 %) ; montant plat 60×10, e = 1,5 m : M<sub>Ed</sub> = 2,07 × 0,3 × 1,5 × 1,2 = 1,12 kN·m ≤ 6 × 235 = 1,41 kN·m (79 %), flèche 1,2 × 5,7 = 6,9 mm ; marche JK Technic pressée 800 × 305 (recouvrement 50 mm), porteurs 30/2, d = 180 mm – en ISO 14122 : marche 800 × 270 (recouvrement 15 mm), d = 150 mm, montant 1,75 → 67 % ; croix sous les volées ajoutées automatiquement (limons en plat).</p>
+<p><b>Limites</b> : assemblages (pieds, attaches des limons, goussets), torsion des longerons due aux garde-corps à l'anglaise, séisme, fatigue et chocs non traités ; fréquences par Rayleigh (mode fondamental par direction) ; pas de palier intermédiaire ni de volée désaxée ; rapport RC non encore alimenté (résultats conservés dans <code>fip.ps1.res</code>).</p>
 </article>
 
 <article class="card" id="an1"><div class="theme">AN1 – Ancrages</div><h2>10 ter bis. AN1 – Ancrages d'une platine sur béton</h2>
@@ -583,7 +619,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 </article>
 
 <article class="card" id="valid"><div class="theme">Qualification</div><h2>16. Tests de validation (exécutés en direct)</h2>
-<p>Les tests ci-dessous exécutent le <b>moteur de calcul de la version en cours</b> (fichiers <code>commun/barres3d.js</code>, <code>commun/acier.js</code>, <code>commun/assemblages.js</code>, <code>commun/portique.js</code>, <code>commun/charges.js</code>, <code>commun/coefvent.js</code>, utilisés par S1, P1, P2, A1, G1, Q1, C1) et le comparent à des solutions analytiques ou tabulées indépendantes. Tolérance : 0,1 %.</p>
+<p>Les tests ci-dessous exécutent le <b>moteur de calcul de la version en cours</b> (fichiers <code>commun/barres3d.js</code>, <code>commun/acier.js</code>, <code>commun/assemblages.js</code>, <code>commun/portique.js</code>, <code>commun/passerelle.js</code>, <code>commun/charges.js</code>, <code>commun/coefvent.js</code>, utilisés par S1, P1, P2, A1, G1, Q1, C1) et le comparent à des solutions analytiques ou tabulées indépendantes. Tolérance : 0,1 %.</p>
 <div id="tests"><div class="msg info">⏳ Exécution des tests…</div></div>
 <h3>Cas de recoupement S1 (calcul manuel, version 2.32)</h3>
 <table><tr><th>Cas</th><th>Calcul manuel</th><th>S1</th></tr>
@@ -595,6 +631,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.51</td><td>PS1 (nouveau), Barres3D, accueil</td><td>Nouvel outil <b>PS1 – Passerelle droite et escaliers industriels</b> (famille « Structure acier – éléments, ossatures et accès ») : palier sur poteaux (files intermédiaires réglables), 0, 1 ou 2 escaliers, marches selon Blondel (auto ou imposé), limons en plat ou en profilé, caillebotis 30 × 30 / 30 × 19 et marches du catalogue JK Technic, garde-corps industriels à l'anglaise, contreventements des volées (croix, V) et des poteaux (croix, barre unique en tube) automatiques ou choisis, vent, 10 % de Q en horizontal, flèches et fréquences propres (Rayleigh, guide RAGE), descente de charges vers AN1, plan A3 / DXF, nomenclature. Référentiel d'accès au choix, <b>valeurs contrôlées sur le texte</b> des NF E 85-015 (2019) et NF EN ISO 14122-1 / -2 / -3 (2017) : charges des volées, recouvrement des marches (50 mm sans contremarche), giron 210 – 310 mm, garde-corps par le calcul (2,07·F ou 1,75·F). <b>Barres3D</b> : relâchements d'extrémité de barre (<code>rel</code>, condensation statique). (N° 3.49 et 3.50 réservés à une branche en cours sur AS2.)</td><td>Nouvel outil ; Barres3D : sans effet sur les modèles existants (option non utilisée ailleurs), 2 tests ajoutés ; NF E 85-014 non consultée</td></tr>
 <tr><td>3.48</td><td>S1</td><td>Bouton <b>« 📋 Cahier de supportage »</b> en haut de S1, à côté de « Ajouter au cahier » (au lieu du petit lien « ← retour au cahier » du bandeau d'édition) ; pour un support ouvert depuis le cahier, il devient « ← Retour au cahier » et, si le support a été modifié depuis son ouverture ou son dernier enregistrement dans le cahier, propose de l'enregistrer avant de revenir. Étape ajoutée dans l'aide de S1. Vérification « déjà fait ? » : non (09/12/2026).</td><td>Interface seulement : aucun résultat modifié.</td></tr>
 <tr><td>3.47</td><td>S1, AS2</td><td>Support double U décalé, option <b>« boulonnés, avec excentricités »</b> refaite selon les supports réalisés : montants hauts plaqués contre l'<b>âme</b> de la traverse basse (âmes dos à dos), descendus jusqu'au dessous de la traverse et fixés par 4 boulons dans les âmes (2 paires, assemblage encastré), au lieu d'une platine posée sur la semelle ; second étage (montants hauts et traverse haute) décalé hors plan, liaisons rigides horizontales ; vérification des boulons refaite (cisaillement avec répartition polaire du moment du portique, pression diamétrale dans les âmes, traction due aux efforts hors plan, poinçonnement, interaction ; alertes d'entraxes et de pince) ; vue 3D avec les boulons, nomenclature sans platine. L'option est réservée au double U décalé : le <b>support double U</b> revient au modèle 3.43 (nœuds rigides, axes concourants). AS2 : seules les traverses en tête de montant sont envoyées (nœud « poteau sous poutre ») ; l'éclissage des âmes est vérifié dans S1. Test du groupe de boulons remplacé.</td><td>Double U décalé boulonné : résultats modifiés (torsion de la traverse basse due au décalage hors plan ; ex. défaut : déplacement 478 % → 558 %, boulons 15 %). Double U : résultats identiques à la 3.43 (ex. défaut : déplacement 211 % → 214 %). Autres types : aucun impact.</td></tr>
 <tr><td>3.46</td><td>AS2</td><td><b>Qualification : deux nouveaux lots de notes de comparaison (calcul en plaques)</b> – lot 4, 15 nœuds à deux poutres de part et d'autre de l'âme d'un poteau continu ; lot 5, 30 nœuds en profils creux. Cinq cas du lot 4 entrent dans le domaine du type « faîtage / continuité de poutre » (âme de poteau traversée) : N-CP 4 à 8, taux retenu de 0,98 à 1,37 fois celui des notes (FIP du côté de la sécurité ; écarts expliqués au chapitre AS2). <b>Nouvelle règle de conception</b> (types poutre – poteau et continuité) : alerte « soudure d'âme en zone tendue » quand la gorge des cordons d'âme ne donne pas la résistance de l'âme tendue (a<sub>w</sub> &lt; 0,58·t<sub>w</sub> en S355) et qu'une rangée tendue se trouve dans la hauteur de la poutre ; les notes montrent ces cordons à 98 % quand FIP n'y vérifiait que l'effort tranchant. Profils creux, débord raidi par gousset, attaches par plats et cornières : hors domaine, inscrits au cahier des charges (§8.10 et 8.11). 8 tests ajoutés. Vérification « déjà fait ? » : non (aucune branche ni demande ouverte sur ces sujets au 09/12/2026)</td><td>Aucun taux modifié. Une alerte ⚠️ de plus dans « Règles de conception et alertes » pour les assemblages dont les cordons d'âme sont plus faibles que l'âme (ex. IPE 220 en S355 avec a<sub>w</sub> = 3 mm : porter à 3,5 mm sur la zone tendue)</td></tr>
@@ -742,6 +779,21 @@ function tests(){
   [['a',0.6656],['b',0.5970],['c',0.5399],['d',0.4671]].forEach(([c,v])=>ajout(`Coefficient de flambement χ, λ̄ = 1,0, courbe ${c}`,'courbes EN 1993-1-1 fig. 6.4 – valeur tabulée usuelle',chi(1,ALPHA[c]).chi,v,''));
   ajout('χ, λ̄ = 0,5, courbe b','valeur tabulée 0,8842',chi(0.5,ALPHA.b).chi,0.8842,''); ajout('χ, λ̄ = 2,0, courbe c','valeur tabulée 0,1962',chi(2,ALPHA.c).chi,0.1962,'');
   ajout('χ, λ̄ = 0,2 (palier)','1',chi(0.2,ALPHA.c).chi,1,'');
+  if(typeof PASS!=='undefined'&&typeof PROFILS!=='undefined'){ const P=n=>PROFILS.find(p=>p.n===n);
+    const b=PASS.blondel(1.5); ajout('PS1 – Blondel auto, H = 1,5 m : nombre de hauteurs','n = 8 (h = 187,5 mm)',b.n,8,''); ajout('PS1 – Blondel auto, H = 1,5 m : g + 2h','255 + 2 × 187,5',b.pas,630,'mm'); ajout('PS1 – Blondel auto : pente','atan(187,5/255)',b.alpha,Math.atan(187.5/255)*180/Math.PI,'°');
+    const b2=PASS.blondel(2,{mode:'n',n:10}); ajout('PS1 – Blondel imposé, H = 2 m, n = 10 : giron retenu (borne 660)','660 − 2 × 200',b2.g,260,'mm');
+    const m=PASS.choisirMarche('presse','30x30',800,255); ajout('PS1 – marche JK Technic pressée 30 × 30, passage 800, giron 255, ISO 14122 : profondeur','catalogue : 270 mm (≥ g + 10)',m.prof,270,'mm'); ajout('PS1 – idem en NF E 85-015 (recouvrement 50 mm sans contremarche, §5.2.2) : profondeur','catalogue : 305 mm (≥ g + 50)',PASS.choisirMarche('presse','30x30',800,255,50).prof,305,'mm'); ajout('PS1 – Blondel ISO 14122, H = 2 m, n = 9 : giron borné à 210 mm (§5.2)','max(600 − 2h ; 210) arrondi',PASS.blondel(2,{mode:'n',n:9,gLim:[210,310]}).g>=210?1:0,1,''); ajout('PS1 – idem : entraxe de perçage d','fiche JK Technic (250 ≤ prof. < 280)',m.d,150,'mm');
+    ajout('PS1 – caillebotis 30 × 30, porteurs 30/2 : masse','7,85·(30·2/33,33 + 10·2/33,33)·1,06',PASS.masseCaille('30x30','30/2'),7.85*(60/33.33+20/33.33)*1.06,'kg/m²');
+    { const E=210e6,G=81e6,sec={E,G,A:28.5e-4,Iy:1943e-8,Iz:142e-8,J:6.98e-8},L=4,q=5,n=8,N=[...Array(n+1)].map((_,i)=>({x:L*i/n,y:0,z:0})),B=[...Array(n)].map((_,i)=>({i,j:i+1,...sec,vz:[0,0,1]})); B[n-1].rel=[0,0,0,0,0,0,0,0,0,0,1,0];
+      const r=Barres3D.resoudre({noeuds:N,barres:B,appuis:{0:[1,1,1,1,1,1],[n]:[1,1,1,1,1,1]},reparties:B.map((_,b)=>({b,q:[0,0,-q]}))});
+      ajout('Barres3D – relâchement (3.51) : poutre encastrée – articulée q = 5 kN/m, L = 4 m, moment d\'encastrement','qL²/8',Math.abs(r.reactions[0][4]),q*L*L/8,'kNm'); ajout('Idem : réaction côté articulé','3qL/8',r.reactions[n][2],3*q*L/8,'kN'); }
+    const D={L:3,B:0.8,H:1.5,nInt:0,pos:null,escG:true,escD:true,marches:{mode:'auto'},pied:'art',tete:'rig',orient:'trans',nuance:'S235',sec:{long:P('UPN 160'),trav:P('UPN 100'),pot:P('SHS 80x80x4'),limon:PASS.plat(200,10)},cail:{maille:'30x30',fab:'presse',porteur:'auto'},
+      norme:'e85',gc:{palA:true,palB:true,volA:true,volB:true,bout:false,h:1.1,e:1.5,g:0.2,phi:0.25,F:0.3,dFix:0.1,zb:0.08,montant:PASS.plat(60,10),d:12,cl:'8.8',fub:800,As:84.3},cvEsc:{type:'auto',sec:PASS.plat(40,5),n:0},cvPot:{trans:'auto',long:'auto',baies:'toutes',sec:PASS.plat(40,5),buton:P('SHS 50x50x3'),nT:0,nL:0},
+      ch:{q:2,qEsc:2,Qc:1.5,gDiv:0,qp:0.6,cumul:true},lim:{wL:200,wQ:300,hH:200,fv:5,fh:2.5},sk:0.45}, R=PASS.etudier(D), som=(c,k)=>R.V.ddc.reduce((s,p)=>s+p.cas.find(x=>x.c===c).R[k],0);
+    ajout('PS1 – passerelle 3 × 0,8 m + 2 volées : équilibre vertical sous Q','q·B·(L + 2·(n − 1)·g) = 2 × 0,8 × 7,08',som('Q',2),2*0.8*(3+2*2.04),'kN'); ajout('PS1 – idem : équilibre transversal sous QY (10 % de Q)','0,1·ΣQ',Math.abs(som('QY',1)),0.1*2*0.8*7.08,'kN');
+    const lg=t=>R.V.lignes.find(l=>l.n.indexOf(t)>=0);
+    ajout('PS1 – platelage 30/2, portée 800 mm, 1,5·Q_k = 2,25 kN sur 6 barreaux : taux','[2 250 × 700/4/6]/300/235',lg('Platelage caillebotis').r,2250*700/4/6/300/235,''); ajout('PS1 – garde-corps NF E 85-015 §7.3.4, montant plat 60 × 10, e = 1,5 m : taux en flexion','1,2 × 1,15 × 1,5 × 0,3 × 1,5 × 1,2 / (6 × 0,235)',lg('Garde-corps : montant').r,2.07*0.3*1.5*1.2/(6*0.235),''); ajout('PS1 – idem : flèche sous 1,2·F','1,2 × 450 × 1 200³/(3 × 210 000 × 180 000)',lg('Garde-corps : flèche').r*30,1.2*450*1200**3/(3*210000*180000),'mm'); ajout('PS1 – référentiel ISO 14122 : charge des volées par défaut','NF EN ISO 14122-3 §4.2.1',PASS.REFS.iso.qEsc,1.5,'kN/m²');
+    ajout('PS1 – limons en plat : contreventement automatique des volées = croix (1 = oui)','stabilité des limons hors plan',R.A.C.esc==='X'?1:0,1,''); }
   if(typeof PORTIQUE!=='undefined'&&typeof PROFILS!=='undefined'){ const P=n=>PROFILS.find(p=>p.n===n), col=P('HEA 300'), tra=P('IPE 400'), L=20, H=6, e=6;
     const A=PORTIQUE.analyser({type:'mono',L,H,p:0,e,nP:5,col,tra,nuance:'S355',jarret:false,gCouv:0.3,gDiv:0,gPannes:0,kc:1,neige:null,vent:null,aPanne:1.5,lBas:0});
     const q=0.3*e+tra.m*9.81/1000, k=(tra.Iy/col.Iy)*(H/L);
@@ -1166,6 +1218,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.48"></script>
+<script src="../commun/replier.js?v=3.51"></script>
 </body>
 </html>
