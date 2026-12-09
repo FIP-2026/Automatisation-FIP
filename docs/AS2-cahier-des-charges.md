@@ -345,7 +345,7 @@ Recoupement des cinq cas du domaine (détail au manuel, chapitre AS2, N-CP 4 à 
 - **Répartition élastique** (décision de la v3.30, étendue à la continuité en v3.31) : c'est elle qui place FIP 19 % à 37 % au-dessus des notes pour les platines minces sans jarret ; avec jarret l'accord est à 2 %.
 - **Rangée du débord** (CON4) : la note y lit 100 kN sans plastifier la platine, la résistance FIP est de 80 kN (mode 1, méthode 1 du Tab. 6.2). La méthode 2 du Tab. 6.2 (taille de la rondelle) donnerait environ 100 kN : non retenue (moins sévère), **à décider**.
 - **Pression diamétrale sur l'âme traversée** (CON11) : FIP prend la demi-épaisseur de l'âme avec les pinces de la platine ; l'âme du poteau est continue, donc sans pince. Raffinement possible (pression diamétrale de l'âme avec ses propres distances : taux 0,33 pour 0,38 dans la note, au lieu de 0,51) : **à décider**, car moins sévère que l'existant.
-- **Soudures d'âme en zone tendue** : cordons de 3 mm sur une âme de 5,9 mm à 98 % dans les notes (plastifiés au droit de la rangée tendue), quand FIP n'y vérifiait que l'effort tranchant (6 % à 11 %). **Fait en v3.46** : alerte de conception quand la gorge ne donne pas la résistance de l'âme tendue (a_w < t_w·f_y·√2·β_w·γ_M2/(2·f_u·γ_M0), soit 0,58·t_w en S355), types poutre – poteau et continuité. Une vérification chiffrée (traction de chaque rangée sur les cordons d'âme) reste **à décider** : un essai à la main avec la longueur efficace de la rangée donne de l'ordre de 0,5 à 0,75 pour une « capacité » de 0,60 à 0,80 dans les notes.
+- **Soudures au droit des rangées tendues** : cordons d'âme de 3 mm sur une âme de 5,9 mm à 98 % en pointe dans les notes (plastifiés au droit de la rangée tendue), quand FIP n'y vérifiait que l'effort tranchant (6 % à 11 %). **v3.46** : alerte quand la gorge ne donne pas la pleine résistance (a/t ≥ f_y·β_w·γ_M2/(√2·f_u·γ_M0), soit 0,58·t en S355 : recommandations CNC2M N0175, clause 3 (4)). **v3.49** : vérification chiffrée des recommandations CNC2M §4.3.6 (3) et (5) (rangée extérieure, intérieure, centrale ; Tab. 12), comptée dans le taux maxi : 0,45, 0,36 et 0,51 sur CON3, CON4 et CON2, pour une « capacité » du cordon d'âme de 0,60, 0,45 et 0,80 dans les notes.
 
 À ajouter au catalogue d'après ce lot : débord raidi par gousset ; attache soudée poutre – poteau ; attaches articulées (plat d'âme, cornières d'âme) ; éclissage des semelles.
 
@@ -367,6 +367,34 @@ Lot « export 5 » : 30 assemblages modèles (notes complètes, 777 pages, et IF
 3. **Platines d'about sur profils creux** (5 cas : doublures débordantes, boulons à travers la paroi avec contre-plaque) : pas de composante au Tab. 6.1 pour la paroi d'un profil creux fléchie ; relève du modèle en plaques (niveau 2) ou de la littérature (guides CIDECT), à qualifier sur ces notes.
 
 Ces notes serviront de références de qualification le moment venu ; aucun calcul FIP n'est encore comparé sur ce lot.
+
+### 8.12 Sixième lot de notes IDEA StatiCa (09/12/2026) : tubes ronds
+
+Lot « export 6 » : 16 assemblages modèles (338 pages, IFC ; S355, M16 8.8), **tous en tubes ronds** (323,9 × 10, 219,1 × 8 ou 10, 168,3 × 8, 139,7 × 6,3), dans les quatre configurations du lot 5 :
+
+| Configuration | Cas | Modes d'attache (taux des notes) |
+|---|---|---|
+| Angle de portique (poutre à 10°) | CON1 à CON4 | coupe d'onglet soudée (déformation plastique 0,9 %) ; poutre soudée sur le poteau avec plat de fermeture (soudures 98 %) ; tronçon soudé et brides boulonnées (boulons 83 %) ; plat traversant et languette (35 %) |
+| Poutre sur un poteau continu | CON5 à CON8 | soudée directe (88 %) ; plat traversant (98 %) ; tronçon et brides (43 %) ; chape sur gousset (47 %) |
+| Poteau sous une poutre continue | CON9 à CON12 | soudé direct (54 %) ; soudé sur plat (51 %) ; chape sur gousset (32 %) ; plat traversant et languette (83 %) |
+| Deux poutres sur un poteau continu | CON13 à CON16 | soudées directes (98 %) ; plat traversant (98 %) ; tronçons et brides (81 %) ; plat traversant et chapes (41 %) |
+
+Hors domaine actuel d'AS2. Mêmes pistes que le lot 5, avec pour les tubes ronds les Tab. 7.1 à 7.6 du §7 de la NF EN 1993-1-8 (nœuds soudés, plats sur tubes) et, pour les brides boulonnées, une méthode à rechercher (non traitée par la norme) ou le modèle en plaques.
+
+### 8.13 Septième lot de notes IDEA StatiCa (09/12/2026) : poutre sur poutre et raboutages (v3.49)
+
+Lot « export 7 » : 21 assemblages modèles (621 pages, IFC ; S355, M16 8.8).
+
+| Famille | Cas | Modes d'attache (taux des notes) | Position dans AS2 |
+|---|---|---|---|
+| Solive HEA 240 sur l'âme d'une porteuse HEB 300 (semelles supérieures alignées), avec ou sans moment | CON1 à CON9 | soudée avec raidisseur opposé (soudures 98 %) ; platine d'about sur plat fermant les semelles (boulons 88 %) ; tronçon soudé et platines (84 %) ; platine partielle sur l'âme (44 %) ; plat d'âme (36 %) ; raidisseur prolongé (65 %) ; doubles cornières (60 %) ; té (74 %) ; cornières sur IPE 360 (12 %) | hors catalogue : attaches articulées (N-DC), solive encastrée |
+| Raboutage de deux IPE 300 | CON10, CON11 | platines d'about (boulons 84,5 %) ; platines et jarrets (90,5 %) | **N-CP 9 et 10** |
+| Raboutage de deux IPE 300 | CON12 à CON17 | couvre-joints boulonnés semelles et âme (67 %) ; semelles seules (68 %) ; couvre-joints soudés (98 %, 92 %) ; âme seule, V = 250 kN (69 %) ; âme soudée (98 %) | hors catalogue : éclissage (N-EC) |
+| Tubes | CON18 à CON21 | RHS en T soudé (98 %) ; raboutage RHS par platines (82 %) ; tube rond en T soudé (90 %) ; raboutage par brides (81 %) | hors domaine (§ 8.11 et 8.12) |
+
+**Point ouvert (N-CP 9 et 10)** : sur ces deux raboutages à platines épaisses (18 et 16 mm, rangées en mode 3), le taux retenu par FIP est **0,84 et 0,85 fois** celui des notes : FIP moins sévère de 15 %. Les boulons de la rangée haute portent 76 et 82 kN dans le calcul en plaques pour 64 et 69 kN dans la répartition élastique FIP : effet de levier élastique que le tronçon en T ne compte pas en mode 3. Piste : le coefficient k_10 = 1,6·A_s/L_b du Tab. 6.11 suppose lui-même 0,63·F par boulon au lieu de 0,5·F (**à vérifier**) ; appliqué au critère élastique, le taux passerait à 0,89 et 0,97 (1,06 et 1,07 fois les notes), mais N-CP 1 passerait de 1,24 à 1,55 alors que la note par la méthode des composantes donne 1,24. **Décision de l'utilisateur attendue ; rien n'est codé.** Réserve sur CON10 : la platine de la note (280 mm) ne couvre pas les semelles de la poutre (300 mm).
+
+À ajouter au catalogue d'après ce lot : éclissage par couvre-joints (N-EC, déjà prévu), attaches articulées poutre sur poutre (N-DC), solive encastrée sur porteuse.
 
 ## 9. Phases
 
@@ -394,7 +422,7 @@ L'ordre est à ajuster selon la liste des nœuds récurrents.
 - Notes de calcul à venir : IDEA StatiCa, Hilti PROFIS (CBFEM, torsion), autres notes Robot ; extraits manquants de la NF EN 1993-1-8 (§3.6.1, Tab. 3.3 et 3.4, §3.9, §3.10.2, §4.5.3, Tab. 6.11).
 - Prescellements : cas P1 reçu (01/12/2026) ; restent un pied sur quatre tiges avec rondelles soudées en soulèvement et une tige à crosse, si possible avec une seconde source (IDEA StatiCa, calcul manuel).
 - Extraits des NF EN 1992-4 (§6.2.2.3, §7.2.1.3 à 7.2.1.8, §7.2.2.3) et NF EN 1993-1-8 (§6.2.2, §6.2.6.12) ; recommandations CNC2M (ronds lisses, crosses) ; validation de la méthode de la rondelle soudée.
-- Lots IDEA 4 et 5 (§ 8.10 et 8.11, 09/12/2026) : décisions sur la méthode 2 du Tab. 6.2, la pression diamétrale de l'âme traversée et la vérification chiffrée des cordons d'âme en zone tendue ; ordre de priorité des nouveaux types (débord raidi, attaches articulées, profils creux) ; extrait du §7 de la NF EN 1993-1-8 (Tab. 7.10 à 7.14) et du §4.5.3.
+- Lots IDEA 4 à 7 (§ 8.10 à 8.13, 09/12/2026) : décisions sur l'effet de levier élastique des platines épaisses (N-CP 9 et 10, FIP moins sévère), la méthode 2 du Tab. 6.2 et la pression diamétrale de l'âme traversée ; ordre de priorité des nouveaux types (éclissage, attaches articulées, débord raidi, profils creux) ; extrait du §7 de la NF EN 1993-1-8 (Tab. 7.1 à 7.14) et du §4.5.3.
 - Version d'Inventor Nastran, lancement en ligne de commande possible ou non, un petit modèle exemple (`.nas` + `.f06`).
 - Statut des oreilles de levage (structure ou accessoire de levage).
 
