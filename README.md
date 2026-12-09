@@ -8,6 +8,7 @@ index.html                 ← page de connexion (l'adresse à communiquer)
 accueil.html               ← tableau de bord : une tuile par calculette
 fluides/                   ← H1 propriétés des fluides (ρ, μ, ν, P_v selon t) ; moteur commun/fluides.js
 supports/                  ← S1 supports de tuyauterie (montant, console, suspente, T, L, U, L mural) – calcul 3D, DDC, vues 2D/3D
+formation/                 ← F1 parcours junior (formation ludique : socle, fluides, structure, EIA ; vérifier l'IA) ; moteur commun/formation.js
 referentiel/               ← RF référentiel vulgarisé (fiches.js) ; ancres #id appelées par les 📘 des calculettes
 base/                      ← BD base de données (profilés, tubes, matériaux, fluides, aciers, ψ, flèches, c_f vent)
 cahier/                    ← CS cahier de supportage : types / configurations (ST-01.1), spéciaux (SPE-1.1), BOM, plans types cotés, DDC ; modèles BOM / simplifié / complet ; export .json

@@ -4,38 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.52"></script>
-<script src="../commun/suivi.js?v=3.52"></script>
-<script src="../commun/projet.js?v=3.52"></script>
+<script src="../commun/auth.js?v=3.53"></script>
+<script src="../commun/suivi.js?v=3.53"></script>
+<script src="../commun/projet.js?v=3.53"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.52">
-<script src="../commun/apps.js?v=3.52"></script>
-<script src="../commun/data/profils.js?v=3.52"></script>
-<script src="../commun/barres3d.js?v=3.52"></script>
-<script src="../commun/acier.js?v=3.52"></script>
-<script src="../commun/data/tuyauterie.js?v=3.52"></script>
-<script src="../commun/charges.js?v=3.52"></script>
-<script src="../commun/coefvent.js?v=3.52"></script>
-<script src="../commun/assemblages.js?v=3.52"></script>
-<script src="../commun/platine-about.js?v=3.52"></script>
-<script src="../commun/tendues.js?v=3.52"></script>
-<script src="../commun/portique.js?v=3.52"></script>
-<script src="../commun/passerelle.js?v=3.52"></script>
-<script src="../commun/chevilles.js?v=3.52"></script>
-<script src="../commun/prescellements.js?v=3.52"></script>
-<script src="../commun/cbfem.js?v=3.52"></script>
-<script src="../commun/isovaleurs.js?v=3.52"></script>
-<script src="../commun/topo.js?v=3.52"></script>
-<script src="../commun/zip.js?v=3.52"></script>
-<script src="../commun/laser.js?v=3.52"></script>
-<script src="../commun/fluides.js?v=3.52"></script>
-<script src="../commun/libertes.js?v=3.52"></script>
-<script src="../commun/fipsup.js?v=3.52"></script>
-<script src="../commun/cahier.js?v=3.52"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.53">
+<script src="../commun/apps.js?v=3.53"></script>
+<script src="../commun/data/profils.js?v=3.53"></script>
+<script src="../commun/barres3d.js?v=3.53"></script>
+<script src="../commun/acier.js?v=3.53"></script>
+<script src="../commun/data/tuyauterie.js?v=3.53"></script>
+<script src="../commun/charges.js?v=3.53"></script>
+<script src="../commun/coefvent.js?v=3.53"></script>
+<script src="../commun/assemblages.js?v=3.53"></script>
+<script src="../commun/platine-about.js?v=3.53"></script>
+<script src="../commun/tendues.js?v=3.53"></script>
+<script src="../commun/portique.js?v=3.53"></script>
+<script src="../commun/passerelle.js?v=3.53"></script>
+<script src="../commun/chevilles.js?v=3.53"></script>
+<script src="../commun/prescellements.js?v=3.53"></script>
+<script src="../commun/cbfem.js?v=3.53"></script>
+<script src="../commun/isovaleurs.js?v=3.53"></script>
+<script src="../commun/topo.js?v=3.53"></script>
+<script src="../commun/zip.js?v=3.53"></script>
+<script src="../commun/laser.js?v=3.53"></script>
+<script src="../commun/fluides.js?v=3.53"></script>
+<script src="../commun/libertes.js?v=3.53"></script>
+<script src="../commun/fipsup.js?v=3.53"></script>
+<script src="../commun/cahier.js?v=3.53"></script>
+<script src="../commun/formation.js?v=3.53"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -565,6 +566,57 @@ Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</
 <div class="lim">Valeurs à confirmer par la fiche produit / FDS pour les mélanges ; domaine de chaque corrélation affiché par l'outil.</div>
 </article>
 
+<article class="card" id="f1"><div class="theme">F1 – Formation et entraînement</div><h2>11 bis. F1 – Parcours junior : les bases avant l'IA</h2>
+<p><b>Objet.</b> Faire apprendre et entretenir les bases du métier (unités, ordres de grandeur, formules simples, lecture des normes) avant et pendant le travail avec l'IA, et entraîner au <b>réflexe de vérification</b> d'un résultat produit par une IA ou un logiciel (lutte contre la perte de savoir-faire, « deskilling »). Moteur : <code>commun/formation.js</code> (objet <code>FORM</code>) ; page : <code>formation/</code>.</p>
+<h3 id="f1-princ">Principe</h3>
+<ul><li><b>Pistes</b> : socle commun, fluides (tuyauterie, process), structure, EIA (électricité, instrumentation, automatisme). <b>Niveaux</b> : 1 Bases, 2 Applications, 3 Vérifier l'IA.</li>
+<li><b>Exercices générés</b> : chaque exercice tire ses données au hasard (générateur pseudo-aléatoire mulberry32, graine enregistrée dans l'instance) ; la réponse attendue est calculée par la formule rappelée dans l'explication. Réponse numérique juste si |x − x<sub>réf</sub>| ≤ tol·|x<sub>réf</sub>| (tolérance relative, 1 à 3 %) ou ≤ tol<sub>abs</sub> (4–20 mA : 0,5 % de l'étendue). Virgule ou point acceptés.</li>
+<li><b>Niveau 3 « Vérifier l'IA »</b> : un « assistant IA » affiche un calcul et un résultat tirés parmi une variante juste et deux variantes avec une erreur type ; on choisit le diagnostic. Ce n'est pas une IA réelle : les réponses sont produites par le moteur, ce qui garantit le corrigé.</li>
+<li><b>Série</b> de 5 questions ; niveau <b>validé à 4/5</b> ; le niveau n + 1 d'une piste s'ouvre quand le niveau n est validé (niveau 1 toujours ouvert). <b>Permis IA</b> : socle et au moins une piste métier validés au niveau 3.</li>
+<li><b>Points</b> : 10 × niveau par réponse juste (5 × niveau avec l'indice) ; rangs à 0, 100, 300, 600 et 1 000 points. <b>Répétition espacée</b> (boîtes de Leitner 1 à 5) : juste → boîte suivante, faux → boîte 1 ; tirage des séries pondéré par 6 − boîte.</li>
+<li><b>Données</b> : auto-entraînement. Résultats dans le navigateur seulement (<code>localStorage</code> « calculettes.formation », par nom d'utilisateur), hors des clés « fip.* » du projet : ni fichier projet, ni état du projet, ni transmission. Attestation imprimable, déclarative.</li></ul>
+<div class="lim">Positionnement : outil d'auto-formation, pas d'évaluation des salariés. Une remontée des résultats vers l'encadrement en ferait un dispositif d'évaluation (Code du travail L.1222-3, L.1222-4 ; consultation du CSE, L.2312-38 ; RGPD) : à décider avec les RH avant toute évolution en ce sens.</div>
+<h3 id="f1-exos">Exercices, formules et références</h3>
+<table><tr><th>Piste · niv.</th><th>Exercice (id)</th><th>Formule / réponse</th><th class="n">Tol.</th><th>Référence</th></tr>
+<tr><td>Socle 1</td><td>Conversion de pression (s1-pression)</td><td>1 bar = 100 kPa = 0,1 MPa ; h = P/(ρ·g)</td><td class="n">1 / 2,5 %</td><td>SI</td></tr>
+<tr><td>Socle 1</td><td>Masse et poids (s1-poids)</td><td>P = m·g/1 000 (kN), g = 9,81</td><td class="n">2,5 %</td><td>NF EN 1991-1-1 §2.1</td></tr>
+<tr><td>Socle 1</td><td>Charges surfaciques (s1-surfacique)</td><td>kN/m² = daN/m²/100</td><td class="n">1 %</td><td>SI</td></tr>
+<tr><td>Socle 1</td><td>Ordres de grandeur (s1-ordres, QCM)</td><td>béton armé 25 kN/m³ ; acier 78,5 kN/m³, E = 210 000 MPa, α = 12·10⁻⁶ /K ; eau ≈ 1 000 kg/m³</td><td class="n">—</td><td>NF EN 1991-1-1 Tab. A.1, A.4 ; NF EN 1993-1-1 §3.2.6</td></tr>
+<tr><td>Socle 2</td><td>Taux de travail (s2-taux)</td><td>M<sub>Ed</sub>/M<sub>Rd</sub> × 100</td><td class="n">1 %</td><td>NF EN 1990 §6.4.2</td></tr>
+<tr><td>Socle 2</td><td>Annexe nationale ; principes (P) ; ELU / ELS (QCM)</td><td>—</td><td class="n">—</td><td>NF EN 1990 §1.4, §3.3, §3.4 et AN</td></tr>
+<tr><td>Socle 3</td><td>Vérifier : poids, masse d'un profilé, réflexe (s3-…)</td><td>erreurs types : N/kN, g oublié, ×10 / ÷10</td><td class="n">—</td><td>Référentiel « Vérifier un résultat »</td></tr>
+<tr><td>Fluides 1</td><td>Eau dans un tube (f1-eau)</td><td>π·d²/4 × 1 000, d = D − 2e (ASME B36.10M sch. 40)</td><td class="n">3 %</td><td>ASME B36.10M</td></tr>
+<tr><td>Fluides 1</td><td>Pression hydrostatique (f1-hydro)</td><td>ρ·g·h/10⁵ (bar)</td><td class="n">2,5 %</td><td>—</td></tr>
+<tr><td>Fluides 1</td><td>Débit (f1-debit) ; vitesse (f2-vitesse)</td><td>Q = V·π·d²/4 × 3 600 ; V = Q/S</td><td class="n">3 %</td><td>—</td></tr>
+<tr><td>Fluides 1</td><td>Dilatation (f1-dilat)</td><td>ΔL = α·L·ΔT, α = 12·10⁻⁶ /K</td><td class="n">2 %</td><td>NF EN 1993-1-1 §3.2.6 ; NF EN 13480-3</td></tr>
+<tr><td>Fluides 2</td><td>Tube plein (f2-plein)</td><td>π·(D − e)·e × 7 850·10⁻⁶ + eau</td><td class="n">3 %</td><td>ASME B36.10M ; T1</td></tr>
+<tr><td>Fluides 2</td><td>Type de support ; température de calcul (QCM)</td><td>glissant, guidé, butée, point fixe ; froid → pertes de charge, chaud → NPSH</td><td class="n">—</td><td>NF EN 13480-3 §13 ; H1</td></tr>
+<tr><td>Fluides 3</td><td>Vérifier : eau, dilatation, colonne d'eau</td><td>erreurs types : D au lieu de d, π·d² au lieu de π·d²/4, m/mm, α ×10, ×10 / ÷10</td><td class="n">—</td><td>—</td></tr>
+<tr><td>Structure 1</td><td>Charge totale, charge linéique (st1-surface, st1-lineique)</td><td>a·b·q ; entraxe × q</td><td class="n">1 %</td><td>NF EN 1991-1-1 §6.3</td></tr>
+<tr><td>Structure 1</td><td>Combinaison ELU (st1-elu)</td><td>1,35 G + 1,5 Q</td><td class="n">1 %</td><td>NF EN 1990 éq. (6.10), Tab. A1.2(B) + AN</td></tr>
+<tr><td>Structure 1</td><td>Masse d'un profilé (st1-masse)</td><td>m·L (base profilés)</td><td class="n">2 %</td><td>Base de données BD</td></tr>
+<tr><td>Structure 2</td><td>Moment, réaction (st2-moment, st2-reaction)</td><td>q·L²/8 ; q·L/2 + P/2</td><td class="n">2 / 1 %</td><td>Formulaire RDM</td></tr>
+<tr><td>Structure 2</td><td>Contrainte (st2-contrainte)</td><td>σ = M·10³/W<sub>el</sub> (kNm, cm³ → MPa)</td><td class="n">2 %</td><td>NF EN 1993-1-1 §6.2.5</td></tr>
+<tr><td>Structure 2</td><td>Flèche (st2-fleche)</td><td>5·q·L⁴/(384·E·I), N et mm, I = cm⁴ × 10⁴</td><td class="n">3 %</td><td>NF EN 1993-1-1 §7.2 + AN</td></tr>
+<tr><td>Structure 2</td><td>Angle de diagonale (st2-angle) ; Blondel (st2-blondel, QCM)</td><td>arctan(h/b), plage 30° – 60° ; 600 ≤ g + 2h ≤ 660 mm</td><td class="n">2 %</td><td>Règle de conception FIP ; NF E 85-015, NF EN ISO 14122-3</td></tr>
+<tr><td>Structure 3</td><td>Vérifier : moment ELU, flèche, combinaison</td><td>erreurs types : G + Q, q·L²/2, cm⁴/mm⁴, formule ponctuelle, coefficients inversés</td><td class="n">—</td><td>—</td></tr>
+<tr><td>EIA 1</td><td>Ohm (e1-ohm) ; monophasé (e1-mono) ; triphasé (e1-tri)</td><td>I = U/R ; I = P/U ; I = P/(√3·400·cos φ)</td><td class="n">1 / 2 %</td><td>—</td></tr>
+<tr><td>EIA 1</td><td>4–20 mA (e1-420)</td><td>x = x<sub>min</sub> + (I − 4)/16·(x<sub>max</sub> − x<sub>min</sub>)</td><td class="n">0,5 % ét.</td><td>NF EN 60381-1</td></tr>
+<tr><td>EIA 2</td><td>Chute de tension (e2-chute)</td><td>ΔU = 2·ρ·L·I/S, ρ = 0,0225 Ω·mm²/m <b>(à vérifier)</b></td><td class="n">2 %</td><td>NF C 15-100 §525, UTE C 15-105 <b>(à vérifier)</b></td></tr>
+<tr><td>EIA 2</td><td>Code IP ; zones ATEX ; signal hors plage ; sécurité positive (QCM)</td><td>défaut si I ≤ 3,6 mA ou ≥ 21 mA</td><td class="n">—</td><td>NF EN 60529 ; directive 1999/92/CE ann. I ; NAMUR NE 43 ; NF EN 60204-1 §9.4</td></tr>
+<tr><td>EIA 3</td><td>Vérifier : triphasé, 4–20 mA, chute de tension</td><td>erreurs types : √3 oublié, formule 230 V, 4 mA oublié, ÷20, aller-retour oublié, m²/mm²</td><td class="n">—</td><td>—</td></tr></table>
+<div class="lim">À vérifier sur les textes : ρ = 0,0225 Ω·mm²/m (cuivre, guide UTE C 15-105) et limites de chute de tension 3 % / 5 % (NF C 15-100 §525) citées dans les explications EIA ; plages de vitesse « usuelles » des liquides (règles de l'art, non normatives).</div>
+<h3 id="f1-ctrl">Exemples de contrôle (graine 1, recalculés à la main)</h3>
+<table><tr><th>Cas</th><th>Calcul manuel</th><th>F1</th></tr>
+<tr><td>s1-poids : 1 300 kg</td><td>1 300 × 9,81 / 1 000 = 12,753 kN</td><td class="ok">12,753 kN</td></tr>
+<tr><td>f1-eau : DN 150 (168,3 × 7,11)</td><td>d = 154,08 mm ; π × 0,15408² / 4 × 1 000 = 18,646 kg/m</td><td class="ok">18,646 kg/m</td></tr>
+<tr><td>f2-plein : DN 150 plein d'eau</td><td>π × 161,19 × 7,11 × 7,85·10⁻³ = 28,26 kg/m (= tableau ASME B36.10M) + 18,65 = 46,91 kg/m</td><td class="ok">46,909 kg/m</td></tr>
+<tr><td>st2-fleche : HEA 160, L = 3 m, q = 7 kN/m</td><td>5 × 7 × 3 000⁴ / (384 × 210 000 × 1 673·10⁴) = 2,101 mm</td><td class="ok">2,101 mm</td></tr>
+<tr><td>e1-tri : 15 kW, cos φ = 0,8</td><td>15 000 / (1,7321 × 400 × 0,8) = 27,06 A</td><td class="ok">27,063 A</td></tr>
+<tr><td>e1-420 : −50 à 150 °C, 4,5 mA</td><td>−50 + 0,5/16 × 200 = −43,75 °C</td><td class="ok">−43,75 °C</td></tr></table>
+<p>Ces cas, la concordance des petites bases du moteur (tubes, profilés) avec les bases du site, la tolérance de saisie et la cohérence de tous les exercices (réponse attendue acceptée, QCM bien formés, sur 200 tirages chacun) sont exécutés en direct au chapitre 16.</p>
+</article>
+
 <article class="card" id="cs"><div class="theme">CS – Cahier de supportage</div><h2>12. CS – Cahier de supportage</h2>
 <p><b>Projet (3.02)</b> : identification du projet reprise de l'accueil (carte « Document (cahier) » : n° de document, indice, date, lot, motif, bon pour, chrono, révisions) ; climat C1 repris automatiquement ; chevilles de la nomenclature générale issues d'AN1 (les platines non vérifiées sont comptées à part, plus de forfait par platine) ; bouton « ⬇ DXF » en tête de page ; fichier, notes de calcul et échanges gérés à l'accueil et dans RC.</p>
 <ul><li><b>Type</b> = un support S1 (profilés, tuyauteries, actions) ; <b>configuration</b> = même type avec cotes différentes (H, L, h, a<sub>i</sub>…). Chaque configuration est recalculée par le moteur S1 (page S1 chargée en arrière-plan, mêmes formules).</li>
@@ -633,6 +685,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.53</td><td>F1 (nouveau), accueil, Référentiel</td><td>Nouvelle famille <b>« Formation et entraînement »</b> et nouvel outil <b>F1 – Parcours junior : les bases avant l'IA</b> : séries ludiques de 5 questions à valeurs tirées au hasard, pistes socle commun / fluides / structure / EIA, niveaux Bases, Applications et <b>Vérifier l'IA</b> (trouver l'erreur type dans le résultat d'un assistant IA), explication, paragraphe de norme et liens vers le référentiel et l'outil après chaque réponse ; points, rangs, étoiles, badges, jours d'affilée, répétition espacée (Leitner), permis IA ; interface à ruban. Auto-entraînement : résultats dans le navigateur seulement (« calculettes.formation »), hors fichier projet. Référentiel : fiches « Unités et ordres de grandeur », « Vérifier un résultat », « Bases EIA » (schéma 4–20 mA) et normes EIA dans la table. 15 tests en direct. Vérification « déjà fait ? » : non (recherche quiz, formation, junior, entraînement, deskilling ; aucune PR ouverte – 09/12/2026).</td><td>Nouvel outil : aucun résultat des outils existants modifié.</td></tr>
 <tr><td>3.52</td><td>PS1</td><td><b>Bracons à 45°</b> en option pour les poteaux (longitudinal : poteau – longeron ; transversal : poteau – traverse ; longueur a réglable), choisis automatiquement en longitudinal quand la travée est trop longue pour une croix (diagonale à moins de 30°) ; vues (élévation, 3D, plan) avec <b>les deux diagonales des croix</b> (une seule, tendue, reste comptée dans le calcul) ; <b>plats de limon</b> limités à ceux qui reçoivent la joue de la marche (hauteur ≥ p·sin α + 70·cos α, fiche JK Technic), plats de limon, de contreventement et de montant en épaisseurs 5, 6, 8, 10 mm, optimiseur étendu aux plats ; nouvelles vérifications : flèche horizontale des longerons entre files de poteaux et des limons, déplacement horizontal mesuré en tête des poteaux ; contreventement transversal automatique déclenché aussi par les traverses.</td><td>Limon par défaut plat 250×10 (au lieu de 200×10, trop étroit pour une marche de 305 mm) ; déplacement horizontal désormais mesuré en tête des poteaux, la flexion latérale des longerons faisant l'objet d'une ligne à part ; autres résultats inchangés à données égales</td></tr>
 <tr><td>3.51</td><td>PS1 (nouveau), Barres3D, accueil</td><td>Nouvel outil <b>PS1 – Passerelle droite et escaliers industriels</b> (famille « Structure acier – éléments, ossatures et accès ») : palier sur poteaux (files intermédiaires réglables), 0, 1 ou 2 escaliers, marches selon Blondel (auto ou imposé), limons en plat ou en profilé, caillebotis 30 × 30 / 30 × 19 et marches du catalogue JK Technic, garde-corps industriels à l'anglaise, contreventements des volées (croix, V) et des poteaux (croix, barre unique en tube) automatiques ou choisis, vent, 10 % de Q en horizontal, flèches et fréquences propres (Rayleigh, guide RAGE), descente de charges vers AN1, plan A3 / DXF, nomenclature. Référentiel d'accès au choix, <b>valeurs contrôlées sur le texte</b> des NF E 85-015 (2019) et NF EN ISO 14122-1 / -2 / -3 (2017) : charges des volées, recouvrement des marches (50 mm sans contremarche), giron 210 – 310 mm, garde-corps par le calcul (2,07·F ou 1,75·F). <b>Barres3D</b> : relâchements d'extrémité de barre (<code>rel</code>, condensation statique). (N° 3.49 et 3.50 réservés à une branche en cours sur AS2.)</td><td>Nouvel outil ; Barres3D : sans effet sur les modèles existants (option non utilisée ailleurs), 2 tests ajoutés ; NF E 85-014 non consultée</td></tr>
 <tr><td>3.48</td><td>S1</td><td>Bouton <b>« 📋 Cahier de supportage »</b> en haut de S1, à côté de « Ajouter au cahier » (au lieu du petit lien « ← retour au cahier » du bandeau d'édition) ; pour un support ouvert depuis le cahier, il devient « ← Retour au cahier » et, si le support a été modifié depuis son ouverture ou son dernier enregistrement dans le cahier, propose de l'enregistrer avant de revenir. Étape ajoutée dans l'aide de S1. Vérification « déjà fait ? » : non (09/12/2026).</td><td>Interface seulement : aucun résultat modifié.</td></tr>
@@ -1181,7 +1234,7 @@ function tests(){
     ajout('Projet – identification globale : champ par défaut (auteur) non écrasé, champ vide complété, champ du document conservé','1 = conforme',a.realise==='X'&&a.controle==='Z'&&a.doc==='N1'?1:0,1,'',0);
     const e=SUIVI.empreinte('{"x":1}');
     ajout('Projet – état d\'une donnée : vide / jamais exportée / à jour / modifiée','4 états attendus (1 = conforme)',[SUIVI.etatDe(null,e),SUIVI.etatDe('{"x":1}',undefined),SUIVI.etatDe('{"x":1}',e),SUIVI.etatDe('{"x":2}',e)].join()==='vide,nouveau,ajour,modifie'?1:0,1,'',0); }
-  if(typeof CALC_CATEGORIES!=='undefined') ajout('Accueil – ordre des familles et premier outil Tuyauterie','hypothèses, tuyauterie, acier, assemblages, rapports, aide ; CS en tête (1 = conforme)',CALC_CATEGORIES.map(c=>c.id).join()==='clim,tuy,acier,asm,rap,ress,avenir'&&CALC_APPS.find(a=>a.categorie==='tuy').code==='CS'?1:0,1,'',0);
+  if(typeof CALC_CATEGORIES!=='undefined') ajout('Accueil – ordre des familles et premier outil Tuyauterie','hypothèses, tuyauterie, acier, assemblages, rapports, formation, aide ; CS en tête (1 = conforme)',CALC_CATEGORIES.map(c=>c.id).join()==='clim,tuy,acier,asm,rap,form,ress,avenir'&&CALC_APPS.find(a=>a.categorie==='tuy').code==='CS'?1:0,1,'',0);
   if(typeof PROJET!=='undefined'&&PROJET.decisionModule){ const D=PROJET.decisionModule, c=[D([{hL:'a',hF:'a',hB:'a'}]),D([{hL:'a',hF:'b',hB:'a'}]),D([{hL:'b',hF:'a',hB:'a'}]),D([{hL:'b',hF:'c',hB:'a'}]),D([{hL:'b',hF:'a',hB:'a'},{hL:'a',hF:'c',hB:'a'}])].join();
     ajout('Projet – import : décision par module (identique / fichier / local / conflit)','modifié dans le fichier seul → fichier ; ici seul → local ; des deux côtés → conflit (1 = conforme)',c==='identique,fichier,local,conflit,conflit'?1:0,1,'',0);
     ajout('Projet – donnée absente : état « non renseigné »','SUIVI.etatCle (1 = conforme)',SUIVI.etatCle('fip.test.absente').etat==='vide'?1:0,1,'',0);
@@ -1219,12 +1272,33 @@ function tests(){
   if(typeof PROJET!=='undefined'&&PROJET.filtrer){ const id=o=>JSON.stringify(o), L=[{id:'a',nom:'24-001 – Dépôt Est',cles:{'fip.projet.ident':id({num:'24-001',intitule:'Dépôt Est',client:'Client A',site:'Lyon'})}},{id:'b',nom:'25-010 – Réservoirs',cles:{'fip.projet.ident':id({num:'25-010',client:'Client B',site:'Le Havre',phase:'APD'})}}];
     const r=q=>PROJET.filtrer(L,q).map(p=>p.id).join();
     ajout('Projets – recherche par mot clé (sans accents ni casse, tous les mots)','« depot » → a ; « havre apd » → b ; « client » → a,b ; « lyon apd » → aucun (1 = conforme)',r('depot')==='a'&&r('havre apd')==='b'&&r('client')==='a,b'&&r('lyon apd')===''&&r('')==='a,b'?1:0,1,'',0); }
+  if(typeof FORM!=='undefined'){                              // F1 – parcours junior (commun/formation.js)
+    const I=(id)=>FORM.instancier(id,1).rep;
+    ajout('F1 – s1-poids (graine 1) : 1 300 kg → poids','m·g/1 000',I('s1-poids'),1300*9.81/1000,'kN');
+    ajout('F1 – f1-eau (graine 1) : eau dans un DN 150 sch. 40','π·d²/4·1 000, d = 168,3 − 2 × 7,11',I('f1-eau'),Math.PI*0.15408**2/4*1000,'kg/m');
+    ajout('F1 – f2-plein (graine 1) : DN 150 plein d\'eau','acier π(D−e)e·7,85·10⁻³ + eau',I('f2-plein'),Math.PI*(168.3-7.11)*7.11*7.85e-3+Math.PI*0.15408**2/4*1000,'kg/m');
+    ajout('F1 – f1-dilat (graine 1) : 70 m, ΔT = 40 K','α·L·ΔT',I('f1-dilat'),12e-6*70000*40,'mm');
+    ajout('F1 – st1-elu (graine 1) : G = 6,5, Q = 1 kN/m','1,35 G + 1,5 Q',I('st1-elu'),1.35*6.5+1.5,'kN/m');
+    ajout('F1 – st2-moment (graine 1) : q = 13,5 kN/m, L = 3 m','q·L²/8',I('st2-moment'),13.5*9/8,'kNm');
+    ajout('F1 – st2-fleche (graine 1) : HEA 160, L = 3 m, q = 7 kN/m','5qL⁴/(384EI)',I('st2-fleche'),5*7*3000**4/(384*210000*1673e4),'mm');
+    ajout('F1 – st2-contrainte (graine 1) : HEA 160, M = 17,6 kNm','M/W_el',I('st2-contrainte'),17.6e6/220.1e3,'MPa');
+    ajout('F1 – e1-tri (graine 1) : 15 kW, 400 V, cos φ = 0,8','P/(√3·U·cos φ)',I('e1-tri'),15000/(Math.sqrt(3)*400*0.8),'A');
+    ajout('F1 – e1-420 (graine 1) : −50 à 150 °C, 4,5 mA','x_min + (I−4)/16·étendue',I('e1-420'),-50+0.5/16*200,'°C');
+    ajout('F1 – e2-chute (graine 1) : 70 m, 1,5 mm², 16 A','2ρLI/S, ρ = 0,0225',I('e2-chute'),2*0.0225*70*16/1.5,'V');
+    { let n=0; FORM.TUBES.forEach(([dn,od,e])=>{const p=typeof PIPES!=='undefined'&&PIPES.find(x=>x.dn===dn); if(!p||p.od!==od||p.s['40']!==e) n++;});
+      ajout('F1 – tubes du moteur = base tuyauterie (ASME B36.10M sch. 40)','écarts (0 = conforme)',n,0,'',0); }
+    { let n=0; FORM.PROFILS_F.forEach(([nom,m,Iy,W])=>{const p=typeof PROFILS!=='undefined'&&PROFILS.find(x=>x.n===nom); if(!p||p.m!==m||Math.abs(p.Iy-Iy)>0.05||Math.abs(p.Wely-W)>0.05) n++;});
+      ajout('F1 – profilés du moteur = base profilés (m, I_y, W_el,y)','écarts (0 = conforme)',n,0,'',0); }
+    { const q=FORM.instancier('f1-eau',1); ajout('F1 – saisie « 18,6 » (écart 0,25 %) acceptée, « 20 » (7 %) refusée, texte refusé','1 = conforme',FORM.verifier(q,'18,6')&&!FORM.verifier(q,'20')&&!FORM.verifier(q,'abc')?1:0,1,'',0); }
+    { let n=0; FORM.EXOS.forEach(X=>{for(let g=1;g<=200;g++){const q=FORM.instancier(X.id,g); const ok=q.type==='num'?isFinite(q.rep)&&FORM.verifier(q,String(q.rep)):(q.bonne>=0&&q.bonne<q.choix.length&&FORM.verifier(q,q.bonne)); if(!ok||/undefined|NaN/.test(q.q+q.expl)){n++;break;}}});
+      ajout(`F1 – cohérence des ${FORM.EXOS.length} exercices × 200 tirages (réponse acceptée, QCM bien formés)`,'exercices en écart (0 = conforme)',n,0,'',0); }
+  }
   const nok=T.filter(t=>!t.ok).length, ver=typeof CALC_VERSION!=='undefined'?CALC_VERSION:'';
   $('tests').innerHTML=`<div class="msg ${nok?'bad':'ok'}">${nok?`✘ ${nok} test(s) en écart`:`✔ ${T.length} tests conformes`} – moteur ${ver} – ${new Date().toLocaleString('fr-FR')}</div><table><tr><th>Cas</th><th>Référence</th><th class="n">Outil</th><th class="n">Référence</th><th class="n">Écart</th><th></th></tr>`+
     T.map(t=>`<tr><td>${t.n}</td><td>${t.ref}</td><td class="n">${f(t.v,4)} ${t.unit}</td><td class="n">${f(t.vr,4)} ${t.unit}</td><td class="n">${f(Math.abs(t.v-t.vr)/Math.max(Math.abs(t.vr),1e-12)*100,3)} %</td><td class="${t.ok?'ok':'ko'}">${t.ok?'✔':'✘'}</td></tr>`).join('')+'</table>';
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.52"></script>
+<script src="../commun/replier.js?v=3.53"></script>
 </body>
 </html>

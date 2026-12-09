@@ -196,5 +196,18 @@ const SCHEMAS = (() => {
     s += fl(470, 182, 510, 182, R, 2) + fl(470, 182, 430, 182, R, 2) + tx(470, 176, "E séisme", { s: 10, c: R, b: 1 });
     return s;
   })(), "");
+  /* signal 4–20 mA : droite de mise à l'échelle et plages de défaut (NAMUR NE 43) */
+  S.eia = svg(560, 220, (() => {
+    const X = (i) => 70 + (i - 0) * 20, Y = (p) => 180 - p * 1.4;
+    let s = `<rect x="${X(0)}" y="40" width="${X(3.6) - X(0)}" height="140" fill="#fde8e8"/><rect x="${X(21)}" y="40" width="${X(24) - X(21)}" height="140" fill="#fde8e8"/>`;
+    s += `<line x1="${X(0)}" y1="180" x2="${X(24)}" y2="180" stroke="${K}"/><line x1="${X(0)}" y1="180" x2="${X(0)}" y2="34" stroke="${K}"/>`;
+    [0, 4, 8, 12, 16, 20, 24].forEach((i) => { s += `<line x1="${X(i)}" y1="180" x2="${X(i)}" y2="184" stroke="${K}"/>` + tx(X(i), 196, i, { s: 10 }); });
+    [0, 50, 100].forEach((p) => { s += `<line x1="${X(0) - 4}" y1="${Y(p)}" x2="${X(0)}" y2="${Y(p)}" stroke="${K}"/>` + tx(X(0) - 8, Y(p) + 4, p + " %", { s: 10, a: "end" }); });
+    s += `<line x1="${X(4)}" y1="${Y(0)}" x2="${X(20)}" y2="${Y(100)}" stroke="${B}" stroke-width="3"/>`;
+    s += `<line x1="${X(12)}" y1="180" x2="${X(12)}" y2="${Y(50)}" stroke="${C}" stroke-dasharray="4 3"/><line x1="${X(0)}" y1="${Y(50)}" x2="${X(12)}" y2="${Y(50)}" stroke="${C}" stroke-dasharray="4 3"/>`;
+    s += tx(X(1.8), 56, "défaut", { s: 10, c: R, b: 1 }) + tx(X(1.8), 68, "≤ 3,6 mA", { s: 9.5, c: R }) + tx(X(22.5), 56, "défaut", { s: 10, c: R, b: 1 }) + tx(X(22.5), 68, "≥ 21 mA", { s: 9.5, c: R });
+    s += tx(X(12.5), 152, "x = x_min + (I − 4)/16 · étendue", { s: 11, a: "start", c: B, b: 1 }) + tx(X(12), 212, "courant I (mA)", { s: 10.5 });
+    return s;
+  })(), "");
   return S;
 })();
