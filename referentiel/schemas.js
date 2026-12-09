@@ -196,6 +196,36 @@ const SCHEMAS = (() => {
     s += fl(470, 182, 510, 182, R, 2) + fl(470, 182, 430, 182, R, 2) + tx(470, 176, "E séisme", { s: 10, c: R, b: 1 });
     return s;
   })(), "");
+  S.eclissage = svg(560, 215, (() => {
+    const J = "#d8c96a", bl = (x, y) => `<rect x="${x - 3}" y="${y}" width="6" height="22" fill="${R}"/>`, tr = (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="${R}" stroke-width="1.6"/>`;
+    let s = `<rect x="40" y="60" width="237" height="100" fill="#cfd8e3" stroke="${K}"/><rect x="283" y="60" width="237" height="100" fill="#cfd8e3" stroke="${K}"/>`;
+    s += `<line x1="40" y1="69" x2="277" y2="69" stroke="${M}"/><line x1="283" y1="69" x2="520" y2="69" stroke="${M}"/><line x1="40" y1="151" x2="277" y2="151" stroke="${M}"/><line x1="283" y1="151" x2="520" y2="151" stroke="${M}"/>`;
+    s += `<rect x="180" y="53" width="200" height="7" fill="${J}" stroke="#6b6020"/><rect x="180" y="160" width="200" height="7" fill="${J}" stroke="#6b6020"/><rect x="195" y="82" width="170" height="56" fill="#f3ecc4" stroke="#6b6020"/>`;
+    [205, 240, 320, 355].forEach((x) => { s += bl(x, 50) + bl(x, 148); });
+    [215, 245, 315, 345].forEach((x) => { s += tr(x, 96) + tr(x, 124); });
+    s += `<line x1="280" y1="40" x2="280" y2="180" stroke="${M}" stroke-dasharray="8 3 2 3"/>`;
+    s += fl(180, 42, 130, 42, R, 2.2) + fl(380, 42, 430, 42, R, 2.2) + tx(455, 38, "F = M/(h − t_f)", { a: "start", c: R, b: 1, s: 10.5 }) + tx(455, 51, "semelle tendue", { a: "start", c: M, s: 9.5 });
+    s += fl(130, 178, 180, 178, B, 2.2) + fl(430, 178, 380, 178, B, 2.2) + tx(455, 182, "semelle comprimée", { a: "start", c: M, s: 9.5 });
+    s += fl(292, 86, 292, 134, C, 2.2) + tx(298, 78, "V", { a: "start", c: C, b: 1, s: 11 });
+    s += `<line x1="280" y1="110" x2="330" y2="110" stroke="${B}"/><line x1="330" y1="105" x2="330" y2="115" stroke="${B}"/>` + tx(306, 107, "e", { c: B, b: 1, s: 10.5 });
+    s += tx(100, 114, "âme : V, V·e", { s: 10, c: M }) + tx(100, 128, "et part du moment", { s: 10, c: M });
+    return s;
+  })(), "Éclissage : les couvre-joints de semelle transmettent le moment, ceux de l'âme l'effort tranchant et son excentrement");
+  S["attache-articulee"] = svg(560, 232, (() => {
+    const J = "#f3ecc4", tr = (x, y) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" stroke="${R}" stroke-width="1.6"/>`;
+    // porteuse en coupe (âme et semelles), poutre attachée grugée en élévation, plat d'âme
+    let s = `<rect x="70" y="40" width="110" height="10" fill="#b9c2cd" stroke="${K}"/><rect x="70" y="170" width="110" height="10" fill="#b9c2cd" stroke="${K}"/><rect x="120" y="50" width="9" height="120" fill="#b9c2cd" stroke="${K}"/>`;
+    s += `<path d="M137,66 H196 V40 H400 V150 H137 Z" fill="#cfd8e3" stroke="${K}"/><line x1="196" y1="49" x2="400" y2="49" stroke="${M}"/><line x1="137" y1="141" x2="400" y2="141" stroke="${M}"/>`;
+    s += `<rect x="129" y="72" width="62" height="64" fill="${J}" stroke="#6b6020"/>` + tr(168, 88) + tr(168, 120);
+    s += `<line x1="129" y1="72" x2="129" y2="136" stroke="${R}" stroke-width="3"/>` + tx(100, 108, "soudure", { s: 9.5, c: R });
+    s += tx(232, 28, "grugeage", { s: 10, c: M }) + `<line x1="206" y1="30" x2="190" y2="50" stroke="${M}"/>`;
+    s += `<line x1="129" y1="196" x2="168" y2="196" stroke="${B}"/><line x1="129" y1="191" x2="129" y2="201" stroke="${B}"/><line x1="168" y1="191" x2="168" y2="201" stroke="${B}"/><line x1="168" y1="126" x2="168" y2="191" stroke="${B}" stroke-dasharray="3 3"/>` + tx(176, 200, "e", { a: "start", c: B, b: 1, s: 11 });
+    s += fl(300, 60, 300, 128, C, 2.4) + tx(312, 84, "V", { a: "start", c: C, b: 1, s: 12 });
+    s += `<path d="M176,76 A30,30 0 0 1 176,132" fill="none" stroke="${R}" stroke-width="1.8"/>` + fl(180, 130, 174, 133, R, 1.8) + tx(222, 108, "V·e", { c: R, b: 1, s: 11 });
+    s += tx(340, 172, "poutre attachée par son âme", { s: 10, c: M }) + tx(60, 30, "porteuse", { s: 10, c: M });
+    s += tx(470, 70, "pas de moment", { s: 10.5, c: B, b: 1 }) + tx(470, 84, "transmis :", { s: 10.5, c: B, b: 1 }) + tx(470, 98, "la poutre tourne", { s: 10, c: M }) + `<path d="M400,95 q22,26 44,34" fill="none" stroke="${M}" stroke-dasharray="4 3"/>`;
+    return s;
+  })(), "Attache articulée : l'âme seule est attachée ; les boulons, décalés de e, reprennent V et le moment V·e");
   /* signal 4–20 mA : droite de mise à l'échelle et plages de défaut (NAMUR NE 43) */
   S.eia = svg(560, 220, (() => {
     const X = (i) => 70 + (i - 0) * 20, Y = (p) => 180 - p * 1.4;
