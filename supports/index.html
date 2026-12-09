@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.44"></script>
-<script src="../commun/suivi.js?v=3.44"></script>
-<script src="../commun/projet.js?v=3.44"></script>
+<script src="../commun/auth.js?v=3.45"></script>
+<script src="../commun/suivi.js?v=3.45"></script>
+<script src="../commun/projet.js?v=3.45"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.44">
+<link rel="stylesheet" href="../commun/calc.css?v=3.45">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=3.44"></script>
-<script src="../commun/data/tuyauterie.js?v=3.44"></script>
-<script src="../commun/libertes.js?v=3.44"></script>
-<script src="../commun/acier.js?v=3.44"></script>
-<script src="../commun/assemblages.js?v=3.44"></script>
-<script src="../commun/barres3d.js?v=3.44"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.44"></script>
-<script src="../commun/data/gabarit-a2.js?v=3.44"></script>
-<script src="../commun/dessin.js?v=3.44"></script>
-<script src="../commun/zip.js?v=3.44"></script>
-<script src="../commun/coefvent.js?v=3.44"></script>
-<script src="../commun/cahier.js?v=3.44"></script>
-<script src="../commun/chevilles.js?v=3.44"></script>
-<script src="../commun/topo.js?v=3.44"></script>
+<script src="../commun/data/profils.js?v=3.45"></script>
+<script src="../commun/data/tuyauterie.js?v=3.45"></script>
+<script src="../commun/libertes.js?v=3.45"></script>
+<script src="../commun/acier.js?v=3.45"></script>
+<script src="../commun/assemblages.js?v=3.45"></script>
+<script src="../commun/barres3d.js?v=3.45"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.45"></script>
+<script src="../commun/data/gabarit-a2.js?v=3.45"></script>
+<script src="../commun/dessin.js?v=3.45"></script>
+<script src="../commun/zip.js?v=3.45"></script>
+<script src="../commun/coefvent.js?v=3.45"></script>
+<script src="../commun/cahier.js?v=3.45"></script>
+<script src="../commun/chevilles.js?v=3.45"></script>
+<script src="../commun/topo.js?v=3.45"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -101,10 +101,10 @@
     </div>
     <div class="row" id="bloc3">
       <div><label id="labLt">Largeur de la traverse L<sub>b</sub> (m)</label><input id="Lt" type="number" step="0.05" value="0.8"></div>
-      <div id="blocUU"><label>Assemblages traverses – montants</label><select id="uuEx" title="Boulonné : traverses posées sur la tête des montants ou fixées au nu, montants hauts posés sur la traverse basse ; les excentricités sont modélisées par des liaisons rigides. Soudé dans l'alignement : ensemble mécano-soudé d'un seul tenant, axes concourants."><option value="1">Boulonnés, avec excentricités</option><option value="0">Soudés dans l'alignement (axes concourants)</option></select>
-        <label>Écart entre les traverses h (m)</label><input id="hUU" type="number" step="0.05" min="0.1" value="0.6" title="Distance verticale entre l'axe de la traverse haute (en tête des montants) et celui de la traverse basse"></div>
-      <div id="blocUUd"><label>Montants hauts : entraxe W<sub>2</sub> / décalage e (m)</label><div class="row"><input id="W2" type="number" step="0.05" min="0.1" value="0.6" title="Entraxe des deux montants du second étage"><input id="eUU" type="number" step="0.05" min="0" value="0.35" title="Distance de l'axe du montant bas gauche à l'axe du montant haut gauche (montants hauts posés sur la traverse basse)"></div>
-        <div id="bPiedUUd"><label>Pied des montants hauts : 4 boulons (2 paires) Ø / classe</label><div class="row"><select id="uuD"><option>10</option><option selected>12</option><option>16</option><option>20</option></select><select id="uuCl"><option>4.6</option><option>5.6</option><option selected>8.8</option><option>10.9</option></select></div><div class="note" id="noteUUd"></div></div></div>
+      <div id="blocUU"><label>Écart entre les traverses h (m)</label><input id="hUU" type="number" step="0.05" min="0.1" value="0.6" title="Distance verticale entre l'axe de la traverse haute (en tête des montants) et celui de la traverse basse"></div>
+      <div id="blocUUd"><label>Assemblages des montants hauts</label><select id="uuEx" title="Boulonnés : traverses posées sur la tête des montants, montants hauts éclissés sur l'âme de la traverse basse (côté opposé aux ailes, 4 boulons) ; les excentricités sont modélisées par des liaisons rigides. Soudés dans l'alignement : ensemble mécano-soudé d'un seul tenant, axes concourants."><option value="1">Boulonnés sur l'âme de la traverse basse, avec excentricités</option><option value="0">Soudés dans l'alignement (axes concourants)</option></select>
+        <label>Montants hauts : entraxe W<sub>2</sub> / décalage e (m)</label><div class="row"><input id="W2" type="number" step="0.05" min="0.1" value="0.6" title="Entraxe des deux montants du second étage"><input id="eUU" type="number" step="0.05" min="0" value="0.35" title="Distance de l'axe du montant bas gauche à l'axe du montant haut gauche (montants hauts posés sur la traverse basse)"></div>
+        <div id="bPiedUUd"><label>Montants hauts sur l'âme de la traverse basse : 4 boulons (2 paires) Ø / classe</label><div class="row"><select id="uuD"><option>10</option><option selected>12</option><option>16</option><option>20</option></select><select id="uuCl"><option>4.6</option><option>5.6</option><option selected>8.8</option><option>10.9</option></select></div><div class="note" id="noteUUd"></div></div></div>
       <div id="blocHj"><label>Pied de jambe sous la console h<sub>j</sub> (m)</label><input id="hj" type="number" step="0.05" value="0.5"></div>
       <div id="blocNc"><label>Consoles : nombre / espacement h<sub>c</sub> (m)</label><div class="row"><select id="nc"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><input id="hc" type="number" step="0.05" value="0.5"></div>
         <label>Côté des consoles</label><select id="sideC"><option value="1">D'un seul côté (+Y)</option><option value="2">Des deux côtés (symétriques)</option></select>
@@ -355,8 +355,8 @@ const TYPES={
  T:{n:'Support en T',multi:true,note:'Montant encastré en pied, traverse en tête formant deux porte-à-faux. Position des tuyaux : y signé depuis l\'axe du montant (− à gauche, + à droite).'},
  L:{n:'Support en L (consoles)',multi:true,note:'Montant encastré en pied et 1 à 4 consoles : console 1 en tête, les suivantes espacées de h<sub>c</sub> vers le bas. Position : distance au montant.'},
  U:{n:'Support en U',multi:true,note:'Deux montants encastrés en pied, traverse liée rigidement en tête (portique). Position : distance au montant gauche.'},
- UU:{n:'Support double U',multi:true,note:'Deux montants continus encastrés en pied (platines), traverse haute posée en tête des montants et traverse basse fixée sur la face des montants, à h sous la traverse haute (portique à deux niveaux, nœuds rigides). Excentricités modélisées par des liaisons rigides (traverse haute sur la tête des montants, traverse basse au nu des montants). Chaque tuyauterie choisit sa traverse. Position : distance à l\'axe du montant gauche. Assemblages traverse – montant : AS2 (efforts envoyés au bon point).'},
- UUd:{n:'Support double U décalé',multi:true,note:'U bas (deux montants encastrés en pied, traverse basse posée en tête) et U haut dont les montants, d\'entraxe W<sub>2</sub> réglable et décalés de e depuis l\'axe du montant bas gauche, sont posés sur la traverse basse et fixés chacun par 4 boulons (2 paires de part et d\'autre du montant : pied encastré) ; traverse haute posée en tête des montants hauts. Excentricités (dessus et dessous des traverses) modélisées par des liaisons rigides. Chaque tuyauterie choisit sa traverse ; position : distance à l\'axe du montant gauche de sa traverse. Assemblages : boulons des pieds hauts vérifiés ici, nœuds « poteau sous / sur poutre » dans AS2.'},
+ UU:{n:'Support double U',multi:true,note:'Deux montants continus encastrés en pied (platines), traverse haute en tête et traverse basse entre les montants, à h sous la traverse haute (portique à deux niveaux, nœuds rigides). Chaque tuyauterie choisit sa traverse. Position : distance au montant gauche. Assemblages traverse – montant (platine d\'about, excentricités) : à vérifier dans AS2.'},
+ UUd:{n:'Support double U décalé',multi:true,note:'U bas (deux montants encastrés en pied, traverse basse posée en tête) et U haut dont les montants, d\'entraxe W<sub>2</sub> réglable et décalés de e depuis l\'axe du montant bas gauche, portent la traverse haute. Option boulonnée : montants hauts placés contre la traverse basse (âmes dos à dos) et fixés chacun par 4 boulons dans les âmes (2 paires : assemblage encastré), traverses posées en tête ; excentricités (hors plan et dessus des montants) modélisées par des liaisons rigides. Option soudée : axes concourants. Chaque tuyauterie choisit sa traverse ; position : distance à l\'axe du montant gauche de sa traverse. Assemblages : boulons des montants hauts vérifiés ici, traverses en tête de montant dans AS2 (nœud « poteau sous poutre »).'},
  murJ:{n:'Console murale avec jambe de force',multi:true,note:'Console encastrée au mur (platine) et jambe de force basse articulée aux deux extrémités (pied au mur à h<sub>j</sub> sous la console, tête sur la console à la distance b du mur). Position des tuyaux : distance au mur.'},
  Lplaf:{n:'Support en L plafonnier (consoles)',multi:true,note:'Suspente encastrée au plafond (platine chevillée ou crapautée sur un profilé existant) et 1 à 4 consoles : console 1 en bas, les suivantes espacées de h<sub>c</sub> vers le haut. Position : distance à la suspente.'},
  TS:{n:'Traverse sur sabots (caniveau)',multi:false,note:'Traverse simplement posée sur deux sabots fixés sur béton (caniveau) : appuis verticaux et transversaux, torsion bloquée, dilatation libre le long de la traverse à un bout. H : hauteur de l\'axe de la traverse au-dessus de l\'assise des sabots ; L : portée entre sabots. Position : distance au sabot gauche.'},
@@ -411,21 +411,24 @@ function modele(D){
       appuis.push({pt:[0,0,0],c:ENC,lib:'Platine au plafond',k:'plafond'}); break;
     case 'U': barre('Montant gauche','m',pm,[0,0,0],[0,0,H],vzM,2*H,H,true); barre('Montant droit','m',pm,[0,Lt,0],[0,Lt,H],vzM,2*H,H,true); barre('Traverse','t',pt,[0,0,H],[0,Lt,H],vzT,Lt,Lt,false);
       appuis.push({pt:[0,0,0],c:ENC,lib:'Pied gauche',k:'sol'}); appuis.push({pt:[0,Lt,0],c:ENC,lib:'Pied droit',k:'sol'}); break;
-    case 'UU': case 'UUd': { const zb=H-D.hUU, vzMb=/^LI?$/.test(pm.f)?[0,1,0]:vzM, Z0={lo:0,hi:0}, bT=D.uuEx?bordSection(pt,vzT,[0,1,0])([0,0,1]):Z0, bM=D.uuEx?bordSection(pm,vzMb,[0,0,1])([0,1,0]):Z0;      // option « soudé dans l'alignement » : emprises nulles, axes concourants, aucune liaison rigide
-      /* double U (3.43) et double U décalé (3.44) : excentricités par liaisons rigides (rig) – traverse posée sur la tête d'un montant (k:'tete'), montant posé sur une traverse (k:'pied'),
-         traverse fixée au nu d'un montant (k:'face') ; bt / bm : traverse / montant reliés (liaison S1 → AS2) */
-      const lien=(A,Bp,lib,o)=>Math.hypot(...Bp.map((v,i)=>v-A[i]))<1e-9||rig.push({A,B:Bp,vz:Math.abs(Bp[2]-A[2])>1e-9?[0,1,0]:[0,0,1],lib,...o}), zt=H+bT.lo;          // zt : dessous de la traverse haute = tête des montants qui la portent
-      if(D.typ==='UU'){ const iG=barre('Montant gauche','m',pm,[0,0,0],[0,0,zt],vzM,2*zt,zt,true), iD=barre('Montant droit','m',pm,[0,Lt,0],[0,Lt,zt],vzM,2*zt,zt,true);
-        const y0=bM.hi, y1=Lt+bM.lo, iH=barre('Traverse haute','t',pt,[0,0,H],[0,Lt,H],vzT,Lt,Lt,false), iB=barre('Traverse basse','t',pt,[0,y0,zb],[0,y1,zb],vzT,y1-y0,y1-y0,false); B[iB].ref=0;
-        lien([0,0,zt],[0,0,H],'Tête du montant gauche – traverse haute',{k:'tete',bt:iH,bm:iG}); lien([0,Lt,zt],[0,Lt,H],'Tête du montant droit – traverse haute',{k:'tete',bt:iH,bm:iD});
-        lien([0,0,zb],[0,y0,zb],'Montant gauche – traverse basse (nu du montant)',{k:'face',bt:iB,bm:iG,bout:'A'}); lien([0,y1,zb],[0,Lt,zb],'Traverse basse – montant droit (nu du montant)',{k:'face',bt:iB,bm:iD,bout:'B'}); }
-      else { const W2=D.W2, e=D.eUU, zm=zb+bT.lo, zp=zb+bT.hi;
-        const iG=barre('Montant bas gauche','m',pm,[0,0,0],[0,0,zm],vzM,2*zm,zm,true), iD=barre('Montant bas droit','m',pm,[0,Lt,0],[0,Lt,zm],vzM,2*zm,zm,true);
-        const iH=barre('Traverse haute','t',pt,[0,e,H],[0,e+W2,H],vzT,W2,W2,false), iB=barre('Traverse basse','t',pt,[0,0,zb],[0,Lt,zb],vzT,Lt,Lt,false);
-        const iHG=barre('Montant haut gauche','m',pm,[0,e,zp],[0,e,zt],vzM,2*(zt-zp),zt-zp,true), iHD=barre('Montant haut droit','m',pm,[0,e+W2,zp],[0,e+W2,zt],vzM,2*(zt-zp),zt-zp,true);
-        lien([0,0,zm],[0,0,zb],'Tête du montant bas gauche – traverse basse',{k:'tete',bt:iB,bm:iG}); lien([0,Lt,zm],[0,Lt,zb],'Tête du montant bas droit – traverse basse',{k:'tete',bt:iB,bm:iD});
-        lien([0,e,zb],[0,e,zp],'Traverse basse – pied du montant haut gauche (4 boulons)',{k:'pied',bt:iB,bm:iHG}); lien([0,e+W2,zb],[0,e+W2,zp],'Traverse basse – pied du montant haut droit (4 boulons)',{k:'pied',bt:iB,bm:iHD});
-        lien([0,e,zt],[0,e,H],'Tête du montant haut gauche – traverse haute',{k:'tete',bt:iH,bm:iHG}); lien([0,e+W2,zt],[0,e+W2,H],'Tête du montant haut droit – traverse haute',{k:'tete',bt:iH,bm:iHD}); }
+    case 'UU': { const zb=H-D.hUU;                    // double U (3.43) : montants continus, traverse haute en tête, traverse basse à h dessous ; nœuds rigides (platines d'about ou soudure, à vérifier dans AS2)
+      barre('Montant gauche','m',pm,[0,0,0],[0,0,H],vzM,2*H,H,true); barre('Montant droit','m',pm,[0,Lt,0],[0,Lt,H],vzM,2*H,H,true);
+      barre('Traverse haute','t',pt,[0,0,H],[0,Lt,H],vzT,Lt,Lt,false); barre('Traverse basse','t',pt,[0,0,zb],[0,Lt,zb],vzT,Lt,Lt,false);
+      appuis.push({pt:[0,0,0],c:ENC,lib:'Pied gauche',k:'sol'}); appuis.push({pt:[0,Lt,0],c:ENC,lib:'Pied droit',k:'sol'}); break; }
+    case 'UUd': { const zb=H-D.hUU, W2=D.W2, e=D.eUU, ex=D.uuEx, Z0={lo:0,hi:0}, bT=ex?bordSection(pt,vzT,[0,1,0])([0,0,1]):Z0;
+      /* double U décalé (3.44). Option « boulonnés, avec excentricités » (ex) : liaisons rigides (rig) – traverse posée sur la tête d'un montant (k:'tete', liaison verticale
+         de la demi-hauteur de la traverse) ; montant haut éclissé sur l'âme de la traverse basse (k:'pied') : montant placé contre la traverse (côté −X, âmes dos à dos),
+         descendu jusqu'au dessous de la traverse, 4 boulons dans les âmes ; liaison horizontale (X) de l'axe de la traverse à l'axe du montant au niveau du groupe de boulons.
+         Option « soudés dans l'alignement » : emprises nulles, axes concourants, aucune liaison. bt / bm : traverse / montant reliés (liaison S1 → AS2). */
+      const lien=(A,Bp,lib,o)=>Math.hypot(...Bp.map((v,i)=>v-A[i]))<1e-9||rig.push({A,B:Bp,vz:Math.abs(Bp[2]-A[2])>1e-9?[0,1,0]:[0,0,1],lib,...o});
+      const zt=H+bT.lo, zm=zb+bT.lo, xp=ex?-(bordSection(pt,vzT,[0,1,0])([1,0,0]).hi+bordSection(pm,vzM,[0,0,1])([1,0,0]).hi):0, zp=ex?zb+bT.lo:zb;   // zp : pied des montants hauts (dessous de la traverse basse)
+      const iG=barre('Montant bas gauche','m',pm,[0,0,0],[0,0,zm],vzM,2*zm,zm,true), iD=barre('Montant bas droit','m',pm,[0,Lt,0],[0,Lt,zm],vzM,2*zm,zm,true);
+      const iH=barre('Traverse haute','t',pt,[xp,e,H],[xp,e+W2,H],vzT,W2,W2,false), iB=barre('Traverse basse','t',pt,[0,0,zb],[0,Lt,zb],vzT,Lt,Lt,false);
+      const iHG=barre('Montant haut gauche','m',pm,[xp,e,zp],[xp,e,zt],vzM,2*(zt-zb),zt-zb,true), iHD=barre('Montant haut droit','m',pm,[xp,e+W2,zp],[xp,e+W2,zt],vzM,2*(zt-zb),zt-zb,true);
+      if(ex){ B[iHG].ame=B[iHD].ame=[1,0,0]; B[iHG].sB=B[iHD].sB=zb-zp; }             // âme du montant haut contre l'âme de la traverse ; sB : abscisse du groupe de boulons sur le montant
+      lien([0,0,zm],[0,0,zb],'Tête du montant bas gauche – traverse basse',{k:'tete',bt:iB,bm:iG}); lien([0,Lt,zm],[0,Lt,zb],'Tête du montant bas droit – traverse basse',{k:'tete',bt:iB,bm:iD});
+      lien([0,e,zb],[xp,e,zb],'Traverse basse – montant haut gauche (4 boulons dans les âmes)',{k:'pied',bt:iB,bm:iHG}); lien([0,e+W2,zb],[xp,e+W2,zb],'Traverse basse – montant haut droit (4 boulons dans les âmes)',{k:'pied',bt:iB,bm:iHD});
+      lien([xp,e,zt],[xp,e,H],'Tête du montant haut gauche – traverse haute',{k:'tete',bt:iH,bm:iHG}); lien([xp,e+W2,zt],[xp,e+W2,H],'Tête du montant haut droit – traverse haute',{k:'tete',bt:iH,bm:iHD});
       appuis.push({pt:[0,0,0],c:ENC,lib:'Pied gauche',k:'sol'}); appuis.push({pt:[0,Lt,0],c:ENC,lib:'Pied droit',k:'sol'}); break; }
     case 'TS': barre('Traverse','t',pm,[0,0,H],[0,Lt,H],rot?[1,0,0]:[0,0,1],Lt,Lt,false);            // traverse posée : nœuds d'appui à l'axe (z = H), platine du sabot à l'assise (z = 0)
       appuis.push({pt:[0,0,0],pn:[0,0,H],h0:H,c:[1,1,1,0,1,0],lib:'Sabot gauche',k:'sol'}); appuis.push({pt:[0,Lt,0],pn:[0,Lt,H],h0:H,c:[1,0,1,0,1,0],lib:'Sabot droit',k:'sol'}); break;
@@ -448,7 +451,7 @@ function geometrie(D){
   const {B,appuis,rig}=modele(D);
   const T=D.tuyaux.map(t=>{
     const bi=barreDuTuyau(t,D), b=B[bi], P=t.P;
-    let s=+t.pos||0; if(D.typ==='T') s+=b.L/2; if(D.typ==='murA') s+=D.app.a1/2+D.app.e; if(b.ref!=null) s-=b.A[1]-b.ref; s=Math.min(Math.max(s,0),b.L);
+    let s=+t.pos||0; if(D.typ==='T') s+=b.L/2; if(D.typ==='murA') s+=D.app.a1/2+D.app.e; s=Math.min(Math.max(s,0),b.L);
     const pt=add3(b.A,mul3(b.dir,s)); let e=t.e===''||t.e==null?null:+t.e, c;
     if(b.vert){ if(e===null) e=b.bord([0,1,0]).hi+P.Dc/2000+hLiaison(t,D)/1000; c=add3(pt,[0,e,0]); }
     else { if(e===null) e=b.bord([0,0,1]).hi+P.Dc/2000+hLiaison(t,D)/1000; c=add3(pt,[0,0,e]); }
@@ -618,7 +621,7 @@ function verifier(D){
    ===================================================================== */
 function donnees(){
   const typ=typeSup(), multi=TYPES[typ].multi;
-  return {typ,Lm:Math.max(num('Lm',1),0.05),Lt:Math.max(num('Lt',0.8),0.05),nc:+$('nc').value,both:['L','Lplaf'].includes(typ)&&$('sideC').value==='2',hc:Math.max(num('hc',0.5),0.05),hj:Math.max(num('hj',0.5),0.05),hUU:Math.min(Math.max(num('hUU',0.6),0.1),Math.max(num('Lm',1)-0.1,0.1)),uuEx:$('uuEx').value!=='0',W2:Math.min(Math.max(num('W2',0.6),0.1),Math.max(num('Lt',0.8),0.1)),eRaw:num('eUU',0.2),_b:(()=>{ if(typeSup()==='murJ'&&num('Lt',0.6)>num('Lm',0.8)){ $('Lt').value=num('Lm',0.8); } return 0; })(),off:Math.max(num('off',0),0),
+  return {typ,Lm:Math.max(num('Lm',1),0.05),Lt:Math.max(num('Lt',0.8),0.05),nc:+$('nc').value,both:['L','Lplaf'].includes(typ)&&$('sideC').value==='2',hc:Math.max(num('hc',0.5),0.05),hj:Math.max(num('hj',0.5),0.05),hUU:Math.min(Math.max(num('hUU',0.6),0.1),Math.max(num('Lm',1)-0.1,0.1)),uuEx:typ==='UUd'&&$('uuEx').value!=='0',W2:Math.min(Math.max(num('W2',0.6),0.1),Math.max(num('Lt',0.8),0.1)),eRaw:num('eUU',0.2),_b:(()=>{ if(typeSup()==='murJ'&&num('Lt',0.6)>num('Lm',0.8)){ $('Lt').value=num('Lm',0.8); } return 0; })(),off:Math.max(num('off',0),0),
     pm:profil($('prof').value),pt:multi?profil($('prof2').value):null,sabot:num('sabot'),tuyaux:tuyaux.map(t=>({...t,P:propsTuyau(t)})),
     cT:$('cT').checked,cW:$('cW').checked,cS:$('cS').checked,cE:$('cE').checked,cEP:$('cEP').checked,
     qp:num('qp'),cft:num('cft',1.2),cfp:$('cfp').value===''?null:num('cfp',2),sk:num('sk'),mus:num('mus',0.8),altN:$('altN').value==='1',
@@ -689,7 +692,7 @@ function calc(){
   $('rBarres').innerHTML=`<table><tr><th>Barre</th><th>Profilé</th><th class="n">L (m)</th><th class="n">L<sub>cr</sub> (m)</th><th class="n">Section</th><th class="n">Cisaill.</th><th class="n">Stabilité</th><th class="n">Gauchis.</th><th class="n">Déplac.</th><th></th></tr>`+
     V.PB.map(P=>`<tr><td>${escH(P.b.lib)}</td><td>${escH(P.b.p.n)} (cl. ${P.R.cl})</td><td class="n">${f(P.b.L,2)}</td><td class="n">${f(P.St.Lcr,2)}</td><td class="n">${f(P.rS*100,0)} %</td><td class="n">${f(P.rV*100,0)} %</td><td class="n">${f(P.rB*100,0)} %</td><td class="n">${P.gw?f(P.rW*100,0)+' %':'—'}</td><td class="n">${f(P.rD*100,0)} %</td><td>${badgeTaux(P.max,D.cible)}</td></tr>`).join('')+`</table><div class="note">Gauchissement : part σ<sub>w</sub>/f<sub>y</sub> incluse dans les taux de section et de stabilité (profilés I et U ; négligeable pour cornières et tubes).</div>`;
   try{ diagrammes(D,V); }catch(e){ $('rDiag').innerHTML=`<div class="msg warn">Diagrammes indisponibles : ${escH(e.message)}</div>`; }
-  ddc(V,env); $('rFix').innerHTML=tableFix(D,V)+tablePiedsUUd(D,V); { const P=piedsUUd(D,V); $('noteUUd').innerHTML=P?`a<sub>1</sub> × a<sub>2</sub> = ${f(P.a1,0)} × ${f(P.R[0].a2,0)} mm (calculés : 2 boulons de front sur la semelle de la traverse, une paire de chaque côté du montant) ; taux maximal ${f(Math.max(...P.R.map(o=>o.r))*100,0)} %.`:''; } charges(V,D); $('rEntraxes').innerHTML=tableEntraxes(D,V); donneesCalc(D,V); combos(V); notes(D,V);
+  ddc(V,env); $('rFix').innerHTML=tableFix(D,V)+tablePiedsUUd(D,V); { const P=piedsUUd(D,V); $('noteUUd').innerHTML=P?`a<sub>y</sub> × a<sub>z</sub> = ${f(P.R[0].ay,0)} × ${f(P.az,0)} mm (calculés : 2 boulons de front dans l'âme du montant, 2 rangées dans l'âme de la traverse entre les semelles) ; taux maximal ${f(Math.max(...P.R.map(o=>o.r))*100,0)} %.`:''; } charges(V,D); $('rEntraxes').innerHTML=tableEntraxes(D,V); donneesCalc(D,V); combos(V); notes(D,V);
   if(vue3dActive) majVue3D();
   if(modeIndus) majIndus();
   planifierPerspective();
@@ -971,29 +974,29 @@ function noeudsAS2S1(V){ const Gm=V.Gm, L=[], IH=p=>['IPE','HEA','HEB','HEM'].in
     let opp=-1, sOpp=0; Gm.B.forEach((o,oi)=>{ if(oi===bi||o.role!=='t'||o.art||o.p.n!==b.p.n) return; bouts(o).forEach(([Q,so,sgo])=>{ if(d3(P,Q)<1e-6&&sg*sgo*(b.dir[0]*o.dir[0]+b.dir[1]*o.dir[1]+b.dir[2]*o.dir[2])<-0.9){ opp=oi; sOpp=so; } }); });
     const surSemelle=Math.abs(m.vz[0]*b.dir[0]+m.vz[1]*b.dir[1]+m.vz[2]*b.dir[2])>0.9;
     L.push({bi,b,m,s,opp,sOpp,angle:sm<1e-6||sm>m.L-1e-6,lib:b.lib+' sur '+m.lib.toLowerCase(),hors:!IH(b.p)||!IH(m.p)?'nœud type limité aux profilés en I ou H':!surSemelle?'poutre sur l\'âme du poteau : nœud type à venir':''}); }); });
-  /* nœuds à excentricité (double U, liaisons rigides, 3.44) : traverse au nu d'un montant → poutre – poteau, efforts ramenés à l'axe du montant par la liaison rigide ;
-     traverse posée sur la tête d'un montant ou montant posé sur une traverse → « poteau sous poutre » d'AS2 (platine de tête ; le pied posé sur la traverse est le même nœud retourné) */
-  (Gm.rigInfo||[]).forEach((l,j)=>{ const b=Gm.B[l.bt], m=Gm.B[l.bm], ame=Math.abs(m.vz[0]*b.dir[0]+m.vz[1]*b.dir[1]+m.vz[2]*b.dir[2])>0.9, hI=!IH(b.p)||!IH(m.p)?'nœud type limité aux profilés en I ou H':'';
-    if(l.k==='face'){ L.push({bi:l.bt,b,m,s:l.bout==='A'?0:b.L,opp:-1,sOpp:0,angle:false,rig:{k:Gm.barres.length+j,sl:l.bout==='A'?0:l.L},lib:b.lib+' sur '+m.lib.toLowerCase()+(l.bout==='A'?' (gauche)':' (droite)'),hors:hI||(!ame?'poutre sur l\'âme du poteau : nœud type à venir':'')}); return; }
-    const P=l.k==='pied'?l.A:l.B, sP=(P[0]-b.A[0])*b.dir[0]+(P[1]-b.A[1])*b.dir[1]+(P[2]-b.A[2])*b.dir[2];
-    L.push({type:'tete',l,b,m,sP,bout:sP<1e-6||sP>b.L-1e-6,lib:l.k==='pied'?m.lib+' posé sur la '+b.lib.toLowerCase():b.lib+' sur la tête du '+m.lib.toLowerCase(),hors:hI||(!ame?'âme du poteau hors du plan de la poutre : non couvert par AS2':'')}); });
+  /* nœuds à excentricité (double U décalé boulonné, liaisons rigides, 3.44) : traverse posée sur la tête d'un montant → « poteau sous poutre » d'AS2 (platine de tête) ;
+     montant haut éclissé sur l'âme de la traverse basse : boulons vérifiés dans S1 (tablePiedsUUd), pas de nœud type AS2 */
+  (Gm.rigInfo||[]).forEach(l=>{ const b=Gm.B[l.bt], m=Gm.B[l.bm];
+    if(l.k==='pied'){ L.push({type:'tete',l,b,m,lib:m.lib+' boulonné sur l\'âme de la '+b.lib.toLowerCase(),hors:'éclissage des âmes, boulons vérifiés dans S1 (tableau des fixations) ; pas de nœud type AS2'}); return; }
+    const ame=Math.abs(m.vz[0]*b.dir[0]+m.vz[1]*b.dir[1]+m.vz[2]*b.dir[2])>0.9, hI=!IH(b.p)||!IH(m.p)?'nœud type limité aux profilés en I ou H':'', P=l.B, sP=(P[0]-b.A[0])*b.dir[0]+(P[1]-b.A[1])*b.dir[1]+(P[2]-b.A[2])*b.dir[2];
+    L.push({type:'tete',l,b,m,sP,bout:sP<1e-6||sP>b.L-1e-6,lib:b.lib+' sur la tête du '+m.lib.toLowerCase(),hors:hI||(!ame?'âme du poteau hors du plan de la poutre : non couvert par AS2':'')}); });
   return L; }
 function effortsAS2S1(V,bi,s){ const Gm=V.Gm, b=Gm.B[bi], k=Gm.elemBarre.findIndex(e=>e.bi===bi&&(s<1e-9?e.s0<1e-9:Math.abs(e.s0+e.L-b.L)<1e-6)), sl=s<1e-9?0:Gm.elemBarre[k].L;
   return rc=>dgCombo(V,rc.c.b,r=>Barres3D.interne(r.elems[k],sl))||[0,0,0,0,0,0]; }
 function preAS2S1(j){ const {V}=dernier, nd=noeudsAS2S1(V)[j]; if(!nd||nd.hors) return null; const r1=x=>Math.round(x*10)/10;
   if(nd.type==='tete') return preTeteAS2S1(V,nd);
-  const F=nd.rig?(rc=>dgCombo(V,rc.c.b,r=>Barres3D.interne(r.elems[nd.rig.k],nd.rig.sl))||[0,0,0,0,0,0]):effortsAS2S1(V,nd.bi,nd.s), F2=nd.opp>=0?effortsAS2S1(V,nd.opp,nd.sOpp):null;
+  const F=effortsAS2S1(V,nd.bi,nd.s), F2=nd.opp>=0?effortsAS2S1(V,nd.opp,nd.sOpp):null;
   const L=V.res.filter(r=>r.c.type==='ELU'||r.c.type==='Sismique').map(rc=>{ const e=F(rc), e2=F2&&F2(rc);
     return {nom:String(rc.c.nom).replace(/<[^>]+>/g,''),M:r1(SG_AS2*e[4]*100),V:r1(Math.abs(e[2])*100),...(e2?{M2:r1(SG_AS2*e2[4]*100)}:{}),N:r1(e[0]*100),Vy:r1(Math.abs(e[1])*100),Mz:r1(Math.abs(e[5])*100),T:r1(Math.abs(e[3])*100),sis:rc.c.type==='Sismique'}; });
   const crit=[c=>c.M,c=>-c.M,c=>c.V,c=>Math.abs(c.N),c=>c.Mz,c=>c.T,...(F2?[c=>Math.abs(c.M-c.M2)]:[])], C=[];
   crit.forEach(k=>{ if(!L.length) return; const b=L.reduce((x,c)=>k(c)>k(x)?c:x); if(k(b)>0&&!C.includes(b)) C.push(b); }); if(!C.length&&L.length) C.push(L[0]);
   const rep=$('repere').value||'';
   return {t:Date.now(),src:'S1 – '+(rep?rep+' – ':'')+nd.lib,srcCourt:'S1',retour:'../supports/',cle:'S1|'+rep+'|'+nd.lib,emp:ASM.LIEN.empreinte(C),poutre:nd.b.p.n,poteau:nd.m.p.n,nuance:$('nuance').value,deux:!!F2,angle:nd.angle,C,
-    info:`Combinaisons ELU${C.some(c=>c.sis)?' et sismiques':''} extrêmes (M des deux signes, V, N, moment hors plan, torsion${F2?', déséquilibre des deux poutres':''}) parmi ${L.length} ; efforts de la poutre pris à l'axe du poteau${nd.rig?' (poutre fixée au nu du poteau : efforts ramenés à l\'axe par la liaison rigide d\'excentricité)':''}.`}; }
+    info:`Combinaisons ELU${C.some(c=>c.sis)?' et sismiques':''} extrêmes (M des deux signes, V, N, moment hors plan, torsion${F2?', déséquilibre des deux poutres':''}) parmi ${L.length} ; efforts de la poutre pris à l'axe du poteau.`}; }
 /* nœud « poteau sous poutre » (AS2, type tete) : efforts du montant au droit de la platine (extrémité du montant, excentricité comprise), N > 0 traction, M et V dans le plan du support ;
    M_b : moment de la traverse au nœud (côté le plus sollicité) ; kN → daN, kN·m → daN·m */
-function preTeteAS2S1(V,nd){ const Gm=V.Gm, l=nd.l, r1=x=>Math.round(x*10)/10, pied=l.k==='pied';
-  const km=Gm.elemBarre.findIndex(e=>e.bi===l.bm&&(pied?e.s0<1e-9:Math.abs(e.s0+e.L-nd.m.L)<1e-6)), sm=pied?0:Gm.elemBarre[km].L;
+function preTeteAS2S1(V,nd){ const Gm=V.Gm, l=nd.l, r1=x=>Math.round(x*10)/10;
+  const km=Gm.elemBarre.findIndex(e=>e.bi===l.bm&&Math.abs(e.s0+e.L-nd.m.L)<1e-6), sm=Gm.elemBarre[km].L;
   const KB=Gm.elemBarre.map((e,k)=>({e,k})).filter(({e})=>e.bi===l.bt&&(Math.abs(e.s0-nd.sP)<1e-6||Math.abs(e.s0+e.L-nd.sP)<1e-6));
   const L=V.res.filter(r=>r.c.type==='ELU'||r.c.type==='Sismique').map(rc=>{ const E=dgEfforts(V,rc.c.b,km,sm); let Mb=0;
     KB.forEach(({e,k})=>{ const x=dgEfforts(V,rc.c.b,k,Math.abs(e.s0-nd.sP)<1e-6?0:e.L).Mp; if(Math.abs(x)>Math.abs(Mb)) Mb=x; });
@@ -1001,38 +1004,48 @@ function preTeteAS2S1(V,nd){ const Gm=V.Gm, l=nd.l, r1=x=>Math.round(x*10)/10, p
   const crit=[c=>c.N,c=>-c.N,c=>c.M,c=>-c.M,c=>c.V,c=>Math.abs(c.Mb)], C=[];
   crit.forEach(k=>{ if(!L.length) return; const b=L.reduce((x,c)=>k(c)>k(x)?c:x); if(k(b)>0&&!C.includes(b)) C.push(b); }); if(!C.length&&L.length) C.push(L[0]);
   const rep=$('repere').value||'';
-  return {t:Date.now(),type:'tete',src:'S1 – '+(rep?rep+' – ':'')+nd.lib,srcCourt:'S1',retour:'../supports/',cle:'S1|'+rep+'|'+nd.lib,emp:ASM.LIEN.empreinte(C),poutre:nd.b.p.n,poteau:nd.m.p.n,nuance:$('nuance').value,deux:false,angle:false,bout:nd.bout,pied,C,
-    info:`${pied?'Montant posé sur la traverse (poteau sur poutre) : même assemblage que la tête de poteau, retourné. ':'Traverse posée sur la tête du montant. '}Combinaisons ELU${C.some(c=>c.sis)?' et sismiques':''} extrêmes (N et M des deux signes, V, Mb) parmi ${L.length} ; efforts du montant au droit de la platine (excentricité de la traverse comprise), Mb = moment de la traverse au nœud.`}; }
+  return {t:Date.now(),type:'tete',src:'S1 – '+(rep?rep+' – ':'')+nd.lib,srcCourt:'S1',retour:'../supports/',cle:'S1|'+rep+'|'+nd.lib,emp:ASM.LIEN.empreinte(C),poutre:nd.b.p.n,poteau:nd.m.p.n,nuance:$('nuance').value,deux:false,angle:false,bout:nd.bout,C,
+    info:`Traverse posée sur la tête du montant. Combinaisons ELU${C.some(c=>c.sis)?' et sismiques':''} extrêmes (N et M des deux signes, V, Mb) parmi ${L.length} ; efforts du montant au droit de la platine (excentricité de la traverse comprise), Mb = moment de la traverse au nœud.`}; }
 function ouvrirAS2(j){ const pre=preAS2S1(j); if(pre&&ASM.LIEN.envoyer(pre)) location.href='../assemblages/'; }
 function blocAssemblagesAS2(V){ const el=$('bAsAS2'); if(!el) return; const N=noeudsAS2S1(V); el.hidden=!N.length; if(!N.length) return;
-  el.innerHTML=`<b>Assemblages boulonnés poutre – poteau (platine d'about) et poteau sous / sur poutre (platine de tête) : définis et vérifiés dans AS2.</b> S1 envoie les profilés et les efforts au nœud (excentricités d'assemblage comprises) ; AS2 renvoie le taux. Assemblage soudé : hors de ce lien.`+
+  el.innerHTML=`<b>Assemblages boulonnés poutre – poteau (platine d'about) et poteau sous poutre (platine de tête) : définis et vérifiés dans AS2.</b> S1 envoie les profilés et les efforts au nœud (excentricités d'assemblage comprises) ; AS2 renvoie le taux. Assemblage soudé : hors de ce lien.`+
     N.map((nd,j)=>{ if(nd.hors) return `<div class="note" style="margin-top:4px">${escH(nd.lib)} : ${nd.hors}.</div>`; const pre=preAS2S1(j);
       return `<div class="actions" style="align-items:center;margin-top:4px"><button type="button" class="sec" onclick="ouvrirAS2(${j})">🔩 Vérifier l'assemblage dans AS2 – ${escH(nd.lib)}</button> ${pre?ASM.LIEN.badge(pre.cle,pre.emp):''}</div>`; }).join(''); }
-/* double U décalé (3.44), option boulonnée : pied de chaque montant haut = platine soudée au montant, posée sur la traverse basse, 4 boulons en 2 paires
-   (une paire de chaque côté du montant le long de la traverse, a2 ; boulons d'une paire de front sur la semelle, a1). Efforts du montant au niveau de la platine (s = 0),
-   groupe de 4 fixations comme les platines : T = max(N ; 0)/4 + |M_X|/(2·a2) + |M_Y|/(2·a1) ; V = √(V_X² + V_Y²)/4 + |M_Z|/(4r) ; F_t,Rd, F_v,Rd (Tab. 3.4), B_p,Rd (semelle), interaction. */
-function geoPiedUUd(Gm){ if(typeSup()!=='UUd'||$('uuEx').value==='0'||Gm.B.length<6) return null;
-  const d=+$('uuD').value||12, cl=$('uuCl').value||'8.8', d0=d+(d<=24?2:3), tb=Gm.B[3], bf=tb.p.b||60, e2=1.2*d0, e1=Math.max(Math.ceil(1.5*d0/5)*5,25);
-  const a1=Math.max(Math.ceil(2.4*d0/5)*5,Math.floor((bf-2*e2)/5)*5);                                       // pince de semelle ≥ 1,2·d0 de chaque côté, entraxe ≥ 2,4·d0
-  const R=[4,5].map(bi=>{ const m=Gm.B[bi], wY=m.ext([0,1,0])*1000, a2=Math.ceil((wY+3*d0)/10)*10;            // paires de part et d'autre du montant (accès écrou ≈ 1,5·d0)
-    return {bi,m,P:m.A,a1,a2,lx:Math.ceil(Math.max(a1+2*e2,m.ext([1,0,0])*1000+10)/10)*10,ly:a2+2*e1,tp:12}; });
-  return {d,cl,d0,bf,tf:tb.p.tf||tb.p.t||8,e2,e1,a1,R}; }
+/* double U décalé (3.44), option boulonnée : chaque montant haut est éclissé sur l'âme de la traverse basse (âmes dos à dos, montant côté −X, descendu jusqu'au dessous
+   de la traverse), 4 boulons en 2 paires dans les âmes : a_y le long de la traverse (dans l'âme du montant), a_z vertical (dans l'âme de la traverse, entre les semelles).
+   Efforts du montant au droit du groupe de boulons (élément du montant au-dessus du nœud, s = 0), repère global, moments ramenés au plan de contact (Δx = demi-largeur du montant).
+   Cisaillement (plan Y–Z) : F_Y/4, F_Z/4 et M_X par répartition polaire, boulon le plus chargé ; traction : |F_X|/4 + |M_Y|/(2·a_z) + |M_Z|/(2·a_y) ;
+   F_t,Rd, B_p,Rd (âme la plus mince), F_v,Rd (plan dans le filetage), F_b,Rd (pince d'extrémité du montant, entraxes), interaction (NF EN 1993-1-8 Tab. 3.4). */
+function geoPiedUUd(Gm){ if(typeSup()!=='UUd'||$('uuEx').value==='0'||Gm.B.length<6||Gm.B[4].sB==null) return null;
+  const d=+$('uuD').value||12, cl=$('uuCl').value||'8.8', d0=d+(d<=24?2:3), tb=Gm.B[3], pt=tb.p, ht=pt.h||100, tfT=pt.tf||pt.t||8, rT=pt.r||0, twT=pt.tw||pt.t||5;
+  const libre=(h,tf,r)=>h-2*(tf+r)-2*0.9*d, fl=v=>Math.floor(v/5)*5, azMin=Math.ceil(2.2*d0/5)*5, az=Math.max(fl(libre(ht,tfT,rT)),azMin);     // écrou et rondelle (≈ 0,9·d) hors des congés
+  const R=[4,5].map(bi=>{ const m=Gm.B[bi], pm=m.p, hp=m.ext([0,1,0])*1000, ay=Math.max(fl(libre(hp,pm.tf||pm.t||8,pm.r||0)),Math.ceil(2.4*d0/5)*5), y=m.A[1];
+    return {bi,m,ay,az,serre:fl(libre(hp,pm.tf||pm.t||8,pm.r||0))<Math.ceil(2.4*d0/5)*5,eEnd:ht/2-az/2,tw:Math.min(twT,pm.tw||pm.t||5),wX:m.ext([1,0,0]),xi:m.A[0]+m.ext([1,0,0])/2,
+      B:[-1,1].flatMap(sy=>[-1,1].map(sz=>[m.A[0]+m.ext([1,0,0])/2,y+sy*ay/2000,tb.A[2]+sz*az/2000]))}; });
+  return {d,cl,d0,ht,hiT:ht-2*(tfT+rT),az,serre:fl(libre(ht,tfT,rT))<azMin,R}; }
 function piedsUUd(D,V){ const G=geoPiedUUd(V.Gm); if(!G) return null;
-  const FtRd=ASM.FtRd(G.d,G.cl)/1000, FvRd=ASM.FvRd(G.d,G.cl,true)/1000, fu=ASM.acier($('nuance').value,G.tf).fu, BpRd=ASM.BpRd(ASM.dm(G.d),Math.min(G.tf,12),fu)/1000;
-  G.R.forEach(o=>{ const k=V.Gm.elemBarre.findIndex(e=>e.bi===o.bi&&e.s0<1e-9), Rm=V.R[Object.keys(V.R)[0]].elems[k].R, a1=o.a1/1000, a2=o.a2/1000, rr=Math.hypot(a1,a2)/2; o.w={I:{v:0},T:{v:0},V:{v:0}};
-    V.res.forEach(rc=>{ const F=dgCombo(V,rc.c.b,x=>Barres3D.interne(x.elems[k],0))||[0,0,0,0,0,0], Fg=[0,1,2].map(i=>F[0]*Rm[0][i]+F[1]*Rm[1][i]+F[2]*Rm[2][i]), Mg=[0,1,2].map(i=>F[3]*Rm[0][i]+F[4]*Rm[1][i]+F[5]*Rm[2][i]);
-      const T=Math.max(F[0],0)/4+Math.abs(Mg[0])/(2*a2)+Math.abs(Mg[1])/(2*a1), Vb=Math.hypot(Fg[0],Fg[1])/4+Math.abs(Mg[2])/(4*rr), I=Vb/FvRd+T/(1.4*FtRd);
+  const nu=$('nuance').value, cls=ASM.classe(G.cl), FtRd=ASM.FtRd(G.d,G.cl)/1000, FvRd=ASM.FvRd(G.d,G.cl,true)/1000;
+  G.R.forEach(o=>{ const fu=ASM.acier(nu,o.tw).fu, BpRd=ASM.BpRd(ASM.dm(G.d),o.tw,fu)/1000, fb=x=>ASM.FbRd({d0:G.d0,d:G.d,t:o.tw,fu,fub:cls.fub,kt:1,...x});
+    const bv=fb({e1:o.eEnd,p1:o.az,e2:1e9,p2:o.ay}), bh=fb({e1:1e9,p1:o.ay,e2:1e9,p2:o.az}), FbRd=Math.min(bv.vR,bv.vI,bh.vI)/1000;
+    const k=V.Gm.elemBarre.findIndex(e=>e.bi===o.bi&&Math.abs(e.s0-o.m.sB)<1e-6), Rm=V.R[Object.keys(V.R)[0]].elems[k].R, ay=o.ay/1000, az=o.az/1000, S=ay*ay+az*az, dx=o.wX/2;
+    o.w={I:{v:0},T:{v:0},V:{v:0}}; Object.assign(o,{FbRd,BpRd});
+    V.res.forEach(rc=>{ const F=dgCombo(V,rc.c.b,x=>Barres3D.interne(x.elems[k],0))||[0,0,0,0,0,0], Fg=[0,1,2].map(i=>F[0]*Rm[0][i]+F[1]*Rm[1][i]+F[2]*Rm[2][i]), M0=[0,1,2].map(i=>F[3]*Rm[0][i]+F[4]*Rm[1][i]+F[5]*Rm[2][i]);
+      const Mg=[M0[0],M0[1]+dx*Fg[2],M0[2]-dx*Fg[1]];                                             // moments au plan de contact : M + r × F, r = (−Δx ; 0 ; 0)
+      const T=Math.abs(Fg[0])/4+Math.abs(Mg[1])/(2*az)+Math.abs(Mg[2])/(2*ay);
+      const Vb=Math.max(...[-1,1].flatMap(sy=>[-1,1].map(sz=>{ const dy=sy*ay/2, dz=sz*az/2; return Math.hypot(Fg[1]/4-Mg[0]*dz/S,Fg[2]/4+Mg[0]*dy/S); })));
+      const I=Vb/FvRd+T/(1.4*FtRd);
       if(T>o.w.T.v) o.w.T={v:T,c:rc.c.nom,Vc:Vb}; if(Vb>o.w.V.v) o.w.V={v:Vb,c:rc.c.nom,Tc:T}; if(I>o.w.I.v) o.w.I={v:I,c:rc.c.nom,T,Vb}; });
-    o.rT=o.w.T.v/Math.min(FtRd,BpRd); o.rI=o.w.I.v; o.r=Math.max(o.rT,o.rI); });
-  return {...G,FtRd,FvRd,BpRd}; }
+    o.rT=o.w.T.v/Math.min(FtRd,BpRd); o.rV=o.w.V.v/Math.min(FvRd,FbRd); o.rI=o.w.I.v; o.r=Math.max(o.rT,o.rV,o.rI); });
+  return {...G,FtRd,FvRd}; }
 function tablePiedsUUd(D,V){ const P=piedsUUd(D,V); if(!P) return ''; const nm=c=>escH(String(c||'').replace(/<[^>]+>/g,''));
-  return P.R.map(o=>`<h3>Pied du ${escH(o.m.lib.toLowerCase())} sur la traverse basse – 4 boulons M${P.d} cl. ${P.cl} (2 paires), a<sub>1</sub> × a<sub>2</sub> = ${f(o.a1,0)} × ${f(o.a2,0)} mm, platine ${f(o.lx,0)} × ${f(o.ly,0)} × ${o.tp} mm</h3><table>
-    <tr><td>Traction maximale par boulon (N/4 + |M<sub>X</sub>|/(2·a<sub>2</sub>) + |M<sub>Y</sub>|/(2·a<sub>1</sub>))</td><td class="n"><b>${f(o.w.T.v,2)} kN</b></td><td class="note">${nm(o.w.T.c)} (cisaillement concomitant ${f(o.w.T.Vc,2)} kN)</td></tr>
-    <tr><td>Cisaillement maximal par boulon</td><td class="n"><b>${f(o.w.V.v,2)} kN</b></td><td class="note">${nm(o.w.V.c)} (traction concomitante ${f(o.w.V.Tc,2)} kN)</td></tr>
-    <tr><td>F<sub>t,Rd</sub> = 0,9·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> ; B<sub>p,Rd</sub> = 0,6·π·d<sub>m</sub>·t<sub>p</sub>·f<sub>u</sub>/γ<sub>M2</sub> (semelle de la traverse, t<sub>p</sub> = ${f(Math.min(P.tf,12),1)} mm) ; F<sub>v,Rd</sub> = 0,6·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub></td><td class="n">${f(P.FtRd,1)} / ${f(P.BpRd,1)} / ${f(P.FvRd,1)} kN</td><td class="note">NF EN 1993-1-8 Tab. 3.4 (γ<sub>M2</sub> = 1,25 ; plan de cisaillement dans le filetage)</td></tr>
+  return P.R.map(o=>`<h3>${escH(o.m.lib)} sur l'âme de la traverse basse – 4 boulons M${P.d} cl. ${P.cl} (2 paires), a<sub>y</sub> × a<sub>z</sub> = ${f(o.ay,0)} × ${f(o.az,0)} mm</h3><table>
+    <tr><td>Cisaillement maximal par boulon (F<sub>Y</sub>/4, F<sub>Z</sub>/4 et M<sub>X</sub>·r/Σr² dans le plan des âmes)</td><td class="n"><b>${f(o.w.V.v,2)} kN</b></td><td class="note">${nm(o.w.V.c)} (traction concomitante ${f(o.w.V.Tc,2)} kN)</td></tr>
+    <tr><td>Traction maximale par boulon (|F<sub>X</sub>|/4 + |M<sub>Y</sub>|/(2·a<sub>z</sub>) + |M<sub>Z</sub>|/(2·a<sub>y</sub>))</td><td class="n"><b>${f(o.w.T.v,2)} kN</b></td><td class="note">${nm(o.w.T.c)} (cisaillement concomitant ${f(o.w.T.Vc,2)} kN)</td></tr>
+    <tr><td>F<sub>v,Rd</sub> (plan dans le filetage) / F<sub>b,Rd</sub> (âmes, t = ${f(o.tw,1)} mm, pince d'extrémité du montant e<sub>1</sub> = ${f(o.eEnd,0)} mm) / F<sub>t,Rd</sub> / B<sub>p,Rd</sub></td><td class="n">${f(P.FvRd,1)} / ${f(o.FbRd,1)} / ${f(P.FtRd,1)} / ${f(o.BpRd,1)} kN</td><td class="note">NF EN 1993-1-8 Tab. 3.4 (γ<sub>M2</sub> = 1,25)</td></tr>
+    <tr class="key"><td>Cisaillement F<sub>v,Ed</sub> / min(F<sub>v,Rd</sub> ; F<sub>b,Rd</sub>)</td><td class="n">${f(o.rV*100,0)} %</td><td>${badgeTaux(o.rV,D.cible)}</td></tr>
     <tr class="key"><td>Traction F<sub>t,Ed</sub> / min(F<sub>t,Rd</sub> ; B<sub>p,Rd</sub>)</td><td class="n">${f(o.rT*100,0)} %</td><td>${badgeTaux(o.rT,D.cible)}</td></tr>
     <tr class="key"><td>Interaction F<sub>v,Ed</sub>/F<sub>v,Rd</sub> + F<sub>t,Ed</sub>/(1,4·F<sub>t,Rd</sub>) ≤ 1</td><td class="n">${f(o.rI*100,0)} %</td><td>${badgeTaux(o.rI,D.cible)} <span class="note">${nm(o.w.I.c)}</span></td></tr></table>`).join('')+
-    `<div class="note">Pied encastré (2 paires de boulons) ; efforts du montant au niveau de la platine, sur le dessus de la traverse (excentricité comprise). Platine rigide, sans effet de levier ; flexion locale de la semelle de la traverse, platine et soudure du montant : AS2 (nœud « poteau sur poutre », profilés en I ou H) ou à justifier.</div>`; }
+    `<div class="note">Montants hauts éclissés sur l'âme de la traverse basse (âmes dos à dos) : assemblage <b>encastré</b> (2 paires de boulons) ; efforts du montant au droit du groupe de boulons, moments ramenés au plan de contact (excentricité hors plan comprise). Flexion locale des âmes sous la traction des boulons (effet de levier) : à justifier ; la torsion de la traverse basse due à l'excentricité est dans le modèle.</div>`; }
 function tableFix(D,V){
   const L=fixations(D,V), nm=c=>escH(String(c||'').replace(/<[^>]+>/g,''));
   if(!L.length) return '<div class="note">Pas de platine encastrée.</div>';
@@ -1146,7 +1159,7 @@ function ameFaceTuyau(b){ const R=Barres3D.repere([{x:b.A[0],y:b.A[1],z:b.A[2]},
   return Math.abs(R[1][0]*n[0]+R[1][1]*n[1]+R[1][2]*n[2])>0.9; }
 function miroirU(b,porteTuyau){                              // U : âme du côté du tuyau (jamais l'ouverture), sinon âme vers −X ou vers le haut
   const R=Barres3D.repere([{x:b.A[0],y:b.A[1],z:b.A[2]},{x:b.B[0],y:b.B[1],z:b.B[2]}],{i:0,j:1,vz:b.vz,beta:0}).R, ey=R[1], dot=(a,c)=>a[0]*c[0]+a[1]*c[1]+a[2]*c[2];
-  const n=nTuyau(b), voulu=porteTuyau&&Math.abs(dot(ey,n))>0.9?n:Math.abs(ey[0])>0.9?[-1,0,0]:Math.abs(ey[2])>0.1?[0,0,Math.sign(ey[2])]:[0,Math.sign(ey[1]||1),0];
+  const n=nTuyau(b), voulu=b.ame?b.ame:porteTuyau&&Math.abs(dot(ey,n))>0.9?n:Math.abs(ey[0])>0.9?[-1,0,0]:Math.abs(ey[2])>0.1?[0,0,Math.sign(ey[2])]:[0,Math.sign(ey[1]||1),0];
   return dot(ey,voulu)>0;                                    // âme dessinée en −ey : miroir si l'âme doit être en +ey
 }
 function largeurUtile(p,horiz,b){                            // largeur plate de la face qui reçoit l'étrier (mm)
@@ -1237,13 +1250,15 @@ function alertes(D,V){
   }
   if(D.typ==='UUd'&&D.pt){ const P=piedsUUd(D,V);                                                                                   // double U décalé (3.44)
     if(Math.abs(D.eRaw-D.eUU)>1e-6||num('W2',0.6)>D.Lt+1e-6) add('bloq','Montants hauts hors de la traverse basse',`Décalage e = ${f(D.eRaw*1000,0)} mm et entraxe W<sub>2</sub> = ${f(num('W2',0.6)*1000,0)} mm : les montants hauts doivent rester sur la traverse basse (0 ≤ e ≤ W − W<sub>2</sub> = ${f((D.Lt-D.W2)*1000,0)} mm). Valeurs ramenées dans ces limites pour le calcul.`,'Géométrie du support');
-    if(P){ if(P.a1+2*P.e2>P.bf+0.5) add('bloq','Semelle de la traverse basse trop étroite pour 2 boulons de front',`Pied des montants hauts : 2 boulons M${P.d} de front demandent a<sub>1</sub> + 2 × 1,2·d<sub>0</sub> = ${f(P.a1+2*P.e2,0)} mm &gt; largeur de semelle ${escH(D.pt.n)} = ${f(P.bf,0)} mm. Choisir une traverse dont la semelle fait au moins ${f(P.a1+2*P.e2,0)} mm (en UPN : 140 et plus pour M10, 180 et plus pour M12), un boulon plus petit, ou une platine de répartition soudée sur la traverse.`,'NF EN 1993-1-8 Tab. 3.3');
-      P.R.forEach(o=>{ if(o.r>1) add('bloq',`Pied du ${escH(o.m.lib.toLowerCase())} : boulons insuffisants`,`Taux ${f(o.r*100,0)} % (traction ${f(o.w.T.v,2)} kN, interaction ${f(o.rI*100,0)} %) : augmenter le diamètre ou la classe, écarter les paires (a<sub>2</sub>) ou choisir un montant haut plus large.`,'NF EN 1993-1-8 Tab. 3.4'); });
-      add('info','Support double U décalé : pieds des montants hauts boulonnés',`Chaque montant haut est soudé sur une platine posée sur la traverse basse et fixée par 4 boulons M${P.d} cl. ${P.cl} (2 paires de part et d'autre du montant, a<sub>1</sub> × a<sub>2</sub> = ${f(P.a1,0)} × ${f(P.R[0].a2,0)} mm) : pied <b>encastré</b> dans le modèle, avec l'excentricité du dessus de la traverse (liaison rigide). Boulons vérifiés ici (platine rigide, sans effet de levier) ; flexion locale de la semelle de la traverse, platine et soudures : nœud « poteau sur poutre » dans AS2 (profilés en I ou H) ou à justifier par ailleurs.`,'NF EN 1993-1-8 §3.6, §6'); }
+    if(P){ if(P.serre) add('bloq','Âme de la traverse basse trop basse pour 2 rangées de boulons',`Entre les semelles de la ${escH(D.pt.n)} (${f(P.hiT,0)} mm hors congés), 2 rangées de boulons M${P.d} demandent un entraxe a<sub>z</sub> ≥ 2,2·d<sub>0</sub> = ${f(2.2*P.d0,0)} mm plus la place des écrous et rondelles. Choisir une traverse plus haute ou un boulon plus petit.`,'NF EN 1993-1-8 Tab. 3.3');
+      P.R.forEach(o=>{ if(o.serre) add('bloq',`${escH(o.m.lib)} : âme trop étroite pour 2 boulons de front`,`Dans l'âme du ${escH(D.pm.n)}, 2 boulons M${P.d} de front demandent un entraxe a<sub>y</sub> ≥ 2,4·d<sub>0</sub> plus la place des écrous et rondelles entre les congés : choisir un montant plus haut ou un boulon plus petit.`,'NF EN 1993-1-8 Tab. 3.3');
+        if(o.eEnd<1.2*P.d0) add('bloq',`${escH(o.m.lib)} : pince d'extrémité insuffisante`,`Pince entre la rangée basse de boulons et le pied du montant e<sub>1</sub> = ${f(o.eEnd,0)} mm &lt; 1,2·d<sub>0</sub> = ${f(1.2*P.d0,1)} mm : prolonger le montant sous la traverse ou réduire a<sub>z</sub>.`,'NF EN 1993-1-8 Tab. 3.3');
+        if(o.r>1) add('bloq',`${escH(o.m.lib)} sur la traverse basse : boulons insuffisants`,`Taux ${f(o.r*100,0)} % (cisaillement ${f(o.rV*100,0)} %, traction ${f(o.rT*100,0)} %, interaction ${f(o.rI*100,0)} %) : augmenter le diamètre ou la classe, ou choisir des profilés plus hauts (entraxes plus grands).`,'NF EN 1993-1-8 Tab. 3.4'); });
+      add('info','Support double U décalé : montants hauts boulonnés sur l\'âme de la traverse basse',`Chaque montant haut est placé contre la traverse basse, âmes dos à dos, descendu jusqu'au dessous de la traverse et fixé par 4 boulons M${P.d} cl. ${P.cl} (2 paires, a<sub>y</sub> × a<sub>z</sub> = ${f(P.R[0].ay,0)} × ${f(P.az,0)} mm) : assemblage <b>encastré</b> (une seule paire articulerait le pied du second étage). L'excentricité hors plan (montants et traverse haute décalés de ${f(-P.R[0].m.A[0]*1000,0)} mm) est dans le modèle (liaisons rigides) : elle tord la traverse basse. Boulons vérifiés ici ; flexion locale des âmes : à justifier.`,'NF EN 1993-1-8 §3.6'); }
     else add('info','Support double U décalé mécano-soudé',`Assemblages soudés dans l'alignement (option « soudé, axes concourants ») : montants hauts soudés sur la traverse basse, traverses soudées en tête, ensemble d'un seul tenant ; soudures à justifier (gorges ≥ 0,5·t des parois assemblées par défaut).`,'NF EN 1993-1-8 §4'); }
   if(D.typ==='UU'&&D.pt){ const m=V.Gm.B[0], tb=V.Gm.B[3], lm=m.ext([1,0,0])*1000, lt=tb.ext([1,0,0])*1000;      // double U (3.43)
     if(lt>lm+0.5) add('warn','Traverse basse plus large que les montants',`Largeur perpendiculaire au plan du support : traverse ${escH(D.pt.n)} = ${f(lt,0)} mm &gt; montant ${escH(D.pm.n)} = ${f(lm,0)} mm : la platine d'about (ou la soudure) de la traverse basse déborde du montant. Choisir un montant au moins aussi large ou une traverse plus étroite.`,'Dispositions constructives');
-    add('info','Support double U : assemblages traverse – montant',`${D.uuEx?`Modèle à nœuds rigides avec excentricités (liaisons rigides) : traverse haute posée sur la tête des montants, traverse basse à h = ${f(D.hUU*1000,0)} mm sous la traverse haute, fixée au nu des montants (platine d'about boulonnée ou soudure). Ces assemblages sont à vérifier dans AS2 (efforts envoyés à l'axe du montant pour la traverse basse, nœud « poteau sous poutre » pour la traverse haute ; profilés en I ou H) ou à justifier par ailleurs.`:`Ensemble mécano-soudé, axes concourants (option « soudé dans l'alignement ») : traverse haute à h = ${f(D.hUU*1000,0)} mm au-dessus de la traverse basse, nœuds rigides sans excentricité ; soudures à justifier.`}`,'NF EN 1993-1-8 §6'); }
+    add('info','Support double U : assemblages traverse – montant',`Modèle à nœuds rigides : traverse haute en tête des montants, traverse basse à h = ${f(D.hUU*1000,0)} mm sous la traverse haute, fixée sur la face des montants (platine d'about boulonnée ou soudure). Ces assemblages (boulons, platine, excentricités de la traverse par rapport à l'axe du montant) sont à vérifier dans AS2 (bouton « Vérifier l'assemblage dans AS2 », profilés en I ou H) ou à justifier par ailleurs.`,'NF EN 1993-1-8 §6'); }
   if(D.typ==='murJ'&&D.pt){ const bc=V.Gm.B[0], bj=V.Gm.B[1], lc=bc.ext([1,0,0])*1000, lj=bj.ext([1,0,0])*1000, pos=$('orient').value==='0'?'sur chant':'à plat';
     if(lj>lc+0.5) add('bloq',`Jambe de force plus large que la console`,`Largeur perpendiculaire au plan du support (profilés ${pos}) : jambe ${escH(D.pt.n)} = ${f(lj,0)} mm &gt; console ${escH(D.pm.n)} = ${f(lc,0)} mm. La jambe doit tenir dans la largeur de la console pour être soudée : prendre une jambe moins large (ou une console plus large).`,'Règle de conception (assemblage soudé)','t'); }
   if(D.cE){ let cl=null; try{cl=JSON.parse(localStorage.getItem('fip.climat'));}catch(e){} const avg=cl&&cl.seisme&&cl.seisme.avg;
@@ -1399,7 +1414,7 @@ function vueFace(D,V,opt={}){                               // plan Y–Z (regar
   let iv=0, ih={};
   T.forEach((t,i)=>{ const b=Gm.B[t.bi], lib=lc('a'+(i+1),Math.abs(+t.pos||0)), cx=X(t.c[1]), cy=Y(t.c[2]);
     if(b.vert){ const z0=D.typ==='plafond'?0:b.A[2], xx=X(yMax)+14+16*iv++; s+=rap(cx,cy,xx+4,cy)+rap(X(b.A[1]),Y(z0),xx+4,Y(z0))+cVd(xx,Y(z0),cy,lib); }
-    else { const y0=D.typ==='T'||D.typ==='murA'?0:(b.ref??b.A[1]), n=ih[t.bi]=(ih[t.bi]||0)+1, top=Math.min(...T.filter(o=>o.bi===t.bi).map(o=>Y(o.c[2])-o.P.Dc/2000*k)), yy=top-(plan?14:46)-16*(n-1);
+    else { const y0=D.typ==='T'||D.typ==='murA'?0:b.A[1], n=ih[t.bi]=(ih[t.bi]||0)+1, top=Math.min(...T.filter(o=>o.bi===t.bi).map(o=>Y(o.c[2])-o.P.Dc/2000*k)), yy=top-(plan?14:46)-16*(n-1);
       s+=rap(cx,cy,cx,yy-4)+rap(X(y0),Y(b.A[2]),X(y0),yy-4)+cH(X(y0),cx,yy,lib,true); } });
   if(opt.num??(NUM&&!plan)) s+=TOPO.etiquettes(topoS1(V),P=>[X(P[1]),Y(P[2])]);
   return s+scu2D(W-44,H-34,'Y','Z','X',false)+`<text x="6" y="${H-6}" font-size="10" fill="#5f6670">${plan?'Cotes : voir tableau des configurations · X = axe des tuyaux':`X = axe des tuyaux · G (rouge) · vent W<tspan font-size="7" dy="2">y</tspan><tspan dy="-2"> (bleu) · cotes en mm</tspan>`}</text></svg>`;
@@ -1562,8 +1577,7 @@ function specDessin(D,V,opt={}){
     S.push(DESSIN.prisme(g.ex.map(v=>-v*cx/2),g.ex,g.ey,g.up,cx,[[-cz/2,0],[cz/2,0],[cz/2,g.tp],[-cz/2,g.tp]],null)); pl.push({k:'plafond',d:[cx,cz]});
     cp.forEach(c=>S.push(boiteAA(c[0]-0.0175,c[0]+0.0175,c[1]-0.0175,c[1]+0.0175,c[2]-0.0175,c[2]+0.0175))); }
   // --- sabots d'une traverse posée : butée d'extrémité (plat ép. 8) contre le bout de la traverse
-  { const P=geoPiedUUd(Gm); if(P) P.R.forEach(o=>{ const [x,y,z]=o.P, lx=o.lx/1000, ly=o.ly/1000, t=o.tp/1000; S.push(boiteAA(x-lx/2,x+lx/2,y-ly/2,y+ly/2,z,z+t));
-    [-1,1].forEach(i=>[-1,1].forEach(j=>S.push(DESSIN.cylindre([x+i*o.a1/2000,y+j*o.a2/2000,z+t+0.012],[x+i*o.a1/2000,y+j*o.a2/2000,z-(P.tf/1000)-0.012],P.d/2000,0)))); }); }
+  { const P=geoPiedUUd(Gm); if(P) P.R.forEach(o=>o.B.forEach(([x,y,z])=>S.push(DESSIN.cylindre([x-0.016,y,z],[x+0.016,y,z],P.d/2000,0)))); }   // boulons des montants hauts dans les âmes
   if(D.typ==='TS') Gm.appuis.forEach(a=>{ const g=a.pt[1]<1e-6, y=g?[-0.008,0]:[a.pt[1],a.pt[1]+0.008]; S.push(boiteAA(-cx/2,cx/2,y[0],y[1],0,a.h0+0.06)); });
   // --- profilé existant : sandwich (tiges + contre-plaque) ou crapautage (crapauds aux bords de la semelle), profilé éventuellement tourné de 90°
   Gm.appuis.filter(a=>exK(a.k)).forEach(a=>{ const G=fixGeo(a,ep);
@@ -1607,7 +1621,7 @@ function specDessin(D,V,opt={}){
   const nh={}, nv={};
   Gm.T.forEach((t,i)=>{ const b=Gm.B[t.bi], lib=lc('a'+(i+1),Math.abs(+t.pos||0));
     if(b.vert){ const zo=D.typ==='plafond'?0:b.A[2], zr=surSol(D.typ)?zSol:D.typ==='plafond'?zPlaf:zo, n=nv[t.bi]=(nv[t.bi]??-1)+1; cotes.push({vue:'face',a:[0,t.c[1],zr],b:[0,t.c[1],t.c[2]],cote:'droite',niv:n+(D.typ==='L'&&D.nc>1?1:0),txt:lc('a'+(i+1),Math.abs(+t.pos||0)+Math.abs(zo-zr))}); }
-    else { const yo=D.typ==='T'||D.typ==='murA'?0:(b.ref??b.A[1]), yr=surMur(D.typ)?-ep:yo, kb=D.typ==='UU'?'uu':t.bi, n=nh[kb]=(nh[kb]??-1)+1; cotes.push({vue:'face',a:[0,yr,t.c[2]],b:[0,t.c[1],t.c[2]],cote:'haut',niv:n,txt:lc('a'+(i+1),Math.abs(+t.pos||0)+Math.abs(yo-yr))}); } });
+    else { const yo=D.typ==='T'||D.typ==='murA'?0:b.A[1], yr=surMur(D.typ)?-ep:yo, kb=D.typ==='UU'?'uu':t.bi, n=nh[kb]=(nh[kb]??-1)+1; cotes.push({vue:'face',a:[0,yr,t.c[2]],b:[0,t.c[1],t.c[2]],cote:'haut',niv:n,txt:lc('a'+(i+1),Math.abs(+t.pos||0)+Math.abs(yo-yr))}); } });
   const pm=Gm.appuis.find(a=>['sol','plafond','mur'].includes(a.k));                 // pas de cote de platine : dimensions, épaisseur et fixations selon la note de chevillage
   // --- nomenclature et repères
   let rep=0; const grp=new Map();
@@ -1624,7 +1638,7 @@ function specDessin(D,V,opt={}){
     nom.push([rep,n,A.sand?`Tige filetée M${A.d} cl. ${cl} + 2 écrous, rondelles (sandwich de la semelle du poteau ${pr})`:`Crapaud ${$('crType').value==='maison'?'maison, boulon M'+A.d+' cl. '+cl+' précontraint':'catalogue'} sur semelle du poteau ${pr}`,A.sand?'—':$('nuance').value,'—','—']);
     reperes.push({vue:'face',p:[0,A.a1/2,Gm.B[0].A[2]],n:String(rep),dx:1,dy:-1});
     if(A.sand){ rep++; nom.push([rep,1,`Contre-plaque ${Math.round((A.a1+0.06)*1000)} × ${Math.round((A.a2+0.06)*1000)} × 12 percée ${n} × Ø${A.d0} (face opposée du poteau ${pr}${A.rot?' tourné de 90°':''})`,$('nuance').value,'—','—']); } }
-  { const P=geoPiedUUd(Gm); if(P){ rep++; nom.push([rep,2,`Platine de pied des montants hauts ${P.R[0].lx} × ${P.R[0].ly} × ${P.R[0].tp} (épaisseur à justifier)`,$('nuance').value,'—','—']); rep++; nom.push([rep,8,`Boulon M${P.d} cl. ${P.cl} + écrou, rondelles (pieds des montants hauts sur la traverse basse)`,'—','—','—']); } }
+  { const P=geoPiedUUd(Gm); if(P){ rep++; nom.push([rep,8,`Boulon M${P.d} cl. ${P.cl} + écrou, rondelles (montants hauts sur l'âme de la traverse basse, trous Ø${P.d0})`,'—','—','—']); } }
   if(D.typ==='TS'){ rep++; nom.push([rep,2,'Butée d\'extrémité (plat ép. 8) + goussets du sabot – selon plan du sabot',$('nuance').value,'—','—']); }
   const repPl=k=>String((gp.get((pl.find(p=>p.k===k)||{}).key)||{}).rep||'');
   if(pm&&!crap){ const P=pm.pt; reperes.push({vue:'face',p:pm.k==='mur'?[0,-ep/2,P[2]-cz/2]:[0,P[1]-cz/2,P[2]+(pm.k==='sol'?-ep/2:ep/2)],n:repPl(pm.k),dx:pm.k==='mur'?1:-1,dy:pm.k==='plafond'?-1:1}); }
@@ -1748,7 +1762,7 @@ function construireScene(T){
       else pl.position.set(0,0,0.006); sc.add(pl); }
     if(a.k==='mur'){ const pl=new T.Mesh(new T.BoxGeometry(0.2,0.012,0.2),matPl); pl.position.set(0,-0.006,0); sc.add(pl); }
     if(a.k==='murPied'){ const pl=new T.Mesh(new T.BoxGeometry(0.14,0.012,0.14),matPl); pl.position.set(a.pt[0],a.pt[1]-0.006,a.pt[2]); sc.add(pl); }
-    if(a===Gm.appuis[0]){ const P=geoPiedUUd(Gm); if(P) P.R.forEach(o=>{ const pl=new T.Mesh(new T.BoxGeometry(o.lx/1000,o.ly/1000,0.012),matPl); pl.position.set(o.P[0],o.P[1],o.P[2]+0.006); sc.add(pl); }); }
+    if(a===Gm.appuis[0]){ const P=geoPiedUUd(Gm), mb=new T.MeshStandardMaterial({color:0xe30009,metalness:.4}); if(P) P.R.forEach(o=>o.B.forEach(([x,y,z])=>{ const c=new T.Mesh(new T.CylinderGeometry(P.d/2000,P.d/2000,0.04,12),mb); c.rotation.z=Math.PI/2; c.position.set(x,y,z); sc.add(c); })); }   // boulons des montants hauts
     if(a.k==='murArt'){ const pl=new T.Mesh(new T.BoxGeometry(0.16,0.012,0.16),matPl); pl.position.set(a.pt[0],a.pt[1]+0.006,a.pt[2]); sc.add(pl); }
   });
   if(Gm.appuis.some(a=>a.k==='sol')&&!surExist('sol')) plan(taille,taille,false,[0,ym,-0.013]);
@@ -1912,7 +1926,6 @@ function platinesS1(D,V){ const mode=$('fix').value||'chev', tD=+$('tD').value, 
 /* pièces fabriquées autres que profilés et platines : L × l × e (mm), quantité par support */
 function piecesS1(D,V){ const L=[], Gm=V.Gm, add=(lib,l1,l2,e,q,mat)=>L.push({lib,L:Math.round(l1),l:Math.round(l2),e,q,nuance:mat||$('nuance').value});
   Gm.T.forEach(t=>{ piecesLiaison(liaisonT(t),t.P.De,hLiaison(t,D),t.guide,`${t.nom||'L'} Ø${f(t.P.De,1)}`,caleT(t),diamEtrier(t)).forEach(q=>L.push(q)); });
-  { const P=geoPiedUUd(Gm); if(P) add('Platine de pied des montants hauts (4 boulons sur la traverse basse)',P.R[0].lx,P.R[0].ly,P.R[0].tp,2); }
   if(D.typ==='TS') Gm.appuis.forEach(a=>{ const lx=Math.round(Math.max(entraxesAp('sol')[0]*1000+80,150)); add(`Butée d'extrémité (vérifiée dans AN1) – ${a.lib.replace(/<[^>]+>/g,'')}`,lx-40,(a.h0+0.06)*1000,8,1); add(`Goussets du sabot (vérifiés dans AN1) – ${a.lib.replace(/<[^>]+>/g,'')}`,100,a.h0*1000+60,8,2); });
   return L; }
 function resumeS1(){                                     // résultats synthétiques pour le cahier
@@ -1966,13 +1979,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=3.44"></script>
-<script src="../commun/aide.js?v=3.44"></script>
-<script src="../commun/notes.js?v=3.44"></script>
-<script src="ndc-s1.js?v=3.44"></script>
+<script src="../commun/replier.js?v=3.45"></script>
+<script src="../commun/aide.js?v=3.45"></script>
+<script src="../commun/notes.js?v=3.45"></script>
+<script src="ndc-s1.js?v=3.45"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=3.44"></script>
-<script src="../commun/export.js?v=3.44"></script>
+<script src="aide-s1.js?v=3.45"></script>
+<script src="../commun/export.js?v=3.45"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>
