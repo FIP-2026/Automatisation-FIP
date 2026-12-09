@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.43"></script>
-<script src="../commun/suivi.js?v=3.43"></script>
-<script src="../commun/projet.js?v=3.43"></script>
+<script src="../commun/auth.js?v=3.44"></script>
+<script src="../commun/suivi.js?v=3.44"></script>
+<script src="../commun/projet.js?v=3.44"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AS2 Assemblages des supports et ossatures</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.43">
+<link rel="stylesheet" href="../commun/calc.css?v=3.44">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/apps.js?v=3.43"></script>
-<script src="../commun/data/profils.js?v=3.43"></script>
-<script src="../commun/acier.js?v=3.43"></script>
-<script src="../commun/assemblages.js?v=3.43"></script>
-<script src="../commun/platine-about.js?v=3.43"></script>
-<script src="../commun/cbfem.js?v=3.43"></script>
-<script src="../commun/isovaleurs.js?v=3.43"></script>
-<script src="../commun/ident.js?v=3.43"></script>
+<script src="../commun/apps.js?v=3.44"></script>
+<script src="../commun/data/profils.js?v=3.44"></script>
+<script src="../commun/acier.js?v=3.44"></script>
+<script src="../commun/assemblages.js?v=3.44"></script>
+<script src="../commun/platine-about.js?v=3.44"></script>
+<script src="../commun/cbfem.js?v=3.44"></script>
+<script src="../commun/isovaleurs.js?v=3.44"></script>
+<script src="../commun/ident.js?v=3.44"></script>
 <style>
   .vue{position:relative;height:430px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(#f6f8fb,#e9edf2);overflow:hidden}
   .vue canvas{display:block;width:100%;height:100%}
@@ -113,9 +113,10 @@ const $=id=>document.getElementById(id), f=fmtN, h=escH, num=(id,d=0)=>{const v=
 const CAT=[['N-AP','Platine d\'about poutre – poteau','pp'],['N-AP','Faîtage / continuité de poutre','cont'],['N-AP','Poteau sous poutre (tête de poteau)','tete'],['N-GC','Gousset de contreventement',0],['N-DC','Cornières et plat d\'âme',0],['N-EC','Éclissage',0],['N-PP','Pied de poteau (voir AN1)',0],['N-AU','Platine sur UPN, cornière, tube',0],['N-CS','Console soudée',0],['N-OL','Oreille de levage',0]];
 const cont=()=>$('typ').value==='cont', tete=()=>$('typ').value==='tete';
 function cat(){ $('cat').innerHTML=CAT.map(([c,t,on])=>`<div class="${on?(on===$('typ').value?'on':''):'off'}"${on?` data-t="${on}" role="button" tabindex="0" style="cursor:pointer" title="Choisir ce type de nœud"`:''}><span class="mono">${c}</span><br>${h(t)}${on?'':'<br><span class="note">à venir</span>'}</div>`).join(''); }
-$('cat').addEventListener('click',e=>{ const d=e.target.closest('[data-t]'); if(!d||d.dataset.t===$('typ').value) return; const anc=$('typ').value; $('typ').value=d.dataset.t; if(d.dataset.t!=='pp') LIEN=null;
+$('cat').addEventListener('click',e=>{ const d=e.target.closest('[data-t]'); if(!d||d.dataset.t===$('typ').value) return; const anc=$('typ').value; $('typ').value=d.dataset.t; if(LIEN&&d.dataset.t!==(LIEN.type||'pp')) LIEN=null;
   if(d.dataset.t==='tete'||anc==='tete') dispoDefaut(); rendre(); });
 /* passage vers ou depuis la tête de poteau : les rangées ne sont plus repérées sur la même barre, première disposition proposée par les fonctions de dessinateur */
+// un nœud reçu de S1 garde son type (poutre – poteau, ou poteau sous / sur poutre depuis 3.44) : changer de type le délie (aucun taux d'un autre type n'est renvoyé à S1)
 function dispoDefaut(){ const tt=tete(), pb=SEC('pou'), pc=SEC('pot'), d0=ASM.boulon($('boulon').value).d0, A=tt?pc:pb, S=tt?pb:pc;
   $('dh').value=$('db').value=tt?75:15; $('w').value=r5(Math.max(2.4*d0,Math.min(pb.b,pc.b)/2,S.tw+2*0.8*S.r+2*d0)); $('tp').value=Math.max(8,Math.ceil(A.tf/2)*2);
   $('oSoud').onclick({}); $('oAuto').onclick({}); $('oPlat').onclick({}); }   // un nœud reçu de S1 est un nœud poutre – poteau : changer de type le délie (aucun taux d'un autre type n'est renvoyé à S1)
@@ -287,17 +288,18 @@ function majLien(u,AU){ const el=$('preInfo'), n=$('nAutres'); n.hidden=tete()||
   el.innerHTML=`<b>Lié à ${h(LIEN.src)}</b> : le résultat (taux ${isFinite(u)?f(u*100,0)+' %':'—'}${AU.partiel?', efforts non couverts : '+h(AU.nc):''}) est renvoyé à ${h(LIEN.srcCourt||'la source')} à chaque calcul${sigC()!==LIEN.sigC?' ; efforts modifiés ici depuis l\'envoi':''}. ${LIEN.info?h(LIEN.info)+' ':''}${LIEN.retour?`<a href="${h(LIEN.retour)}">← Retour à ${h(LIEN.srcCourt)}</a> · `:''}<a href="#" id="delier">Délier</a>`;
   $('delier').onclick=e=>{ e.preventDefault(); LIEN=null; enr(); el.hidden=true; }; }
 function renvoyer(AU){ const {D,r,c}=RES, u=r.err?NaN:r.uMax; if(LIEN) ASM.LIEN.renvoyer(LIEN.cle,{t:Date.now(),u,emp:LIEN.emp,desc:`${D.continu?'continuité, ':''}platine ${f(D.platine.bp,0)} × ${f(D.platine.hp,0)} × ${f(D.platine.tp,0)}, ${D.rangees.length*2} ${D.boulon} ${D.classe}${D.jarret?', jarret':''}`,comb:c.nom,
-    modifie:sigC()!==LIEN.sigC,partiel:AU.partiel||!!LIEN.angle,nonCouverts:[AU.nc,LIEN.angle?'nœud d\'angle':''].filter(Boolean).join(', '),champs:champs(),poutre:D.poutre.n,poteau:D.poteau?D.poteau.n:''});
+    modifie:sigC()!==LIEN.sigC,partiel:AU.partiel||!!LIEN.angle||!!LIEN.bout,nonCouverts:[AU.nc,LIEN.angle?'nœud d\'angle':'',LIEN.bout?'extrémité de poutre':''].filter(Boolean).join(', '),champs:champs(),poutre:D.poutre.n,poteau:D.poteau?D.poteau.n:''});
   majLien(u,AU); }
 /* réception : profilés, nuance, disposition et combinaisons du nœud envoyé ; la saisie du même nœud (même clé, mêmes profilés) est restituée, sinon disposition automatique */
 function lirePre(){ const p=ASM.LIEN.recevoir(); if(!p) return; const dispo=n=>[...$(n).options].some(o=>o.text===p[n==='pot'?'poteau':'poutre']);
   if(!dispo('pot')||!dispo('pou')){ $('preInfo').hidden=false; $('preInfo').className='msg warn'; $('preInfo').innerHTML=`Envoi de ${h(p.src||'')} non repris : le nœud type ne couvre que les profilés en I ou H (${h(p.poutre||'')} sur ${h(p.poteau||'')}).`; LIEN=null; return; }
   const anc=ASM.LIEN.retour(p.cle), meme=anc&&anc.champs&&anc.poutre===p.poutre&&anc.poteau===p.poteau;
-  if(meme) poser(anc.champs); $('typ').value='pp';                                                                 // les nœuds envoyés par S1 sont des nœuds poutre – poteau
+  const tt=p.type==='tete'; if(meme) poser(anc.champs); $('typ').value=tt?'tete':'pp';                          // nœud poutre – poteau, ou poteau sous / sur poutre (S1, double U, 3.44)
   $('pot').value=p.poteau; $('pou').value=p.poutre; if(p.nuance&&[...$('nu').options].some(o=>o.text===p.nuance)) $('nu').value=p.nuance; $('cfg').value=p.deux?'2':'1';
-  COMB=(p.C||[]).map(c=>({nom:String(c.nom||''),M:+c.M||0,V:+c.V||0,M2:c.M2==null?undefined:+c.M2,N:+c.N||0,Vy:+c.Vy||0,Mz:+c.Mz||0,T:+c.T||0})); if(!COMB.length) COMB=[{nom:'ELU 1',M:0,V:0}];
-  LIEN={cle:String(p.cle),emp:String(p.emp||''),src:String(p.src||''),srcCourt:String(p.srcCourt||''),retour:String(p.retour||''),info:String(p.info||''),angle:!!p.angle,sigC:sigC()};
-  if(!meme){ $('jOn').checked=false; $('ang').value=0; $('dh').value=15; $('db').value=15; const pb=P(p.poutre), pc=P(p.poteau), d0=ASM.boulon($('boulon').value).d0;
+  COMB=(p.C||[]).map(c=>({nom:String(c.nom||''),M:+c.M||0,V:+c.V||0,M2:c.M2==null?undefined:+c.M2,N:+c.N||0,Vy:+c.Vy||0,Mz:+c.Mz||0,T:+c.T||0,...(tt?{Mb:+c.Mb||0}:{})})); if(!COMB.length) COMB=[{nom:'ELU 1',M:0,V:0}];
+  LIEN={cle:String(p.cle),emp:String(p.emp||''),src:String(p.src||''),srcCourt:String(p.srcCourt||''),retour:String(p.retour||''),info:String(p.info||''),angle:!!p.angle,type:tt?'tete':'pp',bout:!!p.bout,pied:!!p.pied,sigC:sigC()};
+  if(!meme&&tt){ $('jOn').checked=false; $('ang').value=0; dispoDefaut(); }
+  else if(!meme){ $('jOn').checked=false; $('ang').value=0; $('dh').value=15; $('db').value=15; const pb=P(p.poutre), pc=P(p.poteau), d0=ASM.boulon($('boulon').value).d0;
     $('w').value=r5(Math.max(2.4*d0,Math.min(pb.b,pc.b)/2,pc.tw+2*0.8*pc.r+2*d0)); $('tp').value=Math.max(8,Math.ceil(pb.tf/2)*2); $('ts').value=Math.max(6,Math.ceil(pb.tf/2)*2);
     $('oSoud').onclick({}); $('oAuto').onclick({}); $('oPlat').onclick({}); } }
 /* ---- rendu ---- */
@@ -344,6 +346,8 @@ function rendre(sansTable){ const ct=cont(), tt=tete(); cat(); $('dPot').hidden=
   if(!ct&&!D.raid.t&&!D.raid.c) R.push(['ℹ️','Poteau sans raidisseur : âme du poteau vérifiée en traction et en compression (§6.2.6.2, §6.2.6.3).']);
   if(D.af<0.5*D.poutre.tf-0.01) R.push(['ℹ️',`Gorge des semelles ${f(D.af,0)} mm &lt; 0,5·t<sub>f</sub> = ${f(0.5*D.poutre.tf,1)} mm : soudure moins résistante que la semelle ; elle ne doit pas limiter le moment résistant (§6.2.3 (4)).`]);
   const AU=autres(); AU.L.forEach(t=>R.push([AU.partiel?'⚠️':'ℹ️',t]));
+  if(LIEN&&LIEN.bout) R.push(['⚠️','Poutre s\'arrêtant au droit du poteau (traverse posée en extrémité) : la méthode suppose une poutre continue au-dessus de la platine ; prévoir un débord de la poutre au-delà de la platine et vérifier l\'appui d\'extrémité (âme de la poutre) à part.']);
+  if(LIEN&&LIEN.pied) R.push(['ℹ️','Nœud reçu de S1 : montant posé sur une traverse (poteau sur poutre) ; même assemblage que la tête de poteau, retourné (platine soudée au pied du montant, boulonnée sur la semelle supérieure de la traverse).']);
   if(LIEN&&LIEN.angle) R.push(['⚠️','Nœud d\'angle (le poteau s\'arrête au niveau de la poutre) : la méthode suppose un poteau continu ; prévoir une platine de tête ou un raidisseur au droit de la semelle tendue et vérifier le panneau d\'âme à part.']);
   if(ct&&D.jarret) R.push(['ℹ️','Jarret de faîtage : compté quand il est en zone comprimée (moment positif) ; quand il est en zone tendue (moment négatif, cas courant sous charges descendantes) il est négligé, ce qui est prudent mais non qualifié faute de note de comparaison.']);
   R.push(['ℹ️',ct?'Non traités dans cette version : effort normal, efforts hors plan et torsion de la poutre, moments différents de part et d\'autre, contre-plaques, raidisseurs de platine, boulons précontraints.'
@@ -593,8 +597,8 @@ lirePre();
 document.querySelectorAll('#form input, #form select').forEach(el=>{ if(!el.closest('#tComb')&&!el.closest('#cIdent')) el.addEventListener('input',()=>rendre()); });
 rendre();
 </script>
-<script src="../commun/replier.js?v=3.43"></script>
-<script src="../commun/aide.js?v=3.43"></script>
+<script src="../commun/replier.js?v=3.44"></script>
+<script src="../commun/aide.js?v=3.44"></script>
 <script>AIDE.init({titre:"Aide – AS2 Assemblages",manuel:"as2",intro:"AS2 calcule des nœuds d'assemblage types, paramétriques. Trois types disponibles : la platine d'about boulonnée d'une poutre sur la semelle d'un poteau (une ou deux poutres, jarret, raidisseurs), le faîtage ou joint de continuité de poutre par deux platines d'about face à face, et le poteau sous poutre (platine de tête boulonnée sous une poutre continue), par la méthode des composantes de la NF EN 1993-1-8 et de son annexe nationale ; la platine est aussi montrée en isovaleurs par un modèle en plaques indicatif. Module en cours de développement : prédimensionnement.",
   etapes:[{t:"Type de nœud",html:"Catalogue fermé de nœuds types FIP : cliquer sur « Platine d'about poutre – poteau », « Faîtage / continuité de poutre » ou « Poteau sous poutre » ; les types grisés sont prévus. Passer au poteau sous poutre (ou en revenir) propose une première disposition des boulons et de la platine, car les rangées ne sont plus repérées sur la même barre.",cible:"#cType"},
     {t:"Barres",html:"Poutre – poteau : poteau, poutre, nuance, une ou deux poutres, pente de la poutre, raidisseurs du poteau au droit des semelles de la poutre. Faîtage / continuité : poutre, nuance, pente de chaque versant (platines verticales) et, si les deux poutres se rejoignent à travers l'âme d'un poteau, l'épaisseur de cette âme. Poteau sous poutre : poteau (âme dans le plan de la poutre), poutre continue au-dessus, raidisseurs de la poutre sous les semelles du poteau et leur épaisseur. Section reconstituée soudée : choisir « PRS (soudée) » en bas de la liste du poteau ou de la poutre et saisir h, b, t<sub>w</sub>, t<sub>f</sub> et la gorge a des soudures âme – semelles.",cible:"#cBarres"},

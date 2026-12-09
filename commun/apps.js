@@ -10,7 +10,7 @@
    vignette : petit schéma SVG affiché sur la carte (facultatif)
    marqueur de catégorie : ● ▬ → ■ ◆ … (couleur d'accent FIP)
    ===================================================================== */
-const CALC_VERSION = "v3.43";
+const CALC_VERSION = "v3.44";
 
 const CALC_CATEGORIES = [
   { id: "clim", nom: "Hypothèses de charges", sousTitre: "Charges climatiques et sismiques, permanentes et d'exploitation de l'affaire · NF EN 1990, NF EN 1991-1-1 / 1-3 / 1-4, NF EN 1998-1 + AN, arrêté du 22/10/2010", couleur: "#e30009", marqueur: "▬" },
@@ -142,7 +142,7 @@ const CALC_APPS = [
   {
     code: "S1",
     titre: "Supports standards de tuyauterie",
-    description: "12 modèles : montant au sol, console murale, console avec jambe de force, console en applique sur poteau existant, suspente, supports en T, en L (consoles), en L plafonnier, en U, double U (deux traverses), en L mural et traverse sur sabots. Plusieurs tuyaux (base T1), entraxes, G/T/S/W/E, combinaisons ELU et sismiques, vérifications EN 1993-1-1 par barre, descente de charges par appui, alertes de conception, vues 2D/3D, optimisation.",
+    description: "13 modèles : montant au sol, console murale, console avec jambe de force, console en applique sur poteau existant, suspente, supports en T, en L (consoles), en L plafonnier, en U, double U (deux traverses), double U décalé (second étage sur la traverse basse), en L mural et traverse sur sabots. Plusieurs tuyaux (base T1), entraxes, G/T/S/W/E, combinaisons ELU et sismiques, vérifications EN 1993-1-1 par barre, descente de charges par appui, alertes de conception, vues 2D/3D, optimisation.",
     url: "supports/",
     categorie: "tuy",
     normes: ["NF EN 1990", "NF EN 1993-1-1", "NF EN 1991-1-4", "NF EN 1998-1"],

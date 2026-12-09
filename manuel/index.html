@@ -4,37 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.43"></script>
-<script src="../commun/suivi.js?v=3.43"></script>
-<script src="../commun/projet.js?v=3.43"></script>
+<script src="../commun/auth.js?v=3.44"></script>
+<script src="../commun/suivi.js?v=3.44"></script>
+<script src="../commun/projet.js?v=3.44"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.43">
-<script src="../commun/apps.js?v=3.43"></script>
-<script src="../commun/data/profils.js?v=3.43"></script>
-<script src="../commun/barres3d.js?v=3.43"></script>
-<script src="../commun/acier.js?v=3.43"></script>
-<script src="../commun/data/tuyauterie.js?v=3.43"></script>
-<script src="../commun/charges.js?v=3.43"></script>
-<script src="../commun/coefvent.js?v=3.43"></script>
-<script src="../commun/assemblages.js?v=3.43"></script>
-<script src="../commun/platine-about.js?v=3.43"></script>
-<script src="../commun/tendues.js?v=3.43"></script>
-<script src="../commun/portique.js?v=3.43"></script>
-<script src="../commun/chevilles.js?v=3.43"></script>
-<script src="../commun/prescellements.js?v=3.43"></script>
-<script src="../commun/cbfem.js?v=3.43"></script>
-<script src="../commun/isovaleurs.js?v=3.43"></script>
-<script src="../commun/topo.js?v=3.43"></script>
-<script src="../commun/zip.js?v=3.43"></script>
-<script src="../commun/laser.js?v=3.43"></script>
-<script src="../commun/fluides.js?v=3.43"></script>
-<script src="../commun/libertes.js?v=3.43"></script>
-<script src="../commun/fipsup.js?v=3.43"></script>
-<script src="../commun/cahier.js?v=3.43"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.44">
+<script src="../commun/apps.js?v=3.44"></script>
+<script src="../commun/data/profils.js?v=3.44"></script>
+<script src="../commun/barres3d.js?v=3.44"></script>
+<script src="../commun/acier.js?v=3.44"></script>
+<script src="../commun/data/tuyauterie.js?v=3.44"></script>
+<script src="../commun/charges.js?v=3.44"></script>
+<script src="../commun/coefvent.js?v=3.44"></script>
+<script src="../commun/assemblages.js?v=3.44"></script>
+<script src="../commun/platine-about.js?v=3.44"></script>
+<script src="../commun/tendues.js?v=3.44"></script>
+<script src="../commun/portique.js?v=3.44"></script>
+<script src="../commun/chevilles.js?v=3.44"></script>
+<script src="../commun/prescellements.js?v=3.44"></script>
+<script src="../commun/cbfem.js?v=3.44"></script>
+<script src="../commun/isovaleurs.js?v=3.44"></script>
+<script src="../commun/topo.js?v=3.44"></script>
+<script src="../commun/zip.js?v=3.44"></script>
+<script src="../commun/laser.js?v=3.44"></script>
+<script src="../commun/fluides.js?v=3.44"></script>
+<script src="../commun/libertes.js?v=3.44"></script>
+<script src="../commun/fipsup.js?v=3.44"></script>
+<script src="../commun/cahier.js?v=3.44"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -198,7 +198,9 @@
 <tr><td>Platine (sol, plafond, mur)</td><td>Encastrement ; par défaut <b>semi-rigide</b> : ressorts en rotation S<sub>j</sub> = 10·E·I/L sur les deux rotations de flexion (torsion bloquée) – prudent pour les déplacements ; ou rigide ; ou S<sub>j</sub> saisi.</td></tr>
 <tr><td>Pied de jambe de force, appui mural du L mural</td><td>Articulation (translations bloquées).</td></tr>
 <tr><td>Assemblages montant / traverse / consoles</td><td>Rigides (soudés), lignes moyennes concourantes.</td></tr>
-<tr><td>Support double U (3.43)</td><td>Deux montants continus encastrés en pied (platines), traverse haute en tête (z = H), traverse basse entre les montants à z = H − h ; nœuds traverse – montant rigides, lignes moyennes concourantes (excentricité de la traverse basse fixée sur la face du montant négligée) ; L<sub>cr</sub> des montants = 2H (portique à nœuds déplaçables, prudent), des traverses = W. Chaque tuyauterie choisit sa traverse ; position mesurée depuis l'axe du montant gauche. Assemblages (platine d'about, boulons, excentricités) : AS2 (liaison S1 → AS2, profilés en I ou H) ou justification séparée. Alertes : tuyau de la traverse basse contre la traverse haute (haut du tuyau, étrier compris, au-dessus du dessous de la traverse haute : bloquante ; jeu &lt; jeu au bord mini : avertissement), traverse basse plus large que les montants.</td></tr>
+<tr><td>Support double U (3.43)</td><td>Deux montants continus encastrés en pied (platines), traverse haute en tête (z = H), traverse basse entre les montants à z = H − h ; nœuds traverse – montant rigides ; depuis la 3.44, option <b>« assemblages boulonnés, avec excentricités »</b> (par défaut) : traverse haute posée sur la tête des montants (montants arrêtés sous la traverse, liaison rigide verticale de la demi-hauteur de la traverse) et traverse basse fixée au nu des montants (liaisons rigides horizontales de la demi-largeur du montant, traverse basse de longueur W − b) ; option « soudés dans l'alignement » : lignes moyennes concourantes (version 3.43) ; L<sub>cr</sub> des montants = 2H (portique à nœuds déplaçables, prudent), des traverses = W. Chaque tuyauterie choisit sa traverse ; position mesurée depuis l'axe du montant gauche. Assemblages (platine d'about, boulons, excentricités) : AS2 (liaison S1 → AS2, profilés en I ou H) ou justification séparée. Alertes : tuyau de la traverse basse contre la traverse haute (haut du tuyau, étrier compris, au-dessus du dessous de la traverse haute : bloquante ; jeu &lt; jeu au bord mini : avertissement), traverse basse plus large que les montants.</td></tr>
+<tr><td>Liaisons rigides (excentricités, 3.44)</td><td>Élément de barre supplémentaire entre l'axe du montant et l'axe de la traverse, hors des vérifications (ni section, ni flambement, ni dessin) : A = 100·A<sub>max</sub>, I<sub>y</sub> = I<sub>z</sub> = J = 100·I<sub>max</sub> des profilés du support (raideur ≫ barres voisines, sans mauvais conditionnement). Les efforts dans la liaison sont les efforts transmis par l'assemblage : ils sont envoyés à AS2 (nœud « poteau sous poutre » pour une traverse posée en tête ou un montant posé sur une traverse, nœud « poutre – poteau » pour une traverse fixée au nu du montant). Exportées vers Robot / topologie comme section « RIGIDE ».</td></tr>
+<tr><td>Support double U décalé (3.44)</td><td>U bas : deux montants encastrés en pied, traverse basse à z = H − h (W entre montants bas) ; second étage : deux montants hauts d'entraxe W<sub>2</sub>, décalés de e depuis le montant bas gauche (0 ≤ e ≤ W − W<sub>2</sub>), posés sur la traverse basse et portant la traverse haute à z = H. Boulonné : liaisons rigides tête de montant bas → traverse basse, traverse basse → pied de montant haut, tête de montant haut → traverse haute ; pied de montant haut <b>encastré</b> (2 paires de boulons, une de chaque côté du montant). Vérification des 4 boulons d'un pied (efforts du montant haut au niveau de la platine, NF EN 1993-1-8 Tab. 3.4) : F<sub>t,Ed</sub> = max(N,0)/4 + |M<sub>X</sub>|/(2·a<sub>2</sub>) + |M<sub>Y</sub>|/(2·a<sub>1</sub>) ≤ min(F<sub>t,Rd</sub> ; B<sub>p,Rd</sub>) (poinçonnement de la semelle de la traverse) ; F<sub>v,Ed</sub> = √(V<sub>X</sub>² + V<sub>Y</sub>²)/4 + |M<sub>Z</sub>|/(4·r) ≤ F<sub>v,Rd</sub> (plan dans le filetage) ; interaction F<sub>v</sub>/F<sub>v,Rd</sub> + F<sub>t</sub>/(1,4·F<sub>t,Rd</sub>) ≤ 1. Géométrie : d<sub>0</sub> (trou normal), pince e<sub>2</sub> = 1,2·d<sub>0</sub>, a<sub>1</sub> = max(2,4·d<sub>0</sub> ; b<sub>f</sub> − 2·e<sub>2</sub>) arrondi à 5 mm (2 boulons de front sur la semelle b<sub>f</sub> de la traverse ; alerte bloquante si a<sub>1</sub> + 2·e<sub>2</sub> &gt; b<sub>f</sub>), a<sub>2</sub> = largeur du montant + 3·d<sub>0</sub> arrondie à 10 mm ; platine rigide, sans effet de levier (flexion locale de la semelle, platine, soudure : AS2 ou à justifier). Soudé : axes concourants, pas de vérification de boulons. L<sub>cr</sub> des montants = 2 × leur longueur. Alertes : montants hauts hors de la traverse basse, tuyau contre un montant haut ou sous la traverse haute, semelle trop étroite, boulons &gt; 100 %. Limite : la torsion de la traverse basse (profil ouvert) sous les efforts hors plan du second étage gouverne souvent le déplacement.</td></tr>
 <tr><td>Jambe de force</td><td>Bielle articulée : inerties et torsion × 10⁻⁴ (effort normal seul).</td></tr></table>
 <h3>8.3 Torsion non uniforme (gauchissement)</h3>
 <div class="form">a = √(E·I<sub>w</sub>/(G·I<sub>t</sub>)) ; raideur : I<sub>t,eff</sub> = I<sub>t</sub>·L/(L − a·tanh(L/a)) (barre I/U encastrée, gauchissement bloqué à la platine)<br>Bi-moment : B = T·a·tanh(L<sub>e</sub>/a), L<sub>e</sub> = L (porte-à-faux) ou L/2 (entre appuis) ; σ<sub>w</sub> = B·ω/I<sub>w</sub>, ω = (h − t<sub>f</sub>)·b/4 (ajouté aux taux de section et de stabilité)</div>
@@ -587,6 +589,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.44</td><td>S1, AS2, CS, RC</td><td>Nouveau type <b>« Support double U décalé »</b> : U bas (deux montants encastrés en pied, traverse basse) et second étage indépendant (deux montants hauts d'entraxe W<sub>2</sub> réglable, décalés de e, posés sur la traverse basse, traverse haute) ; pied des montants hauts encastré par 2 paires de boulons, vérifiés dans S1 (traction, cisaillement, poinçonnement de la semelle, interaction ; alerte si la semelle de la traverse est trop étroite pour 2 boulons de front). Supports double U et double U décalé : option <b>« assemblages boulonnés, avec excentricités »</b> (par défaut : liaisons rigides modélisant la pose en tête et la fixation au nu) ou « soudés dans l'alignement » (axes concourants). Efforts des liaisons envoyés à AS2 : nouveau nœud « poteau sous / sur poutre » reçu de S1 (N, M, V, M<sub>b</sub>), extrémité de poutre fixée au nu. Dessins, nomenclature (platines et boulons de pied), 3D, export Robot (section RIGIDE), note de calcul. 2 tests ajoutés.</td><td>Double U existant (3.43) : avec l'option par défaut (boulonnés), les excentricités modifient légèrement les efforts et déplacements (ex. défaut : déplacement 214 % → 211 %) ; option « soudés » = résultats 3.43. Autres types : aucun impact.</td></tr>
 <tr><td>3.43</td><td>S1, CS, RC</td><td>Nouveau type de support <b>« Support double U »</b> : deux montants continus encastrés en pied, traverse haute en tête et traverse basse entre les montants à h sous la traverse haute (portique à deux niveaux, nœuds rigides) ; écart h saisi ; chaque tuyauterie choisit sa traverse (haute ou basse). Alertes : tuyau de la traverse basse contre la traverse haute (bloquante) ou passage réduit, traverse basse plus large que les montants, assemblages traverse – montant à vérifier dans AS2 (nœuds envoyés par la liaison S1 → AS2, excentricités comprises). Dessins 2D / 3D / plan / DXF avec la cote h ; nomenclature du plan : profilés de même section et de même longueur regroupés sous un libellé commun (« Traverse haute + Traverse basse »). Pictogramme dans le cahier et le rapport de calcul. 2 tests ajoutés.</td><td>Nouveau type : aucun impact sur les supports existants (libellé de nomenclature seulement modifié quand deux barres différentes de même profilé et même longueur sont regroupées).</td></tr>
 <tr><td>3.42</td><td>AS2 ; socle commun des assemblages (ASM.sectionPRS)</td><td><b>Profilés reconstitués soudés (PRS)</b> : poteau et poutre saisis par h, b, t<sub>w</sub>, t<sub>f</sub> et gorge âme – semelles ; s = √2·a à la place du congé, A<sub>vz</sub> = h<sub>w</sub>·t<sub>w</sub>, classe en flexion (classe 3 : moment élastique de la poutre ; classe 4 signalée) ; règles de conception (gorge minimale, hypothèses) ; saisie incohérente bloquée. 3 tests en direct.</td><td>Nouveau choix de section ; profilés du catalogue inchangés.</td></tr>
 <tr><td>3.41</td><td>S1</td><td>Crapaud « maison » et sandwich de la console en applique : coefficient <b>k<sub>s</sub> réglable</b> dans F<sub>s,Rd</sub> = k<sub>s</sub>·n·μ·(F<sub>p,C</sub> − 0,8·F<sub>t,Ed</sub>)/γ<sub>M3</sub> (NF EN 1993-1-8 §3.9.1, Tab. 3.6 : trous normaux 1,0 ; surdimensionnés ou oblongs courts ⟂ 0,85 ; oblongs longs ⟂ 0,7 ; oblongs courts ∥ 0,76 ; oblongs longs ∥ 0,63), avec un commentaire d'aide au choix (sens du glissement le long du profilé existant) ; <b>0,63 par défaut</b> (crapautage de chantier, trous non maîtrisés). Valeur affichée dans la carte des fixations, les alertes de glissement et la note de calcul. 2 tests ajoutés.</td><td><b>Résistance au glissement des crapauds « maison » et des tiges du sandwich en applique × 0,63</b> (taux de glissement ÷ 0,63, soit + 59 %) sur les supports existants rouverts sans réglage de k<sub>s</sub> (ancienne valeur fixe 1,0) ; choisir « trous normaux » pour retrouver les résultats antérieurs. Crapauds du commerce, chevilles, tiges traversantes et sandwich des autres supports : aucun.</td></tr>
@@ -761,6 +764,11 @@ function tests(){
         const r1=Barres3D.resoudre({noeuds:N,barres:B,appuis:{0:E,3:E},charges:[{n:6,F:[0,0,-P,0,0,0]},{n:7,F:[0,0,-P,0,0,0]}]}), r2=Barres3D.resoudre({noeuds:N,barres:B,appuis:{0:E,3:E},charges:[{n:7,F:[0,Fh,0,0,0,0]}]});
         ajout('S1 – double U symétrique (H = 1,5 m, W = 1,0 m, h = 0,6 m), P = 2 kN au milieu de chaque traverse : réaction verticale d\'un pied','2P/2 = 2,00 kN (symétrie)',Math.abs(r1.reactions[0][2]),P,'kN');
         ajout('Idem, effort horizontal F = 1 kN au milieu de la traverse haute : réaction horizontale d\'un pied','F/2 = 0,50 kN (antisymétrie)',Math.abs(r2.reactions[0][1]),Fh/2,'kN'); }
+      { const H=1.0,e=0.2,P=2, sec={E:210e6,G:81e6,A:13.5e-4,Iy:206e-8,Iz:29.3e-8,J:2.53e-8}, rig={E:210e6,G:81e6,A:100*13.5e-4,Iy:100*206e-8,Iz:100*206e-8,J:100*206e-8};
+        const r=Barres3D.resoudre({noeuds:[{x:0,y:0,z:0},{x:0,y:0,z:H},{x:0,y:e,z:H}],barres:[{i:0,j:1,...sec,vz:[0,1,0]},{i:1,j:2,...rig,vz:[0,0,1]}],appuis:{0:[1,1,1,1,1,1]},charges:[{n:2,F:[0,0,-P,0,0,0]}]});
+        ajout('S1 – liaison rigide (excentricité, 3.44) : montant encastré H = 1 m, charge P = 2 kN décalée de e = 0,2 m par une liaison rigide : moment d\'encastrement','P·e = 2 × 0,2 = 0,400 kN·m',Math.abs(r.reactions[0][3]),P*e,'kN·m');
+        const FtEd=(N,MX,MY,a1,a2)=>Math.max(N,0)/4+Math.abs(MX)/(2*a2)+Math.abs(MY)/(2*a1);
+        ajout('S1 – double U décalé : pied de montant haut à 4 boulons (a1 = 35, a2 = 170 mm), N = 4 kN, M_X = 0,5 kN·m, M_Y = 0,1 kN·m : traction maxi par boulon','4/4 + 500/(2 × 170) + 100/(2 × 35) = 1 + 1,471 + 1,429 = 3,899 kN',FtEd(4,500,100,35,170),1+500/340+100/70,'kN'); }
       { const p1=0.13,e=0.04,a=0.35,P=2, N=[-(p1/2+e),-p1/2,p1/2,a,0.6].map(y=>({x:0,y,z:0})), B=[0,1,2,3].map(i=>({i,j:i+1,E:210e6,G:81e6,A:6.91e-4,Iy:22.8e-8,Iz:22.8e-8,J:0.83e-8,vz:[0,0,1]}));
         const r=Barres3D.resoudre({noeuds:N,barres:B,appuis:{1:[1,1,1,0,1,0],2:[1,1,1,0,1,0]},charges:[{n:3,F:[0,0,-P,0,0,0]}]}), T=Math.abs(r.reactions[1][2]);
         ajout('S1 – console en applique p1 = 130 mm, P = 2 kN à 350 mm de l\'axe du poteau : effort de la fixation arrière dans le plan de la semelle (glissement)','P·(a − p1/2)/p1 = 2 × 0,285/0,130 = 4,385 kN',T,P*(a-p1/2)/p1,'kN');
@@ -1137,6 +1145,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.43"></script>
+<script src="../commun/replier.js?v=3.44"></script>
 </body>
 </html>

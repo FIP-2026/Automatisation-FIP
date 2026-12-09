@@ -91,6 +91,7 @@ function ndcLiaisons(D, V) {
   const surBarre = (P, o) => { const v = P.map((x, k) => x - o.A[k]), s = v[0] * o.dir[0] + v[1] * o.dir[1] + v[2] * o.dir[2]; return s > -1e-6 && s < o.L + 1e-6 && Math.hypot(...v.map((x, k) => x - s * o.dir[k])) < 1e-6; };
   Gm.B.forEach((b, bi) => Gm.B.forEach((o, oi) => { if (oi <= bi || ![b.A, b.B].some((P) => surBarre(P, o)) && ![o.A, o.B].some((P) => surBarre(P, b))) return;
     L.push(`<tr><td>${escH(b.lib)} / ${escH(o.lib)}</td><td>${b.art || o.art ? "Articulation (bielle : effort normal seul, rotations libres)" : "Assemblage rigide (encastrement, soudé)"}</td></tr>`); }));
+  (Gm.rigInfo || []).forEach((l) => L.push(`<tr><td>${escH(l.lib)}</td><td>Liaison rigide d'excentricité (longueur ${f(l.L * 1000, 0)} mm) : ${l.k === "face" ? "traverse fixée au nu du montant, assemblage rigide" : l.k === "pied" ? "montant posé sur la traverse, pied encastré par 4 boulons (2 paires)" : "traverse posée sur la tête du montant, assemblage rigide"}</td></tr>`));
   Gm.T.forEach((t) => L.push(`<tr><td>${escH(t.nom)} → ${escH(Gm.B[t.bi].lib)}</td><td>Bras rigide (excentricité e = ${f(t.e * 1000, 0)} mm) ; ${escH(LIBERTES.libelle(t.fonc))} (${escH(LIBERTES.txt(t.fonc))}) : frottement μ·G sur Lo libre, efforts saisis sur les axes bloqués</td></tr>`));
   return h + `<h3>Liaisons intérieures</h3><table><tr><th>Liaison</th><th>Modélisation</th></tr>${L.join("")}</table>`;
 }
