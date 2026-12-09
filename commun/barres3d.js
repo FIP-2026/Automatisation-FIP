@@ -9,6 +9,7 @@
      appuis  : {indexNoeud: [ux,uy,uz,rx,ry,rz]}  (1 = bloqué, 0 = libre ; ressort : valeur > 1 = raideur)
      charges : [{n, F:[Fx,Fy,Fz,Mx,My,Mz]}] (repère global)
      reparties : [{b, q:[qx,qy,qz]}] (kN/m, repère global, sur toute la barre)
+     barres[].rel (facultatif) : [12] relâchements d'extrémité en repère local (1 = relâché) — articulations, barres bi-articulées
    ===================================================================== */
 const Barres3D = (() => {
   const sub = (a, b) => a.map((v, k) => v - b[k]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -47,15 +48,25 @@ const Barres3D = (() => {
             qx * L / 2, qy * L / 2, qz * L / 2, 0, qz * L * L / 12, -qy * L * L / 12];
   }
 
+  /* relâchements d'extrémité (facultatif) : b.rel = [12] (repère local, 1 = degré de liberté relâché, ex. My en i : indice 4 ; Mz en j : indice 11)
+     condensation statique de la rigidité locale et des charges nodales équivalentes ; les efforts d'extrémité relâchés sont nuls */
+  function relacher(k, p, rel) {
+    rel.forEach((v, r) => { if (!v) return; const d = k[r][r];
+      if (Math.abs(d) > 1e-14) for (let i = 0; i < 12; i++) { if (i === r || !k[i][r]) continue; const c = k[i][r] / d; for (let j = 0; j < 12; j++) if (j !== r) k[i][j] -= c * k[r][j]; p[i] -= c * p[r]; }
+      for (let i = 0; i < 12; i++) { k[r][i] = 0; k[i][r] = 0; } p[r] = 0; });
+  }
+
   function resoudre(M) {
     const N = M.noeuds, n = 6 * N.length, K = [...Array(n)].map(() => new Float64Array(n)), F = new Float64Array(n);
     const elems = M.barres.map((b, e) => {
       const { R, L } = repere(N, b), T = T12(R), kl = kLocal(b, L);
+      const qg = (M.reparties || []).filter((r) => r.b === e).reduce((s, r) => s.map((v, k) => v + r.q[k]), [0, 0, 0]);
+      const ql = mulMV(R, qg), fef = fefLocal(ql, L);
+      if (b.rel) relacher(kl, fef, b.rel);
       const kg = T.map((_, r) => T.map((__, c) => { let s = 0; for (let a = 0; a < 12; a++) { if (!T[a][r]) continue; for (let d = 0; d < 12; d++) s += T[a][r] * kl[a][d] * T[d][c]; } return s; }));
       const dofs = [...Array(6)].map((_, k) => 6 * b.i + k).concat([...Array(6)].map((_, k) => 6 * b.j + k));
       dofs.forEach((I, a) => dofs.forEach((Jd, c) => { K[I][Jd] += kg[a][c]; }));
-      const qg = (M.reparties || []).filter((r) => r.b === e).reduce((s, r) => s.map((v, k) => v + r.q[k]), [0, 0, 0]);
-      const ql = mulMV(R, qg), fef = fefLocal(ql, L), fefG = mulTtV(T, fef);
+      const fefG = mulTtV(T, fef);
       dofs.forEach((I, a) => { F[I] += fefG[a]; });
       return { b, R, T, L, kl, dofs, ql, fef };
     });

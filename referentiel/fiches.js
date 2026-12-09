@@ -9,7 +9,9 @@ const FICHES = [
   corps: `<table><tr><th>Texte</th><th>Sujet</th><th>Outils</th></tr>
   <tr><td>NF EN 1990 + AN</td><td>Bases de calcul : états limites, combinaisons d'actions, coefficients γ et ψ</td><td>P1, P2, S1, NH</td></tr>
   <tr><td>NF EN 1991-1-1 + AN</td><td>Poids volumiques (Annexe A), poids propres, charges d'exploitation et garde-corps</td><td>G1, Q1, NH, P1</td></tr>
-  <tr><td>NF E 85-015</td><td>Éléments d'installations industrielles – moyens d'accès permanents : escaliers, échelles, garde-corps (cas général industriel)</td><td>Q1</td></tr>
+  <tr><td>NF E 85-015</td><td>Éléments d'installations industrielles – moyens d'accès permanents : escaliers, échelles, garde-corps (cas général industriel)</td><td>Q1, PS1</td></tr>
+  <tr><td>NF EN ISO 14122-1 / -2 / -3</td><td>Sécurité des machines – moyens d'accès permanents : choix du moyen d'accès, plates-formes et passerelles (charges, platelage), escaliers et garde-corps (Blondel, pente, efforts)</td><td>PS1</td></tr>
+  <tr><td>Guide RAGE « Escaliers métalliques rapportés » (2014)</td><td>Recommandations professionnelles : charge horizontale de 10 %, vent sur garde-corps, flèches, fréquences propres (5 Hz / 2,5 Hz) ; écrit pour le bâtiment, repris ici comme critère de confort</td><td>PS1</td></tr>
   <tr><td>NF E 85-014</td><td>Moyens d'accès permanents : passerelles et plates-formes (non intégrée dans les outils)</td><td>—</td></tr>
   <tr><td>NF EN ISO 14122-2 et -3</td><td>Moyens d'accès permanents aux machines (machines spéciales) : plates-formes, passerelles, garde-corps</td><td>Q1</td></tr>
   <tr><td>NF EN 1991-1-3 + AN</td><td>Neige (cartes, coefficients de forme)</td><td>C1, S1, P1</td></tr>
@@ -179,6 +181,25 @@ const FICHES = [
   <li><b>Forces de stabilisation</b> : en plus du vent, la poutre au vent retient les traverses qui tendent à déverser ; l'Eurocode fixe cet effort à partir d'un défaut de rectitude e<sub>0</sub> = α<sub>m</sub>·L/500.</li>
   <li><b>Séisme longitudinal</b> : toute la masse du bâtiment est ramenée aux travées contreventées.</li></ul>`,
   refs: "NF EN 1993-1-1 §5.3.3 ; NF EN 1991-1-4 §7.5 (frottement) ; NF EN 1998-1 §4.3.3.2 ; NF EN 1993-1-8 §3.10.3 (cornières).", calc: "A1" },
+{ id: "blondel", theme: "Calcul acier", titre: "Escaliers industriels : formule de Blondel, pente et marches",
+  bref: "Un escalier confortable respecte un rapport entre la hauteur h et le giron g des marches : 600 ≤ g + 2h ≤ 660 mm (formule de Blondel, le « pas » d'une personne). En industrie, la pente se situe entre 20° et 45°, de préférence 30° à 38°.",
+  corps: `<ul><li><b>Hauteur h et giron g</b> : h = H / n (n hauteurs identiques pour franchir H) ; g est la distance horizontale entre deux nez de marche. La dernière hauteur arrive sur le palier : n hauteurs, n − 1 marches.</li>
+  <li><b>Formule de Blondel</b> : 600 ≤ g + 2h ≤ 660 mm, optimum vers 630 mm. PS1 cherche le couple (n, g) qui s'en approche le plus avec une pente de 30° à 38° ; si le nombre de marches est imposé, il affiche le résultat de la formule et signale un écart.</li>
+  <li><b>Pente</b> α = arctan(h/g) : escalier de 20° à 45° ; au-delà, échelle à marches (45° à 75°) puis échelle. Hauteur de marche ≤ 250 mm, recouvrement du nez ≥ 10 mm, volée ≤ 3 m sans palier (4 m pour une volée unique), largeur de passage ≥ 600 mm (800 mm de préférence, 1 000 mm si croisement).</li>
+  <li><b>Marches caillebotis</b> : marches standard à joues percées, boulonnées sur les limons (plat ou profilé), nez antidérapant. Le catalogue (ex. JK Technic) donne pour chaque longueur × profondeur les barreaux porteurs (25/2, 30/2, 30/3, 40/2…) tenant la charge de 1,5 kN au nez ; maille 30 × 30 courante, 30 × 19 pour limiter la chute d'objets.</li>
+  <li><b>Limons en plat</b> : économiques mais sans raideur latérale ; ils doivent être tenus par les marches et, dès que la volée s'allonge, par un contreventement en sous-face (croix ou V).</li></ul>
+  <p class="hint">Les valeurs des normes d'accès ci-dessus sont à vérifier sur le texte en vigueur avant exécution.</p>`,
+  refs: "NF EN ISO 14122-3 §5 et §6 (escaliers, à vérifier sur le texte) ; NF E 85-015 ; guide RAGE « Escaliers métalliques rapportés » (2014) §4.1.4 ; catalogue JK Technic (marches).", calc: "PS1" },
+{ id: "passerelle", theme: "Calcul acier", titre: "Passerelles industrielles : charges, garde-corps, contreventement et fréquences",
+  bref: "Une passerelle d'accès se calcule comme une petite ossature : charges d'exploitation des moyens d'accès aux machines, effort sur les garde-corps, 10 % de la charge en horizontal, vent, puis flèches et fréquences propres pour le confort.",
+  corps: `<ul><li><b>Charges d'exploitation</b> : 2 kN/m² répartis sur la structure et 1,5 kN concentré sur 200 × 200 mm pour le plancher (NF EN ISO 14122-2) ; 1,5 kN au nez de chaque marche (ISO 14122-3). Si la neige peut s'accumuler : Q ≥ 2,8·s<sub>k</sub> (guide RAGE).</li>
+  <li><b>Charge horizontale</b> : 10 % de la charge d'exploitation, appliquée dans chaque direction, pour dimensionner la stabilité (guide RAGE §4.2.2) ; elle remplace le vent pour un ouvrage intérieur.</li>
+  <li><b>Vent</b> : sur les garde-corps, c<sub>p</sub> = 2,0 sur leur aire pleine (taux de remplissage), plus les profilés (guide RAGE §4.2.4 ; NF EN 1991-1-4 §7.4 et §7.6).</li>
+  <li><b>Garde-corps industriel</b> : hauteur ≥ 1 100 mm, lisse intermédiaire, plinthe ≥ 100 mm ; effort de 300 N/m × entraxe en tête du montant, flèche ≤ 30 mm. <b>Fixation à l'anglaise</b> : montant boulonné sur le flanc du longeron ou du limon (2 boulons superposés qui reprennent le moment en traction / compression).</li>
+  <li><b>Contreventement</b> : en croix (seule la diagonale tendue travaille : des plats suffisent), en V ou par une barre unique (barres comprimées : cornière ou tube, qui sert de buton). Diagonales de 30° à 60°. Sans contreventement, les poteaux et les traverses doivent former des cadres rigides.</li>
+  <li><b>Fréquences propres</b> : pour éviter la résonance avec la marche (≈ 2 Hz, harmoniques jusqu'à 4,5 Hz), viser f ≥ 5 Hz en vertical et 2,5 Hz en horizontal, avec les masses G + 20 % Q (guide RAGE §4.3.1.4). Méthode de Rayleigh : f = (1/2π)·√(g·ΣF·u / ΣF·u²), u étant la déformée sous le poids des masses appliqué dans la direction étudiée.</li>
+  <li><b>Flèches</b> : L/200 sous combinaison caractéristique, L/300 sous exploitation seule, H/200 en tête de poteau (guide RAGE §4.3.1.2).</li></ul>`,
+  refs: "NF EN ISO 14122-2 §4.2.5 et -3 §7 (à vérifier sur le texte) ; NF E 85-015 ; NF EN 1991-1-1 + AN ; NF EN 1991-1-4 ; NF EN 1993-1-1 §6.3 ; guide RAGE « Escaliers métalliques rapportés » (2014) §4.2 et §4.3.", calc: "PS1" },
 { id: "tendues", theme: "Calcul acier", titre: "Cornières et UPN tendus boulonnés",
   bref: "Une barre tendue casse rarement en pleine section : c'est l'attache qui limite. Trous (section nette), boulons, pression sur les trous, arrachement d'un bloc de matière et gousset sont tous à vérifier.",
   corps: `<ul><li><b>Cornière attachée par une aile</b> : l'effort passe par la ligne de boulons, pas par le centre de gravité ; cette excentricité réduit la section nette efficace (β<sub>2</sub>, β<sub>3</sub>) et charge les boulons de travers.</li>

@@ -10,12 +10,12 @@
    vignette : petit schéma SVG affiché sur la carte (facultatif)
    marqueur de catégorie : ● ▬ → ■ ◆ … (couleur d'accent FIP)
    ===================================================================== */
-const CALC_VERSION = "v3.48";
+const CALC_VERSION = "v3.51";
 
 const CALC_CATEGORIES = [
   { id: "clim", nom: "Hypothèses de charges", sousTitre: "Charges climatiques et sismiques, permanentes et d'exploitation de l'affaire · NF EN 1990, NF EN 1991-1-1 / 1-3 / 1-4, NF EN 1998-1 + AN, arrêté du 22/10/2010", couleur: "#e30009", marqueur: "▬" },
   { id: "tuy", nom: "Tuyauterie et fluides", sousTitre: "Propriétés des fluides, portées entre supports, supports standards, cahier de supportage et descentes de charges · CODETI / NF EN 13480-3, ASME B31.3, Eurocodes + AN", couleur: "#e30009", marqueur: "●" },
-  { id: "acier", nom: "Structure acier – éléments et ossatures", sousTitre: "Poutres et poteaux, portiques de toitures isolées (auvents) : prédimensionnement APS/APD · NF EN 1990, NF EN 1991-1-3 / 1-4, NF EN 1993-1-1 + AN", couleur: "#e30009", marqueur: "◆" },
+  { id: "acier", nom: "Structure acier – éléments, ossatures et accès", sousTitre: "Poutres et poteaux, portiques de toitures isolées (auvents), passerelles et escaliers industriels : prédimensionnement APS/APD · NF EN 1990, NF EN 1991-1-3 / 1-4, NF EN 1993-1-1 + AN, NF EN ISO 14122", couleur: "#e30009", marqueur: "◆" },
   { id: "asm", nom: "Assemblages et ancrages", sousTitre: "Attaches boulonnées des barres tendues (cornières, UPN), assemblages types des supports et ossatures (platine d'about poutre – poteau, faîtage et continuité de poutre, poteau sous poutre) et ancrages des platines sur béton (chevilles, tiges préscellées) ; reliés aux outils d'ossature et de supportage · NF EN 1993-1-8 + AN, NF EN 1992-4 + AN, ETE", couleur: "#e30009", marqueur: "▲" },
   { id: "rap", nom: "Rapports de calcul", sousTitre: "Note d'hypothèses et rapport de calcul de l'ouvrage (ossature, supportage, assemblages, descentes de charges) · simplifiés, complets ou au choix, Word / PDF", couleur: "#e30009", marqueur: "■" },
   { id: "ress", nom: "Aide et ressources", sousTitre: "Pour comprendre et contrôler : manuel technique (mode d'emploi, formules, tests de validation), référentiel des normes vulgarisé, bases de données", couleur: "#e30009", marqueur: "◇" },
@@ -200,6 +200,27 @@ const CALC_APPS = [
   <path d="M70,80 Q60,60 50,80" fill="none" stroke="#e30009" stroke-width="1.4"/><text x="32" y="60" font-size="10" fill="#e30009" font-weight="700">M</text>
   <text x="200" y="120" font-size="12" text-anchor="middle" fill="#114088" font-weight="800">α<tspan font-size="9" dy="3">cr</tspan><tspan dy="-3"> · φ · 1/(1−1/α</tspan><tspan font-size="9" dy="3">cr</tspan><tspan dy="-3">)</tspan></text>
   <text x="200" y="140" font-size="10" text-anchor="middle" fill="#5f6670">toiture isolée · CNC2M / Tab. 7.7</text>
+</svg>`,
+  },
+  {
+    code: "PS1",
+    titre: "Passerelle droite et escaliers industriels",
+    description: "Passerelle droite sur poteaux avec 0, 1 ou 2 escaliers : marches selon Blondel (auto ou imposé), limons en plat ou en profilé, caillebotis 30 × 30 / 30 × 19 (catalogue JK Technic), garde-corps industriels fixés à l'anglaise, contreventements des volées et des poteaux (croix, V, buton ; auto ou choisis), fréquences propres, vent, modèle 3D, descente de charges vers AN1, plan d'ensemble A3 et nomenclature.",
+    url: "passerelle/",
+    categorie: "acier",
+    normes: ["NF EN ISO 14122-2/-3", "NF E 85-015", "NF EN 1993-1-1 + AN", "Guide RAGE 2014", "APS/APD"],
+    statut: "ok",
+    vignette: `
+<svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif">
+  <line x1="20" y1="172" x2="380" y2="172" stroke="#8a929c"/>
+  <path d="M50,172 L130,100 L270,100 L350,172" fill="none" stroke="#e30009" stroke-width="4"/>
+  <path d="M130,100 V172 M270,100 V172" stroke="#114088" stroke-width="4"/>
+  <path d="M130,100 L270,172 M270,100 L130,172" stroke="#7c5cff" stroke-width="1.4" stroke-dasharray="5 3"/>
+  ${[0,1,2,3,4,5].map(i=>`<line x1="${58+i*12}" y1="${160-i*10.8}" x2="${72+i*12}" y2="${160-i*10.8}" stroke="#5f6670" stroke-width="2"/><line x1="${342-i*12}" y1="${160-i*10.8}" x2="${328-i*12}" y2="${160-i*10.8}" stroke="#5f6670" stroke-width="2"/>`).join("")}
+  <path d="M50,172 V128 L130,56 H270 L350,128 V172 M50,150 L130,78 H270 L350,150 M130,100 V56 M270,100 V56 M200,100 V56 M90,136 V92 M310,136 V92" fill="none" stroke="#1d8a3a" stroke-width="1.6"/>
+  <path d="M50,172 l-7,11 h14z M130,172 l-7,11 h14z M270,172 l-7,11 h14z M350,172 l-7,11 h14z" fill="#fff" stroke="#171a1e" stroke-width="1.3"/>
+  <text x="200" y="30" font-size="12" text-anchor="middle" fill="#114088" font-weight="800">600 ≤ g + 2h ≤ 660 mm</text>
+  <text x="200" y="45" font-size="10" text-anchor="middle" fill="#5f6670">Blondel · caillebotis · f ≥ 5 Hz</text>
 </svg>`,
   },
   {
