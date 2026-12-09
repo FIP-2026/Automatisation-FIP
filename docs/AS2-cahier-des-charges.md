@@ -58,7 +58,7 @@ Classement provisoire, **à compléter avec la liste des nœuds récurrents de l
 | N-OL | **Oreille de levage** | équipements, supports préfabriqués | 1 (phase 3) | NF EN 1993-1-8 §3.13, Tab. 3.9 et 3.10 ; soudures §4.5 ; coefficients de levage (statut « accessoire de levage » à vérifier) |
 | N-AP | Platine d'about boulonnée poutre – poteau, faîtage, jarret (I / H) | A1, portique fermé | 1 (phase 4) | §6.2.4 (tronçon en T), §6.2.6, §6.2.7, §6.3, §5.2.2 |
 | N-GC | Gousset de contreventement (cornières, UPN, plats) | A1, palées | 1 | AS1 existant + gousset (Whitmore, flambement du gousset), §3.10.2 |
-| N-EC | Éclissage (couvre-joints d'âme et d'ailes) | poutres longues, traverses | 1 | §3.6, §3.10.2, §6.2.6 |
+| N-EC | Éclissage (couvre-joints d'âme et d'ailes) | poutres longues, traverses | 1 (**livré v3.50**, boulons non précontraints, § 8.14) | §3.6, §3.7, §3.8, §3.10.2 ; NF EN 1993-1-1 §6.2.3, §6.2.6 ; recommandations CNC2M N0175 §2.1 (5), §2.2 (1) et (6) |
 | N-DC | Double cornière d'âme (articulation) | pannes, solives, chevêtres | 1 | §3.6, §3.10.2, §3.10.3 |
 | N-AU | Platine d'about sur **UPN**, cornière ou tube | S1 (consoles, traverses en UPN) | 2 (phase 5) | Tronçon en T pour la platine + modèle en plaques (torsion : effort tranchant hors du centre de cisaillement) |
 | N-CS | **Console soudée** sur platine (murale ou au plafond) | S1 (console murale, suspente, L plafonnier) | 2 | Soudures §4.5 + platine (AN1 ou contre-plaque) |
@@ -389,12 +389,41 @@ Lot « export 7 » : 21 assemblages modèles (621 pages, IFC ; S355, M16 8.8).
 |---|---|---|---|
 | Solive HEA 240 sur l'âme d'une porteuse HEB 300 (semelles supérieures alignées), avec ou sans moment | CON1 à CON9 | soudée avec raidisseur opposé (soudures 98 %) ; platine d'about sur plat fermant les semelles (boulons 88 %) ; tronçon soudé et platines (84 %) ; platine partielle sur l'âme (44 %) ; plat d'âme (36 %) ; raidisseur prolongé (65 %) ; doubles cornières (60 %) ; té (74 %) ; cornières sur IPE 360 (12 %) | hors catalogue : attaches articulées (N-DC), solive encastrée |
 | Raboutage de deux IPE 300 | CON10, CON11 | platines d'about (boulons 84,5 %) ; platines et jarrets (90,5 %) | **N-CP 9 et 10** |
-| Raboutage de deux IPE 300 | CON12 à CON17 | couvre-joints boulonnés semelles et âme (67 %) ; semelles seules (68 %) ; couvre-joints soudés (98 %, 92 %) ; âme seule, V = 250 kN (69 %) ; âme soudée (98 %) | hors catalogue : éclissage (N-EC) |
+| Raboutage de deux IPE 300 | CON12 à CON17 | couvre-joints boulonnés semelles et âme (67 %) ; semelles seules (68 %) ; couvre-joints soudés (98 %, 92 %) ; âme seule, V = 250 kN (69 %) ; âme soudée (98 %) | couvre-joints boulonnés : type N-EC livré en v3.50 (§ 8.14) ; couvre-joints soudés : hors domaine |
 | Tubes | CON18 à CON21 | RHS en T soudé (98 %) ; raboutage RHS par platines (82 %) ; tube rond en T soudé (90 %) ; raboutage par brides (81 %) | hors domaine (§ 8.11 et 8.12) |
 
-**Point ouvert (N-CP 9 et 10)** : sur ces deux raboutages à platines épaisses (18 et 16 mm, rangées en mode 3), le taux retenu par FIP est **0,84 et 0,85 fois** celui des notes : FIP moins sévère de 15 %. Les boulons de la rangée haute portent 76 et 82 kN dans le calcul en plaques pour 64 et 69 kN dans la répartition élastique FIP : effet de levier élastique que le tronçon en T ne compte pas en mode 3. Piste : le coefficient k_10 = 1,6·A_s/L_b du Tab. 6.11 suppose lui-même 0,63·F par boulon au lieu de 0,5·F (**à vérifier**) ; appliqué au critère élastique, le taux passerait à 0,89 et 0,97 (1,06 et 1,07 fois les notes), mais N-CP 1 passerait de 1,24 à 1,55 alors que la note par la méthode des composantes donne 1,24. **Décision de l'utilisateur attendue ; rien n'est codé.** Réserve sur CON10 : la platine de la note (280 mm) ne couvre pas les semelles de la poutre (300 mm).
+**Point ouvert (N-CP 9 et 10)** : sur ces deux raboutages à platines épaisses (18 et 16 mm, rangées en mode 3), le taux retenu par FIP est **0,84 et 0,85 fois** celui des notes : FIP moins sévère de 15 %. Les boulons de la rangée haute portent 76 et 82 kN dans le calcul en plaques pour 64 et 69 kN dans la répartition élastique FIP : effet de levier élastique que le tronçon en T ne compte pas en mode 3. Piste : le coefficient k_10 = 1,6·A_s/L_b du Tab. 6.11 suppose lui-même 0,63·F par boulon au lieu de 0,5·F (**à vérifier**) ; appliqué au critère élastique, le taux passerait à 0,89 et 0,97 (1,06 et 1,07 fois les notes), mais N-CP 1 passerait de 1,24 à 1,55 alors que la note par la méthode des composantes donne 1,24. **Décision de l'utilisateur (09/12/2026) : « on garde la norme »** ; rien n'est codé, l'écart reste documenté au manuel (tests N-CP 9 et 10). Réserve sur CON10 : la platine de la note (280 mm) ne couvre pas les semelles de la poutre (300 mm).
 
-À ajouter au catalogue d'après ce lot : éclissage par couvre-joints (N-EC, déjà prévu), attaches articulées poutre sur poutre (N-DC), solive encastrée sur porteuse.
+À ajouter au catalogue d'après ce lot : éclissage par couvre-joints (N-EC, livré en v3.50, § 8.14), attaches articulées poutre sur poutre (N-DC), solive encastrée sur porteuse.
+
+### 8.14 Éclissage de poutre par couvre-joints boulonnés (v3.50, 09/12/2026)
+
+Demande de l'utilisateur : « on garde la norme, vas-y pour l'éclissage ». Quatrième type du catalogue d'AS2 (N-EC), moteur `commun/eclissage.js` (objet `ECL`), carte de saisie « Couvre-joints » dans `assemblages/`.
+
+**Domaine** : poutre en I ou H (laminée ou PRS), même profilé de part et d'autre, joint droit ; couvre-joints de semelle extérieurs, avec ou sans plats intérieurs (double cisaillement) ; couvre-joints d'âme sur une ou deux faces ; boulons non précontraints (catégorie A) ; efforts M, V, N par combinaison ou par torseurs des deux tronçons.
+
+**Méthode** (détail et statut « vérifié / à vérifier » de chaque clause au manuel, chapitre AS2) :
+
+- répartition des efforts, **choix FIP** (enveloppe prudente) : tout le moment sur les semelles, F = M/(h − t_f) ± N·A_f/A ; l'âme reprend V, N·A_w/A, la part M·I_w/I du moment et le moment d'excentrement V·e ; sans couvre-joint d'âme, un effort tranchant n'a aucun chemin vérifié (assemblage déclaré non vérifié) ;
+- boulons de semelle : effort égal par boulon, cisaillement par plan (partage entre plans au prorata des sections des couvre-joints), assemblage long (§3.8), groupe de fixations (§3.7) ;
+- boulons d'âme : répartition polaire ; pression diamétrale sous effort oblique par l'interaction quadratique des recommandations CNC2M N0175 §2.1 (5) ;
+- sections : semelle tendue percée (NF EN 1993-1-1 §6.2.3, §6.2.5 (4)), couvre-joints tendus et comprimés (flambement entre fixations, Tab. 3.3 note 2), cisaillement de bloc (§3.10.2 ; âme de poutre non grugée : CNC2M §2.2 (1)), couvre-joints d'âme en cisaillement et en flexion ;
+- dispositions : Tab. 3.3, CNC2M §2.2 (6) (demi-longueur ≥ largeur du profil, deux rangées au moins).
+
+**Qualification** sur les trois notes boulonnées du lot 7 (valeurs anonymisées, IPE 300 en S355, M16 8.8) :
+
+| Cas | Note | Grandeur | Note | FIP | Rapport |
+|---|---|---|---|---|---|
+| N-EC 1 | CON12 (semelles avec plats intérieurs + âme, M = 90, V = 40) | boulons de semelle | 0,666 | 0,686 | 1,03 |
+| | | boulon d'âme le plus chargé | 34,4 kN ; 0,394 | 44,7 kN ; 0,546 | 1,39 (enveloppe) |
+| | | taux retenu | boulons 0,666 ; semelle à 349 MPa (ε_pl 0,1 %) | 0,72 (section nette de la semelle tendue) | 1,09 |
+| N-EC 2 | CON13 (semelles seules, simple cisaillement, M = 45) | boulons de semelle | 0,676 (dont traction d'excentrement) | 0,645 | **0,95** (FIP moins sévère, documenté) |
+| N-EC 3 | CON16 (âme seule, V = 250) | boulon le plus chargé | 67,6 kN | 68,3 kN | 1,01 |
+| | | pression diamétrale sur l'âme | 0,692 | 0,865 (interaction CNC2M) | 1,25 |
+
+**Écarts et réserves** : N-EC 2, FIP 5 % moins sévère (traction des boulons d'un couvre-joint excentré, non demandée par la norme au-delà d'une rangée : conforme à la décision « on garde la norme », message dans la page) ; dans la note CON13, V = 10 kN passe par la flexion des plats de semelle, chemin que FIP refuse ; dans la note CON12, les plats intérieurs de 66 mm empiètent sur le congé (alerte FIP). Clauses reprises sans le texte : §3.6.1 (10), §3.7 (1), §3.8, Tab. 3.3 note 2 de la NF EN 1993-1-8 ; §6.2.3, §6.2.5 (4), §6.2.6, §6.2.8 de la NF EN 1993-1-1 ; figure 7 des recommandations CNC2M : **à vérifier**.
+
+**Non traité** : couvre-joints soudés (CON14, CON15, CON17), boulons précontraints (catégories B et C), fourrures, profilés différents, joint de poteau par contact, bloc de l'âme sous effort normal, efforts hors plan et torsion ; liaison avec S1 (aucun nœud d'éclissage envoyé par S1 à ce jour).
 
 ## 9. Phases
 
@@ -404,7 +433,7 @@ Lot « export 7 » : 21 assemblages modèles (621 pages, IFC ; S355, M16 8.8).
 | 1 | Prescellements (**première version livrée v3.24**, qualification à compléter) | Analytique | AN1 (nouveau type d'ancrage) |
 | 2 | Tiges traversantes + contre-plaque sur voile (S1 vérifie déjà les tiges : compléter contre-plaque, platine et voile) | Analytique | AN1 (nouveau mode) |
 | 3 | Oreille de levage | Analytique | AS2 (premier type du catalogue) |
-| 4 | AS2 niveau 1 + import des efforts Robot (**commencé en v3.28** : moteur de la platine d'about, § 8.2 ; faîtage / continuité en v3.31, § 8.6) | Composantes | AS2 |
+| 4 | AS2 niveau 1 + import des efforts Robot (**commencé en v3.28** : moteur de la platine d'about, § 8.2 ; faîtage / continuité en v3.31, § 8.6 ; éclissage boulonné en v3.50, § 8.14) | Composantes | AS2 |
 | 5 | AS2 niveau 2 (UPN, console, crapaud, sandwich) | Composantes + plaques | AS2 + `commun/cbfem.js` |
 | 6 | Niveau 3 Inventor Nastran (standard puis expert) | `.nas` / `.f06` | AS2 |
 | 7 | Bois / métal | NF EN 1995-1-1 §8 + AN | à la demande |
@@ -422,7 +451,8 @@ L'ordre est à ajuster selon la liste des nœuds récurrents.
 - Notes de calcul à venir : IDEA StatiCa, Hilti PROFIS (CBFEM, torsion), autres notes Robot ; extraits manquants de la NF EN 1993-1-8 (§3.6.1, Tab. 3.3 et 3.4, §3.9, §3.10.2, §4.5.3, Tab. 6.11).
 - Prescellements : cas P1 reçu (01/12/2026) ; restent un pied sur quatre tiges avec rondelles soudées en soulèvement et une tige à crosse, si possible avec une seconde source (IDEA StatiCa, calcul manuel).
 - Extraits des NF EN 1992-4 (§6.2.2.3, §7.2.1.3 à 7.2.1.8, §7.2.2.3) et NF EN 1993-1-8 (§6.2.2, §6.2.6.12) ; recommandations CNC2M (ronds lisses, crosses) ; validation de la méthode de la rondelle soudée.
-- Lots IDEA 4 à 7 (§ 8.10 à 8.13, 09/12/2026) : décisions sur l'effet de levier élastique des platines épaisses (N-CP 9 et 10, FIP moins sévère), la méthode 2 du Tab. 6.2 et la pression diamétrale de l'âme traversée ; ordre de priorité des nouveaux types (éclissage, attaches articulées, débord raidi, profils creux) ; extrait du §7 de la NF EN 1993-1-8 (Tab. 7.1 à 7.14) et du §4.5.3.
+- Lots IDEA 4 à 7 (§ 8.10 à 8.13, 09/12/2026) : ~~effet de levier élastique des platines épaisses (N-CP 9 et 10)~~ : « on garde la norme » (09/12/2026) ; restent les décisions sur la méthode 2 du Tab. 6.2 et la pression diamétrale de l'âme traversée ; ordre de priorité des types suivants (~~éclissage~~ livré en v3.50, attaches articulées, débord raidi, profils creux) ;
+- Éclissage (§ 8.14) : extraits de la NF EN 1993-1-8 (§3.6.1 (10), §3.7, §3.8, Tab. 3.3 et ses notes) et de la NF EN 1993-1-1 (§6.2.3, §6.2.5, §6.2.6, §6.2.8) pour lever les « à vérifier » ; choix de la répartition du moment entre semelles et âme (enveloppe retenue par défaut) ; besoin ou non des boulons précontraints et des couvre-joints soudés ; extrait du §7 de la NF EN 1993-1-8 (Tab. 7.1 à 7.14) et du §4.5.3.
 - Version d'Inventor Nastran, lancement en ligne de commande possible ou non, un petit modèle exemple (`.nas` + `.f06`).
 - Statut des oreilles de levage (structure ou accessoire de levage).
 
