@@ -4,28 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.51"></script>
-<script src="../commun/suivi.js?v=3.51"></script>
-<script src="../commun/projet.js?v=3.51"></script>
+<script src="../commun/auth.js?v=3.52"></script>
+<script src="../commun/suivi.js?v=3.52"></script>
+<script src="../commun/projet.js?v=3.52"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — PS1 Passerelle droite et escaliers industriels</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.51">
-<script src="../commun/apps.js?v=3.51"></script>
-<script src="../commun/cahier.js?v=3.51"></script>
-<script src="../commun/data/profils.js?v=3.51"></script>
-<script src="../commun/acier.js?v=3.51"></script>
-<script src="../commun/barres3d.js?v=3.51"></script>
-<script src="../commun/charges.js?v=3.51"></script>
-<script src="../commun/notes.js?v=3.51"></script>
-<script src="../commun/ident.js?v=3.51"></script>
-<script src="../commun/topo.js?v=3.51"></script>
-<script src="../commun/passerelle.js?v=3.51"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.51"></script>
-<script src="../commun/dessin.js?v=3.51"></script>
-<script src="../commun/zip.js?v=3.51"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.52">
+<script src="../commun/apps.js?v=3.52"></script>
+<script src="../commun/cahier.js?v=3.52"></script>
+<script src="../commun/data/profils.js?v=3.52"></script>
+<script src="../commun/acier.js?v=3.52"></script>
+<script src="../commun/barres3d.js?v=3.52"></script>
+<script src="../commun/charges.js?v=3.52"></script>
+<script src="../commun/notes.js?v=3.52"></script>
+<script src="../commun/ident.js?v=3.52"></script>
+<script src="../commun/topo.js?v=3.52"></script>
+<script src="../commun/passerelle.js?v=3.52"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.52"></script>
+<script src="../commun/dessin.js?v=3.52"></script>
+<script src="../commun/zip.js?v=3.52"></script>
 <style>
   .fig svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0}
@@ -69,6 +69,7 @@
     <div class="row3" style="margin-top:8px"><div><label>Limons (fixation des marches)</label><select id="liType"><option value="plat">plat</option><option value="prof">profilé</option></select></div>
       <div id="liPlatW"><label>Plat h × t (mm)</label><select id="liPlat"></select></div>
       <div id="liFamW" hidden><label>Famille</label><select id="liFam"></select></div><div id="liProfW" hidden><label>Profilé</label><select id="liProf"></select></div></div>
+    <div class="note" id="liMin"></div>
     <div class="note">La dernière hauteur arrive sur le palier : n hauteurs, n − 1 marches. Marches en caillebotis boulonnées par leurs joues sur les limons (plats ou âmes de profilés).</div></div>
 
   <div class="card" id="cProf"><h2>Profilés (S235 à S355)</h2>
@@ -100,12 +101,12 @@
     <div class="note">Les limons, surtout en plat, n'ont pas de raideur latérale : le contreventement réduit leur longueur de flambement et de déversement et relève la fréquence propre transversale de la volée. Croix : diagonales tendues seules (plats). V : barres tendues et comprimées (cornières ou tubes).</div></div>
 
   <div class="card" id="cCvP"><h2>Contreventement des poteaux</h2>
-    <div class="row3"><div><label>Sens transversal (entre les 2 poteaux d'une file)</label><select id="cvT"><option value="auto">auto</option><option value="aucun">aucun</option><option value="X">croix (X)</option><option value="1">barre unique (buton)</option></select></div>
-      <div><label>Sens longitudinal (entre files, côtés A et B)</label><select id="cvL"><option value="auto">auto</option><option value="aucun">aucun</option><option value="X">croix (X)</option><option value="1">barre unique (buton)</option></select></div>
+    <div class="row3"><div><label>Sens transversal (entre les 2 poteaux d'une file)</label><select id="cvT"><option value="auto">auto</option><option value="aucun">aucun</option><option value="X">croix (X)</option><option value="1">barre unique (buton)</option><option value="B">bracons à 45°</option></select></div>
+      <div><label>Sens longitudinal (entre files, côtés A et B)</label><select id="cvL"><option value="auto">auto</option><option value="aucun">aucun</option><option value="X">croix (X)</option><option value="1">barre unique (buton)</option><option value="B">bracons à 45°</option></select></div>
       <div><label>Travées contreventées (longitudinal)</label><select id="cvBaies"><option value="toutes">toutes</option><option value="1">la première seulement</option></select></div></div>
     <div class="row3"><div><label>Barres</label><select id="cvPt"><option value="plat">plat</option><option value="L">cornière</option><option value="tube">tube</option></select></div><div><label>Section</label><select id="cvPs"></select></div><div><label>Butons intermédiaires (motifs superposés)</label><select id="cvBut"></select></div></div>
-    <div class="row"><div><label>Motifs superposés – transversal</label><select id="cvTn"><option value="0">auto (≈ 45°)</option></select></div><div><label>Motifs superposés – longitudinal</label><select id="cvLn"><option value="0">auto (≈ 45°)</option></select></div></div>
-    <div class="note">Une barre unique travaille en traction et en compression : prévoir un tube. Sans contreventement, la stabilité repose sur les nœuds rigides poteau – palier ; dans le sens longitudinal, les volées butonnent le palier.</div></div>
+    <div class="row3"><div><label>Motifs superposés – transversal</label><select id="cvTn"><option value="0">auto (≈ 45°)</option></select></div><div><label>Motifs superposés – longitudinal</label><select id="cvLn"><option value="0">auto (≈ 45°)</option></select></div><div><label>Bracons : longueur a (m) – vide = auto</label><input id="cvA" type="number" step="0.05" min="0.2" placeholder="auto" title="bracon à 45° : a = distance horizontale sur le longeron (ou la traverse) = hauteur sous le palier sur le poteau ; auto = min(H/3 ; travée/4), de 0,30 à 1,00 m"></div></div>
+    <div class="note">Croix : plats tendus (les deux diagonales sont à poser, une seule est comptée). Barre unique et bracons : barres tendues et comprimées, prévoir une cornière ou un tube. Bracons : poteau – longeron (longitudinal) ou poteau – traverse (transversal), le passage reste libre sous le palier. « Auto » en longitudinal : croix, ou bracons si la travée est trop longue pour une croix (diagonale à moins de 30°) et que la barre n'est pas un plat. Sans contreventement, la stabilité repose sur les nœuds rigides poteau – palier ; dans le sens longitudinal, les volées butonnent le palier.</div></div>
 
   <div class="card" id="cCh"><h2>Charges</h2>
     <div class="actions noprint"><button type="button" id="repC1" class="sec">↺ Reprendre le vent de C1</button></div>
@@ -137,12 +138,20 @@
 const $=id=>document.getElementById(id), f=fmtN, h=escH, num=(id,d=0)=>{ const v=parseFloat(String($(id).value).replace(',','.')); return isFinite(v)?v:d; };
 const CLE='fip.ps1';
 /* ---------- listes de sections ---------- */
-const PLATS_LIMON=[[160,8],[180,8],[200,8],[200,10],[220,10],[250,10],[250,12],[300,12],[300,15]], PLATS_CV=[[30,5],[40,5],[40,6],[50,5],[50,6],[50,8],[60,6],[60,8],[80,8]], PLATS_MONT=[[50,10],[60,10],[60,12],[70,12],[80,12]];
+const EP=[5,6,8,10], croise=(H,E=EP)=>H.flatMap(a=>E.map(t=>[a,t]));                    // épaisseurs de plats usuelles FIP : 5, 6, 8, 10 mm
+const PLATS_LIMON=croise([160,180,200,220,250,280,300,350],[8,10]).concat(croise([160,180,200,220,250],[5,6])).sort((a,b)=>a[0]-b[0]||a[1]-b[1]), PLATS_CV=croise([40,50,60,80]), PLATS_MONT=croise([50,60,70,80],[8,10]);
 const opts=(L,sel)=>L.map(n=>`<option ${n===sel?'selected':''}>${n}</option>`).join(''), platNom=([a,b])=>`Plat ${a}×${b}`;
 const secDe=n=>{ const m=/^Plat (\d+)×(\d+)$/.exec(n||''); return m?PASS.plat(+m[1],+m[2]):profil(n); };
 function lierFam(idF,idP,fams,def){ $(idF).innerHTML=opts(fams,def[0]); const r=()=>{ $(idP).innerHTML=opts(PROFILS.filter(p=>p.f===$(idF).value).map(p=>p.n)); }; r(); if(profil(def[1])) $(idP).value=def[1]; $(idF).addEventListener('change',()=>{ r(); calc(); }); return r; }
 const RF={lo:lierFam('loFam','loProf',['UPN','UPE','IPE','HEA'],['UPN','UPN 160']), tr:lierFam('trFam','trProf',['UPN','UPE','IPE','SHS','RHS'],['UPN','UPN 100']), po:lierFam('poFam','poProf',['SHS','RHS','CHS','HEA','HEB','IPE','UPN'],['SHS','SHS 80x80x4']), li:lierFam('liFam','liProf',['UPN','UPE','IPE'],['UPN','UPN 200'])};
-$('liPlat').innerHTML=opts(PLATS_LIMON.map(platNom),'Plat 200×10');
+$('liPlat').innerHTML=opts(PLATS_LIMON.map(platNom),'Plat 250×10');
+/* plats de limon proposés : seulement ceux dont la hauteur reçoit la joue de la marche (prof·sin α + 70·cos α – PASS.limonMin) */
+let HLIM=0;
+function majLimons(){ const e=$('esc').value; if(e==='0'){ $('liMin').textContent=''; return; }
+  const n=$('norme').value, Bl=PASS.blondel(num('H',1.5),{mode:$('mMode').value,n:num('mN',0),g:num('mG',0),gLim:PASS.REFS[n].gLim}), m=PASS.choisirMarche($('fab').value,$('maille').value,num('B',0.8)*1000,Bl.g,PASS.REFS[n].recouv), lm=PASS.limonMin(Bl.alpha,m.prof,m.d);
+  HLIM=lm.rec; const ok=PLATS_LIMON.filter(([a])=>a>=lm.rec-2), L=(ok.length?ok:PLATS_LIMON.slice(-2)).map(platNom), av=$('liPlat').value, t=(/×(\d+)$/.exec(av)||[])[1]||'10';
+  $('liPlat').innerHTML=opts(L,L.includes(av)?av:(L.find(x=>x.endsWith('×'+t))||L[0]));
+  $('liMin').innerHTML=`Marche ${m.L} × ${m.prof} mm à ${f(Bl.alpha,1)}° : hauteur de limon ≥ <b>${f(lm.rec,0)} mm</b> pour que la joue (70 mm) porte entièrement (${m.prof}·sin α + 70·cos α) ; les plats plus étroits ne sont pas proposés. Profilé : partie droite de l'âme ≥ ${f(lm.rec,0)} mm.`; }
 $('porteur').innerHTML+=PASS.PORTEURS.map(p=>`<option>${p}</option>`).join('');
 const petits=fa=>PROFILS.filter(p=>p.f===fa&&p.h<=100).map(p=>p.n), TUBES=petits('SHS').concat(petits('CHS')), CORN=PROFILS.filter(p=>p.f==='L'&&p.h<=80).map(p=>p.n);
 const listeCv=t=>t==='plat'?PLATS_CV.map(platNom):t==='L'?CORN:TUBES, DEFCV={plat:'Plat 40×5',L:'L 40x40x4',tube:'SHS 40x40x3'};
@@ -160,7 +169,7 @@ function repC1(){ const C=CH.lire('C'), r=C&&C.res, t=[]; SK=r&&r.neige?r.neige.
 $('repC1').onclick=()=>{ repC1(); calc(); };
 IDENT.init({cible:'cIdent',cle:'PS1',repere:'Passerelle',change:()=>{ try{ $('phIdent').textContent=IDENT.libelle(IDENT.lire()); }catch(e){} }});
 /* ---------- état ---------- */
-const IDS=['L','B','H','esc','nInt','pos','pied','tete','orient','mMode','mN','mG','liType','liPlat','liFam','liProf','nuance','loFam','loProf','trFam','trProf','poFam','poProf','maille','fab','porteur','gcH','gcE','gcMont','gcRef','gcG','gcPhi','cvE','cvEt','cvEs','cvEn','cvT','cvL','cvBaies','cvPt','cvPs','cvBut','cvTn','cvLn','norme','q','qEsc','Qc','gDiv','qp','wL','wQ','hH','fv','fh'], CHK=['gcPalA','gcPalB','gcVolA','gcVolB','gcBout','cumul'];
+const IDS=['L','B','H','esc','nInt','pos','pied','tete','orient','mMode','mN','mG','liType','liPlat','liFam','liProf','nuance','loFam','loProf','trFam','trProf','poFam','poProf','maille','fab','porteur','gcH','gcE','gcMont','gcRef','gcG','gcPhi','cvE','cvEt','cvEs','cvEn','cvT','cvL','cvBaies','cvPt','cvPs','cvBut','cvTn','cvLn','cvA','norme','q','qEsc','Qc','gDiv','qp','wL','wQ','hH','fv','fh'], CHK=['gcPalA','gcPalB','gcVolA','gcVolB','gcBout','cumul'];
 function sauver(){ try{ localStorage.setItem(CLE,JSON.stringify({v:Object.fromEntries(IDS.map(k=>[k,$(k).value])),c:Object.fromEntries(CHK.map(k=>[k,$(k).checked]))})); }catch(e){} }
 function charger(){ try{ const o=JSON.parse(localStorage.getItem(CLE)); if(!o||!o.v) return false;
   [['loFam','lo'],['trFam','tr'],['poFam','po'],['liFam','li']].forEach(([k,r])=>{ if(o.v[k]){ $(k).value=o.v[k]; RF[r](); } });
@@ -175,7 +184,7 @@ function donnees(){
     cail:{maille:$('maille').value,fab:$('fab').value,porteur:$('porteur').value},
     gc:{palA:$('gcPalA').checked,palB:$('gcPalB').checked,volA:$('gcVolA').checked,volB:$('gcVolB').checked,bout:$('gcBout').checked,h:num('gcH',1.1),e:Math.max(0.3,num('gcE',1.5)),g:num('gcG',0.2),phi:num('gcPhi',0.25),F:0.3,kU:num('gcRef',2.07),dFix:0.1,zb:0.08,montant:secDe($('gcMont').value),d:12,cl:'8.8',fub:800,As:84.3},
     cvEsc:{type:$('cvE').value,sec:secDe($('cvEs').value),n:+$('cvEn').value},
-    cvPot:{trans:$('cvT').value,long:$('cvL').value,baies:$('cvBaies').value,sec:secDe($('cvPs').value),buton:profil($('cvBut').value),nT:+$('cvTn').value,nL:+$('cvLn').value},
+    cvPot:{trans:$('cvT').value,long:$('cvL').value,baies:$('cvBaies').value,sec:secDe($('cvPs').value),buton:profil($('cvBut').value),nT:+$('cvTn').value,nL:+$('cvLn').value,aB:Math.max(0,num('cvA',0))},
     norme:$('norme').value, ch:{q:num('q',2),qEsc:num('qEsc',2),Qc:num('Qc',1.5),gDiv:num('gDiv',0),qp:Math.max(0,num('qp',0)),cumul:$('cumul').checked}, lim:{wL:num('wL',200),wQ:num('wQ',300),hH:num('hH',200),fv:num('fv',0),fh:num('fh',0)}, sk:SK };
 }
 /* ---------- garde-corps : segments (repère du modèle) ---------- */
@@ -195,7 +204,8 @@ function elevation(R,cas,opt={}){ const {Gm,M,D,Ch}=R.A, Bl=Gm.Bl, W=760, Hs=350
   s+=`<line x1="${X(x0)-30}" y1="${Z(0)}" x2="${X(x1)+30}" y2="${Z(0)}" stroke="#171a1e" stroke-width="1.2"/>`+[...Array(Math.ceil((X(x1)-X(x0)+60)/12))].map((_,i)=>`<line x1="${X(x0)-30+i*12}" y1="${Z(0)}" x2="${X(x0)-36+i*12}" y2="${Z(0)+7}" stroke="#8a929c" stroke-width=".7"/>`).join('');
   gcGeo(R).filter(g=>g.a[1]<0||(!D.gc.palA&&!D.gc.volA)).forEach(g=>{ s+=ln(g.a,g.b,'#1d7a36',g.t==='mc'?1.6:1); });
   Gm.esc.forEach(e=>{ for(let k=1;k<Bl.n;k++){ const xn=e.x0+e.s*k*Bl.g/1000, z=Gm.H-k*Bl.h/1000; s+=ln([xn,0,z],[xn-e.s*Bl.g/1000,0,z],'#5f6670',2); } });
-  M.B.forEach(b=>{ if(b.grp==='marche'||b.grp==='cvT'||b.grp==='trav'||(b.file&&b.file!=='A')) return; if(b.grp==='buton'&&b.ligne!=null) return; s+=ln(b.A3,b.B3,COUL[b.grp],LARG[b.grp],/^cv/.test(b.grp)?'5 3':''); });
+  M.B.forEach(b=>{ if(/^cv|buton|marche|trav/.test(b.grp)||(b.file&&b.file!=='A')) return; s+=ln(b.A3,b.B3,COUL[b.grp],LARG[b.grp]); });
+  M.vis.forEach(v=>{ if(v.grp==='cvE'||Math.abs(v.a[1])>1e-6||Math.abs(v.b[1])>1e-6) return; s+=ln(v.a,v.b,COUL[v.grp],LARG[v.grp],v.grp==='buton'?'':'5 3'); });
   M.pieds.filter(p=>p.y<1e-6).forEach(p=>{ const x=X(p.x), y=Z(0); s+=D.pied==='enc'&&p.type==='poteau'?`<rect x="${x-9}" y="${y}" width="18" height="5" fill="#171a1e"/>`:`<path d="M${x},${y} l-7,11 h14z" fill="#fff" stroke="#171a1e"/>`; if(!opt.num) s+=`<text x="${x}" y="${y+23}" text-anchor="middle" font-weight="700" fill="#114088">${p.rep.replace(/-?A$/,'').replace(/A(\d)/,'$1')}</text>`; });
   // cotes
   const cote=(xa,xb,y,t)=>`<line x1="${X(xa)}" y1="${y}" x2="${X(xb)}" y2="${y}" stroke="#171a1e" stroke-width=".8" marker-start="url(#psK)" marker-end="url(#psK)"/><line x1="${X(xa)}" y1="${y-5}" x2="${X(xa)}" y2="${y+5}" stroke="#171a1e" stroke-width=".5"/><line x1="${X(xb)}" y1="${y-5}" x2="${X(xb)}" y2="${y+5}" stroke="#171a1e" stroke-width=".5"/><text x="${(X(xa)+X(xb))/2}" y="${y-4}" text-anchor="middle">${t}</text>`;
@@ -230,11 +240,11 @@ function vue3D(R){ const {Gm,M,D}=R.A, c30=Math.cos(Math.PI/6), P3=(x,y,z)=>[x*c
   const pts=M.N.map(n=>P3(n.x,n.y,n.z)).concat(GC.flatMap(g=>[P3(...g.a),P3(...g.b)])), xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), W=760, H=400, m=28, sc=Math.min((W-2*m)/(Math.max(...xs)-Math.min(...xs)),(H-2*m-24)/(Math.max(...ys)-Math.min(...ys)));
   const T=p=>{ const q=P3(...p); return [m+(q[0]-Math.min(...xs))*sc+((W-2*m)-(Math.max(...xs)-Math.min(...xs))*sc)/2, m+16+(q[1]-Math.min(...ys))*sc]; }, L=(a,b,col,w,da)=>{ const A=T(a), B=T(b); return `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"${da?` stroke-dasharray="${da}"`:''}/>`; };
   let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif" font-size="11">`;
-  const el=[]; M.B.forEach(b=>el.push({a:b.A3,b:b.B3,col:COUL[b.grp],w:LARG[b.grp],d:(b.A3[1]+b.B3[1])/2})); GC.forEach(g=>el.push({a:g.a,b:g.b,col:'#1d7a36',w:g.t==='mc'?1.8:1,d:(g.a[1]+g.b[1])/2}));
+  const el=[]; M.B.forEach(b=>{ if(!/^cv|buton/.test(b.grp)) el.push({a:b.A3,b:b.B3,col:COUL[b.grp],w:LARG[b.grp],d:(b.A3[1]+b.B3[1])/2}); }); M.vis.forEach(v=>el.push({a:v.a,b:v.b,col:COUL[v.grp],w:LARG[v.grp],d:(v.a[1]+v.b[1])/2})); GC.forEach(g=>el.push({a:g.a,b:g.b,col:'#1d7a36',w:g.t==='mc'?1.8:1,d:(g.a[1]+g.b[1])/2}));
   { const pg=[[0,0,Gm.H],[Gm.L,0,Gm.H],[Gm.L,Gm.B,Gm.H],[0,Gm.B,Gm.H]].map(T); s+=`<polygon points="${pg.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="#dfe6ee" fill-opacity=".7" stroke="none"/>`; }
   el.sort((u,v)=>v.d-u.d).forEach(e=>{ s+=L(e.a,e.b,e.col,e.w); });
   M.pieds.forEach(p=>{ const q=T([p.x,p.y,0]); s+=`<path d="M${q[0]},${q[1]} l-5,8 h10z" fill="#fff" stroke="#171a1e"/><text x="${q[0]+7}" y="${q[1]+12}" font-size="9.5" fill="#114088" font-weight="700">${p.rep}</text>`; });
-  const S=D.sec, C=R.A.C; return s+`<text x="10" y="14" fill="#5f6670">Longerons ${h(S.long.n)} · traverses ${h(S.trav.n)} · poteaux ${h(S.pot.n)}${Gm.esc.length?' · limons '+h(S.limon.n):''}${C.esc!=='aucun'?` · volées : ${C.esc==='X'?'croix':'V'} ${h(D.cvEsc.sec.n)}`:''}${C.trans!=='aucun'||C.long!=='aucun'?` · poteaux : ${h(D.cvPot.sec.n)}`:''}</text><text x="${W-10}" y="${H-8}" text-anchor="end" fill="#5f6670" font-size="9.5">X le long de la passerelle (gauche → droite), Y transversal (file A → file B), Z vertical · une diagonale représentée par croix</text></svg>`; }
+  const S=D.sec, C=R.A.C; return s+`<text x="10" y="14" fill="#5f6670">Longerons ${h(S.long.n)} · traverses ${h(S.trav.n)} · poteaux ${h(S.pot.n)}${Gm.esc.length?' · limons '+h(S.limon.n):''}${C.esc!=='aucun'?` · volées : ${C.esc==='X'?'croix':'V'} ${h(D.cvEsc.sec.n)}`:''}${C.trans!=='aucun'||C.long!=='aucun'?` · poteaux : ${h(D.cvPot.sec.n)}`:''}</text><text x="${W-10}" y="${H-8}" text-anchor="end" fill="#5f6670" font-size="9.5">X le long de la passerelle (gauche → droite), Y transversal (file A → file B), Z vertical · croix : deux diagonales posées, la diagonale tendue seule est calculée</text></svg>`; }
 /* ---------- planche A3 (commun/dessin.js) : vues orthogonales, perspective, cotes, nomenclature, cartouche ---------- */
 function contour(p){ const hh=p.h/1000, b=(p.b||p.h)/1000, tw=(p.tw||p.t||5)/1000, tf=(p.tf||p.t||5)/1000, k=PASS.genre(p), rc=(w,e)=>[[-w/2,-e/2],[w/2,-e/2],[w/2,e/2],[-w/2,e/2]];
   if(k==='plat') return {o:rc(b,hh)};
@@ -252,7 +262,7 @@ function specPlan(R){ const {Gm,M,D,C}=R.A, Bl=Gm.Bl, W=Gm.B, H=Gm.H, Sx=D.sec, 
   Gm.esc.forEach(e=>{ const xf=e.x0+e.s*Bl.run, dz=-Sx.limon.h/2000/Math.cos(Bl.alpha*Math.PI/180)+0.03;
     [0,W].forEach(y=>{ barre([e.x0,y,H+dz],[xf,y,dz],Sx.limon,{opt:{c0:{p:T([e.x0,y,0]),n:[0,1,0]},c1:{p:T([0,0,0]),n:[0,0,1]}}}); boite(xf-0.08,xf+0.08,y-0.06,y+0.06,-0.01,0); });
     for(let k=1;k<Bl.n;k++){ const xn=e.x0+e.s*k*Bl.g/1000, z=H-k*Bl.h/1000, xa=Math.min(xn,xn-e.s*R.A.loc.marche.prof/1000), xb=Math.max(xn,xn-e.s*R.A.loc.marche.prof/1000); boite(xa,xb,0.01,W-0.01,z-0.03,z,{trait:0.25}); } });
-  M.B.forEach(b=>{ if(/^cv|buton/.test(b.grp)) barre(b.A3.map((v,i)=>i===2&&b.esc?v-0.12:v),b.B3.map((v,i)=>i===2&&b.esc?v-0.12:v),b.p); });
+  M.vis.forEach(b=>barre(b.a.map((v,i)=>i===2&&b.esc?v-0.12:v),b.b.map((v,i)=>i===2&&b.esc?v-0.12:v),b.p));
   const GC=gcGeo(R), mont=D.gc.montant; GC.forEach(g=>{ if(g.t==='montant') barre(g.a,g.b,mont,{sec:{o:[[-0.005,-mont.h/2000],[0.005,-mont.h/2000],[0.005,mont.h/2000],[-0.005,mont.h/2000]]},opt:{trait:0.25}}); else if(g.t==='plinthe') barre(g.a,g.b,null,{sec:{o:[[-0.002,-0.05],[0.002,-0.05],[0.002,0.05],[-0.002,0.05]]},opt:{trait:0.25}}); else barre(g.a,g.b,null,{sec:{o:DESSIN.cercle(g.t==='mc'?0.0212:0.0135,8)},opt:{trait:0.25}}); });
   // cotes
   const xs=[0,Gm.L,...Gm.esc.map(e=>e.x0+e.s*Bl.run)], xmin=Math.min(...xs), xmax=Math.max(...xs), mm=v=>String(Math.round(v*1000)), cotes=[];
@@ -271,7 +281,7 @@ function specPlan(R){ const {Gm,M,D,C}=R.A, Bl=Gm.Bl, W=Gm.B, H=Gm.H, Sx=D.sec, 
     logo:A.logo||'',client1:A.client||'',client2:A.site||'',projet:A.num||'00-000',doc:'PLA',lot:A.lot||'STR',chrono:'01',rev:A.indice||'0',bonPour:A.bonPour||'CONSULTATION',indice:A.indice||'0',revisions:IDENT.revisions(A)};
   return {format:'A3',statut:{phase:A.phase||'APS/APD'},vues:[{id:'face',col:0,lig:0},{id:'gauche',col:1,lig:0},{id:'dessus',col:0,lig:1}],solides:S,iso:{w:[1,-1,1]},cotes,reperes,nomenclature:nom,cartouche:K,
     sols:[{a:T([xmin-0.2,0,0]),b:T([xmax+0.2,0,0]),mat:T([0,0,-1]),vues:['face']},{a:T([0,-0.3,0]),b:T([0,W+0.3,0]),mat:T([0,0,-1]),vues:['gauche']}],
-    notes:[`Cotes en mm, niveaux par rapport au sol fini.`+(Gm.esc.length?` Escalier${Gm.esc.length>1?'s':''} : ${Bl.n} hauteurs de ${f(Bl.h,1)} mm, giron ${f(Bl.g,0)} mm (g + 2h = ${f(Bl.pas,0)} mm), pente ${f(Bl.alpha,1)}°.`:''),`Longueurs entre axes du modèle de calcul : longueurs de débit, platines, goussets et perçages à définir en exécution. Contreventements en croix : 2 barres par motif.`,`Acier ${D.nuance} – masse totale ≈ ${f(R.nomen.total,0)} kg (profilés ${f(R.nomen.acier,0)} kg, caillebotis, marches et garde-corps). Caillebotis et marches galvanisés (NF EN ISO 1461). Garde-corps fixés à l'anglaise par 2 boulons M12 cl. 8.8 par montant.`]}; }
+    notes:[`Cotes en mm, niveaux par rapport au sol fini.`+(Gm.esc.length?` Escalier${Gm.esc.length>1?'s':''} : ${Bl.n} hauteurs de ${f(Bl.h,1)} mm, giron ${f(Bl.g,0)} mm (g + 2h = ${f(Bl.pas,0)} mm), pente ${f(Bl.alpha,1)}°.`:''),`Longueurs entre axes du modèle de calcul : longueurs de débit, platines, goussets et perçages à définir en exécution. Contreventements en croix : 2 barres par motif, boulonnées au croisement.`,`Acier ${D.nuance} – masse totale ≈ ${f(R.nomen.total,0)} kg (profilés ${f(R.nomen.acier,0)} kg, caillebotis, marches et garde-corps). Caillebotis et marches galvanisés (NF EN ISO 1461). Garde-corps fixés à l'anglaise par 2 boulons M12 cl. 8.8 par montant.`]}; }
 let PLAN=null, PLAN_ON=false;
 function majPlan(){ $('bImp').hidden=$('bDxf').hidden=!PLAN_ON; $('bPlan').textContent=PLAN_ON?'📐 Masquer le plan':'📐 Afficher le plan (A3)'; if(!PLAN_ON||!RES){ $('rPlan').innerHTML=''; $('rPlanN').textContent=''; return; }
   try{ PLAN=DESSIN.planche(specPlan(RES)); $('rPlan').innerHTML=PLAN.svg; $('rPlanN').innerHTML=`Échelle 1:${PLAN.echelle} sur ${PLAN.format} paysage · projection européenne, faces cachées supprimées · gabarit et cartouche FIP (identification du projet). Plan d'ensemble de principe : <b>non valable pour exécution</b>.`; }
@@ -313,7 +323,7 @@ $('ddcMode').addEventListener('change',ddcAfficher);
 /* ---------- calcul et affichage ---------- */
 let RES=null;
 function calc(){
-  sauver(); const pl=$('liType').value==='plat'; $('liPlatW').hidden=!pl; $('liFamW').hidden=$('liProfW').hidden=pl; $('mN').disabled=$('mMode').value!=='n';
+  majLimons(); sauver(); const pl=$('liType').value==='plat'; $('liPlatW').hidden=!pl; $('liFamW').hidden=$('liProfW').hidden=pl; $('mN').disabled=$('mMode').value!=='n';
   const D=donnees(), dom=[]; if(D.L>12) dom.push('longueur > 12 m'); if(D.H>4) dom.push('hauteur > 4 m'); if(D.B>1.4) dom.push('largeur > 1,40 m'); if(D.L<0.5||D.B<0.4||D.H<0.2) dom.push('dimensions trop faibles');
   $('dom').innerHTML=dom.length?`<div class="msg warn" style="margin-top:6px">Hors domaine de l'outil : ${dom.join(', ')}.</div>`:'';
   const Bl=PASS.blondel(D.H,{...D.marches,gLim:PASS.REFS[D.norme].gLim}), okA=Bl.alpha>=20&&Bl.alpha<=45;
@@ -323,7 +333,7 @@ function calc(){
   try{
     if(dom.includes('dimensions trop faibles')) throw new Error('dimensions trop faibles');
     const R=RES=PASS.etudier(D), {A,V}=R, L=V.lignes, gov=V.gov, C=A.C, Gm=A.Gm, cl4=Object.values(V.G).some(g=>g.cl===4);
-    const lib={aucun:'aucun',X:'croix',V:'V','1':'barre unique'};
+    const lib={aucun:'aucun',X:'croix',V:'V','1':'barre unique',B:'bracons'};
     $('rSyn').innerHTML=`<h2>Synthèse</h2><div style="font-size:18px;font-weight:800;color:${gov.r<=1&&!cl4?'#1d7a36':'#c0141c'}">${gov.r<=1?'✔ PASSERELLE VÉRIFIÉE':'✘ PASSERELLE NON VÉRIFIÉE'} – taux maxi ${f(gov.r*100,0)} %</div>
       <div class="note">Critère dimensionnant : ${net(gov.n)}${gov.comb?' ('+net(gov.comb)+')':''}</div>
       <div class="kpis"><div class="kpi"><div class="l">Masse totale (acier, caillebotis, garde-corps)</div><div class="v">${f(R.nomen.total,0)} kg</div></div>
@@ -370,17 +380,17 @@ function calc(){
 $('opti').onclick=()=>{ const msg=[]; let passes=0;
   const essai=()=>{ try{ return PASS.etudier(donnees()); }catch(e){ return null; } }, taux=(R,g)=>R?Math.max(0,...R.V.lignes.filter(l=>g.includes(l.grp)).map(l=>l.r)):Infinity;
   const tour=(idP,idF,grps)=>{ const L=PROFILS.filter(p=>p.f===$(idF).value).sort((a,b)=>a.m-b.m), av=$(idP).value; for(const p of L){ $(idP).value=p.n; const R=essai(); if(R&&taux(R,grps)<=1&&!Object.values(R.V.G).some(g=>g.cl===4&&g.p===p)) return p.n!==av; } $(idP).value=av; return false; };
-  for(let k=0;k<2;k++){ let chg=false; chg=tour('loProf','loFam',['long','fv'])||chg; chg=tour('poProf','poFam',['pot','dep','fx','fy'])||chg; chg=tour('trProf','trFam',['trav'])||chg; if($('liType').value==='prof') chg=tour('liProf','liFam',['limon'])||chg; passes++; if(!chg) break; }
-  calc(); $('optiMsg').textContent=RES?`Profilés retenus (${passes} passe${passes>1?'s':''}) : longerons ${$('loProf').value}, traverses ${$('trProf').value}, poteaux ${$('poProf').value}${$('liType').value==='prof'?', limons '+$('liProf').value:''} – taux maxi ${f(RES.V.gov.r*100,0)} %. À valider (assemblages, gabarits, disponibilité).`:''; };
+  for(let k=0;k<2;k++){ let chg=false; chg=tour('loProf','loFam',['long','fv'])||chg; chg=tour('poProf','poFam',['pot','dep','fx','fy'])||chg; chg=tour('trProf','trFam',['trav'])||chg; if($('liType').value==='prof') chg=tour('liProf','liFam',['limon'])||chg; else if($('esc').value!=='0'){ const L=[...$('liPlat').options].map(o=>o.value).sort((a,b)=>secDe(a).m-secDe(b).m), av=$('liPlat').value; let fait=false; for(const n of L){ $('liPlat').value=n; const R=essai(); if(R&&taux(R,['limon'])<=1){ chg=(n!==av)||chg; fait=true; break; } } if(!fait) $('liPlat').value=av; } passes++; if(!chg) break; }
+  calc(); $('optiMsg').textContent=RES?`Profilés retenus (${passes} passe${passes>1?'s':''}) : longerons ${$('loProf').value}, traverses ${$('trProf').value}, poteaux ${$('poProf').value}${$('esc').value==='0'?'':', limons '+($('liType').value==='prof'?$('liProf').value:$('liPlat').value)} – taux maxi ${f(RES.V.gov.r*100,0)} %. À valider (assemblages, gabarits, disponibilité).`:''; };
 /* ---------- démarrage ---------- */
 const ok=charger(); if(!ok) repC1(); else { const C=CH.lire('C'); SK=C&&C.res&&C.res.neige?C.res.neige.sk||0:0; $('srcC').innerHTML='Valeurs enregistrées dans le projet ; « Reprendre le vent de C1 » pour actualiser.'; }
 document.querySelectorAll('#form input, #form select').forEach(el=>el.addEventListener('change',()=>{ if(['loFam','trFam','poFam','liFam','cvEt','cvPt'].includes(el.id)) return; calc(); }));
 calc();
 </script>
-<script src="../commun/replier.js?v=3.51"></script>
-<script src="../commun/export.js?v=3.51"></script>
+<script src="../commun/replier.js?v=3.52"></script>
+<script src="../commun/export.js?v=3.52"></script>
 <script>EXPORT.init({code:'PS1',titre:'Passerelle droite et escaliers industriels – prédimensionnement',zones:()=>[...document.querySelectorAll('#res > .card')],donnees:()=>[document.getElementById('form')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.num||'passerelle'; }});</script>
-<script src="../commun/aide.js?v=3.51"></script>
-<script src="aide-ps1.js?v=3.51"></script>
+<script src="../commun/aide.js?v=3.52"></script>
+<script src="aide-ps1.js?v=3.52"></script>
 </body>
 </html>
