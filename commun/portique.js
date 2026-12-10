@@ -145,7 +145,7 @@ const PORTIQUE = (() => {
     (comb.imp || []).forEach((F, i) => add(A.imp[i], F * (comb.amp || 1)));
     return out;
   }
-  /* torseur de la traverse dans une section d'extrémité d'élément (3.59, liaison A1 → AS2) : élément k, début (fin = false) ou fin ;
+  /* torseur de la traverse dans une section d'extrémité d'élément (3.62, liaison A1 → AS2) : élément k, début (fin = false) ou fin ;
      N, Vz, M = M_y dans le repère de l'élément (M > 0 : semelle haute tendue) ; Fv, Fh : composantes verticale et horizontale de la résultante
      (N·e_x + V_z·e_z), soit Fv = V_z·cos α + N·sin α : cisaillement dans le plan d'une platine verticale, égal à l'effort normal du poteau au nœud de tête */
   function torseur(A, comb, k, fin) {

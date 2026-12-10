@@ -5,7 +5,7 @@
    NF EN 1993-1-8 + AN, partagées par AS1 (commun/tendues.js), AN1 (ancrages/) et S1 (fixations).
    Le code des briques reprend celui d'AS1, validé sur le classeur BE CM (tests du manuel).
    Unités : N, mm, MPa (N/mm²) en entrée et en sortie.
-   ASM.LIEN : liaison des modules du projet avec AS2 (envoi des efforts d'un nœud, retour du taux) ; ASM.LIEN1 : idem avec AS1 (3.59).
+   ASM.LIEN : liaison des modules du projet avec AS2 (envoi des efforts d'un nœud, retour du taux) ; ASM.LIEN1 : idem avec AS1 (3.62).
    ASM.sectionPRS : section en I reconstituée soudée (PRS) saisie à la main.
    ASM.TORS : torseurs des barres d'un nœud (repères locaux, réactions de la barre d'appui, efforts de l'assemblage).
    Dépend de commun/acier.js (NUANCES : f_y selon l'épaisseur, f_u ; NF EN 1993-1-1 Tab. 3.1).
@@ -94,7 +94,7 @@ const ASM = (() => {
       return `<span style="font-weight:700;color:${perime || (ok && r.partiel) ? "#b26a00" : ok ? "#1d7a36" : "#c0141c"}">${perime ? "⚠" : ok ? (r.partiel ? "⚠" : "✔") : "✘"} ${CODE} : ${isFinite(r.u) ? Math.round(r.u * 100) + " %" : "non vérifiable"}</span> <span class="note">${esc(r.desc || "")} (${d})${r.partiel ? " – points non couverts par le nœud type : " + esc(r.nonCouverts || "") : ""}${r.modifie ? " – efforts modifiés dans " + CODE : ""}${perime ? " – efforts modifiés depuis : à relancer" : ""}</span>`; }
     return { PRE, RET, empreinte, envoyer, recevoir, retour, renvoyer, badge };
   };
-  /* LIEN : AS2 ; LIEN1 (3.59) : même mécanisme pour AS1 (barre tendue : { t, src, srcCourt, retour, cle, emp, type, prof, NEd (kN), nuance } → { t, u, emp, desc, modifie }) */
+  /* LIEN : AS2 ; LIEN1 (3.62) : même mécanisme pour AS1 (barre tendue : { t, src, srcCourt, retour, cle, emp, type, prof, NEd (kN), nuance } → { t, u, emp, desc, modifie }) */
   const LIEN = lienModule("fip.as2.pre", "fip.as2.retour", "AS2"), LIEN1 = lienModule("fip.as1.pre", "fip.as1.retour", "AS1");
 
   /* ---- section en I reconstituée soudée (PRS, 3.42) : mm → propriétés au format PROFILS (cm, cm², cm³, cm⁴), mêmes formules que PORTIQUE.sectionI (A1),
