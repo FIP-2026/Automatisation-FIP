@@ -230,6 +230,15 @@ const CHEV = (() => {
       const ex = VT > 1e-6 ? eV * Math.abs(VyT) / VT : 0, ey = VT > 1e-6 ? eV * Math.abs(VxT) / VT : 0;   // composantes de l'excentricité de la résultante
       const psiEc = (e) => Math.min(1, 1 / (1 + 2 * e / scr));
       const psiRe = po.reRe || hef >= 100 ? 1 : Math.min(1, 0.5 + hef / 200);
+      /* efforts de cisaillement de sens opposés (torsion : au moins une cheville chargée à contresens de la résultante, ou résultante nulle) – 3.67 : cheville vérifiée seule, aire limitée par une arête fictive à mi-entraxe de chaque voisine dont le cône recoupe le sien
+         (NF EN 1992-4 §7.2.2.4 (4), Fig. 7.11 – de mémoire, à vérifier) ; voisine en biais : arête dans la direction du plus grand écart. c : demi-côté de l'aire de référence */
+      const aireTrib = (k, c) => { const a = A[k], B4 = bornes(E); let x0 = Math.max(a.x - c, B4[0]), x1 = Math.min(a.x + c, B4[2]), y0 = Math.max(a.y - c, B4[1]), y1 = Math.min(a.y + c, B4[3]);
+        A.forEach((b, j) => { if (j === k) return; const dx = b.x - a.x, dy = b.y - a.y; if (Math.abs(dx) >= 2 * c || Math.abs(dy) >= 2 * c) return;
+          if (Math.abs(dx) >= Math.abs(dy)) { if (dx > 0) x1 = Math.min(x1, a.x + dx / 2); else x0 = Math.max(x0, a.x + dx / 2); } else if (dy > 0) y1 = Math.min(y1, a.y + dy / 2); else y0 = Math.max(y0, a.y + dy / 2); });
+        return Math.max(0, x1 - x0) * Math.max(0, y1 - y0); };
+      const N0c = k1 * Math.sqrt(fck) * Math.pow(hef, 1.5), sVi = Vi.reduce((s, v) => s + v, 0), tors = A.length > 1 && sVi > 1e-9 && (VT <= 1e-6 * sVi || V.some((v) => v.x * VxT + v.y * VyT < -1e-9 * VT * sVi)), AcN1 = A.map((_, k) => aireTrib(k, ccr));
+      const NRk1 = A.map((a, k) => N0c * AcN1[k] / (scr * scr) * Math.min(1, 0.7 + 0.3 * cMin(a, E) / ccr) * psiRe);      // cône d'une cheville seule (ψ_ec = 1)
+      const NRkp1 = A.map(() => Infinity);   // scellement chimique : extraction-cône d'une cheville seule (ψ_g,Np = 1)
       const NRkcV = k1 * Math.sqrt(fck) * Math.pow(hef, 1.5) * AcN / (scr * scr) * Math.min(1, 0.7 + 0.3 * cmA / ccr) * psiRe * psiEc(ex) * psiEc(ey);
       let NRkpV = Infinity;
       if (P.chimique) { const psi0 = P.psiSus0[po.vie || 50][po.temp || "I"], aSus = po.aSus || 0, psiSus = aSus <= psi0 ? 1 : psi0 + 1 - aSus;
@@ -237,10 +246,15 @@ const CHEV = (() => {
         const scrNp = Math.min(7.3 * d * Math.sqrt(psiSus * tauU), 3 * hef), ApN = aireUnion(A.map((a) => [a.x - scrNp / 2, a.y - scrNp / 2, a.x + scrNp / 2, a.y + scrNp / 2]), bornes(E)), n = A.length;
         const tauRkc = (cr ? 7.7 : 11.0) / (Math.PI * d) * Math.sqrt(hef * fck), psiG0 = Math.max(1, Math.sqrt(n) - (Math.sqrt(n) - 1) * Math.pow(tau / tauRkc, 1.5));
         const sMoy = n > 1 ? A.reduce((s, a) => s + Math.min(...A.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.y - b.y))), 0) / n : 0, psiG = n > 1 ? Math.max(1, psiG0 - Math.sqrt(Math.min(1, sMoy / scrNp)) * (psiG0 - 1)) : 1;
-        NRkpV = psiSus * tau * Math.PI * d * hef * ApN / (scrNp * scrNp) * psiG * Math.min(1, 0.7 + 0.3 * cmA / (scrNp / 2)) * psiRe * Math.min(1, 1 / (1 + 2 * ex / scrNp)) * Math.min(1, 1 / (1 + 2 * ey / scrNp)); }
+        NRkpV = psiSus * tau * Math.PI * d * hef * ApN / (scrNp * scrNp) * psiG * Math.min(1, 0.7 + 0.3 * cmA / (scrNp / 2)) * psiRe * Math.min(1, 1 / (1 + 2 * ex / scrNp)) * Math.min(1, 1 / (1 + 2 * ey / scrNp));
+        if (tors) A.forEach((a, k) => { NRkp1[k] = (psiSus * tau * Math.PI * d * hef * aireTrib(k, scrNp / 2) / (scrNp * scrNp) * Math.min(1, 0.7 + 0.3 * cMin(a, E) / (scrNp / 2)) * psiRe); }); }
       const k8 = P.k8(i, hef), VRkcp = k8 * Math.min(NRkcV, NRkpV);
       if (!sansBetonV) ajout({ id: "Vcp", t: "V", lib: "Rupture du béton par effet de levier", ref: "§7.2.2.4, éq. (7.39" + (P.chimique ? "c" : "a") + ")" + (sis ? ", §C.5" : ""), Ed: VT, Rd: VRkcp * agap * aeq("cp") / G.gc * rV,   // γ_inst = 1,0 en cisaillement (AN Tab. 4.1)
         det: { k8, NRk_c: NRkcV, NRk_p: NRkpV, AcN, eV, VRk_cp: VRkcp, agap, aeq: aeq("cp") } });
+      /* efforts de cisaillement de sens opposés (torsion) : la résultante du groupe ne représente plus l'effort des chevilles ; cheville la plus défavorable vérifiée seule */
+      if (!sansBetonV && tors) { let w = { u: -1 }; A.forEach((_, k) => { const Rd = k8 * Math.min(NRk1[k], NRkp1[k]) * agap * aeq("cp") / G.gc * rV, u = Rd > 0 ? Vi[k] / Rd : (Vi[k] > 1e-6 ? Infinity : 0); if (u > w.u) w = { u, k, Rd }; });
+        ajout({ id: "Vcp1", t: "V", lib: "Rupture du béton par effet de levier – cheville la plus défavorable (torsion)", ref: "§7.2.2.4 (4), Fig. 7.11 : arêtes fictives à mi-entraxe, éq. (7.39" + (P.chimique ? "c" : "a") + ") – à vérifier sur le texte" + (sis ? " ; §C.5" : ""), Ed: Vi[w.k], Rd: w.Rd,
+          det: { k8, NRk_c: NRk1[w.k], NRk_p: NRkp1[w.k], AcN: AcN1[w.k], VRk_cp: k8 * Math.min(NRk1[w.k], NRkp1[w.k]), agap, aeq: aeq("cp"), cheville: w.k + 1 } }); }
       // bord du béton (bords finis plus proches que max(10 h_ef ; 60 d))
       const lim = Math.max(10 * hef, 60 * d), dirs = [["+X", "xp", 1, 0], ["−X", "xm", -1, 0], ["+Y", "yp", 0, 1], ["−Y", "ym", 0, -1]];
       dirs.forEach(([lab, k, ux, uy]) => {
