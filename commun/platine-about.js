@@ -176,7 +176,7 @@ const PLAB = (() => {
     //      de comparaison trouve semi-rigide (cas N-RG 2 du manuel). Décision à confirmer par l'utilisateur.
     //      Continuité de poutre (3.59) : sur six notes de comparaison en plaques (N-CP 4 à 7, 9 et 10 du manuel), la formule du Tab. 6.10 donne 2,8 à 3,8 fois leur rigidité
     //      et classe « rigide » trois nœuds que les notes trouvent semi-rigides. La valeur de la norme reste restituée (Sj) ; une valeur prudente SjPr = Sj/4 (borne des notes,
-    //      arrondie) l'accompagne pour le classement, qui n'est alors jamais moins sévère que les notes. Choix FIP à confirmer par l'utilisateur.
+    //      arrondie) l'accompagne pour le classement, qui n'est alors jamais moins sévère que les notes. Choix FIP validé par l'utilisateur le 10/12/2026 (« on garde la valeur prudente », 3.61).
     const skh = rows.reduce((s2, r) => s2 + r.kEff * r.h, 0), zeq = rows.reduce((s2, r) => s2 + r.kEff * r.h * r.h, 0) / skh, keq = skh / zeq, mu = MRd > 0 && MEd > 2 / 3 * MRd ? Math.pow(1.5 * Math.min(MEd / MRd, 1), 2.7) : 1;        // rapport de rigidité μ (6.28a/b), ψ = 2,7 pour une platine d'about boulonnée (Tab. 6.8)
     const k1 = cont ? Infinity : beta > 0 ? 0.38 * Avc / (beta * zeq) : Infinity, k2 = cont || raid.c ? Infinity : 0.7 * beffC * pc.tw / dwc, sj = (a, b) => E * zeq * zeq / (1 / a + 1 / b + 1 / keq);
     const rig = { Lb, k10, zeq, keq, mu, k1, k2, Sj: sj(k1, k2), SjLit: !cont && raid.t && raid.c && isFinite(k1) ? sj(Infinity, k2) : null, kNotes: cont ? 4 : null, SjPr: cont ? sj(k1, k2) / 4 : null };   // S_j sous M_Ed = S_j,ini/μ

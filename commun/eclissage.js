@@ -24,7 +24,7 @@
 
    Rigidité en rotation (3.59, indicative) : composantes du Tab. 6.11 de la NF EN 1993-1-8 (texte relu) : boulons en cisaillement k_11 = 16·n_b·d²·f_ub/(E·d_M16),
      boulons en pression diamétrale k_12 = 24·n_b·k_b·k_t·d·f_u/E (k_b = min(0,25·e_b/d + 0,5 ; 0,25·p_b/d + 0,375 ; 1,25), k_t = min(1,5·t/d_M16 ; 2,5)), n_b rangées par côté.
-     Transposition FIP aux couvre-joints de semelle (configuration absente du Tab. 6.10, à confirmer) : par semelle et par côté du joint, k_11 (× nombre de plans),
+     Transposition FIP aux couvre-joints de semelle (configuration absente du Tab. 6.10 ; transposition validée par l'utilisateur le 10/12/2026, 3.61) : par semelle et par côté du joint, k_11 (× nombre de plans),
      k_12 de la semelle et k_12 des couvre-joints (extérieur + intérieurs) en série ; deux côtés et deux semelles en série : S_j,ini = E·z²·k_c/4, z = h − t_f.
      Couvre-joints d'âme négligés (cohérent avec « tout le moment sur les semelles ») ; allongement des plats négligé (Tab. 6.11, note 4) ; glissement dans les jeux
      des trous non compris. Non restituée sans couvre-joint de semelle.

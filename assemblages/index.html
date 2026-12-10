@@ -4,26 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.59"></script>
-<script src="../commun/suivi.js?v=3.59"></script>
-<script src="../commun/projet.js?v=3.59"></script>
+<script src="../commun/auth.js?v=3.61"></script>
+<script src="../commun/suivi.js?v=3.61"></script>
+<script src="../commun/projet.js?v=3.61"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AS2 Assemblages des supports et ossatures</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.59">
+<link rel="stylesheet" href="../commun/calc.css?v=3.61">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/apps.js?v=3.59"></script>
-<script src="../commun/data/profils.js?v=3.59"></script>
-<script src="../commun/acier.js?v=3.59"></script>
-<script src="../commun/assemblages.js?v=3.59"></script>
-<script src="../commun/platine-about.js?v=3.59"></script>
-<script src="../commun/eclissage.js?v=3.59"></script>
-<script src="../commun/attache.js?v=3.59"></script>
-<script src="../commun/cbfem.js?v=3.59"></script>
-<script src="../commun/isovaleurs.js?v=3.59"></script>
-<script src="../commun/ident.js?v=3.59"></script>
+<script src="../commun/apps.js?v=3.61"></script>
+<script src="../commun/data/profils.js?v=3.61"></script>
+<script src="../commun/acier.js?v=3.61"></script>
+<script src="../commun/assemblages.js?v=3.61"></script>
+<script src="../commun/platine-about.js?v=3.61"></script>
+<script src="../commun/eclissage.js?v=3.61"></script>
+<script src="../commun/attache.js?v=3.61"></script>
+<script src="../commun/cbfem.js?v=3.61"></script>
+<script src="../commun/isovaleurs.js?v=3.61"></script>
+<script src="../commun/ident.js?v=3.61"></script>
 <style>
   .vue{position:relative;height:430px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(#f6f8fb,#e9edf2);overflow:hidden}
   .vue canvas{display:block;width:100%;height:100%}
@@ -416,7 +416,7 @@ function rendre(sansTable){ const ct=cont(), tt=tete(), ec=ecl(), ar=art(); cat(
     const form=ct?`S<sub>j,ini</sub> = E·z<sub>eq</sub>²·k<sub>eq</sub> = <b>${S4(g.Sj)}</b> (z<sub>eq</sub> = ${f(g.zeq,0)} mm, k<sub>eq</sub> = ${f(g.keq,2)} mm, k<sub>10</sub> = ${f(g.k10,2)} mm avec L<sub>b</sub> = ${f(g.Lb,0)} mm)`
       :`S<sub>j,ini</sub> = E·z<sub>eq</sub>²/(1/k<sub>1</sub> + 1/k<sub>2</sub> + 1/k<sub>eq</sub>) = <b>${S4(g.Sj)}</b> (z<sub>eq</sub> = ${f(g.zeq,0)} mm ; panneau d'âme du poteau k<sub>1</sub> = ${kk(g.k1)}${isFinite(g.k1)?'':' (moments égaux et opposés)'} ; âme comprimée k<sub>2</sub> = ${kk(g.k2)}${isFinite(g.k2)?'':' (raidie)'} ; rangées tendues k<sub>eq</sub> = ${f(g.keq,2)} mm, boulons k<sub>10</sub> = ${f(g.k10,2)} mm avec L<sub>b</sub> = ${f(g.Lb,0)} mm)`;
     $('rVer').insertAdjacentHTML('beforeend',`<div class="note" style="margin-top:6px"><b>Rigidité en rotation</b> (§6.3, Tab. 6.10 et 6.11) : ${form} ; sous la combinaison déterminante S<sub>j</sub> = S<sub>j,ini</sub>/μ = ${S4(g.Sj/g.mu)} (μ = ${f(g.mu,2)}).
-      ${ct&&g.SjPr?`Comparée à six notes en plaques (manuel, N-CP 4 à 7, 9 et 10), la formule de la norme donne 2,8 à 3,8 fois leur rigidité et classe rigides trois assemblages que les notes trouvent semi-rigides. Classement retenu avec la valeur prudente S<sub>j,ini</sub>/${g.kNotes} = <b>${S4(g.SjPr)}</b> (choix FIP, <b>décision à confirmer</b>) : assemblage rigide si la portée de la poutre atteint ${Lr(8,g.SjPr)} m (ossature contreventée, S<sub>j,ini</sub> ≥ 8·E·I<sub>b</sub>/L<sub>b</sub>) ou ${Lr(25,g.SjPr)} m (non contreventée, 25·E·I<sub>b</sub>/L<sub>b</sub>) ; semi-rigide en dessous : introduire sa rigidité dans le modèle, en vérifiant avec les deux bornes (valeur prudente et valeur de la formule). Classement avec la formule seule : ${Lr(8)} m ou ${Lr(25)} m (non retenu). Limites du §5.2.2.5 : <b>à vérifier</b> sur le texte.`
+      ${ct&&g.SjPr?`Comparée à six notes en plaques (manuel, N-CP 4 à 7, 9 et 10), la formule de la norme donne 2,8 à 3,8 fois leur rigidité et classe rigides trois assemblages que les notes trouvent semi-rigides. Classement retenu avec la valeur prudente S<sub>j,ini</sub>/${g.kNotes} = <b>${S4(g.SjPr)}</b> (choix FIP validé par l'utilisateur le 10/12/2026) : assemblage rigide si la portée de la poutre atteint ${Lr(8,g.SjPr)} m (ossature contreventée, S<sub>j,ini</sub> ≥ 8·E·I<sub>b</sub>/L<sub>b</sub>) ou ${Lr(25,g.SjPr)} m (non contreventée, 25·E·I<sub>b</sub>/L<sub>b</sub>) ; semi-rigide en dessous : introduire sa rigidité dans le modèle, en vérifiant avec les deux bornes (valeur prudente et valeur de la formule). Classement avec la formule seule : ${Lr(8)} m ou ${Lr(25)} m (non retenu). Limites du §5.2.2.5 : <b>à vérifier</b> sur le texte.`
       :`Assemblage rigide si la portée de la poutre atteint ${Lr(8)} m (ossature contreventée, S<sub>j,ini</sub> ≥ 8·E·I<sub>b</sub>/L<sub>b</sub>) ou ${Lr(25)} m (non contreventée, 25·E·I<sub>b</sub>/L<sub>b</sub>) ; semi-rigide en dessous : rigidité à introduire dans le modèle. Limites du §5.2.2.5 : <b>à vérifier</b> sur le texte.`}
       ${g.SjLit?`<br>Poteau raidi : les raidisseurs transversaux ne raidissent pas le panneau d'âme en cisaillement, k<sub>1</sub> est gardé fini (choix FIP, prudent). Lecture littérale du Tab. 6.11 (« attache raidie : k<sub>1</sub> = ∞ ») : ${S4(g.SjLit)}, rigide dès ${Lr(8,g.SjLit)} m (contreventée) ou ${Lr(25,g.SjLit)} m (non contreventée) : non retenue, <b>décision à confirmer</b>.`:''}
       ${ct?'':'<br>Valable si l\'effort normal de la poutre ne dépasse pas 5 % de N<sub>pl,Rd</sub> (§6.3.1 (4)). Comparée à huit notes en plaques : rigidité de 0,3 à 1,3 fois celle des notes, classement jamais moins sévère (voir le manuel) ; prédimensionnement.'}</div>`); }
@@ -579,7 +579,7 @@ function rendreEcl(){ const {D,r,c,L,k}=RES, pb=D.poutre, fin=isFinite(r.uMax), 
   $('rVer').innerHTML=barresRatios(V)+`<div class="note" style="margin-top:6px">Répartition des efforts${S&&W?' (enveloppe prudente : la somme des parts dépasse les efforts appliqués)':''} : ${S?`semelles M = ${daN(rp.Mf/1000)} daN·m${rp.Nf?', N = '+daN(rp.Nf)+' daN par semelle':''}`:''}${S&&W?' ; ':''}${W?`âme V = ${daN(rp.Vw)} daN, M = ${daN(rp.Mw/1000)} daN·m${S?' (part I<sub>w</sub>/I = '+f(rp.partW*100,0)+' %)':''}${rp.Nw?', N = '+daN(rp.Nw)+' daN':''}, moment d'excentrement V·e = ${daN(Math.abs(c.V||0)*10*W.e/1000)} daN·m (e = ${f(W.e,0)} mm)`:''}.</div>`;
   if(r.rig){ const g=r.rig, EI=210000*pb.Iy*1e4, Lr=kb=>f(kb*EI/g.Sj/1000,1), S4=v=>f(v/1e4,0)+' daN·m/rad';
     $('rVer').insertAdjacentHTML('beforeend',`<div class="note" style="margin-top:6px"><b>Rigidité en rotation</b> (indicative ; composantes k<sub>11</sub> et k<sub>12</sub> du Tab. 6.11 de la NF EN 1993-1-8) : S<sub>j,ini</sub> = E·z²·k<sub>c</sub>/4 = <b>${S4(g.Sj)}</b>, avec z = h − t<sub>f</sub> = ${f(g.z,0)} mm et, par semelle et par côté du joint, k<sub>c</sub> = 1/(1/k<sub>11</sub> + 1/k<sub>12,semelle</sub> + 1/k<sub>12,couvre-joints</sub>) = ${f(g.kc,2)} mm (boulons cisaillés k<sub>11</sub> = ${f(g.k11,2)} mm ; pression diamétrale k<sub>12</sub> = ${f(g.k12f,2)} et ${f(g.k12p,2)} mm) ; deux côtés et deux semelles en série${W?', couvre-joints d\'âme négligés':''}.
-      Les couvre-joints ne figurent pas au Tab. 6.10 : transposition FIP, <b>décision à confirmer</b>. L'éclissage n'est rigide que si la portée de la poutre atteint ${Lr(8)} m (ossature contreventée, S<sub>j,ini</sub> ≥ 8·E·I<sub>b</sub>/L<sub>b</sub>) ou ${Lr(25)} m (non contreventée, 25·E·I<sub>b</sub>/L<sub>b</sub>) ; en dessous il est semi-rigide : rigidité à introduire dans le modèle. Limites du §5.2.2.5 : <b>à vérifier</b> sur le texte.
+      Les couvre-joints ne figurent pas au Tab. 6.10 : transposition FIP, validée par l'utilisateur le 10/12/2026. L'éclissage n'est rigide que si la portée de la poutre atteint ${Lr(8)} m (ossature contreventée, S<sub>j,ini</sub> ≥ 8·E·I<sub>b</sub>/L<sub>b</sub>) ou ${Lr(25)} m (non contreventée, 25·E·I<sub>b</sub>/L<sub>b</sub>) ; en dessous il est semi-rigide : rigidité à introduire dans le modèle. Limites du §5.2.2.5 : <b>à vérifier</b> sur le texte.
       <br>Glissement dans les jeux des trous (d<sub>0</sub> − d = ${f(r.d0-r.d,0)} mm) non compris : rotation supplémentaire possible de l'ordre de 2·(d<sub>0</sub> − d)/z = ${f(g.glis*1000,0)} mrad. Comparée à deux notes en plaques : 0,46 et 0,63 fois leur rigidité, même classement semi-rigide (voir le manuel) ; prédimensionnement.</div>`); }
   // efforts dans les boulons
   let t=`<table class="rg"><tr><th>Groupe</th><th class="n">Boulons par côté</th><th class="n">Plans</th><th class="n">Efforts du groupe</th><th class="n">Boulon le plus chargé</th><th class="n">Cisaillement F<sub>v,Rd</sub></th><th class="n">Pression diamétrale F<sub>b,Rd</sub></th></tr>`;
@@ -601,7 +601,7 @@ function rendreEcl(){ const {D,r,c,L,k}=RES, pb=D.poutre, fin=isFinite(r.uMax), 
     <li>Effort oblique d'un boulon d'âme : interaction quadratique des composantes en pression diamétrale (recommandations CNC2M N0175 §2.1 (5)) ; dispositions des couvre-joints de semelle : CNC2M §2.2 (6).</li>
     <li>Sections : semelle tendue trouée et couvre-joints tendus (NF EN 1993-1-1 §6.2.3), couvre-joints comprimés (flambement entre fixations, Tab. 3.3 note 2 – à vérifier), couvre-joints d'âme en cisaillement et en flexion (§6.2.6, §6.2.8). γ<sub>M0</sub> = 1,0, γ<sub>M1</sub> = 1,0, γ<sub>M2</sub> = 1,25.</li>
     <li><b>À vérifier sur le texte</b> (clauses reprises sans le texte sous les yeux) : NF EN 1993-1-8 §3.6.1 (10), §3.7 (1), §3.8 (β<sub>Lf</sub>), Tab. 3.3 note 2 ; NF EN 1993-1-1 §6.2.3 (2), §6.2.5 (4), §6.2.6, §6.2.8 ; lecture de la figure 7 des recommandations CNC2M (cisaillement de bloc de l'âme). Vérifiés : Tab. 3.4 et §3.10.2 (socle commun des assemblages), CNC2M §2.1 (5) et §2.2 (6).</li>
-    <li>Rigidité en rotation (indicative) : boulons en cisaillement k<sub>11</sub> = 16·n<sub>b</sub>·d²·f<sub>ub</sub>/(E·d<sub>M16</sub>) et en pression diamétrale k<sub>12</sub> = 24·n<sub>b</sub>·k<sub>b</sub>·k<sub>t</sub>·d·f<sub>u</sub>/E (NF EN 1993-1-8 Tab. 6.11, texte vérifié), mis en série par semelle et par côté du joint ; les couvre-joints ne figurent pas au Tab. 6.10 : transposition FIP à confirmer ; couvre-joints d'âme et glissement dans les jeux des trous non comptés.</li>
+    <li>Rigidité en rotation (indicative) : boulons en cisaillement k<sub>11</sub> = 16·n<sub>b</sub>·d²·f<sub>ub</sub>/(E·d<sub>M16</sub>) et en pression diamétrale k<sub>12</sub> = 24·n<sub>b</sub>·k<sub>b</sub>·k<sub>t</sub>·d·f<sub>u</sub>/E (NF EN 1993-1-8 Tab. 6.11, texte vérifié), mis en série par semelle et par côté du joint ; les couvre-joints ne figurent pas au Tab. 6.10 : transposition FIP validée par l'utilisateur (10/12/2026) ; couvre-joints d'âme et glissement dans les jeux des trous non comptés.</li>
     <li>Qualification : trois notes de comparaison d'un calcul en plaques (manuel technique, chapitre AS2, N-EC 1 à 3) ; rigidité comparée à deux de ces notes relancées en analyse de rigidité. Note de calcul : rapport de calcul RC (liaison en préparation).</li></ul>`;
   majLien(r.uMax,AU);
   $('v2d').innerHTML=vues2D(); vue3D().catch(e=>{ $('v3d').insertAdjacentHTML('beforeend',`<div class="msg warn" style="margin:10px">Vue 3D indisponible : ${h(e.message)}</div>`); });
@@ -889,8 +889,8 @@ lirePre();
 document.querySelectorAll('#form input, #form select').forEach(el=>{ if(!el.closest('#tComb')&&!el.closest('#cIdent')) el.addEventListener('input',()=>rendre()); });
 rendre();
 </script>
-<script src="../commun/replier.js?v=3.59"></script>
-<script src="../commun/aide.js?v=3.59"></script>
+<script src="../commun/replier.js?v=3.61"></script>
+<script src="../commun/aide.js?v=3.61"></script>
 <script>AIDE.init({titre:"Aide – AS2 Assemblages",manuel:"as2",intro:"AS2 calcule des nœuds d'assemblage types, paramétriques. Cinq types disponibles : la platine d'about boulonnée d'une poutre sur la semelle d'un poteau (une ou deux poutres, jarret, raidisseurs), le faîtage ou joint de continuité de poutre par deux platines d'about face à face, et le poteau sous poutre (platine de tête boulonnée sous une poutre continue), par la méthode des composantes de la NF EN 1993-1-8 et de son annexe nationale ; la platine est aussi montrée en isovaleurs par un modèle en plaques indicatif. Quatrième type : l'éclissage d'une poutre par couvre-joints boulonnés sur les semelles et sur l'âme (boulons non précontraints), vérifié boulon par boulon et section par section. Cinquième type : l'attache articulée d'une poutre par son âme sur une poutre porteuse ou un poteau (plat d'âme soudé, cornières d'âme ou platine d'about partielle, avec grugeage de la poutre), qui ne transmet que l'effort tranchant. Module en cours de développement : prédimensionnement, non valable pour exécution.",
   etapes:[{t:"Type de nœud",html:"Catalogue fermé de nœuds types FIP : cliquer sur « Platine d'about poutre – poteau », « Faîtage / continuité de poutre », « Poteau sous poutre », « Éclissage de poutre » ou « Attache articulée de poutre » ; les types grisés sont prévus. L'éclissage et l'attache articulée ont leur propre carte de saisie (« Couvre-joints », « Attache articulée ») ; au premier passage, une disposition est proposée d'après les profilés et les boulons. Passer au poteau sous poutre (ou en revenir) propose une première disposition des boulons et de la platine, car les rangées ne sont plus repérées sur la même barre.",cible:"#cType"},
     {t:"Barres",html:"Poutre – poteau : poteau, poutre, nuance, une ou deux poutres, pente de la poutre, raidisseurs du poteau au droit des semelles de la poutre. Faîtage / continuité : poutre, nuance, pente de chaque versant (platines verticales) et, si les deux poutres se rejoignent à travers l'âme d'un poteau, l'épaisseur de cette âme. Poteau sous poutre : poteau (âme dans le plan de la poutre), poutre continue au-dessus, raidisseurs de la poutre sous les semelles du poteau et leur épaisseur. Section reconstituée soudée : choisir « PRS (soudée) » en bas de la liste du poteau ou de la poutre et saisir h, b, t<sub>w</sub>, t<sub>f</sub> et la gorge a des soudures âme – semelles. Attache articulée : la première liste donne le <b>support</b> (poutre porteuse ou poteau), la seconde la poutre attachée.",cible:"#cBarres"},
