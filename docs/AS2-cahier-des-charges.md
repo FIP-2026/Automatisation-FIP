@@ -57,7 +57,7 @@ Classement provisoire, **à compléter avec la liste des nœuds récurrents de l
 | N-TV | Platine sur voile avec **tiges traversantes et contre-plaque** | S1 (console murale, L mural) | 1 (phase 2) | NF EN 1993-1-8 §3.6.1, §6.2.5 ; NF EN 1992-1-1 §6.7, §6.4 (poinçonnement) |
 | N-OL | **Oreille de levage** | équipements, supports préfabriqués | 1 (phase 3) | NF EN 1993-1-8 §3.13, Tab. 3.9 et 3.10 ; soudures §4.5 ; coefficients de levage (statut « accessoire de levage » à vérifier) |
 | N-AP | Platine d'about boulonnée poutre – poteau, faîtage, jarret (I / H) | A1, portique fermé | 1 (phase 4) | §6.2.4 (tronçon en T), §6.2.6, §6.2.7, §6.3, §5.2.2 |
-| N-GC | Gousset de contreventement (cornières, UPN, plats) | A1, palées | 1 | AS1 existant + gousset (Whitmore, flambement du gousset), §3.10.2 |
+| N-GC | Gousset de contreventement (cornières, UPN, plats, tubes) | A1, palées | 1 (non livré ; notes de rigidité du lot 8 reçues le 10/12/2026, § 8.18) | AS1 existant + gousset (Whitmore, flambement du gousset), §3.10.2 |
 | N-EC | Éclissage (couvre-joints d'âme et d'ailes) | poutres longues, traverses | 1 (**livré v3.50**, boulons non précontraints, § 8.14) | §3.6, §3.7, §3.8, §3.10.2 ; NF EN 1993-1-1 §6.2.3, §6.2.6 ; recommandations CNC2M N0175 §2.1 (5), §2.2 (1) et (6) |
 | N-DC | Attache articulée de poutre : plat d'âme, cornières d'âme, platine d'about partielle, poutre grugée | pannes, solives, chevêtres | 1 (**livré v3.53**, effort tranchant seul, § 8.15) | Tab. 3.4, §3.10.2, §4.5.3.2, éq. (6.32) ; NF EN 1993-1-1 §6.2.6 ; recommandations CNC2M N0175 §2.1 (5), §2.2 (1), §2.2 (4) et Tab. 6 ; CECM n°126 (à vérifier) |
 | N-AU | Platine d'about sur **UPN**, cornière ou tube | S1 (consoles, traverses en UPN) | 2 (phase 5) | Tronçon en T pour la platine + modèle en plaques (torsion : effort tranchant hors du centre de cisaillement) |
@@ -548,6 +548,74 @@ Enseignement : un éclissage à boulons non précontraints est semi-rigide (7 à
 
 **Décisions de l'utilisateur (10/12/2026, enregistrées en v3.61)** : « on garde la valeur prudente, ok pour la transposition » ; boulons précontraints : « non ». Donc : classement du faîtage / continuité avec S_j,ini/4 conservé ; transposition de k_11 et k_12 aux couvre-joints validée (k_11 doublé en double cisaillement compris) ; les boulons précontraints (catégories B et C) ne sont pas à traiter. Seuls des textes changent en v3.61 (mentions « à confirmer » levées), aucun résultat.
 
+### 8.18 Huitième lot de notes IDEA StatiCa (10/12/2026) : nœuds de contreventement, pieds de poteau – analyse de rigidité seule
+
+Reçu le 10/12/2026 : un lot nouveau (39 assemblages, acier S 355, boulons et tiges M16 8.8, béton C25/30), **uniquement en analyse « rigidité »**. Conservé hors dépôt. Contrairement aux lots 1 à 7, la note de vérification d'origine (contraintes, platines, boulons, soudures, ancrages) n'a pas été transmise : la note de rigidité ne donne que les barres, les efforts, une vue 3D et les rigidités. Les épaisseurs des goussets et des platines, les pinces, les cordons et la position des tiges ne sont pas connus : **aucun recoupement chiffré avec les outils FIP n'est possible à ce stade** et rien n'est modifié dans le code (pas de nouvelle version).
+
+Vérification « déjà fait ? » (10/12/2026, `main` en v3.64, aucune branche non fusionnée, aucune PR ouverte) : rien sur la rigidité axiale des attaches de contreventement, sur un type « gousset » d'AS2 ni sur la rigidité des pieds de poteau.
+
+**Contenu du lot** :
+
+| Notes | Famille | Module FIP concerné |
+|---|---|---|
+| CON1 à 6 | membrure HEA 140, deux diagonales SHS 80×6,3 à 45° d'un même côté (nœud en K) : soudées directement, sur gousset soudé, sur gousset boulonné (2 M16 par diagonale) | N-GC (catalogue § 3, non livré) ; A1 pour l'usage |
+| CON7, 8 | croisement de quatre cornières L 100×8 sur un gousset central : soudées, boulonnées | AS1 (résistance de la barre et du gousset) ; N-GC |
+| CON9 à 14 | membrure RHS 200×100×8 ou RHS 160×80×8, mêmes trois technologies | N-GC ; profils creux (§7 de la NF EN 1993-1-8, extrait non fourni) |
+| CON15 à 17 | croisement de quatre SHS 80×6,3 sur gousset : fendus soudés, boulonnés (platine d'extrémité et plat, ou plat en fente) | N-GC |
+| CON18 à 22 | membrure CHS 168,3×8, diagonales CHS 88,9×5 | N-GC ; profils creux |
+| CON23 à 25 | croisement de quatre CHS 88,9×5 sur gousset | N-GC |
+| CON26 à 28 | pied de poteau HEB 300 sur massif, quatre tiges M16 de 300 mm : platine nue, platine raidie, pied articulé (effort normal seul) | AN1 (prescellements, autre session) |
+| CON29, 30, 32 | pied de poteau HEB 300 avec diagonale CHS 88,9×5 attachée au pied, bêche HEA 100 | AN1 ; N-GC |
+| CON31 | pied de poteau HEB 180 avec deux diagonales SHS 60×5 dans deux plans | AN1 ; N-GC |
+| CON33, 34 | pied de poteau RHS 300×250×10 : platine nue, platine raidie | AN1 |
+| CON35 à 37 | pied de tube rond 267×12,5 : platine circulaire nue, goussets rayonnants, double couronne | AN1 |
+| CON38, 39 | poutre IPE 220 sur la semelle d'un poteau HEA 200 raidi, platine d'about débordante portant une ou deux diagonales SHS 80×5 | AS2 (poutre – poteau), diagonales non traitées |
+
+**Rigidité axiale des attaches de diagonales** (MN/m, barre D1 chargée, les autres barres tenues) :
+
+| Membrure | Soudé direct | Gousset soudé | Gousset boulonné |
+|---|---|---|---|
+| HEA 140 | 593 (CON1) ; 345 (CON4) | 939 (CON2) ; 344 (CON5) | 355 (CON3) ; 99 (CON6) |
+| RHS 200×100×8 / 160×80×8 | 690 (CON9) ; 374 (CON12) | 1 469 (CON10) ; 281 (CON13) | 431 (CON11) ; 90 (CON14) |
+| CHS 168,3×8 | 605 (CON18) ; 270 (CON20) | 786 (CON19) ; 291 (CON21) | 90 (CON22) |
+| Croisement de 4 L 100×8 | — | 71 (CON7) | 17 (CON8) |
+| Croisement de 4 SHS 80×6,3 | — | « infinie » (CON15, déplacement nul) | 111 (CON16) ; 52 (CON17) |
+| Croisement de 4 CHS 88,9×5 | — | « infinie » (CON23) | 111 (CON24) ; 52 (CON25) |
+
+Pour chaque membrure, la première valeur est celle des diagonales sous la membrure (γ = −45°), la seconde celle des diagonales au-dessus (γ = +45°) ; l'écart entre les deux (jusqu'à 1 à 5) tient à des détails d'attache que la note ne donne pas.
+
+Enseignements (ordres de grandeur, à confirmer avec la géométrie) :
+- Repère : la rigidité propre E·A/L d'une diagonale de 5 m vaut 76 MN/m (SHS 80×6,3), 55 MN/m (CHS 88,9×5) et 65 MN/m (L 100×8). Une attache sur gousset boulonné (17 à 111 MN/m dans huit cas sur dix, 355 et 431 dans les deux autres) est donc **du même ordre que la barre elle-même** : deux attaches en série peuvent diviser par 2 à 9 la rigidité axiale d'une diagonale, avant même le glissement dans les jeux des trous (jusqu'à d_0 − d par attache). Les attaches soudées (270 à 1 469 MN/m) pèsent peu.
+- La norme ne donne pas de rigidité axiale pour ces attaches (elles sont calculées articulées, en résistance). La transposition des composantes k_11 et k_12 du Tab. 6.11 (boulons en cisaillement et en pression diamétrale, validée pour l'éclissage en v3.59 – v3.61) donnerait, pour 2 M16 8.8 en simple cisaillement sur deux plats de 8 à 10 mm, de l'ordre de 120 à 140 MN/m : même ordre de grandeur que les notes (90 à 111), **avec des épaisseurs supposées** ; ce n'est pas une qualification.
+- Cornière attachée par une aile (CON7, 8) : en boulonné, la rigidité est trois à six fois plus faible que pour un tube centré (17 contre 52 à 111 MN/m ; excentricité de l'attache), ce que la résistance d'AS1 prend déjà en compte par l'excentricité CTICM.
+
+**Pieds de poteau** (rigidité en rotation en MN·m/rad, limites de la note 25·E·I/L et 0,5·E·I/L avec L = 6 m ; rigidité axiale en MN/m) :
+
+| Note | Pied | N ; M_y ; M_z (kN, kN·m) | S_j,ini M_y ; classement (limite) | S_j,ini M_z ; classement (limite) | M_j,Rd M_y ; M_z (kN·m) | Rigidité axiale |
+|---|---|---|---|---|---|---|
+| CON26 | HEB 300, platine nue | −300 ; 70 ; 8 | 29,6 ; semi-rigide (220,2) | 88,3 ; rigide (74,9) | 153,7 ; 71,7 | « infinie » |
+| CON27 | HEB 300, platine raidie | −300 ; 70 ; 8 | 40,1 ; semi-rigide | 122,5 ; rigide | 171,8 ; 80,2 | « infinie » |
+| CON28 | HEB 300, articulé | −1 200 ; 0 ; 0 | — | — | — | 1 776 |
+| CON29 | HEB 300 raidi + diagonale à 40°, bêche | −1 000 ; 120 ; 12 | 176,9 ; semi-rigide | 213,3 ; rigide | 243,5 ; 113,7 | 6 014 |
+| CON30 | HEB 300 raidi + diagonale à 60°, bêche | −800 ; 70 ; 8 | 259,0 ; rigide | 639,7 ; rigide | 228,8 ; 106,8 | 11 129 |
+| CON31 | HEB 180 + deux diagonales | −700 ; V = 15 et 15 | — | — | — | 1 325 |
+| CON32 | HEB 300 articulé + diagonale, bêche | −800 ; V = 30 | — | — | — | 2 020 |
+| CON33 | RHS 300×250×10, platine nue | −300 ; 70 ; 8 | 27,7 ; semi-rigide (121,8) | 162,0 ; rigide (91,9) | 138,8 ; 122,5 | « infinie » |
+| CON34 | RHS 300×250×10, platine raidie | −300 ; 70 ; 8 | 45,2 ; semi-rigide | 255,5 ; rigide | 180,1 ; 159,0 | 29 300 |
+| CON35 | tube 267×12,5, platine circulaire nue | −500 ; 60 (V = 80) | 30,3 ; semi-rigide (69,6) | — | 166,5 | 4 365 |
+| CON36 | tube 267×12,5, goussets rayonnants | −500 ; 65 | 268,8 ; rigide | — | 216,3 | 4 235 |
+| CON37 | tube 267×12,5, double couronne | −500 ; 70 | 77,0 ; rigide | — | 224,1 | 4 358 |
+
+Enseignements :
+- Un pied « encastré » sur quatre tiges M16 et platine nue est **semi-rigide selon l'axe fort** (27,7 à 45,2 MN·m/rad, soit 3 à 7 fois sous la limite) même avec des raidisseurs ; il est rigide selon l'axe faible. La rigidité dépend de l'effort normal (176,9 et 259,0 sous −1 000 et −800 kN, contre 40,1 sous −300 kN pour une platine raidie comparable) : une rigidité de pied ne se donne pas sans son effort normal.
+- Tube rond : la platine circulaire nue est semi-rigide (30,3), les goussets rayonnants la rendent rigide (268,8) ; la double couronne est intermédiaire (77,0).
+- La note classe les pieds de poteau avec les limites des poutres (25·E·I/L, L = 6 m par défaut). Le §5.2.2.5 de la NF EN 1993-1-8 donne des limites propres aux pieds de poteau (en fonction de l'élancement du poteau pour une ossature contreventée, 30·E·I_c/L_c sinon) : **à vérifier**, l'extrait du §5.2.2 n'est toujours pas fourni.
+- AN1 ne calcule pas de rigidité de pied de poteau (§6.3.4 de la NF EN 1993-1-8, composantes k_13, k_15, k_16) ; S1 a une option « platines semi-rigides » (S_j = 10·E·I/L forfaitaire ou raideur saisie). **Point de liaison à signaler aux sessions AN1 et S1** ; rien n'est modifié dans ces modules par cette session.
+
+**Poutre – poteau avec diagonales (CON38, 39)** : S_j,ini = 392,4 MN·m/rad puis « infinie » (limite 24,3), M_j,Rd = 101,5 kN·m, soit le moment plastique de l'IPE 220 en S 355. La diagonale tenue à son extrémité triangule le nœud : la valeur mesure le système triangulé, pas l'assemblage, et ne se compare pas à la rigidité du type poutre – poteau d'AS2 (8,3 à 42 MN·m/rad pour les platines sans jarret du lot 1, § 8.16). Une diagonale attachée sur la platine d'about n'est pas traitée par AS2.
+
+**Pour aller plus loin** (à obtenir de l'utilisateur) : la note de vérification complète du lot 8 (analyse contrainte / déformation, avec platines, goussets, boulons, soudures et ancrages), comme pour les lots 1 à 7 ; la décision de faire ou non du gousset de contreventement (N-GC : résistance du gousset, des boulons et des soudures, rigidité axiale indicative) le prochain type d'AS2 ; le besoin ou non d'une rigidité de pied de poteau dans AN1 (autre session) et d'une rigidité d'attache des diagonales dans A1 (déformation des palées).
+
 ## 9. Phases
 
 | Priorité | Sujet | Méthode | Où |
@@ -579,6 +647,7 @@ L'ordre est à ajuster selon la liste des nœuds récurrents.
 - Attache articulée (§ 8.15) : extraits de la publication CECM n°126 (résistance des attaches par cornières, plat d'âme et platine partielle : facteurs 0,8 et 1,27) et du Tab. 6 des recommandations CNC2M N0175 (rotation disponible) pour lever les « à vérifier » ; décision sur les boulons des cornières côté support (calculer la traction et l'effet de levier, ou garder le forfait 0,8) ; besoin ou non de l'effort normal de chaînage, du plat traversant et de l'attache sur profil creux ; une note sans grugeage et une note par une méthode analytique.
 - Rigidité (§ 8.16) : confirmation du choix « k_1 fini pour un poteau raidi par des raidisseurs transversaux » (contre la lecture littérale du Tab. 6.11) ; confirmation du classement des attaches articulées par les critères CNC2M et non par la rigidité ; extrait du §5.2.2 de la NF EN 1993-1-8 (classification) ; une note de rigidité d'un nœud non raidi ; besoin ou non du renvoi de S_j vers S1 et A1.
 - ~~Rigidité (§ 8.17)~~ : décidé le 10/12/2026 (valeur prudente conservée pour le faîtage / continuité, transposition de k_11 et k_12 validée pour l'éclissage, pas de boulons précontraints).
+- Lot 8 (§ 8.18, 10/12/2026) : note de vérification complète du lot (géométrie des goussets, platines, boulons, soudures, ancrages) ; décision sur le type « gousset de contreventement » (N-GC) comme prochain type d'AS2 ; besoin ou non de la rigidité des pieds de poteau (AN1) et des attaches de diagonales (A1).
 - Version d'Inventor Nastran, lancement en ligne de commande possible ou non, un petit modèle exemple (`.nas` + `.f06`).
 - Statut des oreilles de levage (structure ou accessoire de levage).
 
