@@ -10,7 +10,7 @@
    vignette : petit schéma SVG affiché sur la carte (facultatif)
    marqueur de catégorie : ● ▬ → ■ ◆ … (couleur d'accent FIP)
    ===================================================================== */
-const CALC_VERSION = "v3.55";
+const CALC_VERSION = "v3.56";
 
 const CALC_CATEGORIES = [
   { id: "clim", nom: "Hypothèses de charges", sousTitre: "Charges climatiques et sismiques, permanentes et d'exploitation de l'affaire · NF EN 1990, NF EN 1991-1-1 / 1-3 / 1-4, NF EN 1998-1 + AN, arrêté du 22/10/2010", couleur: "#e30009", marqueur: "▬" },
@@ -18,7 +18,7 @@ const CALC_CATEGORIES = [
   { id: "acier", nom: "Structure acier – éléments, ossatures et accès", sousTitre: "Poutres et poteaux, portiques de toitures isolées (auvents), passerelles et escaliers industriels : prédimensionnement APS/APD · NF EN 1990, NF EN 1991-1-3 / 1-4, NF EN 1993-1-1 + AN, NF EN ISO 14122", couleur: "#e30009", marqueur: "◆" },
   { id: "asm", nom: "Assemblages et ancrages", sousTitre: "Attaches boulonnées des barres tendues (cornières, UPN), assemblages types des supports et ossatures (platine d'about poutre – poteau, faîtage et continuité de poutre, poteau sous poutre, éclissage de poutre, attache articulée de poutre) et ancrages des platines sur béton (chevilles, tiges préscellées) ; reliés aux outils d'ossature et de supportage · NF EN 1993-1-8 + AN, NF EN 1992-4 + AN, ETE", couleur: "#e30009", marqueur: "▲" },
   { id: "rap", nom: "Rapports de calcul", sousTitre: "Note d'hypothèses et rapport de calcul de l'ouvrage (ossature, supportage, assemblages, descentes de charges) · simplifiés, complets ou au choix, Word / PDF", couleur: "#e30009", marqueur: "■" },
-  { id: "form", nom: "Formation et entraînement", sousTitre: "Parcours ludiques pour apprendre et garder les bases avant de travailler avec l'IA : socle commun, fluides, structure, EIA ; vérifier un résultat d'IA · auto-entraînement, résultats gardés sur le poste", couleur: "#e30009", marqueur: "★" },
+  { id: "form", nom: "Formation et entraînement", sousTitre: "Parcours ludiques pour apprendre et garder les bases avant de travailler avec l'IA : socle commun, métiers FIP (tuyauterie, structure métallique, EIA, installation générale) et expertises (anti-incendie, réservoirs, sûreté, métrologie, skids) ; vérifier un résultat d'IA · auto-entraînement, résultats gardés sur le poste", couleur: "#e30009", marqueur: "★" },
   { id: "ress", nom: "Aide et ressources", sousTitre: "Pour comprendre et contrôler : manuel technique (mode d'emploi, formules, tests de validation), référentiel des normes vulgarisé, bases de données", couleur: "#e30009", marqueur: "◇" },
   { id: "avenir", nom: "À venir", sousTitre: "Emplacements réservés pour les prochaines calculettes", couleur: "#e30009", marqueur: "■" },
 ];
@@ -27,17 +27,17 @@ const CALC_APPS = [
   {
     code: "F1",
     titre: "Parcours junior – les bases avant l'IA",
-    description: "Entraînement ludique en séries de 5 questions (valeurs tirées au hasard) pour les juniors : socle commun (unités, ordres de grandeur, lecture des Eurocodes), fluides, structure et EIA (électricité, instrumentation, automatisme) ; 3 niveaux (bases, applications, vérifier l'IA : trouver l'erreur dans un résultat d'assistant IA), explication, paragraphe de norme et lien vers l'outil après chaque réponse ; points, rangs, étoiles, badges, répétition espacée, permis IA. Résultats gardés dans le navigateur, hors fichier projet.",
+    description: "Entraînement ludique en séries de 5 questions (valeurs tirées au hasard) pour les juniors : socle commun (unités, ordres de grandeur, lecture des Eurocodes), métiers FIP (tuyauterie / procédés, structure métallique, électricité-instrumentation-automatisme, installation générale) et expertises FIP (protection anti-incendie et émulseurs non fluorés, réservoirs de stockage, inspection et sûreté, métrologie légale, solutions sur skids) ; 3 niveaux (bases, applications, vérifier l'IA : trouver l'erreur dans un résultat d'assistant IA), explication, paragraphe de norme et lien vers l'outil après chaque réponse ; points, rangs, étoiles, badges, répétition espacée, permis IA. Résultats gardés dans le navigateur, hors fichier projet.",
     url: "formation/",
     categorie: "form",
-    normes: ["Eurocodes + AN", "NF EN 60529", "ATEX 1999/92/CE", "4–20 mA"],
+    normes: ["Eurocodes + AN", "NF EN 60529", "ATEX 1999/92/CE", "NF EN 61511", "NF EN 13565-2", "NF EN 14015", "OIML R 117"],
     statut: "ok",
     vignette: `
 <svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif">
   <rect x="10" y="10" width="380" height="22" rx="3" fill="#2b2f36"/>
   <rect x="18" y="14" width="64" height="18" rx="3" fill="#f3f4f6"/><text x="50" y="27" font-size="9.5" text-anchor="middle" font-weight="700">Parcours</text>
-  <text x="112" y="26" font-size="9.5" fill="#d6d9de">💧 Fluides</text><text x="180" y="26" font-size="9.5" fill="#d6d9de">Structure</text><text x="240" y="26" font-size="9.5" fill="#d6d9de">⚡ EIA</text>
-  ${[["Socle",3],["Fluides",2],["Structure",1],["EIA",0]].map(([n,k],i)=>`<text x="22" y="${62+i*30}" font-size="11" font-weight="700" fill="#171a1e">${n}</text>`+[0,1,2].map(j=>`<rect x="${92+j*48}" y="${48+i*30}" width="42" height="22" rx="4" fill="${j<k?'#e6f4ea':'#fff'}" stroke="${j<k?'#1d8a3a':'#c9ced6'}"/><text x="${113+j*48}" y="${63+i*30}" font-size="10" text-anchor="middle" fill="${j<k?'#d4a300':'#9aa1ab'}">${j<k?'★★':j===k?'▶':'🔒'}</text>`).join("")).join("")}
+  <text x="104" y="26" font-size="9.5" fill="#d6d9de">Socle</text><text x="150" y="26" font-size="9.5" fill="#d6d9de">Métiers</text><text x="206" y="26" font-size="9.5" fill="#d6d9de">Expertises</text><text x="274" y="26" font-size="9.5" fill="#d6d9de">Progrès</text>
+  ${[["Socle",3],["Tuyauterie",2],["Structure",1],["Incendie",0]].map(([n,k],i)=>`<text x="22" y="${62+i*30}" font-size="11" font-weight="700" fill="#171a1e">${n}</text>`+[0,1,2].map(j=>`<rect x="${92+j*48}" y="${48+i*30}" width="42" height="22" rx="4" fill="${j<k?'#e6f4ea':'#fff'}" stroke="${j<k?'#1d8a3a':'#c9ced6'}"/><text x="${113+j*48}" y="${63+i*30}" font-size="10" text-anchor="middle" fill="${j<k?'#d4a300':'#9aa1ab'}">${j<k?'★★':j===k?'▶':'🔒'}</text>`).join("")).join("")}
   <rect x="250" y="46" width="138" height="112" rx="6" fill="#f6f2ff" stroke="#c9b8f5"/><text x="262" y="64" font-size="10.5" font-weight="700" fill="#5b3fc4">🤖 Réponse de l'IA</text>
   <text x="262" y="84" font-size="10" fill="#171a1e">M = q·L²/2</text><text x="262" y="100" font-size="10" fill="#171a1e">= 112,5 kNm</text>
   <rect x="262" y="112" width="114" height="18" rx="3" fill="#fde8e8"/><text x="319" y="125" font-size="9.5" text-anchor="middle" fill="#e30009" font-weight="700">✘ formule de console</text>
