@@ -4,41 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.65"></script>
-<script src="../commun/suivi.js?v=3.65"></script>
-<script src="../commun/projet.js?v=3.65"></script>
+<script src="../commun/auth.js?v=3.66"></script>
+<script src="../commun/suivi.js?v=3.66"></script>
+<script src="../commun/projet.js?v=3.66"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.65">
-<script src="../commun/apps.js?v=3.65"></script>
-<script src="../commun/data/profils.js?v=3.65"></script>
-<script src="../commun/barres3d.js?v=3.65"></script>
-<script src="../commun/acier.js?v=3.65"></script>
-<script src="../commun/data/tuyauterie.js?v=3.65"></script>
-<script src="../commun/charges.js?v=3.65"></script>
-<script src="../commun/coefvent.js?v=3.65"></script>
-<script src="../commun/assemblages.js?v=3.65"></script>
-<script src="../commun/platine-about.js?v=3.65"></script>
-<script src="../commun/eclissage.js?v=3.65"></script>
-<script src="../commun/attache.js?v=3.65"></script>
-<script src="../commun/tendues.js?v=3.65"></script>
-<script src="../commun/portique.js?v=3.65"></script>
-<script src="../commun/passerelle.js?v=3.65"></script>
-<script src="../commun/chevilles.js?v=3.65"></script>
-<script src="../commun/prescellements.js?v=3.65"></script>
-<script src="../commun/cbfem.js?v=3.65"></script>
-<script src="../commun/isovaleurs.js?v=3.65"></script>
-<script src="../commun/topo.js?v=3.65"></script>
-<script src="../commun/zip.js?v=3.65"></script>
-<script src="../commun/laser.js?v=3.65"></script>
-<script src="../commun/fluides.js?v=3.65"></script>
-<script src="../commun/libertes.js?v=3.65"></script>
-<script src="../commun/fipsup.js?v=3.65"></script>
-<script src="../commun/cahier.js?v=3.65"></script>
-<script src="../commun/formation.js?v=3.65"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.66">
+<script src="../commun/apps.js?v=3.66"></script>
+<script src="../commun/data/profils.js?v=3.66"></script>
+<script src="../commun/barres3d.js?v=3.66"></script>
+<script src="../commun/acier.js?v=3.66"></script>
+<script src="../commun/data/tuyauterie.js?v=3.66"></script>
+<script src="../commun/charges.js?v=3.66"></script>
+<script src="../commun/coefvent.js?v=3.66"></script>
+<script src="../commun/assemblages.js?v=3.66"></script>
+<script src="../commun/platine-about.js?v=3.66"></script>
+<script src="../commun/eclissage.js?v=3.66"></script>
+<script src="../commun/attache.js?v=3.66"></script>
+<script src="../commun/tendues.js?v=3.66"></script>
+<script src="../commun/portique.js?v=3.66"></script>
+<script src="../commun/passerelle.js?v=3.66"></script>
+<script src="../commun/chevilles.js?v=3.66"></script>
+<script src="../commun/prescellements.js?v=3.66"></script>
+<script src="../commun/cbfem.js?v=3.66"></script>
+<script src="../commun/isovaleurs.js?v=3.66"></script>
+<script src="../commun/topo.js?v=3.66"></script>
+<script src="../commun/zip.js?v=3.66"></script>
+<script src="../commun/laser.js?v=3.66"></script>
+<script src="../commun/fluides.js?v=3.66"></script>
+<script src="../commun/libertes.js?v=3.66"></script>
+<script src="../commun/fipsup.js?v=3.66"></script>
+<script src="../commun/cahier.js?v=3.66"></script>
+<script src="../commun/formation.js?v=3.66"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -642,6 +642,35 @@ K = E/(1/k<sub>11</sub> + 1/k<sub>12,barre</sub> + 1/k<sub>12,gousset</sub>) ; <
 <tr><td>section grugée</td><td>plastification locale au fond du grugeage</td><td>flexion 0,512 (181,6 N/mm²), cisaillement 0,34</td><td class="ok">cohérent</td></tr>
 <tr><td>soudure de la platine</td><td>93 % (pointe plastique, non comparable)</td><td>0,28 en calcul élastique ; gorge 5 mm ≥ 4,3 mm (pleine résistance de l'âme)</td><td>non comparable</td></tr></table>
 <p><b>Lecture.</b> Les résistances en pression diamétrale sont retrouvées à l'identique (pince réduite par le grugeage comprise) et l'effort vertical par boulon à 1 %. Sur le taux retenu, FIP est plus sévère de 18 à 56 % : l'enveloppe de la position de la rotule charge les boulons de l'âme du moment V·e, que le calcul en plaques, avec un support rigide, ne leur donne pas. <b>Écart défavorable sur un composant, N-DC 2</b> : le calcul en plaques trouve dans les boulons des cornières sur le support une traction (jusqu'à 34 kN, effet de levier compris) que FIP ne calcule pas et couvre par la réduction forfaitaire 0,8·F<sub>v,Rd</sub> ; le taux de ce composant est de 0,415 contre 0,604, le taux retenu de l'assemblage restant plus sévère que la note (0,733). Point ouvert : calculer cette traction (tronçon en T des ailes de cornières) ou garder le forfait, après lecture de la publication CECM n°126. <b>Soudures</b> : les taux du calcul en plaques sont des pointes plastiques, non comparables à un calcul élastique ; les deux approches concluent de même sur la gorge nécessaire à la ductilité. <b>Limites</b> : trois notes, toutes en calcul en plaques, un seul profilé et un seul diamètre ; pas de note sans grugeage, avec double grugeage, sur poteau ou avec effort normal ; facteurs 0,8 et 1,27 et expressions de la rotation disponible <b>à vérifier</b> sur les textes ; effort normal, moment, boulons précontraints, plat traversant et attache sur profil creux non traités. Prédimensionnement, <b>non valable pour exécution</b>.</p>
+<h3>Poutre en U sur platine d'about : UPN, UPE (3.66)</h3>
+<p><b>Objet.</b> Première configuration du nœud N-AU du cahier des charges : une poutre en U (familles UPN et UPE de la base) attachée par une platine d'about boulonnée sur la semelle d'un poteau en I ou H, platine débordante ou non, raidisseurs de poteau facultatifs, une ou deux poutres. Dans la page, il suffit de choisir une poutre en U dans le type « Platine d'about poutre – poteau » ; une disposition est proposée (U centré sur la platine, une file de boulons derrière le dos de l'âme, l'autre au-delà du bout des ailes). La position du U sur la platine est une donnée (distance du bord de la platine au dos de l'âme) ; les deux files de boulons restent symétriques par rapport à l'axe de la platine, qui est celui de l'âme du poteau.</p>
+<p><b>Pourquoi une méthode propre.</b> La méthode des composantes de la NF EN 1993-1-8 (§6.2) est écrite pour les profilés en I ou H : ses tronçons en T sont symétriques de part et d'autre de l'âme et ses longueurs efficaces (Tab. 6.6) supposent deux boulons par rangée à égale distance de l'âme. Un U a son âme en rive : un boulon se trouve derrière l'âme, entre les ailes ou au-delà de leur bout, et aucune longueur efficace n'est donnée pour ces positions. FIP n'invente pas de longueurs efficaces ; le calcul (<code>PLAB.calculerU</code>, <code>commun/platine-about.js</code>) est en deux parties.</p>
+<table><tr><th>Partie</th><th>Calcul</th></tr>
+<tr><td>Côté poteau : composantes de la norme, inchangées</td><td>semelle du poteau en flexion (tronçons en T, Tab. 6.2, 6.4 et 6.5), âme du poteau tendue (6.15) et comprimée (6.9), panneau d'âme (6.7, 6.8), semelle et âme de la poutre comprimées M<sub>c,Rd</sub>/(h − t<sub>f</sub>) (6.21), groupes de rangées côté poteau ; moment résistant M<sub>j,Rd</sub> = Σ h<sub>r</sub>·F<sub>tr,Rd</sub> et répartition triangulaire de l'annexe nationale. Les composantes de la platine d'about et de l'âme de la poutre tendue sont retirées (option interne <code>sansPlatine</code>).</td></tr>
+<tr><td>Côté poutre : modèle en plaques de la platine</td><td>moteur d'AN1 (<code>commun/cbfem.js</code>) : platine élasto-plastique, contact unilatéral sur la semelle du poteau (k<sub>c</sub> = E/t<sub>fc</sub>, limité à sa largeur), parois du U indéformables soudées sur la platine (deux ailes et l'âme, lignes moyennes), moment de la combinaison. Chaque boulon est un ressort en traction seule qui compte en série sa tige et la souplesse du poteau au droit de sa rangée : 1/k = L<sub>b</sub>/(E·A<sub>s</sub>) + 2/(E·k<sub>4</sub>) + 2/(E·k<sub>3</sub>) (Tab. 6.11 : k<sub>4</sub> semelle du poteau en flexion, k<sub>3</sub> âme du poteau tendue, valeurs de la rangée partagées entre ses deux boulons). Poteau raidi en zone tendue : deux lectures de k<sub>3</sub> (Tab. 6.11, et k<sub>3</sub> infini pour la rangée voisine du raidisseur, comme pour la répartition élastique des profilés en I), <b>enveloppe</b> des deux calculs, boulon par boulon.</td></tr>
+<tr><td>Tractions de calcul des boulons</td><td>traction du modèle (effet de levier sur la platine compris) × <b>1,10</b> : coefficient de modèle FIP, parce que l'effet de levier côté poteau et la déformation des parois de la poutre ne sont pas dans le modèle ; calé sur la note de comparaison ci-dessous ; <b>à confirmer par l'utilisateur</b>.</td></tr></table>
+<table><tr><th>Vérification</th><th>Critère</th></tr>
+<tr><td>Moment résistant, côté poteau</td><td>M<sub>Ed</sub> ≤ M<sub>j,Rd</sub> (§6.2.7.2, annexe nationale)</td></tr>
+<tr><td>Boulon le plus tendu</td><td>traction de calcul ≤ F<sub>t,Rd</sub> (Tab. 3.4)</td></tr>
+<tr><td>Rangée du poteau la plus sollicitée</td><td>somme des tractions de calcul des deux boulons de la rangée ≤ résistance de la rangée isolée côté poteau (semelle en flexion, âme tendue). Prudent : la somme contient l'effet de levier sur la platine.</td></tr>
+<tr><td>Platine</td><td>déformation plastique du modèle ≤ 5 % (NF EN 1993-1-5 annexe C, comme AN1)</td></tr>
+<tr><td>Effort tranchant</td><td>par boulon : V/n et le couple V·e (répartition polaire sur le groupe de boulons), contre min(F<sub>v,Rd</sub> ; F<sub>b,Rd</sub>) réduit par l'interaction du Tab. 3.4 avec la traction de calcul du boulon, sans descendre sous 0,4/1,4. Excentrement e : distance de l'axe de la platine au plan de l'âme ou au centre de cisaillement du U, e<sub>s</sub> = 3·b<sub>1</sub>²·t<sub>f</sub>/(6·b<sub>1</sub>·t<sub>f</sub> + h<sub>1</sub>·t<sub>w</sub>) derrière l'axe de l'âme (parois minces, b<sub>1</sub> = b − t<sub>w</sub>/2, h<sub>1</sub> = h − t<sub>f</sub>), la plus grande des deux (prudent).</td></tr>
+<tr><td>Soudures, formules de la platine d'about</td><td>semelle tendue M/(h − t<sub>f</sub>) sur ses deux cordons, âme sous V, cordons au droit des rangées tendues (CNC2M §4.3.6) : les longueurs de cordon d'un U (2·b − t<sub>w</sub> par semelle) sont celles du calcul existant ; rangée intérieure : cordon intérieur compté sur b − t<sub>w</sub> − 2·r, un peu moins que la réalité (prudent).</td></tr>
+<tr><td>Soudures, efforts du modèle en plaques</td><td>semelle tendue et âme : effort par millimètre q = |F|/L + 4·|M|/L² (redistribution plastique le long du cordon), au moins l'effort de la théorie des poutres, plus le moment transmis par la platine, méthode directionnelle (§4.5.3.2) ; méthode d'AN1 (chapitre AN1, soudures sur la platine). L'effort tranchant est ajouté sur les cordons d'âme.</td></tr></table>
+<p><b>Rigidité.</b> Sécante sous la combinaison : S<sub>j</sub> = M<sub>Ed</sub>/(θ<sub>modèle</sub> + θ<sub>panneau</sub>), θ<sub>modèle</sub> rotation de la poutre dans le modèle en plaques (platine, boulons, semelle et âme tendue du poteau par les ressorts), θ<sub>panneau</sub> = M<sub>Ed</sub>·(1/k<sub>1</sub> + 1/k<sub>2</sub>)/(E·z²) pour le panneau d'âme et l'âme comprimée du poteau (Tab. 6.11, z = h − t<sub>f</sub>). La note de comparaison trouve une rigidité 3,5 fois plus faible : le classement retient la valeur prudente S<sub>j</sub>/4 (même diviseur qu'en continuité de poutre, 3.59) ; <b>à confirmer</b>. Limites de classement du §5.2.2.5 : <b>à vérifier</b> sur le texte.</p>
+<p><b>Qualification (3.66) – N-AU 1.</b> Une note de comparaison d'un logiciel du commerce qui calcule par éléments finis (modèle en plaques, lot 9) : poutre en U de 240 × 90, âme 5,6 mm, ailes 10 mm (profilé saisi à la main dans le test), sur la semelle d'un HEA 200 raidi (quatre raidisseurs de 10 mm), S355 ; platine 190 × 370 × 10 débordante, U centré, 8 boulons M16 8.8 (rangées à −30, 40, 200 et 270 mm, w = 130 mm : une file à 20 mm derrière le dos de l'âme, l'autre à 20 mm au-delà du bout des ailes), gorges de 5 mm sur les ailes et de 3 mm sur l'âme ; M = 40 kN·m, V = 20 kN. Valeurs anonymisées, comparaison des résultats seulement.</p>
+<table><tr><th>Grandeur</th><th>Note</th><th>FIP</th><th>Rapport FIP / note</th></tr>
+<tr><td>Boulon le plus tendu</td><td>75,2 kN (83,1 %)</td><td>modèle 71,0 kN (lectures du Tab. 6.11 : 68,4 ; rangée voisine du raidisseur rigide : 71,0) ; traction de calcul × 1,10 = 78,1 kN, 86,4 %</td><td class="ok">modèle 0,94 ; valeur de calcul 1,04</td></tr>
+<tr><td>Tractions des quatre boulons de la zone tendue</td><td>59,8 ; 75,2 ; 58,9 ; 73,0 kN (somme 266,9)</td><td>modèle 44,1 ; 42,3 ; 71,0 ; 35,8 kN (somme 193,2)</td><td class="ko">somme 0,72 : l'effet de levier côté poteau n'est pas dans le modèle FIP (écart documenté, couvert par la vérification de la rangée du poteau)</td></tr>
+<tr><td>Rangée du poteau la plus sollicitée</td><td>—</td><td>rangée 2 : 117,5 kN sur 134,3 kN (semelle du poteau en flexion, mode 2) : 87,5 %</td><td class="ok">1,05 par rapport au taux des boulons de la note</td></tr>
+<tr><td>Moment résistant, côté poteau</td><td>—</td><td>M<sub>j,Rd</sub> = 62,6 kN·m : 63,9 %</td><td>sans équivalent</td></tr>
+<tr><td>Platine : déformation plastique</td><td>0,3 %</td><td>0,6 %</td><td class="ok">même ordre, FIP plus élevé</td></tr>
+<tr><td>Soudures de la semelle tendue (a = 5 mm)</td><td>98,9 % (cordon plastifié, 2,3 %)</td><td>modèle 458 N/mm² sur 435,6 : 105 % ; formule M/(h − t<sub>f</sub>) : 65 % ; rangée extérieure (CNC2M) : 73 %</td><td class="ok">1,06</td></tr>
+<tr><td>Soudures de l'âme (a = 3 mm)</td><td>99,5 % (cordon plastifié, 3,7 %)</td><td>modèle 365 N/mm² : 84 % ; alerte : gorge 3 mm &lt; 3,2 mm (pleine résistance)</td><td class="ko">0,84 sur ce composant ; même conclusion (cordon sous la pleine résistance)</td></tr>
+<tr><td>Taux retenu</td><td>99,5 % (soudures)</td><td>105 % (cordons de la semelle tendue)</td><td class="ok">1,06</td></tr>
+<tr><td>Rotation sous 40 kN·m</td><td>14,7 mrad (rigidité sécante 2,7 MN·m/rad, lecture FIP de la note)</td><td>4,3 mrad : S<sub>j</sub> = 9,4 MN·m/rad ; valeur prudente S<sub>j</sub>/4 = 2,3 MN·m/rad</td><td class="ok">formule 3,4 ; valeur prudente 0,86 (plus souple que la note)</td></tr>
+<tr><td>Facteur critique de voilement</td><td>12,8</td><td>non calculé (élancements des parois seulement)</td><td>—</td></tr></table>
+<p><b>Lecture.</b> Le taux retenu par FIP (105 %) dépasse celui de la note (99,5 %) : l'assemblage, à la limite dans la note par ses soudures plastifiées, est refusé par FIP tant que la gorge des ailes n'est pas portée à 6 mm (pleine résistance : 5,8 mm). Sur les boulons, le modèle en plaques seul donne 0,94 fois la note ; le coefficient de modèle 1,10 porte la traction de calcul à 1,04 fois la note. <b>Écarts défavorables documentés</b> : la somme des tractions des boulons du modèle est inférieure de 28 % à celle de la note, dont les boulons reçoivent aussi l'effet de levier de la semelle du poteau (10 mm, boulons à 47 mm de l'âme) ; FIP couvre cet effet par la vérification de la rangée du poteau (tronçon en T de la norme, mode 2, 87,5 %). Le cordon d'âme est à 84 % au lieu de 99,5 % : la note le trouve plastifié, FIP le signale sous la pleine résistance. <b>Limites.</b> Une seule note : le coefficient 1,10 et le diviseur 4 de la rigidité sont à confirmer ; sur six platines d'about de profilés en I, le même moteur donnait le boulon le plus tendu entre −25 % et +22 % des notes (3.36, raideurs d'alors) ; prédimensionnement. Non couverts pour une poutre en U : pente, jarret, effort normal, torsion propre de la poutre (charge hors du centre de cisaillement), U attaché par son âme ou sur l'âme du poteau, U sur U, continuité de poutre en U (autres nœuds du lot 9, cahier des charges § 8.19).</p>
 <h3>Modèle en plaques de la platine – isovaleurs (3.36)</h3>
 <p><b>Objet.</b> Visualiser, dans la page et à l'impression, la contrainte équivalente de von Mises σ<sub>Ed</sub>, la déformation plastique ε<sub>pl</sub>, la déformée w et la pression de contact de la platine, ainsi que l'effort de traction de chaque boulon, pour les trois types de nœud à platine d'about (l'éclissage, 3.50, n'a pas de modèle en plaques) (carte « Modèle en plaques de la platine – isovaleurs » ; platine colorée et déformée dans la vue 3D). Le modèle est <b>indicatif et hors taux</b> : la vérification reste celle de la méthode des composantes ; il signale toutefois ε<sub>pl</sub> &gt; 5 % ou un boulon au-delà de F<sub>t,Rd</sub> (effet de levier compris).</p>
 <table><tr><th>Élément</th><th>Modélisation (moteur CBFEM d'AN1, <code>commun/cbfem.js</code> ; construction <code>PLAB.ef</code> ; affichage <code>commun/isovaleurs.js</code>)</th></tr>
@@ -850,6 +879,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.66</td><td>AS2</td><td><b>Poutre en U (UPN, UPE) sur platine d'about, sur la semelle d'un poteau en I ou H</b> (demande de l'utilisateur du 10/12/2026 après le lot 9 de notes en plaques : « oui pour les U », en commençant par le nœud traverse en U sur poteau en H ; première configuration du nœud N-AU). Type « Platine d'about poutre – poteau » ouvert aux UPN et UPE : position du U sur la platine, disposition proposée (boulons derrière l'âme et au-delà du bout des ailes), vues 2D et 3D, isovaleurs. Calcul <code>PLAB.calculerU</code> : composantes de la norme côté poteau, modèle en plaques de la platine (moteur d'AN1) côté poutre, la méthode des composantes étant réservée aux profilés en I ou H ; tractions des boulons du modèle × 1,10 (coefficient de modèle FIP, à confirmer), rangée du poteau, déformation plastique de la platine, effort tranchant avec le couple de son excentrement, soudures (formules et efforts du modèle), rigidité sécante et valeur prudente S<sub>j</sub>/4 (à confirmer). Qualification sur une note (N-AU 1) : taux retenu 1,06 fois la note, boulons 1,04 ; écarts défavorables documentés (somme des tractions, cordon d'âme). 17 tests ajoutés.</td><td>Aucun sur les résultats existants (profilés en I ou H, autres types de nœud, AS1, AN1, S1 : inchangés). Nouveau calcul pour une poutre en U, auparavant refusée. Une poutre en U dans un autre type de nœud est refusée avec un message.</td></tr>
 <tr><td>3.65</td><td>AS1, A1, socle des assemblages</td><td><b>Rigidité axiale des attaches boulonnées de diagonales</b> (demande de l'utilisateur du 10/12/2026, après le lot 8 de notes en plaques) : <code>ASM.rigAttache</code> transpose les composantes k<sub>11</sub> et k<sub>12</sub> du Tab. 6.11 de la NF EN 1993-1-8 (comme pour l'éclissage, 3.59) ; AS1 affiche sous les vérifications la formule, la <b>valeur prudente K/3 (barres jumelées) ou K/8 (barre simple attachée d'un seul côté)</b>, l'allongement sous N<sub>Ed</sub>, la longueur de barre équivalente et le glissement possible ; A1 met chaque diagonale en cornière en série avec ses deux attaches (attache par défaut d'AS1) dans la flèche δ<sub>q</sub> de la poutre au vent et signale le glissement dans les règles de conception. Qualification sur dix notes (formule 0,54 à 2,59 fois les notes pour une attache centrée, 7,7 fois pour une cornière attachée par une aile ; valeur prudente jamais moins sévère). Pieds de poteau du même lot : laissés à AN1 (décision de l'utilisateur), lien vers S1 à faire. Chapitres 10 bis et 10 ter, 12 tests ajoutés.</td><td><b>AS1</b> : aucune vérification modifiée (affichage ajouté). <b>A1, diagonales en cornières</b> : diagonale ramenée à 13 à 32 % de E·A/L sur l'auvent par défaut (L 50×5 à L 100×10), δ<sub>q</sub> de 0,3 – 1,0 mm à 2,0 – 3,4 mm, effort des diagonales de la poutre au vent et des palées <b>+3 à +4,5 %</b> ; ronds filetés : inchangé. Diviseurs 3 et 8 : choix FIP <b>à confirmer</b>.</td></tr>
 <tr><td>3.64</td><td>PS1, Q1, AS1 (fusion)</td><td><b>Réunion de la branche PS1</b> (séisme 3.57, composante verticale et efforts aux assemblages 3.58, NF E 85-014 contrôlée sur le texte 3.60) <b>avec main</b> (rigidité AS2 3.59 et 3.61, liaisons A1 → AS2, A1 ↔ AS1 et AN1 3.62, fusion 3.63). Conflits limités aux numéros de version, à l'ordre des lignes de ce journal et à la reprise de données d'AS1 : la version de main est conservée (lien de retour vers le module d'origine, renvoi du taux à la source quand elle fournit une clé) ; PS1 ouvre AS1 sans clé, le taux n'est donc pas renvoyé à PS1. Fiche d'AS1 : « relié à A1, ouvert aussi depuis PS1 ». Versions de cache réalignées</td><td><b>Aucun résultat modifié</b> par la fusion ; tests de validation rejoués sur l'ensemble</td></tr>
 <tr><td>3.63</td><td>AS2, A1 (fusion)</td><td><b>Réunion de deux évolutions menées en parallèle</b> : rigidité en rotation du faîtage / continuité et de l'éclissage (3.59, décisions de l'utilisateur 3.61) et liaisons A1 → AS2, A1 ↔ AS1 et AN1 (3.62). Conflits limités aux numéros de version et à l'ordre des lignes de ce journal ; versions de cache réalignées</td><td><b>Aucun résultat modifié</b> par la fusion ; tests de validation rejoués sur l'ensemble</td></tr>
@@ -1318,6 +1348,25 @@ function tests(){
             ajout('AS2 – modèle en plaques, N-AP 3 : boulon le plus tendu','note 80,8 kN (tolérance 25 % ; FIP +22 %)',Tm(e3),80.8,'kN',0.25);
             ajout('AS2 – modèle en plaques, N-AP 8 : boulon le plus tendu','note 72,9 kN (tolérance 30 % ; FIP −25 %, répartition plus régulière)',Tm(e8),72.9,'kN',0.30);
             ajout('AS2 – modèle en plaques : platine plastifiée localement, ε_pl du même ordre que les notes','notes : 0,1 % ; FIP entre 0,02 et 0,5 % pour N-AP 1, 2, 3 et 8 (1 = conforme)',[e1,e2,e3,e8].every(e=>e.F.eplMax>2e-4&&e.F.eplMax<5e-3)?1:0,1,'');
+            { const UE={n:'U 240 × 90',f:'UPE',h:240,b:90,tw:5.6,tf:10,r:12,A:30.6,Iy:2900,Wely:242,Wply:279}, oU={poutre:UE,poteau:Ps('HEA 200'),nuB:'S355',platine:{bp:190,hp:370,tp:10,haut:65},w:130,rangees:[-30,40,200,270],boulon:'M16',classe:'8.8',af:5,aw:3,raid:RdE,beta:1,MEd:40e6,VEd:20e3,u:{}},
+                rU=PLAB.calculerU(oU), rN=PLAB.calculerU({...oU,MEd:-40e6}), rI=PLAB.calculerU({...oU,MEd:1,sansModele:true}), gU=PLAB.geoU(oU), eU=PLAB.ef(oU), ent=(v,a,b)=>v>=a&&v<=b?1:0, mU=rU.mod, T0=Math.max(...mU.T0)/1e3, q2=rU.rows[1], Mt=20*Math.max(Math.abs(gU.yw),Math.abs(gU.yCis));
+              ajout('AS2 N-AU 1 – poutre en U sur platine d\'about (3.66) : position du U et centre de cisaillement','U centré : dos à (190 − 90)/2 = 50 mm ; e_s = 3 × 87,2² × 10/(6 × 87,2 × 10 + 230 × 5,6) = 34,99 mm derrière l\'axe de l\'âme',gU.dos+gU.es,50+3*87.2*87.2*10/(6*87.2*10+230*5.6),'mm');
+              ajout('AS2 N-AU 1 – modèle en plaques de la platine du U : équilibre vertical','Σ tractions des boulons = résultante de contact (kN)',sT(eU)/1e3,eU.F.C/1e3,'kN',1e-3);
+              ajout('AS2 N-AU 1 – modèle en plaques : équilibre des moments au centre de la platine','C·x_C − ΣT·x = M = 40 kN·m',mom(eU),40,'kN·m',1e-3);
+              ajout('AS2 N-AU 1 – raideur d\'un boulon de la première rangée : tige et poteau en série','1/k = L_b/(E·A_s) + 2/(E·k_4) + 2/(E·k_3), L_b = 40 mm, k_3 et k_4 du Tab. 6.11 pour la rangée',eU.ka/1e3,1/(40/(210000*157)+2/(210000*rU.rows[0].k.k4)+2/(210000*rU.rows[0].k.k3))/1e3,'kN/mm');
+              ajout('AS2 N-AU 1 – boulon le plus tendu du modèle (enveloppe des deux lectures de k_3)','note de comparaison 75,2 kN (tolérance 8 % ; FIP 71,0 kN, −6 %)',T0,75.2,'kN',0.08);
+              ajout('AS2 N-AU 1 – traction de calcul = modèle × 1,10 (coefficient de modèle FIP, à confirmer)','1,10 × traction du modèle ; F_t,Rd = 0,9 × 800 × 157/1,25 = 90,43 kN',mU.Tmax/1e3+rU.FtRd/1e3,1.10*T0+90.432,'kN',1e-6);
+              ajout('AS2 N-AU 1 – taux des boulons / note','note : 83,1 % ; FIP 86,4 %, pas moins sévère (1 = conforme si 1,00 ≤ rapport ≤ 1,08)',ent(rU.taux.boul/0.831,1.00,1.08),1,'');
+              ajout('AS2 N-AU 1 – rangée du poteau la plus sollicitée : somme des tractions de calcul de la rangée 2','(T_dos + T_ailes) de la rangée à 40 mm, sur la résistance de la rangée isolée côté poteau (semelle en flexion, mode 2)',rU.taux.col,(q2.T[0]+q2.T[1])/q2.Find,'',1e-9);
+              ajout('AS2 N-AU 1 – moment résistant côté poteau = Σ h_r·F_tr,Rd (composantes de la platine retirées)','rangées à 265, 195 et 35 mm du centre de compression ; platine d\'about hors du calcul (résistance infinie)',rU.MRd/1e6+(isFinite(rU.rows[0].comp.plat.F)?1:0),rU.rows.reduce((a,q)=>a+q.FRd*q.h,0)/1e6,'kN·m',1e-9);
+              ajout('AS2 N-AU 1 – déformation plastique de la platine','note : 0,3 % ; FIP du même ordre, entre 0,2 et 1,2 % (1 = conforme)',ent(mU.epl,0.002,0.012),1,'');
+              ajout('AS2 N-AU 1 – cordons de la semelle tendue sous les efforts du modèle / note','note : 98,9 % (cordon plastifié) ; FIP 105 % (1 = conforme si 1,00 ≤ rapport ≤ 1,12)',ent(mU.cord[0].u/0.989,1.00,1.12),1,'');
+              ajout('AS2 N-AU 1 – cordons de l\'âme sous les efforts du modèle : écart documenté','note : 99,5 % (cordon plastifié) ; FIP 84 %, MOINS sévère sur ce composant (1 = conforme si 0,80 ≤ rapport ≤ 0,90)',ent(mU.cord[1].u/0.995,0.80,0.90),1,'');
+              ajout('AS2 N-AU 1 – taux retenu / note','note : 99,5 % ; FIP 105 %, plus sévère (1 = conforme si 1,02 ≤ rapport ≤ 1,10)',ent(rU.uMax/0.995,1.02,1.10),1,'');
+              ajout('AS2 N-AU 1 – effort tranchant : boulon d\'angle, couple V·e en répartition polaire','V/8 = 2,5 kN ; e = 77,2 mm (centre de cisaillement) ; I_p = 149 400 mm² ; √[(2,5 + M_t × 65/I_p)² + (M_t × 150/I_p)²] = 3,53 kN',rU.boulons[0].FvEd2[0]/1e3,Math.hypot(2.5+Mt*65/149400,Mt*150/149400),'kN');
+              ajout('AS2 N-AU 1 – rigidité sécante / note','note : 14,7 mrad sous 40 kN·m, soit 2,72 MN·m/rad ; FIP 9,4 MN·m/rad (1 = conforme si 3,0 ≤ rapport ≤ 4,0 et valeur prudente S_j/4 ≤ note)',ent(rU.rig.Sj/2.72e9,3.0,4.0)*(rU.rig.SjPr<=2.72e9?1:0),1,'');
+              ajout('AS2 N-AU 1 – moment négatif : même taux sur la géométrie retournée (platine symétrique)','M = −40 kN·m : taux identique ; rangées restituées dans le repère d\'origine (première rangée tendue à 270 mm)',rN.uMax+rN.rows[0].x,rU.uMax+270,'',1e-9);
+              ajout('AS2 – poutre en U : boulon dans une paroi refusé ; sans modèle, géométrie et composantes du poteau seules','w = 75 mm : les boulons tombent dans l\'âme du U (calcul refusé) ; option sansModele : pas de modèle en plaques, M_j,Rd inchangé (1 + 1 = 2)',(PLAB.calculerU({...oU,w:75}).err?1:0)+(!rI.mod&&Math.abs(rI.MRd-rU.MRd)<1?1:0),2,''); }
             if(typeof ISO!=='undefined'){ const L=ISO.champ(e1.F,'sig'); ajout('Isovaleurs : contrainte au-delà de f_y affichée « plastifié » (violet)','champ σ_Ed : rapport σ/f_y = 1,2 → plastifié ; 0,5 → 0,5·f_y',(L.val(1.2)===null?1:0)+L.val(0.5)/e1.F.fy,1.5,'',1e-9); } } }
         ajout('AS2 N-AP 3 – boulons déterminants : répartition triangulaire de l\'annexe nationale','rangée 1 à 2·F_t,Rd = 180,9 kN > 1,9·F_t,Rd ; rangée 3 limitée à 180,9 × 40,0/193,7 = 37,4 kN',kN(c3.rows[0].FRd)+kN(c3.rows[2].FRd),180.864+180.864*c3.rows[2].h/c3.rows[0].h,'kN'); } }
     if(typeof PRESC!=='undefined'&&typeof CHEV!=='undefined'&&CHEV.PROD.TIGE){ const inf=Infinity, base={prod:'TIGE',cl:'4.6',diam:'M20',hef:610,beton:{fck:20,fiss:true,h:900,Ecm:30,bords:{xp:550,xm:550,yp:1200,ym:1200}},pose:{reRe:true,spRe:true},A:[{x:0,y:-75},{x:0,y:75}],plaque:{lx:580,ly:600},sis:{}};
@@ -1623,6 +1672,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.65"></script>
+<script src="../commun/replier.js?v=3.66"></script>
 </body>
 </html>
