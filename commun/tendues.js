@@ -3,6 +3,7 @@
    Reprend la méthode du classeur « Calculette assemblages boulonnés » (BE CM, feuilles « Vérification
    cornières » et « Vérification UPN ») : NF EN 1993-1-1 §6.2.3, NF EN 1993-1-8 §3.6.1, §3.10.2, §3.10.3,
    compléments CTICM (excentricité trusquinage / axe neutre, diffusion à 30° dans le gousset).
+   Rigidité axiale de l'attache (3.65, indicative) : ASM.rigAttache, restituée dans rig (K, Kpr, glis, EA, Leq).
    Unités : N, mm, MPa en interne ; efforts en kN en entrée / sortie.
    Tables (boulons, classes, γ_M, aciers) et briques (pression diamétrale, cisaillement, bloc, Tab. 3.3) :
    socle commun commun/assemblages.js (ASM), à charger avant ce fichier (avec commun/acier.js).
@@ -66,7 +67,10 @@ const TENDUES = (() => {
     if (o.tg > 0 && nb === 1 && o.tg < t) alertes.push(`gousset (${o.tg} mm) plus mince que la barre (${t} mm)`);
     if (surd) alertes.push("trous surdimensionnés : pression diamétrale réduite (× 0,8), glissement possible");
     const NRd = Math.min(...L.map((l) => l.R));
-    return { lignes: L, NRd, d0, surd, alertes, gouv: L.reduce((a, l) => (l.r > a.r ? l : a)) };
+    // rigidité axiale de l'attache (3.65, indicative) : boulons cisaillés et pression diamétrale de la barre et du gousset en série
+    const rig = o.tg > 0 ? ASM.rigAttache({ d, d0, fub, n: n * nr, plans: nb > 1 ? 2 : 1, excentre: nb === 1, plats: [{ t, fu, e: e1, p: p1, nb }, { t: o.tg, fu: fug, e: o.e1g, p: p1 }] }) : null;
+    if (rig) { rig.EA = 210000 * A; rig.Leq = rig.EA / rig.Kpr; }   // Leq : longueur de barre de même souplesse qu'une attache (mm)
+    return { lignes: L, NRd, d0, surd, alertes, rig, gouv: L.reduce((a, l) => (l.r > a.r ? l : a)) };
   }
   /* attache par défaut (A1 : diagonales de contreventement en cornière) : 2 boulons M16 8.8, pinces usuelles, gousset 8 mm S235 */
   function defaut(prof, nuance, NEd) {

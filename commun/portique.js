@@ -357,7 +357,7 @@ const PORTIQUE = (() => {
     if (dg.type === "rond") { const d = dg.d, A = Math.PI * d * d / 4, As = AS_TIGE[d] || 0.78 * A, fy = 235, fu = 360;
       return { n: `rond Ø${d} S235 fileté`, A, NRd: Math.min(A * fy / 1000, 0.9 * As * fu / 1.25 / 1000), txt: `min(A·f<sub>y</sub> ; 0,9·A<sub>s</sub>·f<sub>u</sub>/γ<sub>M2</sub>), A<sub>s</sub> = ${fmtN(As, 0)} mm²` }; }
     if (typeof TENDUES !== "undefined") { const R = TENDUES.calculer(TENDUES.defaut(dg.prof, nu, 0));   // attache par défaut (AS1) : 2 M16 8.8, gousset 8 mm
-      return { n: `${dg.prof.n} ${nu} (attache 2 M16 8.8, gousset 8 mm)`, A: dg.prof.A * 100, NRd: R.NRd, txt: `capacité de l'attache AS1 : ${R.gouv.n}`, as1: true }; }
+      return { n: `${dg.prof.n} ${nu} (attache 2 M16 8.8, gousset 8 mm)`, A: dg.prof.A * 100, NRd: R.NRd, txt: `capacité de l'attache AS1 : ${R.gouv.n}`, as1: true, Katt: R.rig ? R.rig.Kpr : 0, glis: R.rig ? R.rig.glis : 0 }; }   // Katt : rigidité prudente d'une attache (N/mm = kN/m), 3.65
     const p = dg.prof, fy = fyDe(nu, p), fu = NUANCES[nu][2], t = p.t || p.tf || 6, Anet = p.A * 100 - 18 * t, beta = 0.5;
     return { n: `${p.n} ${nu}`, A: p.A * 100, NRd: Math.min(p.A * fy / 10, beta * Anet * fu / 1.25 / 1000), txt: `min(A·f<sub>y</sub> ; β<sub>2</sub>·A<sub>net</sub>·f<sub>u</sub>/γ<sub>M2</sub>), β<sub>2</sub> = 0,5 (2 boulons M16, NF EN 1993-1-8 §3.10.3), A<sub>net</sub> = ${fmtN(Anet, 0)} mm²` };
   }
@@ -385,7 +385,8 @@ const PORTIQUE = (() => {
     const dg = resDiag(cv.diag || { type: "rond", d: 20 }, cv.nuanceDiag || "S235"), pv = cv.palee || "croix";
     // 5. efforts dans la PAV (poutre sur 2 appuis de portée L, charge répartie), δq par itération (flexion des membrures + cisaillement des diagonales)
     const qW = 1.5 * FW / L;
-    let dq = 0, qd = 0; for (let it = 0; it < 4; it++) { qd = nP / nPav * Nf * 8 * (e0 + dq) / (L * L); const q = qW + qd, EI = Ek * (pt.A * 1e-4) * e * e / 2, Sv = Ek * (dg.A * 1e-6) * best.ax * e * e / d ** 3; dq = 5 * q * L ** 4 / (384 * EI) + q * L * L / (8 * Sv); }
+    const kd0 = Ek * (dg.A * 1e-6) / d, kd = dg.Katt > 0 ? 1 / (1 / kd0 + 2 / dg.Katt) : kd0;   // rigidité axiale de la diagonale (kN/m) : barre seule, puis avec ses deux attaches boulonnées (AS1, valeur prudente ; 3.65)
+    let dq = 0, qd = 0; for (let it = 0; it < 4; it++) { qd = nP / nPav * Nf * 8 * (e0 + dq) / (L * L); const q = qW + qd, EI = Ek * (pt.A * 1e-4) * e * e / 2, Sv = kd * best.ax * e * e / (d * d); dq = 5 * q * L ** 4 / (384 * EI) + q * L * L / (8 * Sv); }
     const qELU = qW + qd, VW = qELU * L / 2, VE = FE / 2, Vmax = Math.max(VW, VE), Nd = Vmax * d / e, Nch = Math.max(qELU * L * L / 8, FE * L / 8) / e;
     lignes.push({ n: "Poutre au vent – diagonale tendue", ref: "§6.2.3 ; NF EN 1993-1-8 §3.6, §3.10.3", val: `N<sub>Ed</sub> = ${fmtN(Nd, 1)} kN (${VE > VW ? "séisme" : "vent + stabilisation"})`, lim: `${dg.n} : N<sub>Rd</sub> = ${fmtN(dg.NRd, 1)} kN`, r: Nd / dg.NRd, comb: VE > VW ? "1·G + 1·E longitudinal" : "1,5·W<sub>long</sub> + q<sub>d</sub> (§5.3.3)" });
     // montant de rive (panne montante / sablière) : compression V + flexion de panne
@@ -396,7 +397,7 @@ const PORTIQUE = (() => {
     else txtM = "panne SADEF : vérifier la panne montante (compression + flexion) avec SADEF";
     lignes.push({ n: "Poutre au vent – montant (panne de rive)", ref: "§6.3.1 + interaction simplifiée", val: `N<sub>Ed</sub> = ${fmtN(Vmax, 1)} kN`, lim: txtM, r: rMont || 0, comb: "" });
     // palée de stabilité (long-pans, travées contreventées) : effort en tête H = V (réaction de la PAV)
-    const Hp = Vmax, out = { divs, choixKo, nb, FW, Fpig, Ffr, lfr, FE, qd, dq, e0, m, Nf, best, nPan, d, dg, Nd, Nch, Vmax, nPav, pv };
+    const Hp = Vmax, out = { divs, choixKo, nb, FW, Fpig, Ffr, lfr, FE, qd, dq, e0, m, Nf, best, nPan, d, dg, Nd, Nch, Vmax, nPav, pv, kd0, kd, dGlis: dg.Katt > 0 ? (nPan / 2) * 2 * (dg.glis / 1000) * d / e : 0 };   // dGlis : flèche possible de la PAV par glissement dans les jeux des deux attaches de chaque diagonale (m), non comprise dans δq
     if (pv === "croix") { let nc = 1; while (Math.atan(Gm.H / nc / e) * 180 / Math.PI > 60 && nc < 4) nc++; const th = Math.atan(Gm.H / nc / e), Ndp = Hp / Math.cos(th);
       out.nc = nc; out.thP = th * 180 / Math.PI; out.Ndp = Ndp; out.Ncol = Hp * Gm.H / e;
       lignes.push({ n: `Palée en croix (${nc} niveau${nc > 1 ? "x" : ""}) – diagonale tendue`, ref: "§6.2.3 ; angle " + fmtN(out.thP, 0) + "°", val: `N<sub>Ed</sub> = ${fmtN(Ndp, 1)} kN`, lim: `${dg.n} : N<sub>Rd</sub> = ${fmtN(dg.NRd, 1)} kN`, r: Ndp / dg.NRd, comb: "" });

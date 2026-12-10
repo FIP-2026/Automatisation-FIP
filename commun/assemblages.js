@@ -8,6 +8,7 @@
    ASM.LIEN : liaison des modules du projet avec AS2 (envoi des efforts d'un nœud, retour du taux) ; ASM.LIEN1 : idem avec AS1 (3.62).
    ASM.sectionPRS : section en I reconstituée soudée (PRS) saisie à la main.
    ASM.TORS : torseurs des barres d'un nœud (repères locaux, réactions de la barre d'appui, efforts de l'assemblage).
+   ASM.rigAttache : rigidité axiale indicative d'une attache boulonnée au cisaillement (3.65 ; AS1, A1).
    Dépend de commun/acier.js (NUANCES : f_y selon l'épaisseur, f_u ; NF EN 1993-1-1 Tab. 3.1).
    ===================================================================== */
 const ASM = (() => {
@@ -167,5 +168,20 @@ const ASM = (() => {
     return { COMP, barres, glob, loc, bilan, assemblage, depuis };
   })();
 
-  return { LIEN, LIEN1, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
+  /* Rigidité axiale d'une attache boulonnée travaillant au cisaillement (3.65, indicative).
+     Transposition FIP des composantes k_11 (boulons cisaillés) et k_12 (pression diamétrale) du Tab. 6.11 de la NF EN 1993-1-8,
+     déjà retenue pour l'éclissage (3.59, validée le 10/12/2026) : la norme ne donne pas de rigidité axiale pour une attache de barre.
+     o = { d, d0, fub, n (boulons), plans (1 | 2), excentre, plats:[{ t, fu, e (pince dans le sens de l'effort), p (entraxe), nb (plats identiques) }] }
+     K = E / (1/k_11 + Σ 1/k_12) en N/mm ; valeur prudente Kpr = K / kNotes, calée sur dix notes en plaques (lot 8, manuel) :
+     kNotes = 3 pour une attache centrée (formule 0,5 à 2,6 fois les notes), 8 pour une barre attachée d'un seul côté du gousset
+     (cornière simple : 7,7 fois la note). Le glissement dans les jeux des trous (d_0 − d par attache) n'est pas compris. */
+  function rigAttache(o) {
+    const E = 210000, d = o.d, n = Math.max(1, o.n | 0), m = o.plans === 2 ? 2 : 1;
+    const k11 = m * 16 * n * d * d * o.fub / (E * 16);
+    const k12 = (o.plats || []).filter((p) => p && p.t > 0).map((p) => { const kb = Math.min(0.25 * p.e / d + 0.5, n > 1 && p.p > 0 ? 0.25 * p.p / d + 0.375 : Infinity, 1.25), kt = Math.min(1.5 * p.t / 16, 2.5); return (p.nb || 1) * 24 * n * kb * kt * d * p.fu / E; });
+    const kc = 1 / (1 / k11 + k12.reduce((s, k) => s + 1 / k, 0)), kNotes = o.excentre ? 8 : 3, K = E * kc;
+    return { k11, k12, kc, K, kNotes, Kpr: K / kNotes, glis: (o.d0 || d) - d };
+  }
+
+  return { rigAttache, LIEN, LIEN1, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
 })();
