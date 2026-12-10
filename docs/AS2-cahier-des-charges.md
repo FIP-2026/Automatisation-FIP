@@ -507,6 +507,45 @@ Conséquences :
 
 **Non traité** : rigidité de la tête de poteau et des types N-EC et N-DC ; renvoi de S_j à S1 (option « platine semi-rigide ») et à A1 ; limites de classification du §5.2.2.5 **à vérifier** (extrait à fournir) ; aucun cas non raidi dans les notes (k_2 fini non recoupé).
 
+### 8.17 Notes de rigidité des lots 3 à 7 ; rigidité du faîtage / continuité et de l'éclissage (v3.59, 10/12/2026)
+
+Reçu le 10/12/2026 : les lots 3 à 7 (§ 8.5, 8.10 à 8.13) relancés par l'utilisateur avec l'analyse « rigidité », comme les lots 1 et 2 (§ 8.16). Conservés hors dépôt. Entre-temps la v3.54 a été fusionnée dans `main` (PR 42) ; `main` est passé en v3.56 et une autre branche (PS1) porte les v3.57 et v3.58 : cette livraison est la v3.59.
+
+**Faîtage / continuité (N-CP)** : six notes recoupent la rigidité livrée en v3.31 (MN·m/rad ; limite « rigide » des notes 25·E·I/L à 6 m) :
+
+| Cas | Note | S_j,ini note ; classement | FIP, formule (Tab. 6.10) | FIP / note | Classement par la formule | Valeur prudente (÷ 4) | Classement retenu | M_j,Rd note ; FIP (kN·m) |
+|---|---|---|---|---|---|---|---|---|
+| N-CP 4 | lot 4, CON3 | 5,7 ; semi-rigide (24,3) | 16,6 | 2,92 | semi-rigide | 4,2 (0,73) | semi-rigide | 35,7 ; 29,8 (0,84) |
+| N-CP 5 | lot 4, CON4 | 11,8 ; semi-rigide | 33,1 | 2,81 | **rigide (moins sévère)** | 8,3 (0,70) | semi-rigide | 62,3 ; 49,5 (0,79) |
+| N-CP 6 | lot 4, CON5 (jarrets) | ∞ ; rigide | 87,9 | — | rigide | 22,0 | semi-rigide (plus sévère) | 82,5 ; 88,1 (1,07) |
+| N-CP 7 | lot 4, CON2 | 8,3 ; semi-rigide | 26,0 | 3,14 | **rigide (moins sévère)** | 6,5 (0,78) | semi-rigide | 38,1 ; 33,0 (0,87) |
+| N-CP 9 | lot 7, CON10 | 15,1 ; semi-rigide (73,1) | 56,7 | 3,75 | semi-rigide | 14,2 (0,94) | semi-rigide | 75,2 ; 79,0 (1,05) |
+| N-CP 10 | lot 7, CON11 (jarrets) | 32,9 ; semi-rigide (73,1) | 120,9 | 3,67 | **rigide (moins sévère)** | 30,2 (0,92) | semi-rigide | 110,6 ; 119,3 (1,08) |
+
+La formule de la norme est programmée correctement (N-CP 1, même méthode, recoupée à 0,7 %) mais sort 2,8 à 3,8 fois plus raide que le calcul en plaques et classe « rigide » trois nœuds semi-rigides dans les notes. Les deux règles de l'utilisateur se croisent ici (« on garde la norme », « on ne prend pas le moins sévère »). **Choix FIP livré, à confirmer** : la valeur de la norme reste calculée et affichée (`rig.Sj`) ; le classement (portée à partir de laquelle l'assemblage est rigide) se fait avec `rig.SjPr` = S_j,ini/4, jamais moins sévère que les notes ; la page recommande de vérifier un assemblage semi-rigide avec les deux bornes. N-CP 2 et 3 (lot 3, CON7 et CON8) : la note n'analyse que le poteau (rigidité axiale), pas de recoupement. Moment résistant : 0,79 à 0,87 fois celui des notes sans jarret ; 1,05 à 1,08 sur N-CP 6, 9 et 10, écart déjà connu (§ 8.10, § 8.13 ; décision « on garde la norme »).
+
+**Éclissage (N-EC)** : `ECL.calculer` restitue `rig` (k_11, k_12 de la semelle et des couvre-joints, k_c, S_j,ini, rotation de glissement). Composantes du Tab. 6.11 relues sur l'extrait : k_11 = 16·n_b·d²·f_ub/(E·d_M16), k_12 = 24·n_b·k_b·k_t·d·f_u/E. Les couvre-joints ne figurent pas au Tab. 6.10 : **transposition FIP à confirmer** (par semelle et par côté du joint, k_11 × nombre de plans, k_12 de la semelle et k_12 des couvre-joints en série ; deux côtés et deux semelles en série ; couvre-joints d'âme et allongement des plats négligés).
+
+| Cas | Note | S_j,ini note ; classement (limite 73,1) | FIP | FIP / note | M_j,Rd note ; FIP (kN·m) |
+|---|---|---|---|---|---|
+| N-EC 1 | lot 7, CON12 | 9,8 ; semi-rigide | 4,5 | 0,46 | 172,4 ; 124,5 (0,72) |
+| N-EC 2 | lot 7, CON13 | 4,7 ; semi-rigide | 3,0 | 0,63 | 71,4 ; 69,8 (0,98) |
+| N-EC 3 | lot 7, CON16 (âme seule) | non donnée | non restituée | — | — |
+
+Enseignement : un éclissage à boulons non précontraints est semi-rigide (7 à 15 fois sous la limite « rigide » à 6 m), avant même le glissement dans les jeux des trous (ordre de grandeur 2·(d_0 − d)/z, 14 mrad pour un IPE 300 en M16, non compris) ; les couvre-joints soudés des mêmes notes (CON14, CON15) sont rigides (3 215 et 262 MN·m/rad). 18 tests en direct au manuel (453 tests conformes).
+
+**Autres enseignements** (non exploités dans le code) :
+
+| Lot | Famille | Résultat des notes |
+|---|---|---|
+| 3 | têtes de poteau sous poutre continue ou entre deux poutres | rigidité axiale seule : 36 à 107 MN/m (platines, soudé) ; 16 à 20 MN/m (deux poutres par plats d'âme ou cornières) |
+| 4 | deux poutres de part et d'autre de l'âme du poteau | soudé ∞ ; débords raidis par goussets (CON6) 61,6 ; plats d'âme et semelles soudées (CON7) 34,8 : rigides ; semelles éclissées (CON8) 5,8 ; cornières (CON9, CON10) 1,2 et 7,8 : semi-rigides ; attaches articulées (CON11 à 15) : pas de rigidité donnée |
+| 5 | profils creux carrés et rectangulaires | angles de portique 1,8 à 84, tous semi-rigides ; poutre sur la face 0,9 à 256 ; deux poutres 0,8 à 105 ; rigide seulement soudé (direct ou plat traversant) |
+| 6 | tubes ronds | angles 2,7 à 13,1 ; soudé direct 14,6 à 20,6 (semi-rigide) ; plat traversant 139 à 144 (rigide) ; brides boulonnées 1,6 à 2,0 |
+| 7 | solive encastrée sur porteuse | soudée avec raidisseur opposé 74,8 (rigide) ; platine d'about ou tronçon et platines 6,4 et 4,8 (semi-rigide) ; attaches articulées (N-DC) : pas de rigidité donnée |
+
+**Non traité** : rigidité de la tête de poteau (N-TP), des attaches articulées (aucune valeur dans les lots 3, 4 et 7 pour ce type), des profils creux ; boulons précontraints (k_11 = k_12 = ∞ selon le Tab. 6.11) ; renvoi des rigidités vers S1 et A1.
+
 ## 9. Phases
 
 | Priorité | Sujet | Méthode | Où |
@@ -515,7 +554,7 @@ Conséquences :
 | 1 | Prescellements (**première version livrée v3.24**, qualification à compléter) | Analytique | AN1 (nouveau type d'ancrage) |
 | 2 | Tiges traversantes + contre-plaque sur voile (S1 vérifie déjà les tiges : compléter contre-plaque, platine et voile) | Analytique | AN1 (nouveau mode) |
 | 3 | Oreille de levage | Analytique | AS2 (premier type du catalogue) |
-| 4 | AS2 niveau 1 + import des efforts Robot (**commencé en v3.28** : moteur de la platine d'about, § 8.2 ; faîtage / continuité en v3.31, § 8.6 ; éclissage boulonné en v3.50, § 8.14 ; attache articulée en v3.53, § 8.15 ; rigidité du type poutre – poteau en v3.54, § 8.16) | Composantes | AS2 |
+| 4 | AS2 niveau 1 + import des efforts Robot (**commencé en v3.28** : moteur de la platine d'about, § 8.2 ; faîtage / continuité en v3.31, § 8.6 ; éclissage boulonné en v3.50, § 8.14 ; attache articulée en v3.53, § 8.15 ; rigidité du type poutre – poteau en v3.54, § 8.16 ; rigidité du faîtage / continuité et de l'éclissage en v3.59, § 8.17) | Composantes | AS2 |
 | 5 | AS2 niveau 2 (UPN, console, crapaud, sandwich) | Composantes + plaques | AS2 + `commun/cbfem.js` |
 | 6 | Niveau 3 Inventor Nastran (standard puis expert) | `.nas` / `.f06` | AS2 |
 | 7 | Bois / métal | NF EN 1995-1-1 §8 + AN | à la demande |
@@ -537,6 +576,7 @@ L'ordre est à ajuster selon la liste des nœuds récurrents.
 - Éclissage (§ 8.14) : extraits de la NF EN 1993-1-8 (§3.6.1 (10), §3.7, §3.8, Tab. 3.3 et ses notes) et de la NF EN 1993-1-1 (§6.2.3, §6.2.5, §6.2.6, §6.2.8) pour lever les « à vérifier » ; ~~choix de la répartition du moment entre semelles et âme~~ : « on garde l'enveloppe » (09/12/2026) ; besoin ou non des boulons précontraints et des couvre-joints soudés ; extrait du §7 de la NF EN 1993-1-8 (Tab. 7.1 à 7.14) et du §4.5.3.
 - Attache articulée (§ 8.15) : extraits de la publication CECM n°126 (résistance des attaches par cornières, plat d'âme et platine partielle : facteurs 0,8 et 1,27) et du Tab. 6 des recommandations CNC2M N0175 (rotation disponible) pour lever les « à vérifier » ; décision sur les boulons des cornières côté support (calculer la traction et l'effet de levier, ou garder le forfait 0,8) ; besoin ou non de l'effort normal de chaînage, du plat traversant et de l'attache sur profil creux ; une note sans grugeage et une note par une méthode analytique.
 - Rigidité (§ 8.16) : confirmation du choix « k_1 fini pour un poteau raidi par des raidisseurs transversaux » (contre la lecture littérale du Tab. 6.11) ; confirmation du classement des attaches articulées par les critères CNC2M et non par la rigidité ; extrait du §5.2.2 de la NF EN 1993-1-8 (classification) ; une note de rigidité d'un nœud non raidi ; besoin ou non du renvoi de S_j vers S1 et A1.
+- Rigidité (§ 8.17) : confirmation du classement du faîtage / continuité avec la valeur prudente S_j,ini/4 (ou retour à la seule formule de la norme) ; confirmation de la transposition des composantes k_11 et k_12 aux couvre-joints (éclissage), dont le doublement de k_11 en double cisaillement ; besoin ou non des boulons précontraints (éclissage sans glissement).
 - Version d'Inventor Nastran, lancement en ligne de commande possible ou non, un petit modèle exemple (`.nas` + `.f06`).
 - Statut des oreilles de levage (structure ou accessoire de levage).
 
