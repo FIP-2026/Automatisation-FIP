@@ -10,7 +10,7 @@
    vignette : petit schéma SVG affiché sur la carte (facultatif)
    marqueur de catégorie : ● ▬ → ■ ◆ … (couleur d'accent FIP)
    ===================================================================== */
-const CALC_VERSION = "v3.64";
+const CALC_VERSION = "v3.65";
 
 const CALC_CATEGORIES = [
   { id: "clim", nom: "Hypothèses de charges", sousTitre: "Charges climatiques et sismiques, permanentes et d'exploitation de l'affaire · NF EN 1990, NF EN 1991-1-1 / 1-3 / 1-4, NF EN 1998-1 + AN, arrêté du 22/10/2010", couleur: "#e30009", marqueur: "▬" },
@@ -287,7 +287,7 @@ const CALC_APPS = [
   {
     code: "AS1",
     titre: "Barres tendues boulonnées",
-    description: "Cornières simples ou jumelées attachées par une aile, UPN par l'âme, sur gousset : boulons (avec excentricité CTICM), section brute et nette, pression diamétrale, cisaillement de bloc, gousset (diffusion à 30°). Reprend le classeur BE CM ; relié à A1 (diagonales de contreventement : effort reçu, taux renvoyé) ; ouvert aussi depuis PS1 (profilé et effort de la diagonale).",
+    description: "Cornières simples ou jumelées attachées par une aile, UPN par l'âme, sur gousset : boulons (avec excentricité CTICM), section brute et nette, pression diamétrale, cisaillement de bloc, gousset (diffusion à 30°) ; rigidité axiale indicative de l'attache (valeur prudente, glissement). Reprend le classeur BE CM ; relié à A1 (diagonales de contreventement : effort reçu, taux renvoyé, souplesse des attaches dans la poutre au vent) ; ouvert aussi depuis PS1 (profilé et effort de la diagonale).",
     url: "barres-tendues/",
     categorie: "asm",
     normes: ["NF EN 1993-1-8 + AN", "CTICM"],

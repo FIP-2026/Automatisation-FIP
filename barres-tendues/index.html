@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.64"></script>
-<script src="../commun/suivi.js?v=3.64"></script>
-<script src="../commun/projet.js?v=3.64"></script>
+<script src="../commun/auth.js?v=3.65"></script>
+<script src="../commun/suivi.js?v=3.65"></script>
+<script src="../commun/projet.js?v=3.65"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AS1 Barres tendues boulonnées</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.64">
-<script src="../commun/apps.js?v=3.64"></script>
-<script src="../commun/cahier.js?v=3.64"></script>
-<script src="../commun/data/profils.js?v=3.64"></script>
-<script src="../commun/acier.js?v=3.64"></script>
-<script src="../commun/assemblages.js?v=3.64"></script>
-<script src="../commun/tendues.js?v=3.64"></script>
-<script src="../commun/ident.js?v=3.64"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.65">
+<script src="../commun/apps.js?v=3.65"></script>
+<script src="../commun/cahier.js?v=3.65"></script>
+<script src="../commun/data/profils.js?v=3.65"></script>
+<script src="../commun/acier.js?v=3.65"></script>
+<script src="../commun/assemblages.js?v=3.65"></script>
+<script src="../commun/tendues.js?v=3.65"></script>
+<script src="../commun/ident.js?v=3.65"></script>
 <style>.fig svg{width:100%;max-width:560px;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}</style>
 </head>
 <body>
@@ -88,6 +88,11 @@ function versRC(){ if(!DERNIER) return; const {o,R}=DERNIER, I=IDENT.lire(), rep
   const x={id:rep_,repere:rep_,t:Date.now(),prof:o.prof.n,nb:o.nb,NEd:o.NEd,NRd:R.NRd,taux:R.gouv.r,critere:R.gouv.n,boulons:`${o.n*(o.type==='U'?o.nr:1)} ${o.boulon} ${o.classe}`,html:{syn:g('rSyn'),reg:g('rReg').replace(/<div class="actions[\s\S]*$/,''),sch:g('rSch'),ver:g('rVer')}};
   const i=L.findIndex(y=>y.id===x.id); if(i>=0) L[i]=x; else L.push(x);
   try{ localStorage.setItem('fip.rc.as1',JSON.stringify(L)); $('rcMsg').innerHTML=`« ${h(rep_)} » enregistrée (${L.length} attache${L.length>1?'s':''} dans le <a href="../rapport-calcul/">rapport de calcul</a>).`; }catch(e){ $('rcMsg').textContent='Enregistrement impossible.'; } }
+/* rigidité axiale de l'attache (3.65, indicative) : formule transposée du Tab. 6.11, valeur prudente calée sur les notes, glissement, longueur équivalente */
+function rigidite(o,R){ const g=R.rig; if(!g) return ''; const K=g.K/1000, Kp=g.Kpr/1000, u=o.NEd>0?o.NEd/Kp:0;
+  return `<div class="note" style="margin-top:8px"><b>Rigidité axiale de l'attache (indicative, non normative)</b> : boulons cisaillés k<sub>11</sub> = ${f(g.k11,2)} mm, pression diamétrale k<sub>12</sub> = ${f(g.k12[0],2)} mm (barre) et ${f(g.k12[1],2)} mm (gousset), en série : K = E·k = ${f(K,0)} kN/mm (composantes du Tab. 6.11 de la NF EN 1993-1-8 transposées à une attache de barre).
+    <b>Valeur prudente retenue : K / ${g.kNotes} = ${f(Kp,1)} kN/mm</b> (${g.kNotes===8?'barre attachée d\'un seul côté du gousset : la formule sort 7,7 fois plus raide que la note en plaques d\'une cornière attachée par une aile':'attache centrée : la formule sort 0,5 à 2,6 fois les notes en plaques'} ; manuel, chapitre AS1).
+    Allongement de l'attache sous N<sub>Ed</sub> : ${f(u,2)} mm ; une attache est aussi souple que ${f(g.Leq/1000,1)} m de barre (E·A/K). Non compris : le glissement dans les jeux des trous, jusqu'à ${f(g.glis,0)} mm par attache. A1 reprend cette rigidité (attache par défaut) dans la flèche de la poutre au vent.</div>`; }
 function calc(){
   const o={type:$('type').value,prof:profil($('prof').value),nb:+$('nb').value,nuance:$('nuance').value,NEd:num('NEd',0),boulon:$('boulon').value,classe:$('classe').value,n:Math.max(1,Math.round(num('n',2))),nr:Math.max(1,Math.round(num('nr',1))),
     jeu:num('jeu',2),filete:$('filete').value==='1',e1:num('e1',35),p1:num('p1',50),e2:num('e2',27),p2:num('p2',100),tg:num('tg',8),e1g:num('e1g',35),e2g:num('e2g',35),nuanceG:$('nuG').value};
@@ -95,13 +100,14 @@ function calc(){
     $('rSyn').innerHTML=`<h2>Synthèse</h2><div style="font-size:18px;font-weight:800;color:${R.gouv.r<=1?'#1d7a36':'#c0141c'}">${R.gouv.r<=1?'✔ ATTACHE VÉRIFIÉE':'✘ ATTACHE NON VÉRIFIÉE'} – taux maxi ${f(R.gouv.r*100,0)} %</div><div class="note">Capacité N<sub>Rd</sub> = ${f(R.NRd,1)} kN – critère : ${R.gouv.n}</div>`;
     $('phIdent').textContent=IDENT.libelle(IDENT.lire());
     $('rReg').innerHTML=R.alertes.length?`<table>${R.alertes.map(a=>`<tr><td style="width:28px">⚠️</td><td>${a}</td></tr>`).join('')}</table>`:'<div class="msg ok" style="margin:0">✔ Dispositions constructives respectées (pinces et entraxes Tab. 3.3, trusquinage, gousset).</div>';
-    $('rSch').innerHTML=schema(o,R); $('rVer').innerHTML=barresRatios(L)+alerteTaux(L);
+    $('rSch').innerHTML=schema(o,R); $('rVer').innerHTML=barresRatios(L)+alerteTaux(L)+rigidite(o,R);
     $('phInfo').textContent=`${o.prof.n}${o.nb>1?' ×2':''} · ${o.n*(o.type==='U'?o.nr:1)} ${o.boulon} ${o.classe} · N = ${f(o.NEd,1)} kN · ${new Date().toLocaleDateString('fr-FR')}`;
     $('rMeth').innerHTML=`<ul><li>Boulons : F<sub>v,Rd</sub> = α<sub>v</sub>·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> par plan, γ<sub>M2</sub> = 1,25 ; cornières : réduction CTICM 1/√(1 + (n·β)²), β = 6·e/(n(n + 1)·p<sub>1</sub>), e = distance trusquinage – axe neutre ; × 0,85 pour M12/M14 avec 2 mm de jeu (§3.6.1(5)).</li>
       <li>Section nette d'une cornière attachée par une aile : §3.10.3, β<sub>2</sub> (2 boulons) ou β<sub>3</sub> (≥ 3) interpolés sur p<sub>1</sub>/d<sub>0</sub> ; UPN : 0,9·A<sub>net</sub>·f<sub>u</sub>/γ<sub>M2</sub>.</li>
       <li>Pression diamétrale (Tab. 3.4) combinée avec l'effort perpendiculaire dû à l'excentricité (cornières) ; trous surdimensionnés × 0,8.</li>
       <li>Cisaillement de bloc §3.10.2 : 0,5·f<sub>u</sub>·A<sub>nt</sub>/γ<sub>M2</sub> + f<sub>y</sub>·A<sub>nv</sub>/(√3·γ<sub>M0</sub>) (excentré) ou f<sub>u</sub>·A<sub>nt</sub>/γ<sub>M2</sub> + … (centré).</li>
       <li>Gousset : largeur efficace par diffusion à 30° (CTICM), section brute et nette, pression diamétrale, bloc.</li>
+      <li>Rigidité axiale de l'attache (indicative, 3.65) : K = E/(1/k<sub>11</sub> + 1/k<sub>12,barre</sub> + 1/k<sub>12,gousset</sub>), k<sub>11</sub> = 16·n<sub>b</sub>·d²·f<sub>ub</sub>/(E·d<sub>M16</sub>) par plan de cisaillement, k<sub>12</sub> = 24·n<sub>b</sub>·k<sub>b</sub>·k<sub>t</sub>·d·f<sub>u</sub>/E (NF EN 1993-1-8 Tab. 6.11, transposé : la norme ne donne pas de rigidité axiale pour une attache de barre) ; valeur prudente K/3 (cornières ou UPN jumelés) ou K/8 (barre simple, excentrée), calée sur dix notes en plaques ; glissement dans les jeux non compris.</li>
       <li>Méthode reprise du classeur « Calculette assemblages boulonnés » (BE CM) et vérifiée sur ses deux exemples (écarts ≤ 0,1 %, manuel technique chapitre 16).</li></ul>`;
   }catch(err){ $('rSyn').innerHTML=`<div class="msg bad">Calcul impossible : ${h(err.message)}</div>`; }
 }
@@ -109,16 +115,17 @@ document.querySelectorAll('#form input, #form select').forEach(el=>el.addEventLi
 calc();
 $('versRC').onclick=versRC;
 </script>
-<script src="../commun/replier.js?v=3.64"></script>
-<script src="../commun/export.js?v=3.64"></script>
+<script src="../commun/replier.js?v=3.65"></script>
+<script src="../commun/export.js?v=3.65"></script>
 <script>EXPORT.init({code:'AS1',titre:'Barre tendue boulonnée',zones:()=>[...document.querySelectorAll('#res > .card')],donnees:()=>[document.getElementById('form')],affaire:()=>IDENT.lire(),nom:()=>document.getElementById('prof').value});</script>
-<script src="../commun/aide.js?v=3.64"></script>
+<script src="../commun/aide.js?v=3.65"></script>
 <script>AIDE.init({titre:"Aide – AS1 Barres tendues boulonnées",manuel:"as1",intro:"AS1 vérifie l'attache boulonnée d'une barre tendue (cornière simple ou jumelée attachée par une aile, UPN par l'âme) sur un gousset : boulons, section brute et nette, pression diamétrale, cisaillement de bloc, gousset. Méthode du classeur BE CM, conforme à la NF EN 1993-1-8. Le profilé et l'effort peuvent être envoyés par A1 (diagonales de contreventement) ou PS1 (carte « Assemblages ») ; un lien ramène au module d'origine.",
   etapes:[{t:"Identification",html:"Champs de la trame repris dans le cartouche de la note.",cible:"#cIdent"},
     {t:"Barre",html:"Type, section, nombre (2 = cornières ou UPN jumelés de part et d'autre du gousset, boulons en double cisaillement), nuance et effort de traction.",cible:"#cBarre"},
     {t:"Boulons",html:"Diamètre, classe, jeu, nombre par file, pinces e<sub>1</sub>, e<sub>2</sub> et entraxe p<sub>1</sub> (p<sub>2</sub> entre files pour les UPN). Pour une cornière, e<sub>2</sub> est mesurée depuis le bord libre de l'aile : la ligne de trusquinage est à (aile − e<sub>2</sub>) du talon.",cible:"#cBoul"},
     {t:"Gousset",html:"Épaisseur, pinces et nuance ; 0 pour ne pas le vérifier.",cible:"#cGou"}],
   faq:[{q:"Pourquoi une réduction sur le cisaillement des boulons ?",r:"La ligne de boulons d'une cornière n'est pas sur son axe neutre : le moment d'excentricité ajoute aux boulons un effort perpendiculaire (méthode CTICM : facteur 1/√(1 + (n·β)²))."},
+    {q:"À quoi sert la rigidité axiale de l'attache ?",r:"Une attache boulonnée s'allonge sous l'effort (boulons cisaillés, pression diamétrale) : elle rend la barre plus souple que E·A/L. AS1 donne une valeur indicative, sous les vérifications : formule transposée des composantes k<sub>11</sub> et k<sub>12</sub> du Tab. 6.11 de la NF EN 1993-1-8, puis valeur prudente (÷ 3 pour des barres jumelées, ÷ 8 pour une barre simple attachée d'un seul côté du gousset, d'après des notes en plaques), et la longueur de barre de même souplesse. A1 l'utilise pour la flèche de la poutre au vent. Le glissement dans les jeux des trous (jusqu'à d<sub>0</sub> − d par attache) n'est pas compris : trous ajustés ou boulons précontraints si la déformation compte. Sans gousset saisi (épaisseur 0), la rigidité n'est pas donnée."},
     {q:"Règles de conception ?",r:"Pinces et entraxes mini et maxi (NF EN 1993-1-8 Tab. 3.3), nombre de boulons (≥ 2), trusquinage compatible avec la rondelle et la clé, largeur de l'âme du UPN, épaisseur du gousset, trous surdimensionnés : signalés dans la carte « Règles de conception et alertes »."},
     {q:"Lien avec A1 ?",r:"Dans A1 (auvent), les diagonales en cornière du contreventement sont vérifiées avec une attache par défaut (2 M16 8.8, gousset 8 mm) ; le bouton « Détailler l'attache dans AS1 » (carte « Assemblages » ou contreventement) ouvre AS1 avec la section et l'effort. Depuis la 3.62, le taux de l'attache détaillée est renvoyé à A1 à chaque calcul et s'affiche dans sa carte « Assemblages » (✔ / ✘, ⚠ si l'effort a changé depuis dans A1 ou a été modifié dans AS1)."},
     {q:"D'où viennent les valeurs des boulons et des aciers ?",r:"Du socle commun des assemblages (commun/assemblages.js) : sections A et A<sub>s</sub>, diamètres de trou, classes 4.6 à 10.9, γ<sub>M</sub> et f<sub>y</sub> / f<sub>u</sub> sont les mêmes dans AS1, AN1 et S1 (manuel technique, chapitre 10 ter A)."}]});</script>

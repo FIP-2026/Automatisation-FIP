@@ -246,8 +246,9 @@ const FICHES = [
   corps: `<ul><li><b>Cornière attachée par une aile</b> : l'effort passe par la ligne de boulons, pas par le centre de gravité ; cette excentricité réduit la section nette efficace (β<sub>2</sub>, β<sub>3</sub>) et charge les boulons de travers.</li>
   <li><b>Pinces et entraxes</b> : trop faibles, la tôle se déchire devant le boulon (pression diamétrale) ou un bloc s'arrache.</li>
   <li><b>Gousset</b> : l'effort se diffuse à environ 30° de part et d'autre de la file de boulons ; la largeur utile en dépend.</li>
-  <li><b>Cornières jumelées</b> de part et d'autre du gousset : les boulons travaillent sur deux plans de cisaillement.</li></ul>`,
-  refs: "NF EN 1993-1-1 §6.2.3 ; NF EN 1993-1-8 §3.5 (Tab. 3.3), §3.6.1 (Tab. 3.4), §3.10.2, §3.10.3 ; CTICM.", calc: "AS1, A1" },
+  <li><b>Cornières jumelées</b> de part et d'autre du gousset : les boulons travaillent sur deux plans de cisaillement.</li>
+  <li><b>Une attache boulonnée est souple</b> : les boulons cisaillés et les trous qui s'ovalisent allongent la barre. Une attache de deux boulons peut être aussi souple que plusieurs mètres de barre, sans compter le glissement dans les jeux des trous (jusqu'à 2 mm par attache en M16). Depuis la 3.65, AS1 donne une rigidité axiale indicative de l'attache (composantes k<sub>11</sub> et k<sub>12</sub> de la NF EN 1993-1-8 transposées, puis valeur prudente d'après des notes en plaques : ÷ 3 pour des barres jumelées, ÷ 8 pour une barre simple) et A1 en tient compte dans la flèche de la poutre au vent. Si la déformation d'un contreventement compte : trous ajustés ou boulons précontraints.</li></ul>`,
+  refs: "NF EN 1993-1-1 §6.2.3 ; NF EN 1993-1-8 §3.5 (Tab. 3.3), §3.6.1 (Tab. 3.4), §3.10.2, §3.10.3, Tab. 6.11 (k<sub>11</sub>, k<sub>12</sub>, transposés) ; CTICM.", calc: "AS1, A1" },
 { id: "deplacements", theme: "Calcul acier", titre: "Flèches et déplacements (ELS)",
   bref: "Même résistant, un élément trop souple pose problème : tuyau qui fait des points bas, bardage qui fissure, vibrations. On limite donc les déformations.",
   corps: `<div class="form">Poutre sur 2 appuis, charge répartie : f = 5·q·L⁴ / (384·E·I) &nbsp; Console : f = q·L⁴ / (8·E·I)</div>

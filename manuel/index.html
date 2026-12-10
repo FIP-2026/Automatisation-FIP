@@ -4,41 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.64"></script>
-<script src="../commun/suivi.js?v=3.64"></script>
-<script src="../commun/projet.js?v=3.64"></script>
+<script src="../commun/auth.js?v=3.65"></script>
+<script src="../commun/suivi.js?v=3.65"></script>
+<script src="../commun/projet.js?v=3.65"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.64">
-<script src="../commun/apps.js?v=3.64"></script>
-<script src="../commun/data/profils.js?v=3.64"></script>
-<script src="../commun/barres3d.js?v=3.64"></script>
-<script src="../commun/acier.js?v=3.64"></script>
-<script src="../commun/data/tuyauterie.js?v=3.64"></script>
-<script src="../commun/charges.js?v=3.64"></script>
-<script src="../commun/coefvent.js?v=3.64"></script>
-<script src="../commun/assemblages.js?v=3.64"></script>
-<script src="../commun/platine-about.js?v=3.64"></script>
-<script src="../commun/eclissage.js?v=3.64"></script>
-<script src="../commun/attache.js?v=3.64"></script>
-<script src="../commun/tendues.js?v=3.64"></script>
-<script src="../commun/portique.js?v=3.64"></script>
-<script src="../commun/passerelle.js?v=3.64"></script>
-<script src="../commun/chevilles.js?v=3.64"></script>
-<script src="../commun/prescellements.js?v=3.64"></script>
-<script src="../commun/cbfem.js?v=3.64"></script>
-<script src="../commun/isovaleurs.js?v=3.64"></script>
-<script src="../commun/topo.js?v=3.64"></script>
-<script src="../commun/zip.js?v=3.64"></script>
-<script src="../commun/laser.js?v=3.64"></script>
-<script src="../commun/fluides.js?v=3.64"></script>
-<script src="../commun/libertes.js?v=3.64"></script>
-<script src="../commun/fipsup.js?v=3.64"></script>
-<script src="../commun/cahier.js?v=3.64"></script>
-<script src="../commun/formation.js?v=3.64"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.65">
+<script src="../commun/apps.js?v=3.65"></script>
+<script src="../commun/data/profils.js?v=3.65"></script>
+<script src="../commun/barres3d.js?v=3.65"></script>
+<script src="../commun/acier.js?v=3.65"></script>
+<script src="../commun/data/tuyauterie.js?v=3.65"></script>
+<script src="../commun/charges.js?v=3.65"></script>
+<script src="../commun/coefvent.js?v=3.65"></script>
+<script src="../commun/assemblages.js?v=3.65"></script>
+<script src="../commun/platine-about.js?v=3.65"></script>
+<script src="../commun/eclissage.js?v=3.65"></script>
+<script src="../commun/attache.js?v=3.65"></script>
+<script src="../commun/tendues.js?v=3.65"></script>
+<script src="../commun/portique.js?v=3.65"></script>
+<script src="../commun/passerelle.js?v=3.65"></script>
+<script src="../commun/chevilles.js?v=3.65"></script>
+<script src="../commun/prescellements.js?v=3.65"></script>
+<script src="../commun/cbfem.js?v=3.65"></script>
+<script src="../commun/isovaleurs.js?v=3.65"></script>
+<script src="../commun/topo.js?v=3.65"></script>
+<script src="../commun/zip.js?v=3.65"></script>
+<script src="../commun/laser.js?v=3.65"></script>
+<script src="../commun/fluides.js?v=3.65"></script>
+<script src="../commun/libertes.js?v=3.65"></script>
+<script src="../commun/fipsup.js?v=3.65"></script>
+<script src="../commun/cahier.js?v=3.65"></script>
+<script src="../commun/formation.js?v=3.65"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -260,7 +260,7 @@ Imperfection : φ = φ<sub>0</sub>·α<sub>h</sub>·α<sub>m</sub>, φ<sub>0</su
 Barres : section (6.2.6, 6.2.8, 6.2.9 classes 1-2 ; 6.42 classe 3) ; stabilité (6.61), (6.62), Annexe B, L<sub>cr,y</sub> = H (poteaux) ou longueur du rampant (traverse), L<sub>cr,z</sub> = H/(n + 1) ou espacement des pannes ; déversement : semelle sup. comprimée → L = espacement des pannes ; semelle inf. → espacement des bracons, sinon longueur de la zone comprimée (C<sub>1</sub> = 1,77 si elle part d'un nœud, 1,13 sinon) ; poteaux C<sub>1</sub> = 1,77<br>
 Maintiens : option « pannes et bracons efficaces » (lignes de pannes reliées à la poutre au vent) ; sinon L<sub>cr,z</sub> = L<sub>LT</sub> = espacement des nœuds de la poutre au vent ; bracons tous les n cours de pannes → L<sub>LT,inf</sub> = n·a<br>Poteaux PRS à inertie variable : h(z) = h<sub>pied</sub> + (h<sub>tête</sub> − h<sub>pied</sub>)·z/H, 8 tronçons à section constante ; alerte si h<sub>pied</sub> &gt; 300 mm (pied articulé, critère de Lescouarch)<br>Pannes SADEF (base ZED, SIGMA, caractéristiques brutes, S390GD) : flèche avec I<sub>y</sub> brut ; ELU M<sub>Ed</sub> ≤ W<sub>eff</sub>·f<sub>yb</sub> (NF EN 1993-1-3 §6.1.4.1) et M<sub>Ed</sub> ≤ χ<sub>LT</sub>·W<sub>eff</sub>·f<sub>yb</sub> au soulèvement (§10.1.4.2), W<sub>eff</sub> et χ<sub>LT</sub> saisis (données SADEF), ou charges admissibles SADEF<br>Bracons : abscisses des cours de pannes équipés (option usuelle : 2<sup>e</sup> cours depuis la rive basse + faîtage) ; L<sub>LT</sub> de la semelle inférieure = intervalle entre maintiens (nœuds de tête, bracons) contenant la section, limité à la zone comprimée<br>
 Séisme (NF EN 1998-1 + AN, DCL) : S<sub>d</sub>(T) §3.2.2.5 (β = 0,2) ; transversal : m = (ΣV<sub>G</sub> + ψ<sub>2</sub>·ΣV<sub>S</sub>)/g, T<sub>1</sub> = 2π·√(m/K), F<sub>b</sub> = S<sub>d</sub>(T<sub>1</sub>)·m en tête (λ = 1) ; combinaison 6.12b G + ψ<sub>2</sub>·S ± E ; θ = q/α<sub>cr</sub> : θ ≤ 0,1 négligé, sinon × 1/(1 − θ), θ &gt; 0,3 hors domaine (§4.4.2.2) ; longitudinal : plateau × m × n<sub>portiques</sub>/n<sub>PAV</sub><br>
-Contreventement : vent longitudinal F = q<sub>p</sub>·2,0·(surfaces du portique de pignon) + c<sub>fr</sub>·q<sub>p</sub>·2·A au-delà de min(2b ; 4h) (§7.5), réparti sur n<sub>PAV</sub> ; stabilisation q<sub>d</sub> = Σ N<sub>Ed</sub>·8·(e<sub>0</sub> + δ<sub>q</sub>)/L², e<sub>0</sub> = α<sub>m</sub>·L/500, α<sub>m</sub> = √(0,5·(1 + 1/m)), N<sub>Ed</sub> = M/(h − t<sub>f</sub>) + N/2 (§5.3.3), δ<sub>q</sub> itérée (flexion des membrures + cisaillement des diagonales) ; PAV : V = q·L/2, diagonale N = V·d/e, membrures ± q·L²/(8e) ; palée en croix : n croix pour θ ≤ 60°, N = V/cos θ, poteau ± V·H/e ; cadre : M<sub>z</sub> = V·H/2 par poteau, δ = (V/2)·H³/(3·E·I<sub>z</sub>) ; tirants ronds N<sub>Rd</sub> = min(A·f<sub>y</sub> ; 0,9·A<sub>s</sub>·f<sub>u</sub>/γ<sub>M2</sub>), cornières min(A·f<sub>y</sub> ; β<sub>2</sub>·A<sub>net</sub>·f<sub>u</sub>/γ<sub>M2</sub>), β<sub>2</sub> = 0,5<br>
+Contreventement : vent longitudinal F = q<sub>p</sub>·2,0·(surfaces du portique de pignon) + c<sub>fr</sub>·q<sub>p</sub>·2·A au-delà de min(2b ; 4h) (§7.5), réparti sur n<sub>PAV</sub> ; stabilisation q<sub>d</sub> = Σ N<sub>Ed</sub>·8·(e<sub>0</sub> + δ<sub>q</sub>)/L², e<sub>0</sub> = α<sub>m</sub>·L/500, α<sub>m</sub> = √(0,5·(1 + 1/m)), N<sub>Ed</sub> = M/(h − t<sub>f</sub>) + N/2 (§5.3.3), δ<sub>q</sub> itérée (flexion des membrures + cisaillement des diagonales ; depuis la 3.65, pour des diagonales en cornières, rigidité axiale de la diagonale 1/(d/(E·A) + 2/K<sub>pr</sub>) avec K<sub>pr</sub> la rigidité prudente de l'attache par défaut d'AS1, chapitre 10 ter ; glissement dans les jeux signalé dans les règles de conception, non compris) ; PAV : V = q·L/2, diagonale N = V·d/e, membrures ± q·L²/(8e) ; palée en croix : n croix pour θ ≤ 60°, N = V/cos θ, poteau ± V·H/e ; cadre : M<sub>z</sub> = V·H/2 par poteau, δ = (V/2)·H³/(3·E·I<sub>z</sub>) ; tirants ronds N<sub>Rd</sub> = min(A·f<sub>y</sub> ; 0,9·A<sub>s</sub>·f<sub>u</sub>/γ<sub>M2</sub>), cornières min(A·f<sub>y</sub> ; β<sub>2</sub>·A<sub>net</sub>·f<sub>u</sub>/γ<sub>M2</sub>), β<sub>2</sub> = 0,5<br>
 Cours de pannes : 1<sup>er</sup> cours décalé de d<sub>r</sub> depuis la rive, cours de faîtage décalés de ±d<sub>f</sub> (0,2 m), n = ⌈(L<sub>r</sub> − d<sub>f</sub> − d<sub>r</sub>)/a<sub>max</sub>⌉ intervalles égaux (ou n imposé) ; poutre au vent : n<sub>p</sub> panneaux par rampant, n<sub>p</sub> diviseur de n (nœuds tous les n/n<sub>p</sub> cours, dans l'axe des pannes) ; bracons usuels : 1<sup>er</sup> cours après la rive basse + faîtage<br>
 Bandeau : panneau surélevé c<sub>f</sub> = 1,8 (NF EN 1991-1-4 §7.4.3) : q = c<sub>f</sub>·q<sub>p</sub>·e sur la hauteur du bandeau en tête de poteau ; poids g<sub>bardage</sub>·e ; pourtour : + c<sub>f</sub>·q<sub>p</sub>·L·h<sub>b</sub> au vent longitudinal ; lisses : mêmes vérifications que les pannes, vent selon l'axe fort, poids selon l'axe faible (suspentes), W<sub>el,z</sub> si W<sub>pl,z</sub> absent et interaction linéaire (α = 1) pour les U<br>
 Diagonales en cornière : capacité de l'attache par défaut (AS1 : 2 M16 8.8, gousset 8 mm S235)<br>
@@ -449,6 +449,21 @@ Section brute A·f<sub>y</sub>/γ<sub>M0</sub> ; nette : cornière §3.10.3 (1 b
 Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</sub>·d·t/γ<sub>M2</sub> (Tab. 3.4), cornières : n/√(1/F<sub>b,∥</sub>² + (β·n/F<sub>b,⊥</sub>)²) ; bloc §3.10.2 : 0,5·f<sub>u</sub>·A<sub>nt</sub>/γ<sub>M2</sub> + f<sub>y</sub>·A<sub>nv</sub>/(√3·γ<sub>M0</sub>) (excentré) ; gousset : l<sub>g</sub> par diffusion à 30°</div>
 <p><b>Validation</b> : exemples du classeur BE CM (double cornière 50×5, 2 M12 8.8 ; 2 UPN 200, 2 × 3 M24 8.8) reproduits à 0,1 % près (chapitre 16) ; seules différences : axe neutre non arrondi (14,04 mm au lieu de 14 mm).</p>
 <p><b>Liaison avec A1 (3.62)</b> : A1 envoie la cornière, la nuance et l'effort N<sub>Ed</sub> de ses diagonales de contreventement (<code>fip.as1.pre</code>, avec une clé et une empreinte) ; AS1 renvoie à chaque calcul le taux gouvernant et la description de l'attache (<code>fip.as1.retour</code>, <code>ASM.LIEN1</code>), affichés dans la carte « Assemblages » d'A1 ; un envoi sans clé (ancien format) reste lu sans retour.</p>
+<h3>Rigidité axiale de l'attache (3.65, indicative)</h3>
+<p>La NF EN 1993-1-8 ne donne pas de rigidité axiale pour une attache de barre (elle est calculée articulée, en résistance). <code>ASM.rigAttache</code> (<code>commun/assemblages.js</code>) transpose les composantes des boulons cisaillés et de la pression diamétrale du Tab. 6.11, relues sur l'extrait et déjà retenues pour l'éclissage (3.59, transposition validée par l'utilisateur le 10/12/2026) ; <code>TENDUES.calculer</code> restitue <code>rig</code> (k<sub>11</sub>, k<sub>12</sub>, K, K<sub>pr</sub>, glissement, longueur équivalente) quand le gousset est saisi.</p>
+<div class="form">k<sub>11</sub> = n<sub>plans</sub>·16·n<sub>b</sub>·d²·f<sub>ub</sub>/(E·d<sub>M16</sub>) ; k<sub>12</sub> = 24·n<sub>b</sub>·k<sub>b</sub>·k<sub>t</sub>·d·f<sub>u</sub>/E par plat (× 2 pour deux plats identiques), k<sub>b</sub> = min(0,25·e/d + 0,5 ; 0,25·p/d + 0,375 ; 1,25), k<sub>t</sub> = min(1,5·t/d<sub>M16</sub> ; 2,5) ; n<sub>b</sub> = nombre de boulons de l'attache<br>
+K = E/(1/k<sub>11</sub> + 1/k<sub>12,barre</sub> + 1/k<sub>12,gousset</sub>) ; <b>valeur prudente K<sub>pr</sub> = K/3</b> (attache centrée : barres jumelées de part et d'autre du gousset) ou <b>K/8</b> (barre simple, attachée d'un seul côté du gousset) ; longueur équivalente L<sub>éq</sub> = E·A/K<sub>pr</sub> ; glissement possible d<sub>0</sub> − d par attache, non compris</div>
+<p><b>Qualification</b> sur les dix attaches boulonnées du lot 8 de notes en plaques (10/12/2026 ; S 355, 2 M16 8.8 par barre, rigidité axiale de la barre chargée, les autres tenues ; kN/mm) :</p>
+<table><tr><th>Note</th><th>Attache</th><th>Note</th><th>Formule K</th><th>K / note</th><th>K<sub>pr</sub></th><th>K<sub>pr</sub> / note</th></tr>
+<tr><td>CON3</td><td>tube sur membrure HEA, chape 2 × 10 mm sur gousset de 12 mm (diagonales sous la membrure)</td><td class="n">355</td><td class="n">234</td><td class="n">0,66</td><td class="n">78</td><td class="n">0,22</td></tr>
+<tr><td>CON6</td><td>idem, diagonales au-dessus</td><td class="n">99</td><td class="n">234</td><td class="n">2,36</td><td class="n">78</td><td class="n">0,79</td></tr>
+<tr><td>CON11</td><td>tube sur membrure RHS, même chape (dessous)</td><td class="n">431</td><td class="n">234</td><td class="n">0,54</td><td class="n">78</td><td class="n">0,18</td></tr>
+<tr><td>CON14</td><td>idem, dessus</td><td class="n">90</td><td class="n">234</td><td class="n">2,59</td><td class="n">78</td><td class="n">0,86</td></tr>
+<tr><td>CON22</td><td>tube rond sur membrure CHS, chape 2 × 10 sur gousset de 10</td><td class="n">90</td><td class="n">213</td><td class="n">2,37</td><td class="n">71</td><td class="n">0,79</td></tr>
+<tr><td>CON16, CON24</td><td>croisement de quatre tubes, chape 2 × 10 sur gousset de 10</td><td class="n">111</td><td class="n">194</td><td class="n">1,74</td><td class="n">65</td><td class="n">0,58</td></tr>
+<tr><td>CON17, CON25</td><td>croisement de quatre tubes, plat simple de 10 sur gousset de 10 (simple cisaillement, plat dans l'axe du tube)</td><td class="n">52</td><td class="n">130</td><td class="n">2,50</td><td class="n">43</td><td class="n">0,83</td></tr>
+<tr><td>CON8</td><td>croisement de quatre cornières L 100×8 attachées par une aile sur gousset de 10</td><td class="n">17</td><td class="n">131</td><td class="n">7,69</td><td class="n">16,3 (K/8)</td><td class="n">0,96</td></tr></table>
+<p>Lecture : pour une attache centrée, la formule sort de 0,54 à 2,59 fois la note (la même chape donne 355 ou 99 kN/mm selon que les diagonales sont sous ou sur la membrure : la note comprend la déformation du gousset, de la platine d'extrémité du tube et de la paroi de la membrure, que la formule ignore) ; K/3 n'est jamais moins sévère que les notes. Pour la cornière attachée par une aile, la note est 7,7 fois plus souple que la formule : l'excentricité fait fléchir la barre et le gousset (la même attache soudée ne donne que 71 kN/mm) ; K/8 couvre ce cas. <b>Statut</b> : valeur indicative ; les diviseurs 3 et 8 sont un choix FIP calé sur ces notes (un seul cas de cornière ; aucun cas d'UPN, traité comme une barre simple s'il n'est pas jumelé), <b>à confirmer par l'utilisateur</b>. Le glissement dans les jeux des trous n'est pas compris.</p>
 </article>
 
 <article class="card" id="as2"><div class="theme">AS2 – Assemblages (en développement)</div><h2>10 ter B. AS2 – Assemblages des supports et ossatures : platine d'about poutre – poteau, faîtage et continuité de poutre, poteau sous poutre, éclissage de poutre, attache articulée de poutre</h2>
@@ -835,6 +850,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.65</td><td>AS1, A1, socle des assemblages</td><td><b>Rigidité axiale des attaches boulonnées de diagonales</b> (demande de l'utilisateur du 10/12/2026, après le lot 8 de notes en plaques) : <code>ASM.rigAttache</code> transpose les composantes k<sub>11</sub> et k<sub>12</sub> du Tab. 6.11 de la NF EN 1993-1-8 (comme pour l'éclissage, 3.59) ; AS1 affiche sous les vérifications la formule, la <b>valeur prudente K/3 (barres jumelées) ou K/8 (barre simple attachée d'un seul côté)</b>, l'allongement sous N<sub>Ed</sub>, la longueur de barre équivalente et le glissement possible ; A1 met chaque diagonale en cornière en série avec ses deux attaches (attache par défaut d'AS1) dans la flèche δ<sub>q</sub> de la poutre au vent et signale le glissement dans les règles de conception. Qualification sur dix notes (formule 0,54 à 2,59 fois les notes pour une attache centrée, 7,7 fois pour une cornière attachée par une aile ; valeur prudente jamais moins sévère). Pieds de poteau du même lot : laissés à AN1 (décision de l'utilisateur), lien vers S1 à faire. Chapitres 10 bis et 10 ter, 12 tests ajoutés.</td><td><b>AS1</b> : aucune vérification modifiée (affichage ajouté). <b>A1, diagonales en cornières</b> : diagonale ramenée à 13 à 32 % de E·A/L sur l'auvent par défaut (L 50×5 à L 100×10), δ<sub>q</sub> de 0,3 – 1,0 mm à 2,0 – 3,4 mm, effort des diagonales de la poutre au vent et des palées <b>+3 à +4,5 %</b> ; ronds filetés : inchangé. Diviseurs 3 et 8 : choix FIP <b>à confirmer</b>.</td></tr>
 <tr><td>3.64</td><td>PS1, Q1, AS1 (fusion)</td><td><b>Réunion de la branche PS1</b> (séisme 3.57, composante verticale et efforts aux assemblages 3.58, NF E 85-014 contrôlée sur le texte 3.60) <b>avec main</b> (rigidité AS2 3.59 et 3.61, liaisons A1 → AS2, A1 ↔ AS1 et AN1 3.62, fusion 3.63). Conflits limités aux numéros de version, à l'ordre des lignes de ce journal et à la reprise de données d'AS1 : la version de main est conservée (lien de retour vers le module d'origine, renvoi du taux à la source quand elle fournit une clé) ; PS1 ouvre AS1 sans clé, le taux n'est donc pas renvoyé à PS1. Fiche d'AS1 : « relié à A1, ouvert aussi depuis PS1 ». Versions de cache réalignées</td><td><b>Aucun résultat modifié</b> par la fusion ; tests de validation rejoués sur l'ensemble</td></tr>
 <tr><td>3.63</td><td>AS2, A1 (fusion)</td><td><b>Réunion de deux évolutions menées en parallèle</b> : rigidité en rotation du faîtage / continuité et de l'éclissage (3.59, décisions de l'utilisateur 3.61) et liaisons A1 → AS2, A1 ↔ AS1 et AN1 (3.62). Conflits limités aux numéros de version et à l'ordre des lignes de ce journal ; versions de cache réalignées</td><td><b>Aucun résultat modifié</b> par la fusion ; tests de validation rejoués sur l'ensemble</td></tr>
 <tr><td>3.62</td><td>A1, AS2, AS1 (liaisons), socle ASM, moteur PORTIQUE</td><td><b>Liaisons A1 → AS2, A1 ↔ AS1, carte « Assemblages » d'A1</b>. A1 liste les nœuds du portique et le module qui les vérifie : <b>traverse – poteau</b> (files A et B ensemble en bi-pente, séparées en mono-pente) et <b>faîtage</b> envoyés à AS2 (types « platine d'about poutre – poteau », nœud d'angle, et « faîtage / continuité de poutre ») avec les profilés laminés ou PRS, la nuance, la pente signée, le jarret et les combinaisons ELU et sismiques extrêmes (M des deux signes, V, N) des portiques courant et de pignon ; <b>attaches des diagonales</b> envoyées à AS1 avec une clé : le taux revient à A1 (<code>fip.as1.retour</code>, <code>ASM.LIEN1</code>) ; pieds vers AN1 (inchangé, 3.2x) rappelés dans la même carte. Taux renvoyés affichés avec l'état périmé (empreinte des efforts, de la pente, du jarret et des profilés) ; ligne de synthèse dans les règles de conception. AS2 : la réception accepte le type « continuité », la pente, le jarret et les PRS fournis par la source (réimposés à la réouverture). Moteur : <code>PORTIQUE.torseur</code> et <code>PORTIQUE.sectionsNoeud</code>. 7 tests ajoutés. Vérification « déjà fait ? » : non (A1 → AS2 absente de main, des branches et des PR ; n° 3.57 et 3.58 réservés à la branche PS1 en cours, 3.59 à 3.61 à la branche AS2 « rigidité » en cours ; développé en 3.59, renuméroté 3.62).</td><td>Aucun sur les résultats des outils existants : aucune formule de A1, AS1, AS2, AN1 ni S1 modifiée (envois S1 → AS2 et PS1 / A1 → AS1 de l'ancien format repris à l'identique). Nouveaux : efforts transmis par A1 à AS2 (V = composante verticale, M à l'axe du poteau).</td></tr>
@@ -1050,7 +1066,18 @@ function tests(){
       const c=TENDUES.calculer({type:'L',prof:L5,nb:2,nuance:'S235',NEd:36.94,boulon:'M12',classe:'8.8',n:2,jeu:1,filete:true,e1:25,p1:50,e2:25,tg:5,e1g:25,e2g:25,nuanceG:'S235'}), g=n=>c.lignes.find(l=>l.n.startsWith(n)).R;
       ajout('AS1 – 2 L 50×5, 2 M12 : section nette','classeur BE CM : 13 423 daN',g('Cornière – section nette'),134.2302,'kN'); ajout('AS1 – idem : cisaillement de bloc','classeur BE CM : 10 194 daN',g('Cornière – cisaillement de bloc'),101.9409,'kN'); ajout('AS1 – idem : gousset, section nette','classeur BE CM : 5 296 daN',g('Gousset – section nette'),52.9643,'kN');
       const u=TENDUES.calculer({type:'U',prof:U2,nb:2,nuance:'S275',NEd:1350,boulon:'M24',classe:'8.8',n:3,nr:2,jeu:2,filete:true,e1:50,p1:100,e2:50,p2:100,tg:20,e1g:40,e2g:40,nuanceG:'S235'}), gu=n=>u.lignes.find(l=>l.n.startsWith(n)).R;
-      ajout('AS1 – 2 UPN 200, 6 M24 : cisaillement des boulons','classeur BE CM : 162 662 daN',gu('Boulons'),1626.624,'kN'); ajout('AS1 – idem : bloc UPN','classeur BE CM : 143 142 daN',gu('UPN – cisaillement de bloc'),1431.4236,'kN'); ajout('AS1 – idem : bloc gousset','classeur BE CM : 137 598 daN',gu('Gousset – cisaillement de bloc'),1375.9812,'kN'); }
+      ajout('AS1 – 2 UPN 200, 6 M24 : cisaillement des boulons','classeur BE CM : 162 662 daN',gu('Boulons'),1626.624,'kN'); ajout('AS1 – idem : bloc UPN','classeur BE CM : 143 142 daN',gu('UPN – cisaillement de bloc'),1431.4236,'kN'); ajout('AS1 – idem : bloc gousset','classeur BE CM : 137 598 daN',gu('Gousset – cisaillement de bloc'),1375.9812,'kN');
+      if(typeof ASM!=='undefined'&&ASM.rigAttache){ const RA=(n,plans,ex,pl)=>ASM.rigAttache({d:16,d0:18,fub:800,n,plans,excentre:ex,plats:pl.map(([e,p,t,nb])=>({e,p,t,fu:490,nb}))});   // rigidité axiale des attaches (3.65) : dix notes du lot 8
+        const r3=RA(2,2,false,[[50,55,10,2],[80,55,12]]), r22=RA(2,2,false,[[45,55,10,2],[80,55,10]]), r16=RA(2,2,false,[[45,45,10,2],[80,45,10]]), r17=RA(2,1,false,[[45,45,10],[80,45,10]]), r8=RA(2,1,true,[[45,60,8],[80,60,10]]);
+        ajout('AS1 – rigidité d\'attache : k_11, 2 M16 8.8 en double cisaillement','2 × 16 × 2 × 16² × 800/(210 000 × 16) = 3,901 mm (Tab. 6.11)',r3.k11,3.9010,'mm');
+        ajout('AS1 – idem : k_12 du gousset de 12 mm S 355 (p = 55 mm)','24 × 2 × min(1,25 ; 0,25 × 55/16 + 0,375) × (1,5 × 12/16) × 16 × 490/210 000 = 2,488 mm',r3.k12[1],2.4885,'mm');
+        ajout('AS1 – idem : K, chape 2 × 10 sur gousset de 12 (lot 8, CON3, 6, 11, 14)','E/(1/k_11 + 1/k_12 + 1/k_12) = 233,5 kN/mm ; notes 90 à 431',r3.K/1000,233.51,'kN/mm');
+        ajout('AS1 – idem : chape sur gousset de 10 (CON22)','213,0 kN/mm ; note 90',r22.K/1000,213.00,'kN/mm'); ajout('AS1 – idem : croisement, chape (CON16, 24)','193,6 kN/mm ; note 111',r16.K/1000,193.64,'kN/mm');
+        ajout('AS1 – idem : croisement, plat simple (CON17, 25)','129,9 kN/mm ; note 52',r17.K/1000,129.88,'kN/mm'); ajout('AS1 – idem : cornière L 100×8 attachée par une aile (CON8)','130,7 kN/mm ; note 17',r8.K/1000,130.65,'kN/mm');
+        ajout('AS1 – idem : valeur prudente jamais moins sévère que les notes','K/3 ≤ 90, 90, 111, 52 ; K/8 ≤ 17 (1 = conforme)',r3.Kpr/1000<=90&&r22.Kpr/1000<=90&&r16.Kpr/1000<=111&&r17.Kpr/1000<=52&&r8.kNotes===8&&r8.Kpr/1000<=17&&r3.kNotes===3?1:0,1,'');
+        const dA=TENDUES.calculer(TENDUES.defaut(P('L 60x60x6'),'S355',20)), dJ=TENDUES.calculer({...TENDUES.defaut(P('L 60x60x6'),'S355',20),nb:2}), d0g=TENDUES.calculer({...TENDUES.defaut(P('L 60x60x6'),'S355',20),tg:0});
+        ajout('AS1 – attache par défaut d\'A1 (L 60×6 S 355, 2 M16, gousset 8 mm S 235) : K','E/(1/1,950 + 1/1,055 + 1/1,034) = 86,5 kN/mm',dA.rig.K/1000,86.50,'kN/mm'); ajout('AS1 – idem : valeur prudente (barre simple)','K/8 = 10,81 kN/mm',dA.rig.Kpr/1000,10.813,'kN/mm');
+        ajout('AS1 – idem : longueur de barre équivalente à une attache','E·A/K_pr = 210 000 × 691/10 813 = 13,4 m',dA.rig.Leq/1000,210000*P('L 60x60x6').A*100/dA.rig.Kpr/1000,'m'); ajout('AS1 – cornières jumelées : attache centrée','K/3, double cisaillement (1 = conforme)',dJ.rig.kNotes===3&&dJ.rig.k11>dA.rig.k11*1.99&&d0g.rig===null&&dA.rig.glis===2?1:0,1,''); } }
     if(typeof ASM!=='undefined'){ const kN=v=>v/1000;
       ajout('ASM – sections résistantes A_s M8 / M20 / M36','NF EN ISO 898-1 : 36,6 + 245 + 817 = 1 098,6 mm²',ASM.boulon('M8').As+ASM.boulon(20).As+ASM.boulon('M36').As,1098.6,'mm²');
       ajout('ASM – F_v,Rd M16 8.8, plan dans le filetage','0,6 × 800 × 157/1,25 = 60,29 kN',kN(ASM.FvRd('M16','8.8',true)),60.288,'kN');
@@ -1596,6 +1623,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.64"></script>
+<script src="../commun/replier.js?v=3.65"></script>
 </body>
 </html>
