@@ -14,7 +14,7 @@ const PROJET = (() => {
   const EXCLUS = SUIVI.EXCLUS, META = SUIVI.META, ACTIF = SUIVI.ACTIF, MODULES = SUIVI.MODULES, cles = SUIVI.cles;
   const LIB = { "fip.projet.ident": "Identification du projet", "fip.cahier": "Cahier de supportage", "fip.climat": "C1 – données transmises à S1 et au cahier", "fip.hyp.C": "C1 – charges climatiques et sismiques", "fip.hyp.G": "G1 – charges permanentes",
     "fip.hyp.Q": "Q1 – charges d'exploitation", "fip.hyp.gen": "NH – hypothèses générales et documents", "fip.a1": "A1 – données de l'auvent", "fip.a1.res": "A1 – résultats",
-    "fip.rc": "RC – options du rapport", "fip.rc.as1": "AS1 – attaches du rapport", "fip.as2": "AS2 – assemblage (platine d'about)", "fip.as2.retour": "AS2 – résultats renvoyés aux modules", "fip.s1.ndc": "S1 – options de note", "fip.reactions": "S1 – réactions transmises",
+    "fip.rc": "RC – options du rapport", "fip.rc.as1": "AS1 – attaches du rapport", "fip.as1.retour": "AS1 – résultats renvoyés aux modules", "fip.as2": "AS2 – assemblage (platine d'about)", "fip.as2.retour": "AS2 – résultats renvoyés aux modules", "fip.s1.ndc": "S1 – options de note", "fip.reactions": "S1 – réactions transmises",
     "fip.an1": "AN1 – platines et chevilles", "fip.an1.pre": "AN1 – efforts reçus", "fip.an1.retour": "AN1 – résultats renvoyés aux modules", "fip.s1.num": "S1 – affichage des numéros", "fip.a1.num": "A1 – affichage des numéros" };
   const lib = (k) => LIB[k] || (k.startsWith("fip.ident.") ? `Identification ${k.slice(10)}` : k);
   const ETATS = { vide: ["○", "Non renseigné", "#8a929c"], modifie: ["▲", "Modifié, non enregistré", "#e30009"], enregistre: ["✔", "Enregistré", "#1d8a3a"] };

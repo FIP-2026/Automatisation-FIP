@@ -145,6 +145,19 @@ const PORTIQUE = (() => {
     (comb.imp || []).forEach((F, i) => add(A.imp[i], F * (comb.amp || 1)));
     return out;
   }
+  /* torseur de la traverse dans une section d'extrémité d'élément (3.59, liaison A1 → AS2) : élément k, début (fin = false) ou fin ;
+     N, Vz, M = M_y dans le repère de l'élément (M > 0 : semelle haute tendue) ; Fv, Fh : composantes verticale et horizontale de la résultante
+     (N·e_x + V_z·e_z), soit Fv = V_z·cos α + N·sin α : cisaillement dans le plan d'une platine verticale, égal à l'effort normal du poteau au nœud de tête */
+  function torseur(A, comb, k, fin) {
+    const b = A.Gm.B[k], R = Barres3D.repere(A.Gm.N, { i: b.i, j: b.j, vz: [0, 0, 1] }), e = efforts(A, comb, k, fin ? R.L : 0), ex = R.R[0], ez = R.R[2];
+    return { N: e[0], Vz: e[1], M: e[2], Fv: e[0] * ex[2] + e[1] * ez[2], Fh: e[0] * ex[0] + e[1] * ez[0] };
+  }
+  /* sections de la traverse aux nœuds d'assemblage : 'A', 'B' (axe du poteau), 'F' (faîtage, de part et d'autre) → [[élément, fin]] */
+  function sectionsNoeud(Gm, cote) {
+    const kR = Gm.B.map((b, k) => ({ b, k })).filter((o) => o.b.sec !== "col").sort((a, b) => a.b.xm - b.b.xm);
+    if (cote === "A") return [[kR[0].k, false]]; if (cote === "B") return [[kR[kR.length - 1].k, true]];
+    const g = kR.filter((o) => o.b.xm < Gm.L / 2), d = kR.filter((o) => o.b.xm > Gm.L / 2); return [[g[g.length - 1].k, true], [d[0].k, false]];
+  }
   function reactions(A, comb, nd) {
     const out = [0, 0];
     const add = (r, f) => { if (!r || !f) return; const v = r.reactions[nd]; out[0] += f * v[0]; out[1] += f * v[2]; };
@@ -398,5 +411,5 @@ const PORTIQUE = (() => {
     const B = D.band, Dl = { ...D, p: 1e9, aPanne: B.al, gCouv: B.g, gDiv: 0, neige: null, panne: B.lisse, liernes: B.liernes || 0, wPanne: B.wL || 200 }, cf = B.cf || 1.8;
     const r = pannes(Dl, { max: cf, min: -cf }); r.lignes.forEach((l) => { l.n = l.n.replace(/^Pannes/, "Lisses").replace("SADEF", "SADEF").replace("(semelle libre comprimée sous soulèvement)", "(semelle intérieure comprimée sous dépression)"); l.lim = (l.lim || "").replace("semelle supérieure maintenue par la couverture sous charge descendante", "semelle extérieure maintenue par le bardage sous pression"); l.comb = (l.comb || "").replace("W↓", "W").replace("W↑", "W (dépression)").replace(" + 0,75·S", "").replace(" + 1,5·S", ""); });
     r.lignes = r.lignes.filter((l) => !/1,35·G \+ 1,5·S$/.test(l.comb)); return r; }
-  return { lisses, spectreSd, contreventement, sectionI, courbesS, geometrie, analyser, combinaisons, verifier, efforts, reactions, deplacement, pannes };
+  return { lisses, spectreSd, contreventement, sectionI, courbesS, geometrie, analyser, combinaisons, verifier, efforts, torseur, sectionsNoeud, reactions, deplacement, pannes };
 })();
