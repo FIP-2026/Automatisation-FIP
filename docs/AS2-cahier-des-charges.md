@@ -60,7 +60,7 @@ Classement provisoire, **à compléter avec la liste des nœuds récurrents de l
 | N-GC | Gousset de contreventement (cornières, UPN, plats, tubes) | A1, palées | 1 (non livré ; lot 8 reçu le 10/12/2026 ; rigidité axiale des attaches boulonnées livrée dans AS1 et A1 en v3.65, § 8.18) | AS1 existant + gousset (Whitmore, flambement du gousset), §3.10.2 |
 | N-EC | Éclissage (couvre-joints d'âme et d'ailes) | poutres longues, traverses | 1 (**livré v3.50**, boulons non précontraints, § 8.14) | §3.6, §3.7, §3.8, §3.10.2 ; NF EN 1993-1-1 §6.2.3, §6.2.6 ; recommandations CNC2M N0175 §2.1 (5), §2.2 (1) et (6) |
 | N-DC | Attache articulée de poutre : plat d'âme, cornières d'âme, platine d'about partielle, poutre grugée | pannes, solives, chevêtres | 1 (**livré v3.53**, effort tranchant seul, § 8.15) | Tab. 3.4, §3.10.2, §4.5.3.2, éq. (6.32) ; NF EN 1993-1-1 §6.2.6 ; recommandations CNC2M N0175 §2.1 (5), §2.2 (1), §2.2 (4) et Tab. 6 ; CECM n°126 (à vérifier) |
-| N-AU | Platine d'about sur **UPN**, cornière ou tube | S1 (consoles, traverses en UPN) | 2 (phase 5) | Tronçon en T pour la platine + modèle en plaques (torsion : effort tranchant hors du centre de cisaillement) |
+| N-AU | Platine d'about sur **UPN**, cornière ou tube | S1 (consoles, traverses en UPN) | 2 (phase 5 ; lot 9 de notes reçu le 10/12/2026, § 8.19 : non livré) | Tronçon en T pour la platine + modèle en plaques (torsion : effort tranchant hors du centre de cisaillement) |
 | N-CS | **Console soudée** sur platine (murale ou au plafond) | S1 (console murale, suspente, L plafonnier) | 2 | Soudures §4.5 + platine (AN1 ou contre-plaque) |
 | N-TM | Traverse sur montant (soudée ou boulonnée) | S1 (T, U, L, L mural) | 1 ou 2 selon profils | §4.5, §6.2.6 ; UPN : niveau 2 |
 | N-JF | Attache de **jambe de force** (pied articulé, tête sur console) | S1 (console + jambe de force) | 1 | §3.6 (boulon unique : articulation déclarée), §3.10.2 |
@@ -636,6 +636,38 @@ Enseignements :
 
 **Reste à décider par l'utilisateur** : confirmation des diviseurs 3 et 8 de la valeur prudente ; le gousset de contreventement (N-GC) comme prochain type d'AS2 ou non ; pieds de poteau : à traiter par la session AN1 avec la note complète du lot 8, puis lien vers S1 (option « platines semi-rigides »).
 
+### 8.19 Neuvième lot de notes IDEA StatiCa (10/12/2026) : assemblages de profilés en U (UE 240)
+
+Reçu le 10/12/2026 : une note de vérification (analyse contrainte / déformation, 305 pages), la même en analyse « rigidité » (59 pages) et les maquettes d'échange, pour 11 assemblages d'un U à ailes parallèles UE 240 (h = 240, b = 90, âme 5,6 mm, ailes 10 mm ; acier S 355, boulons et tiges M16 8.8). Conservé hors dépôt. `main` est en v3.65 (PR 48 fusionnée) ; vérification « déjà fait ? » : rien sur les assemblages de U (`outils/deja-fait.sh` « UE 240 », « platine d'about sur UPN », « N-AU », « centre de cisaillement »), aucune branche non fusionnée, aucune PR ouverte.
+
+**Aucun type livré d'AS2 ne couvre ces nœuds** : les cinq types (poutre – poteau, faîtage / continuité, poteau sous poutre, éclissage, attache articulée) sont écrits pour des poutres en I ou H, et la page ne propose que les familles IPE, HEA, HEB, HEM et les PRS en I. Le lot correspond aux lignes N-AU (platine d'about sur UPN) et N-TM (traverse sur montant) du catalogue (§ 3), prévues au niveau 2 (phase 5 : composantes + modèle en plaques, à cause de la torsion). **Rien n'est modifié dans le code (pas de nouvelle version).**
+
+| Note | Assemblage | Efforts (kN, kN·m) | Taux de la note | Rigidité (note de rigidité) |
+|---|---|---|---|---|
+| CON1 | angle de portique soudé, poteau et traverse (pente 10°) en UE 240, raidisseurs de 14 mm | N = −172 ; V = 30 ; M = 120 | soudures **101,6 %** ; déformation plastique 1,4 % | non restituée (0,0, « articulé ») |
+| CON4 | traverse UE 240 sur la semelle d'un poteau HEA 200 raidi, platine d'about 10 × 190 × 370, 8 M16 | M = 40 ; V = 20 | boulons 83,1 % ; soudures 99,5 % | non restituée ; rotation 14,7 mrad sous 40 kN·m (soit 2,7 MN·m/rad en sécante) |
+| CON5 | traverse UE 240 sur poteau UE 240, platine 12 × 100 × 460 à 2 M16 et deux goussets de 12 mm | M = 20 ; V = 20 | boulons 87,4 % ; soudures 98,1 % | non restituée ; 10,6 mrad sous 20 kN·m (1,9) |
+| CON6 | poteau UE 240 sous une poutre UE 240 continue, platine de tête 12 × 90 × 480, 4 M16, raidisseurs | N = −120 | boulons 43,2 % ; soudures 98,5 % | rigidité axiale non restituée |
+| CON7 | traverse UE 240 soudée sur la semelle d'un poteau HEA 200 raidi | M = 60 ; V = 40 | soudures **105,1 %** | non restituée ; 25,3 mrad sous 60 kN·m (2,4) |
+| CON3 | angle de portique UE – UE, plat d'âme de 10 mm soudé et 2 M16 | N = −70 ; V = 70 ; M = 12,8 | boulons 93,2 % ; soudures 98,0 % ; déformation plastique 3,2 % | non restituée |
+| « 8 » | pied de poteau UE 240, platine 20 × 250 × 400, 4 tiges M16 de 300 mm | N = −300 ; M_y = 50 ; M_z = 8 | tiges 73,3 % ; béton 63,8 % ; soudures 98,2 % | non restituée ; 16,8 mrad sous 50 kN·m (3,0) ; axiale 352 MN/m |
+| CON10 | raboutage par deux couvre-joints d'âme 8 × 300 × 170, 2 × 4 M16 | V = 50 | boulons 37,2 % (cisaillement seul 29,4 %) ; âme plastifiée (0,5 %) | — |
+| CON11 | raboutage par platines d'about 16 × 140 × 355, 10 M16, goussets de 12 mm | M = 40 ; V = 10 | boulons 91,5 % ; soudures 98,1 % | non restituée |
+| CON12 | suspente UE 240 sous une poutre UE 240, âme contre âme, 4 M16 | N = 50 ; V_y = 50 ; V_z = 50 | boulons 82,9 % ; déformation plastique 2,1 % | axiale 40 MN/m |
+| CON13 | même nœud avec deux cornières L 80×8 soudées, 4 M16 | V = 20 ; M = 20 | boulons 78,6 % ; soudures 98,1 % | **S_j,ini = 2,8 MN·m/rad, semi-rigide** (limite 25,4) ; M_j,Rd = 28,0 kN·m |
+
+Les rigidités « en sécante » sont le rapport M/Φ des valeurs données par la note : c'est une lecture FIP, la note affiche 0,0 et classe ces nœuds « articulés » (sauf CON13). Deux notes dépassent 100 % sur les soudures (CON1, CON7).
+
+**Recoupement possible : CON10 avec le moteur d'éclissage** (`ECL.calculer`, couvre-joints d'âme seuls, profil saisi à la main : il n'est pas proposé par la page). FIP : boulon le plus chargé 21,6 % au cisaillement (26 kN sur deux plans : répartition polaire, excentricité de 81 mm), 31,4 % en pression diamétrale sur l'âme (taux maximal). Note : 29,4 % au cisaillement seul, 37,2 % avec la traction des boulons (jusqu'à 18,7 kN), âme plastifiée. **FIP est moins sévère (0,73 fois la note au cisaillement, 0,84 sur le taux maximal)** : l'effort tranchant d'un U ne passe pas par le plan de l'âme (centre de cisaillement hors de la section), le profilé se tord, les boulons sont tendus et les deux couvre-joints ne sont pas chargés également. **Le type « éclissage » d'AS2 ne doit pas être étendu tel quel aux U.**
+
+Enseignements (à confirmer) :
+- **Rigidité** : quel que soit le détail (soudé, platine d'about, sur HEA ou sur U, pied de poteau), un encastrement d'UE 240 sort entre 1,9 et 3,0 MN·m/rad, soit 8 à 13 fois sous la limite « rigide » (25,4 à 6 m). Les platines d'about sans jarret de poutres en I du lot 1 donnaient 8 à 42 MN·m/rad (§ 8.16). C'est la section en U (torsion, distorsion de l'âme mince) qui gouverne, pas l'attache.
+- **Liaison S1 (à signaler à la session S1, rien n'est modifié)** : l'option « platines semi-rigides » de S1 prend un forfait S_j = 10·E·I/L ; pour un UE 240 de 6 m, 10·E·I/L = 10,2 MN·m/rad, soit 3 à 5 fois les valeurs de ce lot (et l'écart croît quand la barre est courte). À recouper sur un profilé et une longueur de support réels avant de conclure.
+- **Pied de poteau « 8 »** : à AN1, comme les pieds du lot 8 (décision du 10/12/2026).
+- **Soudures** : presque toutes les notes sont à 98 – 105 % sur les soudures ; avec une âme de 5,6 mm, la gorge utile est vite limitée par l'épaisseur.
+
+**Pour aller plus loin** (décision de l'utilisateur) : faire des assemblages de U le prochain chantier d'AS2 (niveau 2, § 4.1 : extension du modèle en plaques, torsion comprise) ou non ; si oui, par quel nœud commencer (platine d'about sur poteau en H, CON4, le plus proche du type poutre – poteau ; ou âme contre âme boulonnée, CON12 / CON13, fréquente dans les supports) ; ajouter ou non la famille UE aux profilés (elle n'est pas dans la base : UPN et UPE seulement).
+
 ## 9. Phases
 
 | Priorité | Sujet | Méthode | Où |
@@ -668,6 +700,7 @@ L'ordre est à ajuster selon la liste des nœuds récurrents.
 - Rigidité (§ 8.16) : confirmation du choix « k_1 fini pour un poteau raidi par des raidisseurs transversaux » (contre la lecture littérale du Tab. 6.11) ; confirmation du classement des attaches articulées par les critères CNC2M et non par la rigidité ; extrait du §5.2.2 de la NF EN 1993-1-8 (classification) ; une note de rigidité d'un nœud non raidi ; besoin ou non du renvoi de S_j vers S1 et A1.
 - ~~Rigidité (§ 8.17)~~ : décidé le 10/12/2026 (valeur prudente conservée pour le faîtage / continuité, transposition de k_11 et k_12 validée pour l'éclissage, pas de boulons précontraints).
 - Lot 8 (§ 8.18, 10/12/2026) : ~~note de vérification complète~~ (reçue) ; ~~rigidité des pieds de poteau~~ : laissée à AN1, lien vers S1 à faire ; ~~rigidité des attaches de diagonales~~ : livrée en v3.65 ; restent la confirmation des diviseurs 3 et 8 de la valeur prudente et la décision sur le type « gousset de contreventement » (N-GC).
+- Lot 9 (§ 8.19, 10/12/2026) : décision sur les assemblages de profilés en U comme prochain chantier d'AS2 (niveau 2, torsion), nœud de départ, ajout ou non de la famille UE ; recoupement du forfait 10·E·I/L de S1 (session S1).
 - Version d'Inventor Nastran, lancement en ligne de commande possible ou non, un petit modèle exemple (`.nas` + `.f06`).
 - Statut des oreilles de levage (structure ou accessoire de levage).
 
