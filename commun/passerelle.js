@@ -13,8 +13,8 @@
    ===================================================================== */
 const PASS = (() => {
   const g0 = 9.81, Ek = 210e6, Gk = 81e6, EPS = 1e-9;
-  const CAS = ["G", "Q", "QX", "QY", "WX", "WY", "EX", "EY"];
-  const NOMS = { G: "G – poids propre, platelage, marches, garde-corps", Q: "Q – exploitation verticale", QX: "Q<sub>h,X</sub> – 10 % de Q, longitudinal", QY: "Q<sub>h,Y</sub> – 10 % de Q, transversal", WX: "W<sub>X</sub> – vent longitudinal", WY: "W<sub>Y</sub> – vent transversal", EX: "E<sub>X</sub> – séisme longitudinal", EY: "E<sub>Y</sub> – séisme transversal" };
+  const CAS = ["G", "Q", "QX", "QY", "WX", "WY", "EX", "EY", "EZ"];
+  const NOMS = { G: "G – poids propre, platelage, marches, garde-corps", Q: "Q – exploitation verticale", QX: "Q<sub>h,X</sub> – 10 % de Q, longitudinal", QY: "Q<sub>h,Y</sub> – 10 % de Q, transversal", WX: "W<sub>X</sub> – vent longitudinal", WY: "W<sub>Y</sub> – vent transversal", EX: "E<sub>X</sub> – séisme longitudinal", EY: "E<sub>Y</sub> – séisme transversal", EZ: "E<sub>Z</sub> – séisme vertical" };
 
   /* ---------- caillebotis et marches (catalogue JK Technic, fiche « Marches d'escalier » et pages 6 à 9) ----------
      maille « porteurs × traverses » : entraxe des barreaux porteurs 33,33 mm (mailles 30 × 30 et 30 × 19) ;
@@ -235,7 +235,9 @@ const PASS = (() => {
      au sol : S_d(T) du spectre de calcul (§3.2.2.5, β = 0,2), F_b = S_d(T)·m·λ avec λ = 1 (§4.3.3.2.2) ;
      sur un plancher : élément porté, S_a = α·S·[3·(1 + z/H)/(1 + (1 − T_a/T_1)²) − 0,5] ≥ α·S, F_a = S_a·W_a·γ_a/q_a, γ_a = 1 (§4.3.5.2, éq. 4.24 et 4.25) ;
      forces réparties au prorata des masses ; torsion accidentelle : δ = 1 + 0,6·x/L_e = 1,3 pour les files extrêmes, appliqué à tout l'ouvrage (§4.3.3.2.4) ;
-     second ordre : θ = P_tot·d_r/(V_tot·h) = q·d_e/H par g (§4.4.2.2 éq. 4.28) ; amplification 1/(1 − θ) si 0,1 < θ ≤ 0,2. */
+     second ordre : θ = P_tot·d_r/(V_tot·h) = q·d_e/H par g (§4.4.2.2 éq. 4.28) ; amplification 1/(1 − θ) si 0,1 < θ ≤ 0,2 ;
+     composante verticale (3.58) : prise en compte dès que a_vg > 0,25·g (§4.3.3.5.2(1) – en pratique la zone 5, Antilles), sur tout l'ouvrage (prudent : le texte ne
+     l'impose qu'aux grandes portées et aux consoles) ; palier du spectre vertical de calcul 2,5·a_vg/q_v, q_v = min(q ; 1,5), S = 1 (§3.2.2.5(5) à (7)). */
   const DELTA_SIS = 1.3, NU_SIS = 0.4, DR_SIS = 0.010;
   function spectreSd(o, T) { const { ag, S, TB, TC, TD } = o, q = o.q || 1.5, b = 0.2 * ag;
     if (T <= TB) return ag * S * (2 / 3 + T / TB * (2.5 / q - 2 / 3));
@@ -259,6 +261,8 @@ const PASS = (() => {
       const T = a > 0 ? 2 * Math.PI * Math.sqrt(b2 / (g0 * a)) : 0, ac = accSis(se, T), theta = q * de1 / Gm.H, amp = theta <= 0.1 ? 1 : 1 / (1 - Math.min(theta, 0.3)), k = ac.a / g0 * DELTA_SIS * amp;
       Ch["E" + ax] = M.B.map((b, i) => ({ b: i, q: [d === 0 ? ws[i] * k : 0, d === 1 ? ws[i] * k : 0, 0] })).filter((r) => Math.abs(r.q[d]) > 1e-12);
       out[ax] = { T, acc: ac.a, Sa: ac.Sa, rT: ac.r, palier: !!ac.palier, txt: ac.txt, Fb: ac.a * Wt / g0, F: k * Wt, theta, amp, de: de1 * k * 1000, dr: q * de1 * k * 1000, domaine: T <= Math.min(4 * se.TC, 2) }; });
+    if (se.avg > 0.25 * g0) { const qv = Math.min(q, 1.5), av = 2.5 * se.avg / qv;
+      Ch.EZ = M.B.map((b, i) => ({ b: i, q: [0, 0, -ws[i] * av / g0] })).filter((r) => Math.abs(r.q[2]) > 1e-12); out.Z = { acc: av, qv, avg: se.avg, F: av * Wt / g0 }; }
     return out;
   }
 
@@ -272,7 +276,9 @@ const PASS = (() => {
     if (vent) ["WX", "WY"].forEach((w) => [1, -1].forEach((s) => { p(ELU, { G: 1.35, [w]: 1.5 * s }); p(ELU, { G: 1, [w]: 1.5 * s }); p(ELS, { G: 1, [w]: s });
       if (cumul) { p(ELU, { G: 1.35, Q: 1.5, [w]: 0.9 * s }); p(ELU, { G: 1.35, Q: 1.05, [w]: 1.5 * s }); p(ELS, { G: 1, Q: 1, [w]: 0.6 * s }); p(ELS, { G: 1, Q: 0.7, [w]: s }); } }));
     // situation sismique : G + ψ2·Q + E (NF EN 1990 §6.4.3.4 éq. 6.12b) ; E = E_X « + » 0,3·E_Y et 0,3·E_X « + » E_Y (NF EN 1998-1 §4.3.3.5.1(3))
-    if (sis) [[1, 0.3], [0.3, 1]].forEach(([a, b]) => [1, -1].forEach((sx) => [1, -1].forEach((sy) => { const f = { G: 1, Q: sis.psi2, EX: a * sx, EY: b * sy }; ELU.push({ f, nom: nom(f), sis: true }); })));
+    //                      avec la composante verticale : E_X « + » 0,3·E_Y « + » 0,3·E_Z et permutations (§4.3.3.5.2(4))
+    if (sis && !sis.Z) [[1, 0.3], [0.3, 1]].forEach(([a, b]) => [1, -1].forEach((sx) => [1, -1].forEach((sy) => { const f = { G: 1, Q: sis.psi2, EX: a * sx, EY: b * sy }; ELU.push({ f, nom: nom(f), sis: true }); })));
+    if (sis && sis.Z) [[1, 0.3, 0.3], [0.3, 1, 0.3], [0.3, 0.3, 1]].forEach(([a, b, c]) => [1, -1].forEach((sx) => [1, -1].forEach((sy) => [1, -1].forEach((sz) => { const f = { G: 1, Q: sis.psi2, EX: a * sx, EY: b * sy, EZ: c * sz }; ELU.push({ f, nom: nom(f), sis: true }); }))));
     return { ELU, ELS };
   }
 
@@ -413,7 +419,7 @@ const PASS = (() => {
       if (!chg) break; R = essai();
     }
     if (R.err) throw R.err;
-    R.A.motifsAuto = motifsAuto; R.regles = regles(R.A, R.V); R.nomen = nomenclature(R.A);
+    R.A.motifsAuto = motifsAuto; R.regles = regles(R.A, R.V); R.nomen = nomenclature(R.A); R.asm = assemblages(R.A);
     return R;
   }
 
@@ -476,16 +482,37 @@ const PASS = (() => {
     { const se = D.seisme, S = A.sis;
       if (!S) info(se && se.zone >= 2 ? `<b>Séisme non pris en compte</b> alors que le projet est en zone de sismicité ${se.zone} (C1) : cocher « Prendre en compte le séisme » si l'ouvrage y est assujetti.` : "Séisme non pris en compte (case décochée ou a<sub>g</sub> = 0).");
       else { const pl = S.imp === "plancher", fT = (e) => `T = ${f(e.T, 2)} s`;
-        info(`<b>Séisme</b> (NF EN 1998-1 + AN) : méthode des forces latérales (§4.3.3.2), masse G + ${f(S.psi2, 2)}·Q = ${f(S.m * 1000, 0)} kg ; ${pl ? `ouvrage porté par un plancher (§4.3.5, éq. 4.24 et 4.25 ; z/H = ${f(se.zH ?? 1, 2)}, ${se.T1 > 0 ? `T<sub>1</sub> du bâtiment = ${f(se.T1, 2)} s` : "T<sub>1</sub> inconnue : résonance T<sub>a</sub> = T<sub>1</sub>"}, γ<sub>a</sub> = 1, q<sub>a</sub> = ${f(S.q, 1)})` : `ouvrage fondé au sol, spectre de calcul (§3.2.2.5), q = ${f(S.q, 1)}`}${!pl && (S.X.palier || S.Y.palier) ? ", palier du spectre retenu pour T &lt; T<sub>B</sub> (souplesse des attaches et des appuis non modélisée)" : ""} ; longitudinal ${fT(S.X)}, F = ${f(S.X.F, 2)} kN ; transversal ${fT(S.Y)}, F = ${f(S.Y.F, 2)} kN (torsion accidentelle δ = ${f(S.delta, 1)} comprise, §4.3.3.2.4) ; directions combinées à 100 % + 30 % (§4.3.3.5.1).`);
+        info(`<b>Séisme</b> (NF EN 1998-1 + AN) : méthode des forces latérales (§4.3.3.2), masse G + ${f(S.psi2, 2)}·Q = ${f(S.m * 1000, 0)} kg ; ${pl ? `ouvrage porté par un plancher (§4.3.5, éq. 4.24 et 4.25 ; z/H = ${f(se.zH ?? 1, 2)}, ${se.T1 > 0 ? `T<sub>1</sub> du bâtiment = ${f(se.T1, 2)} s` : "T<sub>1</sub> inconnue : résonance T<sub>a</sub> = T<sub>1</sub>"}, γ<sub>a</sub> = 1, q<sub>a</sub> = ${f(S.q, 1)})` : `ouvrage fondé au sol, spectre de calcul (§3.2.2.5), q = ${f(S.q, 1)}`}${!pl && (S.X.palier || S.Y.palier) ? ", palier du spectre retenu pour T &lt; T<sub>B</sub> (souplesse des attaches et des appuis non modélisée)" : ""} ; longitudinal ${fT(S.X)}, F = ${f(S.X.F, 2)} kN ; transversal ${fT(S.Y)}, F = ${f(S.Y.F, 2)} kN (torsion accidentelle δ = ${f(S.delta, 1)} comprise, §4.3.3.2.4) ; directions combinées à 100 % + 30 % (§4.3.3.5.1). Analyse modale non proposée (prédimensionnement).`);
         ok(S.X.domaine && S.Y.domaine, `Méthode des forces latérales : T ≤ min(4·T<sub>C</sub> ; 2 s) = ${f(Math.min(4 * se.TC, 2), 2)} s (NF EN 1998-1 §4.3.3.2.1)${S.X.domaine && S.Y.domaine ? "" : " – non respecté : analyse modale à faire hors de l'outil"}.`);
         ok(pl ? S.q <= 2 + 1e-9 : S.q <= 1.5 + 1e-9, pl ? `Coefficient de comportement de l'élément porté q<sub>a</sub> = ${f(S.q, 1)} (NF EN 1998-1 Tab. 4.4 : 1 pour un ouvrage en console non contreventé, 2 sinon – à vérifier sur le texte).` : `Coefficient de comportement q = ${f(S.q, 1)}${S.q <= 1.5 + 1e-9 ? " : classe de ductilité DCL, dimensionnement selon la NF EN 1993-1-1 sans disposition particulière (NF EN 1998-1 §6.1.2) ; conditions d'emploi de la classe DCL selon la zone et la catégorie d'importance : à vérifier sur l'annexe nationale" : " > 1,5 : classes DCM / DCH, les règles de la section 6 de la NF EN 1998-1 (dimensionnement en capacité, classes de section, attaches) ne sont pas vérifiées par l'outil"}.`);
         if (S.X.theta > 0.2 || S.Y.theta > 0.2) ok(false, `Sensibilité au second ordre θ = ${f(Math.max(S.X.theta, S.Y.theta), 2)} > 0,20 : analyse au second ordre nécessaire, θ ≤ 0,30 dans tous les cas (NF EN 1998-1 §4.4.2.2) – raidir (contreventement).`);
-        if (se.avg > 0.25 * g0) ok(Math.max(...Gm.baies) < 20, `Composante verticale du séisme : a<sub>vg</sub> = ${f(se.avg, 2)} m/s² > 0,25·g ; à prendre en compte pour les portées ≥ 20 m et les consoles > 5 m (NF EN 1998-1 §4.3.3.5.2) – non calculée par l'outil${Math.max(...Gm.baies) < 20 ? ", sans objet pour ces travées" : ""}.`);
+        if (S.Z) info(`<b>Composante verticale du séisme prise en compte</b> : a<sub>vg</sub> = ${f(se.avg, 2)} m/s² > 0,25·g = ${f(0.25 * g0, 2)} m/s² (NF EN 1998-1 §4.3.3.5.2(1) – en pratique la zone 5 : Guadeloupe, Martinique, Saint-Martin) ; accélération verticale 2,5·a<sub>vg</sub>/q<sub>v</sub> = ${f(S.Z.acc, 2)} m/s² (palier, q<sub>v</sub> = ${f(S.Z.qv, 1)}, §3.2.2.5), soit ± ${f(S.Z.acc / g0 * 100, 0)} % du poids G + ${f(S.psi2, 2)}·Q ; combinée à 100 % + 30 % + 30 % (§4.3.3.5.2(4)). Le texte ne l'impose qu'aux portées ≥ 20 m, aux consoles > 5 m et aux poutres portant des poteaux : l'outil l'applique à tout l'ouvrage (prudent).`);
+        else info(`Composante verticale du séisme non requise : a<sub>vg</sub> = ${f(se.avg || 0, 2)} m/s² ≤ 0,25·g = ${f(0.25 * g0, 2)} m/s² (NF EN 1998-1 §4.3.3.5.2(1))${se.avg > 0 ? "" : " – a<sub>vg</sub> non renseignée : à saisir (0,8·a<sub>g</sub>, ou 0,9·a<sub>g</sub> en zone 5)"}.`);
         if (C.trans === "X" || C.long === "X" || C.esc === "X") info("Croix sous séisme : seule la diagonale tendue est comptée (NF EN 1998-1 §6.7.2(2)), comme sous le vent.");
         info(`Ancrages sous séisme : les torseurs sismiques sont transmis à AN1 avec leur nature (NF EN 1992-4 annexe C). Assujettissement de l'ouvrage à décider avec le maître d'ouvrage : bâtiment « à risque normal » (arrêté du 22 octobre 2010 modifié, exigence affichée par C1) ou installation classée « à risque spécial » (arrêté du 4 octobre 2010 modifié, section II : spectre propre au site, non traité) – à vérifier.`); } }
-    info("Non traités : chocs, assemblages (pieds, attaches des limons, goussets : AS1 / AS2 / AN1), torsion des longerons, fatigue, corrosion, composante verticale du séisme. Marches : tenue justifiée par le fabricant. Passerelles des installations industrielles : NF E 85-014 (non consultée) – les valeurs de plate-forme viennent de la NF EN ISO 14122-2.");
+    info("<b>Assemblages non vérifiés par PS1</b> : les efforts de chaque attache sont donnés dans la carte « Assemblages », à vérifier dans AS1 (attaches des diagonales en cornière), AS2 (nœuds) et AN1 (pieds). Non traités : chocs, torsion des longerons, fatigue, corrosion. Marches : tenue justifiée par le fabricant. Passerelles des installations industrielles : NF E 85-014 (non consultée) – les valeurs de plate-forme viennent de la NF EN ISO 14122-2.");
     if (Gm.L > 12 || H > 4 || W > 1.4) ok(false, `Hors domaine de l'outil : ${[Gm.L > 12 ? "longueur > 12 m" : "", H > 4 ? "hauteur > 4 m" : "", W > 1.4 ? "largeur > 1,40 m" : ""].filter(Boolean).join(", ")}.`);
     return R;
+  }
+
+  /* ---------- efforts aux assemblages (3.58) : enveloppes ELU et sismiques aux extrémités des barres, à reporter dans AS1 (diagonales), AS2 (nœuds) ou AN1 (pieds) ----------
+     Les assemblages ne sont pas vérifiés ici. N > 0 traction ; V = résultante des efforts tranchants ; M = résultante des moments de flexion à l'extrémité (0 si articulée). */
+  function assemblages(A) {
+    const { M, Gm, comb, D } = A, H = Gm.H, out = [], z = (n) => M.N[n].z;
+    const env = (sel, bout) => { const e = { Nt: 0, Nc: 0, V: 0, Mf: 0, n: 0, sis: {} }, maj = (k, v, c) => { if (v > e[k]) { e[k] = v; e["c" + k] = c; e.sis[k] = !!c.sis; } };
+      M.B.forEach((b, k) => { if (!sel(b)) return; const st = bout(b); if (st == null) return; e.n++; e.p = b.p;
+        comb.ELU.forEach((c) => (Array.isArray(st) ? st : [st]).forEach((x) => { const f = efforts(A, c, k, x); maj("Nt", f[0], c); maj("Nc", -f[0], c); maj("V", Math.hypot(f[1], f[2]), c); maj("Mf", Math.hypot(f[4], f[5]), c); })); });
+      return e; };
+    const haut = (b) => (Math.abs(z(b.i) - H) < 1e-6 ? 0 : Math.abs(z(b.j) - H) < 1e-6 ? 2 : null), rive = (b) => { const r = []; [[b.i, 0], [b.j, 2]].forEach(([n, st]) => { const y = M.N[n].y; if (Math.abs(y) < 1e-6 || Math.abs(y - Gm.B) < 1e-6) r.push(st); }); return r.length ? r : null; };
+    const add = (id, lib, cible, e, extra = {}) => { if (e.n) out.push({ id, lib, cible, p: e.p, n: e.n, Nt: e.Nt, Nc: e.Nc, V: e.V, M: e.Mf, comb: { Nt: e.cNt, Nc: e.cNc, V: e.cV, M: e.cMf }, sis: e.sis, ...extra }); };
+    add("tete", `Tête de poteau – palier (${D.tete === "art" ? "articulée" : "rigide"})`, "AS2", env((b) => b.grp === "pot", haut));
+    add("trav", "Traverse – longeron / poteau", "AS2", env((b) => b.grp === "trav", rive));
+    if (Gm.esc.length) add("limon", "Tête de limon – palier (articulée)", "AS2", env((b) => b.grp === "limon", haut));
+    [["cvE", "X"], ["cvE", "V"], ["cvT", "X"], ["cvT", "1"], ["cvT", "B"], ["cvL", "X"], ["cvL", "1"], ["cvL", "B"]].forEach(([g, m]) => { const nomM = m === "X" ? "croix (diagonale tendue)" : m === "V" ? "V" : m === "1" ? "barre unique" : "bracons";
+      add(g + m, `${LIB[g]} – ${nomM}`, "AS1", env((b) => b.grp === g && b.motif === m, () => 0), { diag: true, tendue: m === "X", L: Math.max(0, ...M.B.filter((b) => b.grp === g && b.motif === m).map((b) => b.L)) }); });
+    add("buton", "Butons intermédiaires", "AS1", env((b) => b.grp === "buton", () => 0), { diag: true });
+    out.forEach((o) => { if (o.tendue) { o.Nt = Math.max(o.Nt, o.Nc); if (o.Nc > 0 && o.Nt === o.Nc) { o.comb.Nt = o.comb.Nc; o.sis.Nt = o.sis.Nc; } o.Nc = 0; } o.NEd = Math.max(o.Nt, o.Nc); });   // croix : diagonale tendue, |N| compté
+    return out;
   }
 
   /* ---------- nomenclature (longueurs entre axes du modèle) ---------- */
@@ -505,5 +532,5 @@ const PASS = (() => {
     return { lignes: L, acier, total: L.reduce((s, l) => s + l.m, 0), lgGC, nMont };
   }
 
-  return { REFS, HJ, limonMin, limonUtile, CAS, NOMS, MAILLES, PORTEURS, MARCHES, PAS, porteur, masseCaille, choisirMarche, percage, plat, genre, resist, verifSection, verifBielle, blondel, geometrie, modele, charges, combinaisons, spectreSd, locaux, analyser, verifier, etudier, regles, nomenclature, efforts, depl, reaction, LIB, BIELLE };
+  return { REFS, HJ, limonMin, limonUtile, CAS, NOMS, MAILLES, PORTEURS, MARCHES, PAS, porteur, masseCaille, choisirMarche, percage, plat, genre, resist, verifSection, verifBielle, blondel, geometrie, modele, charges, combinaisons, spectreSd, locaux, analyser, verifier, etudier, regles, nomenclature, assemblages, efforts, depl, reaction, LIB, BIELLE };
 })();
