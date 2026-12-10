@@ -4,41 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.56"></script>
-<script src="../commun/suivi.js?v=3.56"></script>
-<script src="../commun/projet.js?v=3.56"></script>
+<script src="../commun/auth.js?v=3.62"></script>
+<script src="../commun/suivi.js?v=3.62"></script>
+<script src="../commun/projet.js?v=3.62"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.56">
-<script src="../commun/apps.js?v=3.56"></script>
-<script src="../commun/data/profils.js?v=3.56"></script>
-<script src="../commun/barres3d.js?v=3.56"></script>
-<script src="../commun/acier.js?v=3.56"></script>
-<script src="../commun/data/tuyauterie.js?v=3.56"></script>
-<script src="../commun/charges.js?v=3.56"></script>
-<script src="../commun/coefvent.js?v=3.56"></script>
-<script src="../commun/assemblages.js?v=3.56"></script>
-<script src="../commun/platine-about.js?v=3.56"></script>
-<script src="../commun/eclissage.js?v=3.56"></script>
-<script src="../commun/attache.js?v=3.56"></script>
-<script src="../commun/tendues.js?v=3.56"></script>
-<script src="../commun/portique.js?v=3.56"></script>
-<script src="../commun/passerelle.js?v=3.56"></script>
-<script src="../commun/chevilles.js?v=3.56"></script>
-<script src="../commun/prescellements.js?v=3.56"></script>
-<script src="../commun/cbfem.js?v=3.56"></script>
-<script src="../commun/isovaleurs.js?v=3.56"></script>
-<script src="../commun/topo.js?v=3.56"></script>
-<script src="../commun/zip.js?v=3.56"></script>
-<script src="../commun/laser.js?v=3.56"></script>
-<script src="../commun/fluides.js?v=3.56"></script>
-<script src="../commun/libertes.js?v=3.56"></script>
-<script src="../commun/fipsup.js?v=3.56"></script>
-<script src="../commun/cahier.js?v=3.56"></script>
-<script src="../commun/formation.js?v=3.56"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.62">
+<script src="../commun/apps.js?v=3.62"></script>
+<script src="../commun/data/profils.js?v=3.62"></script>
+<script src="../commun/barres3d.js?v=3.62"></script>
+<script src="../commun/acier.js?v=3.62"></script>
+<script src="../commun/data/tuyauterie.js?v=3.62"></script>
+<script src="../commun/charges.js?v=3.62"></script>
+<script src="../commun/coefvent.js?v=3.62"></script>
+<script src="../commun/assemblages.js?v=3.62"></script>
+<script src="../commun/platine-about.js?v=3.62"></script>
+<script src="../commun/eclissage.js?v=3.62"></script>
+<script src="../commun/attache.js?v=3.62"></script>
+<script src="../commun/tendues.js?v=3.62"></script>
+<script src="../commun/portique.js?v=3.62"></script>
+<script src="../commun/passerelle.js?v=3.62"></script>
+<script src="../commun/chevilles.js?v=3.62"></script>
+<script src="../commun/prescellements.js?v=3.62"></script>
+<script src="../commun/cbfem.js?v=3.62"></script>
+<script src="../commun/isovaleurs.js?v=3.62"></script>
+<script src="../commun/topo.js?v=3.62"></script>
+<script src="../commun/zip.js?v=3.62"></script>
+<script src="../commun/laser.js?v=3.62"></script>
+<script src="../commun/fluides.js?v=3.62"></script>
+<script src="../commun/libertes.js?v=3.62"></script>
+<script src="../commun/fipsup.js?v=3.62"></script>
+<script src="../commun/cahier.js?v=3.62"></script>
+<script src="../commun/formation.js?v=3.62"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -267,8 +267,16 @@ Diagonales en cornière : capacité de l'attache par défaut (AS1 : 2 M16 8.8, g
 Descente de charges : nœuds repérés A<sub>i</sub> / B<sub>i</sub> (files × portiques) ; portiques courants (k<sub>c</sub>) et de pignon (k<sub>rive</sub> = réaction d'appui d'extrémité de la panne continue / (q·e), 0,5 si isostatique) calculés séparément ; pieds de palée : H<sub>Y</sub> = V (croix, pied de la diagonale tendue) ou V/2 (cadre), V = ±H<sub>Y</sub>·H/e<br>
 Optimisation : dichotomie dans la famille (masse croissante), traverse puis poteaux (2 passes), puis pannes ; critère : tous les taux du membre ≤ 1<br>
 Pannes laminées : poutre continue (≥ 4 portiques) ou isostatique, (M<sub>y</sub>/M<sub>pl,y</sub>)² + M<sub>z</sub>/M<sub>pl,z</sub> ≤ 1 (6.41), M<sub>z</sub> = q<sub>t</sub>·(L/(n<sub>l</sub> + 1))²/8 ; soulèvement : M<sub>y</sub>/(χ<sub>LT</sub>·M<sub>pl,y</sub>) + M<sub>z</sub>/M<sub>pl,z</sub> ≤ 1, L<sub>LT</sub> = espacement des liernes ; SADEF : q<sub>Ed</sub> / q<sub>adm</sub> du catalogue</div>
-<p><b>Exemples de contrôle</b> (tests en direct, chapitre 16) : portique rectangulaire bi-articulé, charge uniforme q : poussée H = q·L²/(4·h·(2k + 3)), k = (I<sub>traverse</sub>/I<sub>poteau</sub>)·(h/L) (Kleinlogel) ; panne continue sur 5 travées égales : M<sub>appui</sub> = 0,105·q·L², réaction intermédiaire maximale 1,132·q·L.</p>
-<div class="lim">Non traités : assemblages (jarret, faîtage, pieds, ancrages), accumulations de neige, fermetures partielles (mur isolé), classe 4, voilement par cisaillement, résistance locale de l'âme aux nœuds, actions de montage. C<sub>my</sub> = 0,9 et C<sub>mLT</sub> forfaitaires ; pannes en vent : coefficient extrême de la toiture (prudent pour les pannes courantes).</div>
+<p><b>Liaisons avec les modules d'assemblage (3.62).</b> A1 ne vérifie pas les assemblages : la carte « Assemblages (AS1, AS2, AN1) » transmet chaque nœud au module du projet qui le vérifie et affiche son taux en retour.</p>
+<div class="form">Sections : traverse à l'axe du poteau (files A et B) et de part et d'autre du faîtage ; portiques courant (k<sub>c</sub>) et de pignon (k<sub>rive</sub>) ; toutes les combinaisons ELU (6.10, accidentelle 6.11b, sismique 6.12b), second ordre et imperfections compris<br>
+Torseur (<code>PORTIQUE.torseur</code>) : N, V<sub>z</sub>, M<sub>y</sub> dans le repère de l'élément ; M = M<sub>y</sub> &gt; 0 : semelle haute tendue ; F<sub>v</sub> = N·e<sub>x,Z</sub> + V<sub>z</sub>·e<sub>z,Z</sub> = V<sub>z</sub>·cos α + N·sin α<br>
+Envoi à AS2 (daN, daN·m) : M = 100·M<sub>y</sub> ; V = 100·|F<sub>v</sub>| (cisaillement dans le plan de la platine, verticale) ; N = 100·N (traverse, traction positive)<br>
+Combinaisons retenues : max M, min M, max V, max |N|, chacune avec ses efforts concomitants<br>
+Géométrie : pente α = arctan(p/100) (signe − pour la file haute d'un mono-pente) ; jarret : hauteur h<sub>j</sub>, longueur L<sub>j</sub> − h<sub>poteau</sub>/2 (depuis le nu du poteau, arrondie à 5 mm), semelle et âme de la traverse ; PRS : h, b, t<sub>w</sub>, t<sub>f</sub>, gorge âme – semelles a = max(3 ; t<sub>w</sub>/2) (valeur par défaut, à ajuster dans AS2) ; poteau à inertie variable : hauteur en tête<br>
+Clé du nœud : « A1 | repère | nœud » ; empreinte : combinaisons, pente, jarret, profilés → résultat « à relancer » si elle a changé</div>
+<p>Références : NF EN 1993-1-8 §6.2.7.1 (moment résistant des assemblages poutre – poteau et de continuité boulonnés par platine d'about ; (2) et (3) : effort normal de la barre attachée limité à 5 % de N<sub>pl,Rd</sub>, sinon interaction linéaire, traités et signalés par AS2), §6.2.6 (composantes), §5.3 (panneau d'âme). <b>Limites</b> : moment pris à l'axe du poteau et non au nu de la semelle (côté sécurité) ; le nœud traverse – poteau d'un portique est un nœud d'angle, que le nœud type d'AS2 (poteau continu) ne couvre pas entièrement : résultat marqué partiel, panneau d'âme et raidissage de tête à vérifier à part ; composante horizontale de l'effort de la traverse non transmise séparément ; attaches des pannes, lisses, bracons, potelets et palées non couvertes. Diagonales en cornière : effort N<sub>Ed</sub> (maximum poutre au vent / palée) envoyé à AS1, taux renvoyé. Pieds : AN1 (voir chapitre 10 ter bis).</p>
+<p><b>Exemples de contrôle</b> (tests en direct, chapitre 16) : nœud traverse – poteau du portique de Kleinlogel : M = H·h, V = q·L/2, N = −H ; équilibre du nœud de tête d'un bi-pente à jarrets (V envoyé = effort normal du poteau, moments opposés) ; portique rectangulaire bi-articulé, charge uniforme q : poussée H = q·L²/(4·h·(2k + 3)), k = (I<sub>traverse</sub>/I<sub>poteau</sub>)·(h/L) (Kleinlogel) ; panne continue sur 5 travées égales : M<sub>appui</sub> = 0,105·q·L², réaction intermédiaire maximale 1,132·q·L.</p>
+<div class="lim">Assemblages : non vérifiés par A1, transmis à AS2, AS1 et AN1 (3.62). Non traités : accumulations de neige, fermetures partielles (mur isolé), classe 4, voilement par cisaillement, résistance locale de l'âme aux nœuds, actions de montage. C<sub>my</sub> = 0,9 et C<sub>mLT</sub> forfaitaires ; pannes en vent : coefficient extrême de la toiture (prudent pour les pannes courantes).</div>
 </article>
 
 <article class="card" id="ps1"><div class="theme">PS1 – Passerelle et escaliers</div><h2>10 bis A. PS1 – Passerelle droite et escaliers industriels</h2>
@@ -436,6 +444,7 @@ Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</
 Section brute A·f<sub>y</sub>/γ<sub>M0</sub> ; nette : cornière §3.10.3 (1 boulon : 2(e<sub>2</sub> − d<sub>0</sub>/2)·t·f<sub>u</sub>/γ<sub>M2</sub> ; 2 : β<sub>2</sub> 0,4 → 0,7 ; ≥ 3 : β<sub>3</sub> 0,5 → 0,7, p<sub>1</sub>/d<sub>0</sub> de 2,5 à 5), UPN 0,9·A<sub>net</sub>·f<sub>u</sub>/γ<sub>M2</sub><br>
 Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</sub>·d·t/γ<sub>M2</sub> (Tab. 3.4), cornières : n/√(1/F<sub>b,∥</sub>² + (β·n/F<sub>b,⊥</sub>)²) ; bloc §3.10.2 : 0,5·f<sub>u</sub>·A<sub>nt</sub>/γ<sub>M2</sub> + f<sub>y</sub>·A<sub>nv</sub>/(√3·γ<sub>M0</sub>) (excentré) ; gousset : l<sub>g</sub> par diffusion à 30°</div>
 <p><b>Validation</b> : exemples du classeur BE CM (double cornière 50×5, 2 M12 8.8 ; 2 UPN 200, 2 × 3 M24 8.8) reproduits à 0,1 % près (chapitre 16) ; seules différences : axe neutre non arrondi (14,04 mm au lieu de 14 mm).</p>
+<p><b>Liaison avec A1 (3.62)</b> : A1 envoie la cornière, la nuance et l'effort N<sub>Ed</sub> de ses diagonales de contreventement (<code>fip.as1.pre</code>, avec une clé et une empreinte) ; AS1 renvoie à chaque calcul le taux gouvernant et la description de l'attache (<code>fip.as1.retour</code>, <code>ASM.LIEN1</code>), affichés dans la carte « Assemblages » d'A1 ; un envoi sans clé (ancien format) reste lu sans retour.</p>
 </article>
 
 <article class="card" id="as2"><div class="theme">AS2 – Assemblages (en développement)</div><h2>10 ter B. AS2 – Assemblages des supports et ossatures : platine d'about poutre – poteau, faîtage et continuité de poutre, poteau sous poutre, éclissage de poutre, attache articulée de poutre</h2>
@@ -617,6 +626,7 @@ Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</
 <h3>Profilés reconstitués soudés – PRS (3.42)</h3>
 <p>Poteau ou poutre « PRS (soudée) » : saisie de h, b, t<sub>w</sub>, t<sub>f</sub> et de la gorge a des soudures âme – semelles (<code>ASM.sectionPRS</code>). Propriétés sans congé, mêmes formules que les PRS d'A1 (<code>PORTIQUE.sectionI</code>, test en direct) : A = 2·b·t<sub>f</sub> + h<sub>w</sub>·t<sub>w</sub>, I<sub>y</sub> = [b·h³ − (b − t<sub>w</sub>)·h<sub>w</sub>³]/12, W<sub>pl,y</sub> = b·t<sub>f</sub>·(h − t<sub>f</sub>) + t<sub>w</sub>·h<sub>w</sub>²/4… Le congé r d'un laminé est remplacé par s = √2·a dans toutes les formules de la NF EN 1993-1-8 qui distinguent laminés et soudés (b<sub>eff,c,wc</sub> et d<sub>wc</sub> du §6.2.6.2, m du Tab. 6.2, largeur d'appui, longueur droite d'âme pour les soudures). A<sub>vz</sub> = h<sub>w</sub>·t<sub>w</sub> (NF EN 1993-1-1 §6.2.6 (3) d avec η = 1, côté sécurité ; η = 1,2 de la NF EN 1993-1-5 et de son annexe nationale <b>à vérifier</b>). Classe en flexion (Tab. 5.2 de la NF EN 1993-1-1 ; semelle en console c = (b − t<sub>w</sub>)/2 − √2·a, âme c = h − 2·t<sub>f</sub> − 2·√2·a) : classe 3 → M<sub>c,Rd</sub> de la poutre avec W<sub>el,y</sub> ; classe 4 → signalé, résistance non couverte. Saisie incohérente (h ≤ 2·t<sub>f</sub>…) : calcul bloqué. Les soudures âme – semelles de la PRS ne sont pas vérifiées.</p>
 <p><b>Écart à un laminé de mêmes dimensions</b> : PRS 190 × 200 × 6,5 × 10 (s = 18 mm) à la place du HEA 200 sous N-AP 1 (IPE 220, M = 25 kN·m, poutre aussi remplacée par sa PRS équivalente) : taux 91 % contre 83 %, M<sub>j,Rd</sub> 27,5 contre 30,1 kN·m, le panneau d'âme du poteau limitant dans les deux cas (A<sub>vc</sub> = 11,1 cm² contre 18,1 cm² pour le laminé, congés et part des semelles compris).</p>
+<p><b>Liaison A1 → AS2 → A1 (3.62).</b> A1 envoie ses nœuds traverse – poteau (type poutre – poteau, nœud d'angle) et son faîtage (type continuité) par le même mécanisme (<code>ASM.LIEN</code>) ; l'envoi peut porter le type <code>cont</code>, la pente (<code>pente</code>, °), le jarret (<code>jarret</code> : h, l, t<sub>f</sub>, t<sub>w</sub>) et des sections PRS (<code>prs.pot</code>, <code>prs.pou</code>), que la réception applique au formulaire (réimposés à la réouverture d'un nœud déjà saisi) ; conventions et formules au chapitre 10 bis. Un envoi sans ces champs (S1) est traité comme avant.</p>
 <p><b>Liaison S1 → AS2 → S1 (3.30).</b> S1 repère les nœuds poutre – poteau du support : console ou traverse (profilé en I ou H, non articulée) dont une extrémité est sur un montant en I ou H, la poutre arrivant sur la semelle du montant (types en L, en L suspendu, en U, en L avec appui mural ; le support en T, poteau sous poutre, et la poutre sur l'âme du poteau ne sont pas couverts et sont signalés). Pour chaque nœud, le bouton « Vérifier l'assemblage dans AS2 » de la synthèse par barre envoie (<code>ASM.LIEN.envoyer</code>, clé <code>fip.as2.pre</code>) les deux profilés, la nuance et les combinaisons ELU et sismiques <b>extrêmes à efforts concomitants</b> : M maximal, M minimal (négatif), V, |N|, moment hors plan, torsion et, pour deux consoles opposées de même profilé, déséquilibre |M − M<sub>2</sub>|. Les efforts sont ceux de l'extrémité de la barre à l'axe du poteau, dans son repère local (kN → daN, kN·m → daN·m) ; M &gt; 0 = M<sub>y</sub> local positif = semelle haute tendue (contrôlé : console et traverse de portique sous charges de gravité). AS2 reprend les profilés, propose une première disposition (entraxe, rangées, platine, gorges à la demi-épaisseur) et renvoie à chaque calcul (<code>fip.as2.retour[clé]</code>, clé = S1 | repère | poutre sur montant) le taux, la platine, les boulons et sa saisie, restituée quand le même nœud est rouvert avec les mêmes profilés. S1 affiche le taux (✔ / ✘), ⚠ si les efforts ont changé depuis l'envoi ou si le résultat est partiel. <b>Résultat partiel</b> : l'effort normal, les efforts hors plan (V<sub>y</sub>, M<sub>z</sub>) et la torsion ne sont pas couverts par le nœud type ; ils sont affichés avec leur part de la résistance de la section de la poutre et signalés au-delà de 5 % (limite de 5 % de N<sub>pl,Rd</sub> du §6.2.7.1 : <b>à vérifier</b> sur le texte) ; un nœud d'angle (montant arrêté au niveau de la poutre) est signalé car la méthode suppose un poteau continu. Les efforts pris à l'axe du poteau et non au nu de la semelle sont du côté de la sécurité pour une console. Les supports de S1 étant le plus souvent soudés, ce lien ne concerne que les assemblages boulonnés par platine d'about.</p>
 </article>
 
@@ -791,6 +801,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.62</td><td>A1, AS2, AS1 (liaisons), socle ASM, moteur PORTIQUE</td><td><b>Liaisons A1 → AS2, A1 ↔ AS1, carte « Assemblages » d'A1</b>. A1 liste les nœuds du portique et le module qui les vérifie : <b>traverse – poteau</b> (files A et B ensemble en bi-pente, séparées en mono-pente) et <b>faîtage</b> envoyés à AS2 (types « platine d'about poutre – poteau », nœud d'angle, et « faîtage / continuité de poutre ») avec les profilés laminés ou PRS, la nuance, la pente signée, le jarret et les combinaisons ELU et sismiques extrêmes (M des deux signes, V, N) des portiques courant et de pignon ; <b>attaches des diagonales</b> envoyées à AS1 avec une clé : le taux revient à A1 (<code>fip.as1.retour</code>, <code>ASM.LIEN1</code>) ; pieds vers AN1 (inchangé, 3.2x) rappelés dans la même carte. Taux renvoyés affichés avec l'état périmé (empreinte des efforts, de la pente, du jarret et des profilés) ; ligne de synthèse dans les règles de conception. AS2 : la réception accepte le type « continuité », la pente, le jarret et les PRS fournis par la source (réimposés à la réouverture). Moteur : <code>PORTIQUE.torseur</code> et <code>PORTIQUE.sectionsNoeud</code>. 7 tests ajoutés. Vérification « déjà fait ? » : non (A1 → AS2 absente de main, des branches et des PR ; n° 3.57 et 3.58 réservés à la branche PS1 en cours, 3.59 à 3.61 à la branche AS2 « rigidité » en cours ; développé en 3.59, renuméroté 3.62).</td><td>Aucun sur les résultats des outils existants : aucune formule de A1, AS1, AS2, AN1 ni S1 modifiée (envois S1 → AS2 et PS1 / A1 → AS1 de l'ancien format repris à l'identique). Nouveaux : efforts transmis par A1 à AS2 (V = composante verticale, M à l'axe du poteau).</td></tr>
 <tr><td>3.56</td><td>F1, accueil, Référentiel, manuel</td><td>F1 calé sur les <b>métiers et expertises de FIP</b> : pistes regroupées en <b>socle commun</b>, <b>métiers</b> (tuyauterie / procédés, structure métallique, EIA, nouvelle piste <b>installation générale</b> : échelles, pentes, NGF, PFD / P&amp;ID / isométriques, maquette 3D, scan laser) et <b>expertises FIP</b> (nouvelles pistes : protection anti-incendie et émulseurs non fluorés, réservoirs de stockage, inspection et sûreté – HAZOP, LOPA, SIL, durée de vie résiduelle –, métrologie légale – erreur, EMT, volume à 15 °C, MID –, solutions sur skids – masse, centre de gravité, levage, appuis, ATEX). 107 exercices (65 nouveaux, dont 2 en tuyauterie : pompe, Reynolds), 3 au moins par niveau et par piste. Ruban : onglets Métiers et Expertises avec choix de la piste, mémorisé ; « Continuer » suit socle → métier → expertise. Ouverture des niveaux chaînée (niveau 3 seulement si 1 et 2 validés). Permis IA : socle + une piste métier ou expertise au niveau 3. Référentiel : 6 fiches (installation générale, anti-incendie, réservoirs, sûreté, métrologie, skids) et normes associées. Manuel : tableau des exercices, 11 exemples de contrôle et 12 tests en direct ajoutés. Valeurs « à vérifier » signalées (taux d'application, rétention, intervalles d'inspection, EMT, levage). Déjà fait ? non (deja-fait.sh « expertise », « anti-incendie », « skid », « métrologie » : rien ; aucune PR ouverte).</td><td>Aucun sur les outils de calcul ; F1 : progression déjà enregistrée conservée (mêmes clés de pistes et de niveaux).</td></tr>
 <tr><td>3.55</td><td>F1 (nouveau), accueil, Référentiel</td><td>Nouvelle famille <b>« Formation et entraînement »</b> et nouvel outil <b>F1 – Parcours junior : les bases avant l'IA</b> : séries ludiques de 5 questions à valeurs tirées au hasard, pistes socle commun / fluides / structure / EIA, niveaux Bases, Applications et <b>Vérifier l'IA</b> (trouver l'erreur type dans le résultat d'un assistant IA), explication, paragraphe de norme et liens vers le référentiel et l'outil après chaque réponse ; points, rangs, étoiles, badges, jours d'affilée, répétition espacée (Leitner), permis IA ; interface à ruban. Auto-entraînement : résultats dans le navigateur seulement (« calculettes.formation »), hors fichier projet. Référentiel : fiches « Unités et ordres de grandeur », « Vérifier un résultat », « Bases EIA » (schéma 4–20 mA) et normes EIA dans la table. 15 tests en direct. Vérification « déjà fait ? » : non (recherche quiz, formation, junior, entraînement, deskilling ; aucune PR ouverte – 09/12/2026). Développé en 3.53, renuméroté 3.55 à la fusion de la PR #42 (AS2 3.53 et 3.54) dans main.</td><td>Nouvel outil : aucun résultat des outils existants modifié.</td></tr>
 <tr><td>3.54</td><td>AS2</td><td><b>Rigidité en rotation S<sub>j,ini</sub> du type poutre – poteau</b> (§6.3, Tab. 6.10 et 6.11 relus sur le texte) : panneau d'âme du poteau k<sub>1</sub> = 0,38·A<sub>vc</sub>/(β·z<sub>eq</sub>), âme comprimée k<sub>2</sub> (infinie si raidie), rangées tendues k<sub>eq</sub> ; S<sub>j</sub> sous la combinaison (μ) et portée à partir de laquelle l'assemblage est rigide, affichées dans les vérifications. Choix FIP : k<sub>1</sub> fini même avec des raidisseurs transversaux (lecture littérale du tableau affichée à part, non retenue : décision à confirmer). Qualification sur les huit nœuds N-AP relancés en analyse de rigidité par l'utilisateur ; 12 tests ajoutés</td><td>Résultat nouveau, affiché ; <b>aucun taux modifié</b> (la rigidité n'entre pas dans les vérifications). Faîtage / continuité : S<sub>j,ini</sub> inchangée. Écart aux notes : rigidité 0,32 à 1,29 fois celle du calcul en plaques, classement jamais moins sévère ; limites du §5.2.2.5 « à vérifier »</td></tr>
@@ -969,6 +980,15 @@ function tests(){
     const A=PORTIQUE.analyser({type:'mono',L,H,p:0,e,nP:5,col,tra,nuance:'S355',jarret:false,gCouv:0.3,gDiv:0,gPannes:0,kc:1,neige:null,vent:null,aPanne:1.5,lBas:0});
     const q=0.3*e+tra.m*9.81/1000, k=(tra.Iy/col.Iy)*(H/L);
     ajout('A1 – portique bi-articulé rectangulaire L = 20 m, h = 6 m : poussée H','q·L²/(4h(2k+3)) (Kleinlogel)',Math.abs(A.R.G.V.reactions[A.Gm.pieds[0]][0]),q*L*L/(4*H*(2*k+3)),'kN');
+    { const cG={f:{G:1}}, t=PORTIQUE.torseur(A,cG,PORTIQUE.sectionsNoeud(A.Gm,'A')[0][0],false), Hk=q*L*L/(4*H*(2*k+3));
+      ajout('A1 → AS2 (3.62) – même portique, nœud traverse – poteau file A : moment transmis','H·h (Kleinlogel), > 0 : semelle haute tendue',t.M,Hk*H,'kN·m');
+      ajout('A1 → AS2 (3.62) – idem : effort tranchant dans le plan de la platine','q·L/2',Math.abs(t.Fv),q*L/2,'kN'); ajout('A1 → AS2 (3.62) – idem : effort normal de la traverse (compression)','−H',t.N,-Hk,'kN');
+      const D2={type:'bi',L:16,H:5,p:15,e:6,nP:5,col,tra,nuance:'S355',jarret:true,Lj:1.6,hj:400,gCouv:0.3,gDiv:0,gPannes:0,kc:1,neige:null,vent:null,aPanne:1.5,lBas:0}, A2=PORTIQUE.analyser(D2), G2=A2.Gm;
+      const kc=G2.B.findIndex(b=>b.sec==='col'&&b.j===G2.tetes[0]), ec=PORTIQUE.efforts(A2,cG,kc,Barres3D.repere(G2.N,{i:G2.B[kc].i,j:G2.B[kc].j}).L), t2=PORTIQUE.torseur(A2,cG,PORTIQUE.sectionsNoeud(G2,'A')[0][0],false);
+      ajout('A1 → AS2 (3.62) – bi-pente 15 % avec jarrets, nœud de tête file A : V envoyé = effort normal du poteau','équilibre du nœud : V_z·cos α + N·sin α = N_poteau',t2.Fv,ec[0],'kN'); ajout('A1 → AS2 (3.62) – idem : moment de la traverse = − moment du poteau','équilibre du nœud',t2.M,-ec[2],'kN·m');
+      const [fg,fd]=PORTIQUE.sectionsNoeud(G2,'F'), tg=PORTIQUE.torseur(A2,cG,fg[0],fg[1]), td=PORTIQUE.torseur(A2,cG,fd[0],fd[1]);
+      ajout('A1 → AS2 (3.62) – idem, faîtage : même moment de part et d\'autre','continuité',tg.M,td.M,'kN·m'); ajout('A1 → AS2 (3.62) – idem, faîtage sous charges permanentes : semelle basse tendue (1 = oui)','M < 0',tg.M<0?1:0,1,''); }
+    ajout('ASM.LIEN1 (3.62) – empreinte de l\'envoi AS1 : même algorithme que LIEN (AS2)','empreinte identique (1 = oui)',ASM.LIEN1.empreinte({a:1})===ASM.LIEN.empreinte({a:1})&&ASM.LIEN1.RET==='fip.as1.retour'?1:0,1,'');
     const pp=PORTIQUE.pannes({type:'bi',p:10,e:6,nP:6,aPanne:1.5,gCouv:0.1,gDiv:0,liernes:1,nuance:'S355',neige:null,vent:null,panne:{type:'lam',prof:P('IPE 140')}},{max:0,min:0});
     ajout('A1 – panne continue 5 travées : moment sur appui','0,105·q·L² (tables)',pp.coef.mApp,0.1053,''); ajout('A1 – panne continue 5 travées : réaction maxi','1,132·q·L (tables)',pp.kR,1.1316,'');
     ajout('A1 – spectre de calcul, plateau (a_g = 1,1 ; S = 1,35 ; q = 1,5)','a_g·S·2,5/q (EN 1998-1 3.15)',PORTIQUE.spectreSd({ag:1.1,S:1.35,TB:0.05,TC:0.25,TD:2.5,q:1.5},0.15),1.1*1.35*2.5/1.5,'m/s²'); ajout('A1 – spectre de calcul, T = 0,5 s > T_C','a_g·S·2,5/q·T_C/T (3.16)',PORTIQUE.spectreSd({ag:1.1,S:1.35,TB:0.05,TC:0.25,TD:2.5,q:1.5},0.5),1.1*1.35*2.5/1.5*0.25/0.5,'m/s²');
@@ -1501,6 +1521,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.56"></script>
+<script src="../commun/replier.js?v=3.62"></script>
 </body>
 </html>
