@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.61"></script>
-<script src="../commun/suivi.js?v=3.61"></script>
-<script src="../commun/projet.js?v=3.61"></script>
+<script src="../commun/auth.js?v=3.63"></script>
+<script src="../commun/suivi.js?v=3.63"></script>
+<script src="../commun/projet.js?v=3.63"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AS1 Barres tendues boulonnées</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.61">
-<script src="../commun/apps.js?v=3.61"></script>
-<script src="../commun/cahier.js?v=3.61"></script>
-<script src="../commun/data/profils.js?v=3.61"></script>
-<script src="../commun/acier.js?v=3.61"></script>
-<script src="../commun/assemblages.js?v=3.61"></script>
-<script src="../commun/tendues.js?v=3.61"></script>
-<script src="../commun/ident.js?v=3.61"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.63">
+<script src="../commun/apps.js?v=3.63"></script>
+<script src="../commun/cahier.js?v=3.63"></script>
+<script src="../commun/data/profils.js?v=3.63"></script>
+<script src="../commun/acier.js?v=3.63"></script>
+<script src="../commun/assemblages.js?v=3.63"></script>
+<script src="../commun/tendues.js?v=3.63"></script>
+<script src="../commun/ident.js?v=3.63"></script>
 <style>.fig svg{width:100%;max-width:560px;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}</style>
 </head>
 <body>
@@ -65,8 +65,14 @@ const remplir=()=>{ const t=$('type').value; $('prof').innerHTML=PROFILS.filter(
 remplir(); $('prof').value='L 60x60x6'; $('type').addEventListener('change',()=>{ remplir(); calc(); });
 IDENT.init({cible:'cIdent',cle:'AS1',repere:'Attache de diagonale',change:()=>calc()});
 (()=>{ return; $('aff').innerHTML=K&&(K.num||K.intitule)?`Affaire : <b>${h(CAHIER.libAffaire(K))}</b>`:'Affaire : renseigner l\'identification dans le <a href="../cahier/">cahier de supportage</a>.'; })();
-// reprise depuis A1 (diagonale de contreventement)
-try{ const o=JSON.parse(localStorage.getItem('fip.as1.pre')); if(o&&Date.now()-o.t<36e5){ $('type').value=o.type||'L'; remplir(); if(o.prof) $('prof').value=o.prof; if(o.NEd) $('NEd').value=+o.NEd.toFixed(2); if(o.nuance) $('nuance').value=o.nuance; $('origine').innerHTML=`<div class="msg info" style="margin-top:6px">Données reprises de ${h(o.src||'A1')} : ${h(o.prof)}, N<sub>Ed</sub> = ${f(o.NEd,1)} kN. <a href="../auvent/">← retour</a></div>`; localStorage.removeItem('fip.as1.pre'); } }catch(e){}
+/* reprise depuis un module du projet (A1 : diagonale de contreventement) : fip.as1.pre { t, type, prof, NEd (kN), nuance, src, srcCourt, retour, cle, emp } (moins d'une heure, effacé à la lecture) ;
+   avec une clé (3.62), le taux est renvoyé à la source à chaque calcul : fip.as1.retour[clé] { t, u, emp, desc, modifie } (ASM.LIEN1) */
+let LIEN=null;
+try{ const o=JSON.parse(localStorage.getItem('fip.as1.pre')); if(o&&Date.now()-o.t<36e5){ $('type').value=o.type||'L'; remplir(); if(o.prof) $('prof').value=o.prof; if(o.NEd) $('NEd').value=+o.NEd.toFixed(2); if(o.nuance) $('nuance').value=o.nuance;
+  const ret=/^\.\.\/[a-z0-9-]+\/$/.test(o.retour||'')?o.retour:'../auvent/';
+  if(o.cle) LIEN={cle:String(o.cle),emp:String(o.emp||''),src:String(o.src||'A1'),srcCourt:String(o.srcCourt||'A1'),retour:ret,NEd:+$('NEd').value,prof:$('prof').value};
+  $('origine').innerHTML=`<div class="msg info" style="margin-top:6px">Données reprises de ${h(o.src||'A1')} : ${h(o.prof)}, N<sub>Ed</sub> = ${f(o.NEd,1)} kN.${LIEN?` Le taux de l'attache est renvoyé à ${h(LIEN.srcCourt)} à chaque calcul.`:''} <a href="${ret}">← retour${LIEN?' à '+h(LIEN.srcCourt):''}</a></div>`; localStorage.removeItem('fip.as1.pre'); } }catch(e){}
+function renvoyer(o,R){ if(!LIEN) return; ASM.LIEN1.renvoyer(LIEN.cle,{t:Date.now(),u:R.gouv.r,emp:LIEN.emp,desc:`${o.prof.n}${o.nb>1?' ×2':''}, ${o.n*(o.type==='U'?o.nr:1)} ${o.boulon} ${o.classe}, gousset ${o.tg} mm, capacité ${f(R.NRd,1)} kN`,modifie:Math.abs(o.NEd-LIEN.NEd)>0.006||o.prof.n!==LIEN.prof}); }
 function schema(o,R){ const W=640,H=230; let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif" font-size="11">`;
   const x0=60,y0=70,sc=Math.min(2.2,300/(o.e1+(o.n-1)*o.p1+60)), Lb=(o.e1+(o.n-1)*o.p1+40)*sc, hb=(o.type==='L'?o.prof.h:o.prof.h)*sc*0.9;
   s+=`<polygon points="${x0-20},${y0-30} ${x0+Lb*0.55},${y0-30} ${x0+Lb+70},${y0+hb/2} ${x0+Lb*0.55},${y0+hb+30} ${x0-20},${y0+hb+30}" fill="#eef1f5" stroke="#8a929c"/><text x="${x0-14}" y="${y0-36}" fill="#5f6670">gousset t = ${o.tg} mm</text>`;
@@ -85,7 +91,7 @@ function versRC(){ if(!DERNIER) return; const {o,R}=DERNIER, I=IDENT.lire(), rep
 function calc(){
   const o={type:$('type').value,prof:profil($('prof').value),nb:+$('nb').value,nuance:$('nuance').value,NEd:num('NEd',0),boulon:$('boulon').value,classe:$('classe').value,n:Math.max(1,Math.round(num('n',2))),nr:Math.max(1,Math.round(num('nr',1))),
     jeu:num('jeu',2),filete:$('filete').value==='1',e1:num('e1',35),p1:num('p1',50),e2:num('e2',27),p2:num('p2',100),tg:num('tg',8),e1g:num('e1g',35),e2g:num('e2g',35),nuanceG:$('nuG').value};
-  try{ const R=TENDUES.calculer(o); o.d0=R.d0; DERNIER={o,R}; const L=R.lignes; L.forEach(l=>l.gov=l===R.gouv);
+  try{ const R=TENDUES.calculer(o); o.d0=R.d0; DERNIER={o,R}; renvoyer(o,R); const L=R.lignes; L.forEach(l=>l.gov=l===R.gouv);
     $('rSyn').innerHTML=`<h2>Synthèse</h2><div style="font-size:18px;font-weight:800;color:${R.gouv.r<=1?'#1d7a36':'#c0141c'}">${R.gouv.r<=1?'✔ ATTACHE VÉRIFIÉE':'✘ ATTACHE NON VÉRIFIÉE'} – taux maxi ${f(R.gouv.r*100,0)} %</div><div class="note">Capacité N<sub>Rd</sub> = ${f(R.NRd,1)} kN – critère : ${R.gouv.n}</div>`;
     $('phIdent').textContent=IDENT.libelle(IDENT.lire());
     $('rReg').innerHTML=R.alertes.length?`<table>${R.alertes.map(a=>`<tr><td style="width:28px">⚠️</td><td>${a}</td></tr>`).join('')}</table>`:'<div class="msg ok" style="margin:0">✔ Dispositions constructives respectées (pinces et entraxes Tab. 3.3, trusquinage, gousset).</div>';
@@ -103,10 +109,10 @@ document.querySelectorAll('#form input, #form select').forEach(el=>el.addEventLi
 calc();
 $('versRC').onclick=versRC;
 </script>
-<script src="../commun/replier.js?v=3.61"></script>
-<script src="../commun/export.js?v=3.61"></script>
+<script src="../commun/replier.js?v=3.63"></script>
+<script src="../commun/export.js?v=3.63"></script>
 <script>EXPORT.init({code:'AS1',titre:'Barre tendue boulonnée',zones:()=>[...document.querySelectorAll('#res > .card')],donnees:()=>[document.getElementById('form')],affaire:()=>IDENT.lire(),nom:()=>document.getElementById('prof').value});</script>
-<script src="../commun/aide.js?v=3.61"></script>
+<script src="../commun/aide.js?v=3.63"></script>
 <script>AIDE.init({titre:"Aide – AS1 Barres tendues boulonnées",manuel:"as1",intro:"AS1 vérifie l'attache boulonnée d'une barre tendue (cornière simple ou jumelée attachée par une aile, UPN par l'âme) sur un gousset : boulons, section brute et nette, pression diamétrale, cisaillement de bloc, gousset. Méthode du classeur BE CM, conforme à la NF EN 1993-1-8.",
   etapes:[{t:"Identification",html:"Champs de la trame repris dans le cartouche de la note.",cible:"#cIdent"},
     {t:"Barre",html:"Type, section, nombre (2 = cornières ou UPN jumelés de part et d'autre du gousset, boulons en double cisaillement), nuance et effort de traction.",cible:"#cBarre"},
@@ -114,7 +120,7 @@ $('versRC').onclick=versRC;
     {t:"Gousset",html:"Épaisseur, pinces et nuance ; 0 pour ne pas le vérifier.",cible:"#cGou"}],
   faq:[{q:"Pourquoi une réduction sur le cisaillement des boulons ?",r:"La ligne de boulons d'une cornière n'est pas sur son axe neutre : le moment d'excentricité ajoute aux boulons un effort perpendiculaire (méthode CTICM : facteur 1/√(1 + (n·β)²))."},
     {q:"Règles de conception ?",r:"Pinces et entraxes mini et maxi (NF EN 1993-1-8 Tab. 3.3), nombre de boulons (≥ 2), trusquinage compatible avec la rondelle et la clé, largeur de l'âme du UPN, épaisseur du gousset, trous surdimensionnés : signalés dans la carte « Règles de conception et alertes »."},
-    {q:"Lien avec A1 ?",r:"Dans A1 (auvent), les diagonales en cornière du contreventement sont vérifiées avec une attache par défaut (2 M16 8.8, gousset 8 mm) ; le bouton « Détailler l'attache dans AS1 » ouvre AS1 avec la section et l'effort."},
+    {q:"Lien avec A1 ?",r:"Dans A1 (auvent), les diagonales en cornière du contreventement sont vérifiées avec une attache par défaut (2 M16 8.8, gousset 8 mm) ; le bouton « Détailler l'attache dans AS1 » (carte « Assemblages » ou contreventement) ouvre AS1 avec la section et l'effort. Depuis la 3.62, le taux de l'attache détaillée est renvoyé à A1 à chaque calcul et s'affiche dans sa carte « Assemblages » (✔ / ✘, ⚠ si l'effort a changé depuis dans A1 ou a été modifié dans AS1)."},
     {q:"D'où viennent les valeurs des boulons et des aciers ?",r:"Du socle commun des assemblages (commun/assemblages.js) : sections A et A<sub>s</sub>, diamètres de trou, classes 4.6 à 10.9, γ<sub>M</sub> et f<sub>y</sub> / f<sub>u</sub> sont les mêmes dans AS1, AN1 et S1 (manuel technique, chapitre 10 ter A)."}]});</script>
 </body>
 </html>

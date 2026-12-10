@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.61"></script>
-<script src="../commun/suivi.js?v=3.61"></script>
-<script src="../commun/projet.js?v=3.61"></script>
+<script src="../commun/auth.js?v=3.63"></script>
+<script src="../commun/suivi.js?v=3.63"></script>
+<script src="../commun/projet.js?v=3.63"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — A1 Toiture isolée (auvent)</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.61">
-<script src="../commun/apps.js?v=3.61"></script>
-<script src="../commun/cahier.js?v=3.61"></script>
-<script src="../commun/data/profils.js?v=3.61"></script>
-<script src="../commun/data/tuyauterie.js?v=3.61"></script>
-<script src="../commun/data/sadef.js?v=3.61"></script>
-<script src="../commun/acier.js?v=3.61"></script>
-<script src="../commun/coefvent.js?v=3.61"></script>
-<script src="../commun/barres3d.js?v=3.61"></script>
-<script src="../commun/charges.js?v=3.61"></script>
-<script src="../commun/notes.js?v=3.61"></script>
-<script src="../commun/ident.js?v=3.61"></script>
-<script src="../commun/assemblages.js?v=3.61"></script>
-<script src="../commun/tendues.js?v=3.61"></script>
-<script src="../commun/portique.js?v=3.61"></script>
-<script src="../commun/topo.js?v=3.61"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.63">
+<script src="../commun/apps.js?v=3.63"></script>
+<script src="../commun/cahier.js?v=3.63"></script>
+<script src="../commun/data/profils.js?v=3.63"></script>
+<script src="../commun/data/tuyauterie.js?v=3.63"></script>
+<script src="../commun/data/sadef.js?v=3.63"></script>
+<script src="../commun/acier.js?v=3.63"></script>
+<script src="../commun/coefvent.js?v=3.63"></script>
+<script src="../commun/barres3d.js?v=3.63"></script>
+<script src="../commun/charges.js?v=3.63"></script>
+<script src="../commun/notes.js?v=3.63"></script>
+<script src="../commun/ident.js?v=3.63"></script>
+<script src="../commun/assemblages.js?v=3.63"></script>
+<script src="../commun/tendues.js?v=3.63"></script>
+<script src="../commun/portique.js?v=3.63"></script>
+<script src="../commun/topo.js?v=3.63"></script>
 <style>
   .prs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   .fig svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
@@ -131,6 +131,7 @@
   <div class="card"><h2>Pannes et lisses</h2><div id="rPanS" class="fig"></div><div id="rPan"></div><div id="rLisS" class="fig"></div><div id="rLis"></div></div>
   <div class="card"><h2>Contreventement longitudinal (poutre au vent, palées)</h2><div id="rCv" class="fig"></div></div>
   <div class="card"><h2>Descente de charges aux pieds de poteaux</h2><div class="row noprint"><div><label>Affichage</label><select id="ddcMode"><option value="les2">cas simples et enveloppe ELU</option><option value="cas">cas simples (caractéristiques)</option><option value="elu">enveloppe ELU</option></select></div><div></div></div><div id="rDdc" class="fig"></div></div>
+  <div class="card" id="cAsm"><h2>Assemblages (AS1, AS2, AN1)</h2><div id="rAsm"></div></div>
   <div class="card"><h2>Hypothèses, références et limites</h2><div id="rHyp"></div></div>
 </section>
 </main>
@@ -398,14 +399,15 @@ function calc(){
       <div class="note">Hypothèses : diagonales tendues seules (croix), efforts des membrures reportés sur les traverses de la travée contreventée (à cumuler), lignes de pannes continues jusqu'à la poutre au vent. Phase APS/APD – valeurs non valables pour exécution.</div>`;
     $('rPan').innerHTML=barresRatios(PP.lignes)+`<div class="note">${D.panne.type==='lam'?h(D.panne.prof.n):'SADEF '+h(D.panne.prof.n)} – entraxe ${f(D.e,2)} m, ${PP.cont?`continues sur ${PP.n} travées : M<sub>appui</sub> = ${f(PP.coef.mApp,3)}·q·L², M<sub>travée</sub> = ${f(PP.coef.mTrav,3)}·q·L²`:'sur deux appuis : M = q·L²/8'} ; charges par panne (espacement ${f(D.aPanne,2)} m) : G = ${f(PP.gp,3)}, S = ${f(PP.s,3)}, W↓ = ${f(PP.wD,3)}, W↑ = ${f(PP.wU,3)} kN/m ; vent : ${Cp.src}. Couverture fixée sur la semelle supérieure (maintien latéral sous charge descendante).</div>`;
     const E=V.ddc;
-    DDC={A,V,CV,D,PP}; ddcAfficher();
+    DDC={A,V,CV,D,PP}; ddcAfficher(); asmAfficher();
     try{ localStorage.setItem('fip.a1.res',JSON.stringify({t:Date.now(),ident:IDENT.lire(),resume:{type:D.type,L:D.L,H:D.H,p:D.p,e:D.e,nP:D.nP,col:D.col.n,tra:D.tra.n,panne:D.panne.prof.n},gov:{n:gov.n,r:gov.r,comb:gov.comb},lignes:L.map(l=>({n:l.n,r:l.r,val:l.val,lim:l.lim,ref:l.ref,comb:l.comb}))})); }catch(e){}
     $('rHyp').innerHTML=`<ul><li><b>Modèle</b> : portique plan à une travée, barres élastiques (Barres3D), poteaux articulés en pied, nœuds de tête rigides ; jarrets modélisés par des tronçons de section variable (PRS équivalent : semelles de la traverse, hauteur ${f(D.tra.h,0)} → ${f(D.tra.h+(D.jarret?D.hj:0),0)} mm, L<sub>j</sub> = 0,1·L) ; poids propre automatique (7 850 kg/m³).</li>
       <li><b>Neige</b> (NF EN 1991-1-3 + AN) : μ<sub>1</sub> = 0,8 (α ≤ 30°), s = μ<sub>1</sub>·C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub> ${D.type==='bi'?'; cas (i), (ii), (iii) de la fig. 5.3':''} ; majoration faible pente AN ; s<sub>Ad</sub> en situation accidentelle. Accumulations contre un bâtiment voisin non traitées.</li>
       <li><b>Vent</b> (NF EN 1991-1-4 §7.3 + AN, CNC2M) : toiture isolée, obstruction φ = ${f(D.vent.phi,2)} ; ${D.type==='mono'?'répartition c<sub>1</sub>, c<sub>2</sub>, c<sub>3</sub> et vent sur la rive latérale':'c<sub>f</sub> par versant (fig. 7.17)'} ; q<sub>p</sub> = ${f(D.vent.qp,3)} kN/m².</li>
       <li><b>Combinaisons</b> NF EN 1990 + AN : 6.10, γ<sub>G</sub> = 1,35 / 1,00, γ<sub>Q</sub> = 1,5, ψ<sub>0</sub> neige ${D.neige.alt1000?'0,7':'0,5'}, vent 0,6 ; entretien H seule (non cumulée avec neige et vent).</li>
       <li><b>Acier</b> ${D.nuance}, γ<sub>M0</sub> = γ<sub>M1</sub> = 1,0 (AN) ; classes de section (Tab. 5.2), classe 4 hors domaine ; courbes de flambement Tab. 6.2 (laminés / soudés), déversement §6.3.2.2 cas général (Tab. 6.4), M<sub>cr</sub> NCCI SN003 ; interaction Annexe B (C<sub>my</sub> = 0,9, C<sub>mLT</sub> = 0,6 poteaux / 0,95 traverse).</li>
-      <li><b>Non traités</b> : contreventement et stabilité longitudinale, assemblages (jarret, faîtage, pied de poteau, ancrages), séisme, accumulations de neige, actions de montage. ${typeof NOTES!=='undefined'&&NOTES.liste().length?'':''}</li></ul>
+      <li><b>Assemblages</b> : non vérifiés par A1 ; les efforts des nœuds sont transmis aux modules du projet (carte « Assemblages ») : traverse – poteau et faîtage → AS2 (NF EN 1993-1-8 §6.2, méthode des composantes), attaches des diagonales → AS1 (NF EN 1993-1-8 §3), pieds de poteaux → AN1 (NF EN 1992-4) ; le taux calculé y est repris.</li>
+      <li><b>Non traités</b> : accumulations de neige, actions de montage, vérifications locales hors nœuds types (panneau d'âme du nœud d'angle, attaches des pannes, lisses et bracons). ${typeof NOTES!=='undefined'&&NOTES.liste().length?'':''}</li></ul>
       ${typeof NOTES!=='undefined'?`<h3>Unités</h3>${NOTES.unites('s1')}`:''}`;
     // instantané pour le rapport de calcul (RC)
     try{ const o=JSON.parse(localStorage.getItem('fip.a1.res'))||{}; const g=id=>{ const el=$(id); return el?el.innerHTML:''; };
@@ -431,8 +433,59 @@ $('opti').onclick=async()=>{ const b=$('opti'); b.disabled=true; const msg=[];
     if($('pType').value==='lam'){ const pl=lis($('pFam').value); const pn=await dicho(pl,n=>{$('pProf').value=n;},r=>r.pan); if(pn) $('pProf').value=pn; else msg.push('aucune panne de la famille ne convient'); }
     calc(); $('optiMsg').innerHTML=`Proposition : poteaux ${h(SC.lire().n)}, traverse ${h(ST.lire().n)}${$('pType').value==='lam'?', pannes '+h($('pProf').value):''}. ${msg.join(' ')} À valider (assemblages, gabarits, disponibilité).`;
   }catch(err){ $('optiMsg').textContent='Optimisation impossible : '+err.message; } finally{ b.disabled=false; } };
-function ouvrirAS1(){ if(!A) return; const D=A.D, CV=PORTIQUE.contreventement(A,V,PP), N=Math.max(CV.Nd,CV.Ndp||0);
-  try{ localStorage.setItem('fip.as1.pre',JSON.stringify({t:Date.now(),type:'L',prof:D.cv.diag.prof.n,NEd:N,nuance:D.cv.nuanceDiag,src:'A1 – diagonale de contreventement'})); }catch(e){} location.href='../barres-tendues/'; }
+/* ---------- vers AS1 : attache des diagonales de contreventement (cornières) ; depuis 3.62 avec clé et empreinte, le taux revient par fip.as1.retour (ASM.LIEN1) ---------- */
+function preAS1A1(){ if(!DDC||!DDC.CV.dg.as1) return null; const {D,CV}=DDC, N=Math.round(Math.max(CV.Nd,CV.Ndp||0)*100)/100, o={type:'L',prof:D.cv.diag.prof.n,NEd:N,nuance:D.cv.nuanceDiag};
+  return {t:Date.now(),...o,src:'A1 – diagonale de contreventement',srcCourt:'A1',retour:'../auvent/',cle:'A1|'+(IDENT.lire().repere||'')+'|diagonales',emp:ASM.LIEN1.empreinte(o)}; }
+function ouvrirAS1(){ const pre=preAS1A1(); if(!pre) return; try{ localStorage.setItem('fip.as1.pre',JSON.stringify(pre)); }catch(e){} location.href='../barres-tendues/'; }
+/* ---------- vers AS2 (3.62) : encastrements traverse – poteau (nœud type « platine d'about poutre – poteau », nœud d'angle, pente et jarret transmis) et faîtage (« faîtage / continuité de poutre ») ----------
+   Efforts de la traverse à l'axe du poteau (ou au faîtage) par combinaison ELU / sismique, portiques courant et de pignon : PORTIQUE.torseur → N, V_z, M_y (kN, kN·m) dans le repère de l'élément, F_v composante verticale.
+   M (daN·m) = 100·M_y, > 0 : semelle haute tendue (convention de S1 et d'AS2) ; N (daN) = 100·N, > 0 : traction de la traverse ;
+   V (daN) : composante verticale de la résultante, soit le cisaillement dans le plan de la platine (verticale) : V = 100·|N·e_x,Z + V_z·e_z,Z| (= |V_z·cos α + N·sin α|).
+   Combinaisons envoyées : extrêmes de M (deux signes), de V et de |N|, à efforts concomitants. */
+const IH_AS2=p=>p&&(p.f==='PRS'||(['HEA','HEB','HEM'].includes(p.f))||(p.f==='IPE'));
+function noeudsAS2A1(){ if(!DDC) return []; const Gm=DDC.A.Gm, D=DDC.D, L=[], col=D.colVar?null:D.col;
+  const hors=!IH_AS2(D.tra)||(!D.colVar&&!IH_AS2(col))?'nœud type AS2 limité aux profilés en I ou H (laminés ou PRS)':'';
+  const horsP=!hors&&col&&col.f==='IPE'&&col.h<200?'poteau IPE de moins de 200 mm : hors du nœud type AS2':hors;
+  if(Gm.bi) L.push({id:'tp',lib:'Traverse – poteau, files A et B',type:'pp',cotes:['A','B'],hors:horsP},{id:'fa',lib:'Faîtage',type:'cont',cotes:['F'],hors});
+  else L.push({id:'tpA',lib:'Traverse – poteau file A (bas de pente)',type:'pp',cotes:['A'],hors:horsP},{id:'tpB',lib:'Traverse – poteau file B (haut de pente)',type:'pp',cotes:['B'],hors:horsP});
+  return L; }
+function effortsAS2A1(nd){ const grp=[[DDC.A,DDC.V,'courant']]; if(DDC.end) grp.push([DDC.end.A,DDC.end.V,'pignon']); const L=[], r1=x=>Math.round(x*10)/10;
+  grp.forEach(([AA,VV,lib])=>nd.cotes.forEach(ct=>PORTIQUE.sectionsNoeud(AA.Gm,ct).forEach(([k,fin],is)=>VV.comb.ELU.forEach(c=>{ const t=PORTIQUE.torseur(AA,c,k,fin);
+    L.push({nom:`${ct==='F'?(is?'versant B':'versant A'):'file '+ct} ${lib} – ${String(c.nom).replace(/<[^>]+>/g,'')}`,M:r1(t.M*100),V:r1(Math.abs(t.Fv)*100),N:r1(t.N*100),sis:/sism/i.test(c.situation||'')}); }))));
+  const C=[]; [c=>c.M,c=>-c.M,c=>c.V,c=>Math.abs(c.N)].forEach(k=>{ if(!L.length) return; const b=L.reduce((x,c)=>k(c)>k(x)?c:x); if(k(b)>0&&!C.includes(b)) C.push(b); }); if(!C.length&&L.length) C.push(L[0]);
+  return {L,C}; }
+const cleAS2A1=nd=>'A1|'+(IDENT.lire().repere||'')+'|'+nd.lib;
+function preAS2A1(id){ const nd=noeudsAS2A1().find(n=>n.id===id); if(!nd||nd.hors) return null; const {D,A:AA}=DDC, Gm=AA.Gm, {L,C}=effortsAS2A1(nd), al=Math.round(Math.atan(Gm.pt)*1800/Math.PI)/10;
+  const prs=q=>({h:q.h,b:q.b,tw:q.tw,tf:q.tf,a:Math.max(3,Math.ceil(q.tw/2))}), X={}, cv=D.colVar, col=cv?{f:'PRS',h:Math.round(cv.h1),b:cv.b,tw:cv.tw,tf:cv.tf,n:`PRS ${Math.round(cv.h1)}×${cv.b}×${cv.tw}×${cv.tf}`}:D.col;
+  if(D.tra.f==='PRS') X.pou=prs(D.tra); if(nd.type==='pp'&&col.f==='PRS') X.pot=prs(col);
+  const jar=nd.type==='pp'&&D.jarret&&D.hj>0?{h:Math.round(D.hj),l:Math.max(100,Math.round((Gm.Lj*1000-col.h/2)/5)*5),tf:D.tra.tf,tw:D.tra.tw}:false;
+  return {t:Date.now(),src:'A1 – '+nd.lib,srcCourt:'A1',retour:'../auvent/',cle:cleAS2A1(nd),type:nd.type,poutre:D.tra.n,poteau:nd.type==='pp'?col.n:'',nuance:D.nuance,deux:false,angle:nd.type==='pp',
+    pente:nd.cotes[0]==='B'&&!Gm.bi?-al:al,jarret:jar,...(Object.keys(X).length?{prs:X}:{}),emp:ASM.LIEN.empreinte([C,al,jar,D.tra.n,col.n]),C,
+    info:`Combinaisons ELU${C.some(c=>c.sis)?' et sismiques':''} extrêmes (M des deux signes, V, N) parmi ${L.length} (portiques courant et de pignon) ; efforts de la traverse pris ${nd.type==='pp'?'à l\'axe du poteau':'au faîtage'}, V : composante verticale (plan de la platine) ; pente${jar?' et jarret':''} repris de A1.`}; }
+function ouvrirAS2(id){ const pre=preAS2A1(id); if(!pre) return; if(ASM.LIEN.envoyer(pre)) location.href='../assemblages/'; }
+/* carte « Assemblages » : nœuds du portique et module qui les vérifie, efforts déterminants, résultat renvoyé (✔ / ✘ / ⚠ efforts modifiés depuis) ; ligne de synthèse ajoutée aux règles de conception */
+function asmAfficher(){ if(!DDC) return; const {D,CV}=DDC, R=[], et=[];
+  const etat=(lib,mod,r,emp)=>{ et.push({lib,mod,r,per:!!r&&!!emp&&r.emp!==emp}); };
+  noeudsAS2A1().forEach(nd=>{ if(nd.hors){ R.push([nd.lib,'AS2',`<span class="note">${nd.hors} : à vérifier à part</span>`,'']); et.push({lib:nd.lib,mod:'AS2',hors:true}); return; }
+    const pre=preAS2A1(nd.id), {L}=effortsAS2A1(nd), mx=k=>Math.max(...L.map(k));
+    R.push([nd.lib,`AS2 – ${nd.type==='pp'?'platine d\'about poutre – poteau'+(pre.jarret?', jarret':''):'faîtage / continuité'}`,`M = ${f(-mx(c=>-c.M),0)} à ${f(mx(c=>c.M),0)} daN·m ; V ≤ ${f(mx(c=>c.V),0)} daN ; N = ${f(-mx(c=>-c.N),0)} à ${f(mx(c=>c.N),0)} daN`,
+      `<button type="button" class="sec mini noprint" onclick="ouvrirAS2('${nd.id}')" title="Envoyer les profilés, la pente${pre.jarret?', le jarret':''} et les combinaisons déterminantes à AS2">🔩 AS2</button> ${ASM.LIEN.badge(pre.cle,pre.emp)}`]);
+    etat(nd.lib,'AS2',ASM.LIEN.retour(pre.cle),pre.emp); });
+  const p1=preAS1A1(); if(p1){ R.push(['Attaches des diagonales de contreventement','AS1 – barre tendue boulonnée',`${h(p1.prof)} ${h(p1.nuance)} ; N<sub>Ed</sub> = ${f(p1.NEd,1)} kN (attache par défaut 2 M16 8.8, gousset 8 mm : voir le contreventement)`,
+      `<button type="button" class="sec mini noprint" onclick="ouvrirAS1()" title="Détailler l'attache des diagonales dans AS1">🔩 AS1</button> ${ASM.LIEN1.badge(p1.cle,p1.emp)}`]); etat('Attaches des diagonales','AS1',ASM.LIEN1.retour(p1.cle),p1.emp); }
+  else R.push(['Attaches des diagonales de contreventement','—',`<span class="note">${CV.pv==='croix'||CV.dg?'diagonales hors cornières : attache à vérifier à part':'à vérifier à part'}</span>`,'']);
+  [['', 'Pieds de poteaux files A et B (même platine)'],['A','Pied de poteau file A'],['B','Pied de poteau file B']].forEach(([fl,lib])=>{ const pre=preAN1A1(fl||undefined); if(!pre) return; const mx=k=>Math.max(...pre.C.map(k));
+    R.push([lib,'AN1 – platine et chevilles',`N = ${f(-mx(c=>-c.N),0)} à ${f(mx(c=>c.N),0)} daN (&gt; 0 : traction) ; |V<sub>x</sub>| ≤ ${f(mx(c=>Math.abs(c.Vx)),0)} daN`,
+      `<button type="button" class="sec mini noprint" onclick="ouvrirAN1(${fl?`'${fl}'`:''})" title="Ancrage dans AN1">⚓ AN1</button> ${TOPO.badge(pre.cle,pre.emp)}`]); etat(lib,'AN1',TOPO.retour(pre.cle),pre.emp); });
+  $('rAsm').innerHTML=`<div class="note" style="margin-bottom:6px">Nœuds du portique et module du projet qui les vérifie : le bouton envoie les profilés, la géométrie et les combinaisons déterminantes ; le taux calculé dans le module revient ici (⚠ si les efforts ont changé depuis). Phase APS/APD – non valable pour exécution.</div>
+    <table class="ddc"><tr><th>Assemblage</th><th>Module et nœud type</th><th>Efforts déterminants (ELU)</th><th>Vérification</th></tr>${R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>
+    <div class="note" style="margin-top:6px">Efforts de la traverse à l'axe du poteau (côté sécurité par rapport au nu de la semelle) ; M &gt; 0 : semelle haute tendue. Nœud d'angle (le poteau s'arrête sous la traverse) : AS2 le signale, panneau d'âme et raidissage à vérifier à part. Pannes, lisses, bracons, potelets et palées : attaches non couvertes.</div>`;
+  // synthèse dans les règles de conception (reprise par le rapport de calcul)
+  const pieds=et.filter(e=>e.mod==='AN1'), okP=pieds.some(e=>e.lib.includes('files')&&e.r&&!e.per)||['A','B'].every(x=>pieds.some(e=>e.lib.endsWith('file '+x)&&e.r&&!e.per));
+  const E=et.filter(e=>e.mod!=='AN1').concat([{lib:'Pieds de poteaux',mod:'AN1',grp:true,ok:okP,r:pieds.filter(e=>e.r).sort((a,b)=>b.r.u-a.r.u)[0]?.r,per:!okP&&pieds.some(e=>e.per)}]);
+  const txt=e=>e.hors?`${e.lib} : hors nœud type`:!e.r?`${e.lib} : non vérifié`:e.per?`${e.lib} : ${e.mod} à relancer (efforts modifiés)`:`${e.lib} : ${e.mod} ${isFinite(e.r.u)?Math.round(e.r.u*100)+' %':'non vérifiable'}${e.r.partiel?' (partiel)':''}`;
+  const bon=e=>!e.hors&&e.r&&!e.per&&isFinite(e.r.u)&&e.r.u<=1&&!e.r.partiel&&(e.grp?e.ok:true), tous=E.every(bon), tb=$('rReg').querySelector('table');
+  if(tb) tb.insertAdjacentHTML('beforeend',`<tr><td style="width:28px;font-size:15px">${tous?'✔':'⚠️'}</td><td>Assemblages (carte « Assemblages ») – ${E.map(txt).join(' ; ')}.${tous?'':' Les assemblages ne sont pas vérifiés par A1 : les détailler dans AS1, AS2 et AN1.'}</td></tr>`); }
 /* ---------- vers AN1 : combinaisons ELU déterminantes de chaque pied (V mini, V maxi, H maxi, H mini) ----------
    N (daN, > 0 en traction) = −100·V ; V_x (daN) = 100·H_X (effort de l'ouvrage sur l'appui, de A vers B) ; pieds articulés : M = 0 */
 /* fl : 'A', 'B' ou absent (les deux files, même platine) */
@@ -509,10 +562,10 @@ const ok=charger(); if(!ok){ repC1(); } else { $('srcC').innerHTML='Valeurs enre
 document.querySelectorAll('#form input, #form select').forEach(el=>el.addEventListener('change',()=>{ if(el.id==='casAff') return; calc(); }));
 calc();
 </script>
-<script src="../commun/replier.js?v=3.61"></script>
-<script src="../commun/export.js?v=3.61"></script>
+<script src="../commun/replier.js?v=3.63"></script>
+<script src="../commun/export.js?v=3.63"></script>
 <script>EXPORT.init({code:'A1',titre:'Toiture isolée (auvent) – prédimensionnement',zones:()=>[...document.querySelectorAll('#res > .card')],donnees:()=>[document.getElementById('form')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.num||'auvent'; }});</script>
-<script src="../commun/aide.js?v=3.61"></script>
+<script src="../commun/aide.js?v=3.63"></script>
 <script>AIDE.init({titre:"Aide – A1 Toiture isolée (auvent)",manuel:"a1",intro:"A1 prédimensionne le portique courant d'une toiture isolée (auvent, préau, abri) à une travée, mono ou bi-pente, à pieds articulés, avec jarrets : charges de G1 et C1, combinaisons NF EN 1990, analyse élastique avec α<sub>cr</sub>, imperfections et amplification (§5.2, §5.3), vérifications NF EN 1993-1-1, pannes, flèches et descente de charges (phase APS/APD).",
   etapes:[{t:"Identification",html:"Champs de la trame (affaire, client, repère, n° de note, indice, phase, réalisé / contrôlé / approuvé), saisis dans le module et repris dans le cartouche de la note ; bouton de reprise de l'affaire enregistrée.",cible:"#cIdent"},
     {t:"Géométrie",html:"Mono ou bi-pente, portée (≤ 20 m), hauteur des poteaux, pente (≤ 15 %), entraxe (≤ 12 m) et nombre de portiques (≥ 4 : pannes continues).",cible:"#cGeo"},
@@ -520,8 +573,10 @@ calc();
     {t:"Maintiens",html:"Maintiens hors plan des poteaux ; bracons anti-déversement tous les 1, 2 ou 3 cours de pannes ; case « pannes et bracons efficaces » : décocher si les lignes de pannes ne sont pas reliées à la poutre au vent (maintiens aux seuls nœuds de la poutre au vent).",cible:"#cMaint"},
     {t:"Pannes",html:"Profilé laminé (vérifié : flexion déviée, déversement au soulèvement, flèche) ou profil SADEF ZED / SIGMA de la base (masse et inertie brute du catalogue ; résistance avec W<sub>eff</sub> et χ<sub>LT</sub> fournis par SADEF, ou leurs charges admissibles) ; espacement, liernes.",cible:"#cPan"},
     {t:"Contreventement et séisme",html:"Nombre de travées contreventées (poutres au vent), palée en croix (nombre de croix choisi pour un angle ≤ 60°) ou en cadre, diagonales (ronds filetés ou cornières), frottement ; séisme repris de C1 (a<sub>g</sub>, S, T<sub>B</sub>, T<sub>C</sub>, T<sub>D</sub>), q = 1,5 (DCL).",cible:"#cCv"},
+    {t:"Assemblages",html:"Après le calcul, la carte « Assemblages (AS1, AS2, AN1) » liste les nœuds du portique et le module du projet qui les vérifie : traverse – poteau et faîtage dans AS2, attaches des diagonales en cornière dans AS1, pieds de poteaux dans AN1. Le bouton envoie les profilés, la pente, le jarret et les combinaisons déterminantes ; le taux calculé revient dans la carte (✔ / ✘, ⚠ si les efforts ont changé depuis).",cible:"#cAsm"},
     {t:"Charges",html:"« Reprendre C1 et G1 » : q<sub>p</sub>, neige et couverture. Obstruction φ sous l'auvent (0 = vide, 1 = stockage contre une rive).",cible:"#cCh"}],
-  faq:[{q:"Comment repérer les nœuds et les barres du portique ?",r:"Carte « Modèle et chargement » → « 🔢 Nœuds / barres » : dessin du portique courant numéroté comme Robot (nœuds N1… aux pieds, têtes de poteaux, extrémités des jarrets et faîtage ; barres B1… poteaux, jarrets, traverses, avec leur section) et tableaux des nœuds (X transversal de la file A vers la file B, Z vertical), des barres et des liaisons (pieds articulés, RY libre). Le rapport de calcul RC complet reprend ces vues et tableaux. Les pannes, lisses et contreventements ne sont pas encore numérotés. Colonne « Assemblage » : « ⚓ AN1 » envoie les efforts du pied à AN1, dont le résultat revient ici (et dans la carte « Descente de charges »), avec « à relancer » si les efforts ont changé."},{q:"Comment reprendre le portique dans Robot ?",r:"« 📄 Robot (.str) » (carte « Modèle et chargement ») : fichier texte à ouvrir dans Robot – portique courant, barres découpées aux limites des charges (numérotation discontinue : B4 → 401, 402…), sections, pieds articulés, déplacements hors plan bloqués, cas de charge en daN, combinaisons manuelles ELU, ELS et accidentelles (l'amplification du second ordre n'est pas transposée : analyse P-Δ dans Robot) ; jarrets avec la section constante de la traverse (signalé en tête de fichier). « 📊 Tableaux Robot » : classeur Excel au format des tableaux de Robot – nœuds, barres, appuis, cas, charges réparties sur barres (partielles le long des jarrets), combinaisons avec coefficients. Les imperfections et l'amplification du second ordre ne sont pas exportées : utiliser l'analyse P-Δ et les défauts de Robot (indiqué dans la feuille « Lisez-moi »)."},{q:"Comment vérifier les chevilles des pieds de poteaux ?",r:"Carte « Descente de charges aux pieds de poteaux » → « ⚓ Vérifier l'ancrage des pieds dans AN1 » : AN1 reçoit, pour chaque pied (files A et B, portiques courant et de pignon), les combinaisons ELU donnant V mini (soulèvement), V maxi, H maxi et H mini, avec N = −V (traction positive), V<sub>x</sub> = H<sub>X</sub> et M = 0 (pieds articulés), ainsi que le profilé du poteau. Les efforts longitudinaux des pieds de palée sont à ajouter dans AN1."},{q:"Les pannes et les bracons maintiennent-ils vraiment la traverse ?",r:"Un maintien n'est efficace que s'il est ancré à un point fixe. Les pannes maintiennent la semelle supérieure si leur ligne est reliée au contreventement de toiture (poutre au vent), directement ou par continuité jusqu'à la travée contreventée, l'effort de maintien transitant par la panne (NF EN 1993-1-1 §5.3.3, §6.3.5.2 ; Annexe BB). Un bracon maintient la semelle inférieure en torsion seulement si la panne à laquelle il est fixé est elle-même tenue latéralement. Sans liaison au contreventement, seuls les nœuds de la poutre au vent comptent : décocher l'option."},
+  faq:[{q:"Comment repérer les nœuds et les barres du portique ?",r:"Carte « Modèle et chargement » → « 🔢 Nœuds / barres » : dessin du portique courant numéroté comme Robot (nœuds N1… aux pieds, têtes de poteaux, extrémités des jarrets et faîtage ; barres B1… poteaux, jarrets, traverses, avec leur section) et tableaux des nœuds (X transversal de la file A vers la file B, Z vertical), des barres et des liaisons (pieds articulés, RY libre). Le rapport de calcul RC complet reprend ces vues et tableaux. Les pannes, lisses et contreventements ne sont pas encore numérotés. Colonne « Assemblage » : « ⚓ AN1 » envoie les efforts du pied à AN1, dont le résultat revient ici (et dans la carte « Descente de charges »), avec « à relancer » si les efforts ont changé."},{q:"Comment reprendre le portique dans Robot ?",r:"« 📄 Robot (.str) » (carte « Modèle et chargement ») : fichier texte à ouvrir dans Robot – portique courant, barres découpées aux limites des charges (numérotation discontinue : B4 → 401, 402…), sections, pieds articulés, déplacements hors plan bloqués, cas de charge en daN, combinaisons manuelles ELU, ELS et accidentelles (l'amplification du second ordre n'est pas transposée : analyse P-Δ dans Robot) ; jarrets avec la section constante de la traverse (signalé en tête de fichier). « 📊 Tableaux Robot » : classeur Excel au format des tableaux de Robot – nœuds, barres, appuis, cas, charges réparties sur barres (partielles le long des jarrets), combinaisons avec coefficients. Les imperfections et l'amplification du second ordre ne sont pas exportées : utiliser l'analyse P-Δ et les défauts de Robot (indiqué dans la feuille « Lisez-moi »)."},{q:"Comment vérifier les assemblages du portique ?",r:"Carte « Assemblages (AS1, AS2, AN1) ». <b>Traverse – poteau</b> (bi-pente : files A et B ensemble ; mono-pente : une ligne par file, la pente changeant de signe) : bouton « 🔩 AS2 » → nœud type « platine d'about poutre – poteau » d'AS2 (NF EN 1993-1-8 §6.2, méthode des composantes), avec les profilés (laminés ou PRS, hauteur en tête d'un poteau à inertie variable), la nuance, la pente, le jarret (hauteur, longueur depuis le nu du poteau, épaisseurs de la traverse) et les combinaisons ELU et sismiques extrêmes des portiques courant et de pignon : M des deux signes, V, N, à efforts concomitants. <b>Faîtage</b> (bi-pente) : nœud type « faîtage / continuité de poutre ». Conventions : efforts de la traverse à l'axe du poteau (côté sécurité), M &gt; 0 semelle haute tendue, V = composante verticale de la résultante (cisaillement dans le plan de la platine, V<sub>z</sub>·cos α + N·sin α), N effort normal de la traverse (traction positive). <b>Diagonales en cornière</b> : « 🔩 AS1 ». <b>Pieds</b> : « ⚓ AN1 ». Le taux revient ici à chaque calcul du module ; ⚠ orange : efforts ou géométrie modifiés depuis dans A1, à relancer. AS2 signale ce que le nœud type ne couvre pas (nœud d'angle : panneau d'âme et raidissage à vérifier à part ; effort normal au-delà de 5 % de N<sub>pl,Rd</sub>, NF EN 1993-1-8 §6.2.7.1 (2) et (3))."},
+    {q:"Comment vérifier les chevilles des pieds de poteaux ?",r:"Carte « Descente de charges aux pieds de poteaux » → « ⚓ Vérifier l'ancrage des pieds dans AN1 » : AN1 reçoit, pour chaque pied (files A et B, portiques courant et de pignon), les combinaisons ELU donnant V mini (soulèvement), V maxi, H maxi et H mini, avec N = −V (traction positive), V<sub>x</sub> = H<sub>X</sub> et M = 0 (pieds articulés), ainsi que le profilé du poteau. Les efforts longitudinaux des pieds de palée sont à ajouter dans AN1."},{q:"Les pannes et les bracons maintiennent-ils vraiment la traverse ?",r:"Un maintien n'est efficace que s'il est ancré à un point fixe. Les pannes maintiennent la semelle supérieure si leur ligne est reliée au contreventement de toiture (poutre au vent), directement ou par continuité jusqu'à la travée contreventée, l'effort de maintien transitant par la panne (NF EN 1993-1-1 §5.3.3, §6.3.5.2 ; Annexe BB). Un bracon maintient la semelle inférieure en torsion seulement si la panne à laquelle il est fixé est elle-même tenue latéralement. Sans liaison au contreventement, seuls les nœuds de la poutre au vent comptent : décocher l'option."},
     {q:"Optimiser les profilés ?",r:"Le bouton cherche, par dichotomie dans la famille choisie (laminés), la traverse puis les poteaux les plus légers dont tous les critères restent ≤ 100 %, deux fois de suite, puis les pannes. Les PRS ne sont pas optimisés. Résultat à valider (assemblages, gabarits, disponibilité)."},
     {q:"Cours de pannes : décalages et nombre ?",r:"Le 1<sup>er</sup> cours est décalé de la rive (0,2 m par défaut) ; en bi-pente, deux cours de faîtage, un de chaque côté, décalés du faîtage (0,2 m). Entre les deux, intervalles égaux : nombre automatique (espacement ≤ maxi) ou imposé par le sélecteur."},
     {q:"Nombre de panneaux de la poutre au vent ?",r:"Le sélecteur ne propose que les nombres de panneaux qui tombent sur les cours de pannes (diviseurs du nombre d'intervalles) : les nœuds de la poutre au vent sont ainsi dans l'axe des pannes. « Auto » retient l'angle le plus proche de 45° ; les règles de conception signalent un angle hors de 30° à 60°."},
@@ -536,6 +591,6 @@ calc();
     {q:"Comment sont traités les effets du second ordre ?",r:"α<sub>cr</sub> = K·h/V<sub>Ed</sub> (§5.2.1(4)B, K raideur latérale du portique) par combinaison ; α<sub>cr</sub> ≥ 10 : 1<sup>er</sup> ordre ; 3 ≤ α<sub>cr</sub> &lt; 10 : charges horizontales et imperfections amplifiées par 1/(1 − 1/α<sub>cr</sub>) (§5.2.2(5)B) ; α<sub>cr</sub> &lt; 3 : hors domaine. Imperfection φ (§5.3.2) appliquée dans les deux sens."},
     {q:"Pourquoi la traverse déverse-t-elle sous le vent ?",r:"Sous soulèvement, c'est la semelle inférieure, libre, qui est comprimée au milieu de la traverse ; près des nœuds, sous charges descendantes, également. Des bracons (pannes → semelle inférieure) réduisent la longueur de déversement."},
     {q:"Pannes SADEF ?",r:"Les profils minces relèvent de la NF EN 1993-1-3 : l'outil compare les charges de calcul aux charges admissibles lues dans le catalogue SADEF pour la portée, la continuité et les liernes retenues."},
-    {q:"Que manque-t-il pour l'exécution ?",r:"Contreventement, assemblages (jarret, faîtage, pieds, ancrages), séisme, accumulations de neige, vérifications locales (âme au droit des nœuds), plans : à traiter en exécution."}]});</script>
+    {q:"Que manque-t-il pour l'exécution ?",r:"Les assemblages se vérifient dans AS2, AS1 et AN1 (carte « Assemblages »), en prédimensionnement. Restent à traiter en exécution : accumulations de neige, vérifications locales (panneau d'âme du nœud d'angle, âme au droit des nœuds), attaches des pannes, lisses, bracons et palées, plans."}]});</script>
 </body>
 </html>
