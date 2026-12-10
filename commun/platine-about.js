@@ -7,7 +7,7 @@
    rangée, platine affleurante ou débordante, raidisseurs de poteau facultatifs, poutre inclinée.
    Une ou deux poutres (β du Tab. 5.4), jarret à semelle sous la poutre, moment des deux signes (géométrie retournée).
    Rigidité : coefficients du Tab. 6.11 (vérifiés sur le texte, §6.3) utilisés pour la répartition élastique des efforts
-   entre rangées ; S_j restituée en continuité de poutre seulement. Avec un jarret ou en continuité de poutre, le taux retient aussi la répartition élastique
+   entre rangées ; rigidité initiale S_j,ini restituée (continuité de poutre : 3.31 ; poutre – poteau : 3.54 ; valeur prudente en continuité : 3.59). Avec un jarret ou en continuité de poutre, le taux retient aussi la répartition élastique
    (pas de redistribution plastique entre rangées : décision FIP, plus sévère que le moment résistant).
    Continuité de poutre (faîtage, joint de poutre : o.continu) : deux platines d'about identiques boulonnées face à face, sans poteau ; les composantes du poteau
    disparaissent (Tab. 6.10 : k_5 des deux platines et k_10), la rigidité initiale S_j,ini = E·z_eq²·k_eq (6.27, 6.29, 6.31) est restituée ; âme de poteau traversée facultative (o.inter).
@@ -174,9 +174,12 @@ const PLAB = (() => {
     //      Choix FIP (prudent) : des raidisseurs transversaux ne raidissent pas le panneau d'âme en cisaillement, k_1 reste fini. Le Tab. 6.11 écrit « attache raidie : k_1 = ∞ » :
     //      cette lecture littérale est restituée à part (SjLit) quand le poteau est raidi en zones tendue et comprimée ; elle classe « rigide » un nœud que le calcul en plaques
     //      de comparaison trouve semi-rigide (cas N-RG 2 du manuel). Décision à confirmer par l'utilisateur.
+    //      Continuité de poutre (3.59) : sur six notes de comparaison en plaques (N-CP 4 à 7, 9 et 10 du manuel), la formule du Tab. 6.10 donne 2,8 à 3,8 fois leur rigidité
+    //      et classe « rigide » trois nœuds que les notes trouvent semi-rigides. La valeur de la norme reste restituée (Sj) ; une valeur prudente SjPr = Sj/4 (borne des notes,
+    //      arrondie) l'accompagne pour le classement, qui n'est alors jamais moins sévère que les notes. Choix FIP validé par l'utilisateur le 10/12/2026 (« on garde la valeur prudente », 3.61).
     const skh = rows.reduce((s2, r) => s2 + r.kEff * r.h, 0), zeq = rows.reduce((s2, r) => s2 + r.kEff * r.h * r.h, 0) / skh, keq = skh / zeq, mu = MRd > 0 && MEd > 2 / 3 * MRd ? Math.pow(1.5 * Math.min(MEd / MRd, 1), 2.7) : 1;        // rapport de rigidité μ (6.28a/b), ψ = 2,7 pour une platine d'about boulonnée (Tab. 6.8)
     const k1 = cont ? Infinity : beta > 0 ? 0.38 * Avc / (beta * zeq) : Infinity, k2 = cont || raid.c ? Infinity : 0.7 * beffC * pc.tw / dwc, sj = (a, b) => E * zeq * zeq / (1 / a + 1 / b + 1 / keq);
-    const rig = { Lb, k10, zeq, keq, mu, k1, k2, Sj: sj(k1, k2), SjLit: !cont && raid.t && raid.c && isFinite(k1) ? sj(Infinity, k2) : null };   // S_j sous M_Ed = S_j,ini/μ
+    const rig = { Lb, k10, zeq, keq, mu, k1, k2, Sj: sj(k1, k2), SjLit: !cont && raid.t && raid.c && isFinite(k1) ? sj(Infinity, k2) : null, kNotes: cont ? 4 : null, SjPr: cont ? sj(k1, k2) / 4 : null };   // S_j sous M_Ed = S_j,ini/μ
     // ---- effort tranchant : boulons non tendus à pleine résistance ; boulons d'une rangée tendue réduits par l'interaction traction – cisaillement du Tab. 3.4,
     //      F_v,Rd·(1 − F_t,Ed/(1,4·F_t,Rd)), avec l'effort de traction de la rangée sous M_Ed (le plus grand de la répartition plastique F_tr,Rd·M_Ed/M_j,Rd et de la répartition élastique),
     //      sans descendre sous 0,4/1,4 (boulon à sa pleine résistance en traction : §6.2.2 (2) NOTE). Réduction appliquée aussi à la pression diamétrale (prudent).
