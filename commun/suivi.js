@@ -16,7 +16,7 @@
    ===================================================================== */
 const SUIVI = (() => {
   const META = "fip.projet.suivi", ACTIF = "fip.projet.actif", IDENT = "fip.projet.ident";
-  const HORS = [/^fip\.replie\./, /^fip\.projet\.(suivi|actif)$/, /^fip\.(as1|an1|as2)\.pre$/, /^fip\.(an1|as2)\.retour$/, /^fip\.(s1|a1)\.num$/];
+  const HORS = [/^fip\.replie\./, /^fip\.projet\.(suivi|actif)$/, /^fip\.(as1|an1|as2)\.pre$/, /^fip\.(an1|as1|as2)\.retour$/, /^fip\.(s1|a1)\.num$/];
   const EXCLUS = [/^fip\.replie\./, /^fip\.as1\.pre$/, /^fip\.as2\.pre$/, /^fip\.projet\.(actif|suivi)$/];       // hors données du projet
   const CP = ["num", "intitule", "client", "site", "phase", "logo"], CD = ["realise", "controle", "approuve", "bonPour"];
   /* modules : code, nom, clés de données, page (T1, H1, P1, P2 calculent à la volée : rien d'enregistré) */
@@ -25,7 +25,7 @@ const SUIVI = (() => {
     ["C1", "Charges climatiques et sismiques", ["fip.hyp.C", "fip.climat"], "climat/"], ["G1", "Charges permanentes", ["fip.hyp.G"], "charges-permanentes/"],
     ["Q1", "Charges d'exploitation", ["fip.hyp.Q"], "charges-exploitation/"], ["CS", "Cahier de supportage", ["fip.cahier"], "cahier/"],
     ["S1", "Supports standards", ["fip.s1.ndc", "fip.reactions"], "supports/"], ["A1", "Toiture isolée (auvent)", ["fip.a1", "fip.a1.res", "fip.ident.A1"], "auvent/"], ["PS1", "Passerelle et escaliers", ["fip.ps1", "fip.ps1.res", "fip.ident.PS1"], "passerelle/"],
-    ["AS1", "Barres tendues", ["fip.ident.AS1", "fip.rc.as1"], "barres-tendues/"], ["AS2", "Assemblages", ["fip.as2", "fip.ident.AS2", "fip.as2.retour"], "assemblages/"], ["AN1", "Ancrages", ["fip.an1", "fip.ident.AN1", "fip.an1.retour"], "ancrages/"],
+    ["AS1", "Barres tendues", ["fip.ident.AS1", "fip.rc.as1", "fip.as1.retour"], "barres-tendues/"], ["AS2", "Assemblages", ["fip.as2", "fip.ident.AS2", "fip.as2.retour"], "assemblages/"], ["AN1", "Ancrages", ["fip.an1", "fip.ident.AN1", "fip.an1.retour"], "ancrages/"],
     ["NH", "Note d'hypothèses", ["fip.hyp.gen"], "note-hypotheses/"], ["RC", "Rapport de calcul", ["fip.rc", "fip.ident.RC"], "rapport-calcul/"]];
   const PAGES = { climat: "C1", "charges-permanentes": "G1", "charges-exploitation": "Q1", cahier: "CS", supports: "S1", auvent: "A1", passerelle: "PS1", "barres-tendues": "AS1", assemblages: "AS2",
     ancrages: "AN1", "note-hypotheses": "NH", "rapport-calcul": "RC", "portee-tuyauterie": "T1", fluides: "H1", poutre: "P1", poteau: "P2" };

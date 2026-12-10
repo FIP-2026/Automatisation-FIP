@@ -10,7 +10,7 @@
    vignette : petit schéma SVG affiché sur la carte (facultatif)
    marqueur de catégorie : ● ▬ → ■ ◆ … (couleur d'accent FIP)
    ===================================================================== */
-const CALC_VERSION = "v3.60";
+const CALC_VERSION = "v3.64";
 
 const CALC_CATEGORIES = [
   { id: "clim", nom: "Hypothèses de charges", sousTitre: "Charges climatiques et sismiques, permanentes et d'exploitation de l'affaire · NF EN 1990, NF EN 1991-1-1 / 1-3 / 1-4, NF EN 1998-1 + AN, arrêté du 22/10/2010", couleur: "#e30009", marqueur: "▬" },
@@ -207,7 +207,7 @@ const CALC_APPS = [
   {
     code: "A1",
     titre: "Toiture isolée (auvent) – portique",
-    description: "Portique courant mono ou bi-pente à pieds articulés et jarrets (L ≤ 20 m, entraxe ≤ 12 m, pente ≤ 15 %), poteaux laminés ou PRS variables : charges de C1 et G1, vent de toiture isolée, séisme, α_cr et second ordre, vérifications EN 1993-1-1, pannes (laminées ou SADEF), bracons, poutre au vent et palées, flèches, descente de charges, vue 3D.",
+    description: "Portique courant mono ou bi-pente à pieds articulés et jarrets (L ≤ 20 m, entraxe ≤ 12 m, pente ≤ 15 %), poteaux laminés ou PRS variables : charges de C1 et G1, vent de toiture isolée, séisme, α_cr et second ordre, vérifications EN 1993-1-1, pannes (laminées ou SADEF), bracons, poutre au vent et palées, flèches, descente de charges, vue 3D ; assemblages reliés à AS2 (traverse – poteau, faîtage), AS1 (diagonales) et AN1 (pieds), avec retour des taux.",
     url: "auvent/",
     categorie: "acier",
     normes: ["NF EN 1993-1-1 + AN", "NF EN 1991-1-4 §7.3", "APS/APD"],
@@ -267,7 +267,7 @@ const CALC_APPS = [
   {
     code: "AS2",
     titre: "Assemblages des supports et ossatures",
-    description: "Nœuds types paramétriques (catalogue FIP), en cours de développement. Cinq types : platine d'about boulonnée poutre – poteau (une ou deux poutres, jarret, raidisseurs), faîtage / continuité de poutre par platines d'about (rigidité en rotation S_j,ini de ces deux types), poteau sous poutre (platine de tête sous une poutre continue, effort normal et moment du poteau), par la méthode des composantes de la NF EN 1993-1-8 + AN, et éclissage de poutre par couvre-joints boulonnés sur les semelles et sur l'âme (boulons non précontraints, efforts M, V, N ; recommandations CNC2M) et attache articulée de poutre sur poutre porteuse ou poteau (plat d'âme, cornières d'âme, platine d'about partielle, poutre grugée ; effort tranchant) ; profilés laminés ou PRS saisies ; fonctions de dessinateur (disposition automatique, symétrie, ajustement de la platine), efforts saisis par combinaison ou en torseurs par barre (repères locaux, barre d'appui, équilibre contrôlé), vue 3D (SCU, efforts des barres et des boulons, sélection des pièces) et vues 2D cotées, isovaleurs de la platine (modèle en plaques indicatif : contrainte, déformation plastique, déformée, contact) et des barres, règles de conception, voilement des parois. Relié à S1 : profilés et efforts du nœud reçus, taux renvoyé.",
+    description: "Nœuds types paramétriques (catalogue FIP), en cours de développement. Cinq types : platine d'about boulonnée poutre – poteau (une ou deux poutres, jarret, raidisseurs), faîtage / continuité de poutre par platines d'about (rigidité en rotation S_j,ini de ces deux types et de l'éclissage), poteau sous poutre (platine de tête sous une poutre continue, effort normal et moment du poteau), par la méthode des composantes de la NF EN 1993-1-8 + AN, et éclissage de poutre par couvre-joints boulonnés sur les semelles et sur l'âme (boulons non précontraints, efforts M, V, N ; recommandations CNC2M) et attache articulée de poutre sur poutre porteuse ou poteau (plat d'âme, cornières d'âme, platine d'about partielle, poutre grugée ; effort tranchant) ; profilés laminés ou PRS saisies ; fonctions de dessinateur (disposition automatique, symétrie, ajustement de la platine), efforts saisis par combinaison ou en torseurs par barre (repères locaux, barre d'appui, équilibre contrôlé), vue 3D (SCU, efforts des barres et des boulons, sélection des pièces) et vues 2D cotées, isovaleurs de la platine (modèle en plaques indicatif : contrainte, déformation plastique, déformée, contact) et des barres, règles de conception, voilement des parois. Relié à S1 : profilés et efforts du nœud reçus, taux renvoyé.",
     url: "assemblages/",
     categorie: "asm",
     normes: ["NF EN 1993-1-8 + AN"],
@@ -287,7 +287,7 @@ const CALC_APPS = [
   {
     code: "AS1",
     titre: "Barres tendues boulonnées",
-    description: "Cornières simples ou jumelées attachées par une aile, UPN par l'âme, sur gousset : boulons (avec excentricité CTICM), section brute et nette, pression diamétrale, cisaillement de bloc, gousset (diffusion à 30°). Reprend le classeur BE CM ; ouvert depuis A1 et PS1 (profilé et effort de la diagonale).",
+    description: "Cornières simples ou jumelées attachées par une aile, UPN par l'âme, sur gousset : boulons (avec excentricité CTICM), section brute et nette, pression diamétrale, cisaillement de bloc, gousset (diffusion à 30°). Reprend le classeur BE CM ; relié à A1 (diagonales de contreventement : effort reçu, taux renvoyé) ; ouvert aussi depuis PS1 (profilé et effort de la diagonale).",
     url: "barres-tendues/",
     categorie: "asm",
     normes: ["NF EN 1993-1-8 + AN", "CTICM"],

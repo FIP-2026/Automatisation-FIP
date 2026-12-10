@@ -5,7 +5,7 @@
    NF EN 1993-1-8 + AN, partagées par AS1 (commun/tendues.js), AN1 (ancrages/) et S1 (fixations).
    Le code des briques reprend celui d'AS1, validé sur le classeur BE CM (tests du manuel).
    Unités : N, mm, MPa (N/mm²) en entrée et en sortie.
-   ASM.LIEN : liaison des modules du projet avec AS2 (envoi des efforts d'un nœud, retour du taux).
+   ASM.LIEN : liaison des modules du projet avec AS2 (envoi des efforts d'un nœud, retour du taux) ; ASM.LIEN1 : idem avec AS1 (3.62).
    ASM.sectionPRS : section en I reconstituée soudée (PRS) saisie à la main.
    ASM.TORS : torseurs des barres d'un nœud (repères locaux, réactions de la barre d'appui, efforts de l'assemblage).
    Dépend de commun/acier.js (NUANCES : f_y selon l'épaisseur, f_u ; NF EN 1993-1-1 Tab. 3.1).
@@ -81,19 +81,21 @@ const ASM = (() => {
   /* ---- liaison des modules du projet avec AS2 (3.30) : aller fip.as2.pre (envoi ponctuel, effacé à la lecture), retour fip.as2.retour[clé] ----
      envoi : { t, src, srcCourt, retour (lien), cle, emp (empreinte des efforts), poutre, poteau, nuance, deux, angle (nœud d'angle), C:[{ nom, M, V, M2, N, Vy, Mz, T, sis }] (daN, daN·m), info }
      retour : { t, u, emp, desc, comb, modifie, partiel, nonCouverts, champs (saisie du nœud, restituée à la réouverture), poutre, poteau } */
-  const LIEN = (() => {
-    const PRE = "fip.as2.pre", RET = "fip.as2.retour", esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const lienModule = (PRE, RET, CODE) => {
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const lire = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
     const empreinte = (x) => { const t = JSON.stringify(x); let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
     const envoyer = (pre) => { try { localStorage.setItem(PRE, JSON.stringify(pre)); return true; } catch (e) { return false; } };
     const recevoir = () => { const p = lire(PRE); try { localStorage.removeItem(PRE); } catch (e) { } return p && p.cle && Date.now() - (p.t || 0) < 36e5 ? p : null; };   // envoi de moins d'une heure
     const retour = (cle) => (lire(RET) || {})[cle] || null;
     const renvoyer = (cle, o) => { const R = lire(RET) || {}; R[cle] = o; try { localStorage.setItem(RET, JSON.stringify(R)); } catch (e) { } };
-    function badge(cle, emp) { const r = retour(cle); if (!r) return '<span class="note">non vérifié dans AS2</span>';
+    function badge(cle, emp) { const r = retour(cle); if (!r) return `<span class="note">non vérifié dans ${CODE}</span>`;
       const ok = isFinite(r.u) && r.u <= 1, perime = emp && r.emp !== emp, d = new Date(r.t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-      return `<span style="font-weight:700;color:${perime || (ok && r.partiel) ? "#b26a00" : ok ? "#1d7a36" : "#c0141c"}">${perime ? "⚠" : ok ? (r.partiel ? "⚠" : "✔") : "✘"} AS2 : ${isFinite(r.u) ? Math.round(r.u * 100) + " %" : "non vérifiable"}</span> <span class="note">${esc(r.desc || "")} (${d})${r.partiel ? " – points non couverts par le nœud type : " + esc(r.nonCouverts || "") : ""}${r.modifie ? " – efforts modifiés dans AS2" : ""}${perime ? " – efforts modifiés depuis : à relancer" : ""}</span>`; }
+      return `<span style="font-weight:700;color:${perime || (ok && r.partiel) ? "#b26a00" : ok ? "#1d7a36" : "#c0141c"}">${perime ? "⚠" : ok ? (r.partiel ? "⚠" : "✔") : "✘"} ${CODE} : ${isFinite(r.u) ? Math.round(r.u * 100) + " %" : "non vérifiable"}</span> <span class="note">${esc(r.desc || "")} (${d})${r.partiel ? " – points non couverts par le nœud type : " + esc(r.nonCouverts || "") : ""}${r.modifie ? " – efforts modifiés dans " + CODE : ""}${perime ? " – efforts modifiés depuis : à relancer" : ""}</span>`; }
     return { PRE, RET, empreinte, envoyer, recevoir, retour, renvoyer, badge };
-  })();
+  };
+  /* LIEN : AS2 ; LIEN1 (3.62) : même mécanisme pour AS1 (barre tendue : { t, src, srcCourt, retour, cle, emp, type, prof, NEd (kN), nuance } → { t, u, emp, desc, modifie }) */
+  const LIEN = lienModule("fip.as2.pre", "fip.as2.retour", "AS2"), LIEN1 = lienModule("fip.as1.pre", "fip.as1.retour", "AS1");
 
   /* ---- section en I reconstituée soudée (PRS, 3.42) : mm → propriétés au format PROFILS (cm, cm², cm³, cm⁴), mêmes formules que PORTIQUE.sectionI (A1),
      sans congé ; r = s = √2·a (a : gorge des soudures âme – semelles) : la NF EN 1993-1-8 prend s = √2·a_c pour une section soudée là où elle prend r
@@ -165,5 +167,5 @@ const ASM = (() => {
     return { COMP, barres, glob, loc, bilan, assemblage, depuis };
   })();
 
-  return { LIEN, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
+  return { LIEN, LIEN1, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
 })();
