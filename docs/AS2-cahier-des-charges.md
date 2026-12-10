@@ -60,7 +60,7 @@ Classement provisoire, **à compléter avec la liste des nœuds récurrents de l
 | N-GC | Gousset de contreventement (cornières, UPN, plats, tubes) | A1, palées | 1 (non livré ; lot 8 reçu le 10/12/2026 ; rigidité axiale des attaches boulonnées livrée dans AS1 et A1 en v3.65, § 8.18) | AS1 existant + gousset (Whitmore, flambement du gousset), §3.10.2 |
 | N-EC | Éclissage (couvre-joints d'âme et d'ailes) | poutres longues, traverses | 1 (**livré v3.50**, boulons non précontraints, § 8.14) | §3.6, §3.7, §3.8, §3.10.2 ; NF EN 1993-1-1 §6.2.3, §6.2.6 ; recommandations CNC2M N0175 §2.1 (5), §2.2 (1) et (6) |
 | N-DC | Attache articulée de poutre : plat d'âme, cornières d'âme, platine d'about partielle, poutre grugée | pannes, solives, chevêtres | 1 (**livré v3.53**, effort tranchant seul, § 8.15) | Tab. 3.4, §3.10.2, §4.5.3.2, éq. (6.32) ; NF EN 1993-1-1 §6.2.6 ; recommandations CNC2M N0175 §2.1 (5), §2.2 (1), §2.2 (4) et Tab. 6 ; CECM n°126 (à vérifier) |
-| N-AU | Platine d'about sur **UPN**, cornière ou tube | S1 (consoles, traverses en UPN) | 2 (phase 5 ; lot 9 de notes reçu le 10/12/2026, § 8.19 : non livré) | Tronçon en T pour la platine + modèle en plaques (torsion : effort tranchant hors du centre de cisaillement) |
+| N-AU | Platine d'about sur **UPN**, cornière ou tube | S1 (consoles, traverses en UPN) | 2 (phase 5 ; lot 9 de notes reçu le 10/12/2026, § 8.19 ; **première configuration livrée en v3.66** : poutre UPN / UPE sur la semelle d'un poteau en I ou H ; restent U sur U, U attaché par l'âme, cornière, tube) | Composantes de la norme côté poteau + modèle en plaques de la platine côté poutre (effort tranchant hors du centre de cisaillement : couple sur le groupe de boulons) |
 | N-CS | **Console soudée** sur platine (murale ou au plafond) | S1 (console murale, suspente, L plafonnier) | 2 | Soudures §4.5 + platine (AN1 ou contre-plaque) |
 | N-TM | Traverse sur montant (soudée ou boulonnée) | S1 (T, U, L, L mural) | 1 ou 2 selon profils | §4.5, §6.2.6 ; UPN : niveau 2 |
 | N-JF | Attache de **jambe de force** (pied articulé, tête sur console) | S1 (console + jambe de force) | 1 | §3.6 (boulon unique : articulation déclarée), §3.10.2 |
@@ -666,7 +666,18 @@ Enseignements (à confirmer) :
 - **Pied de poteau « 8 »** : à AN1, comme les pieds du lot 8 (décision du 10/12/2026).
 - **Soudures** : presque toutes les notes sont à 98 – 105 % sur les soudures ; avec une âme de 5,6 mm, la gorge utile est vite limitée par l'épaisseur.
 
-**Pour aller plus loin** (décision de l'utilisateur) : faire des assemblages de U le prochain chantier d'AS2 (niveau 2, § 4.1 : extension du modèle en plaques, torsion comprise) ou non ; si oui, par quel nœud commencer (platine d'about sur poteau en H, CON4, le plus proche du type poutre – poteau ; ou âme contre âme boulonnée, CON12 / CON13, fréquente dans les supports) ; ajouter ou non la famille UE aux profilés (elle n'est pas dans la base : UPN et UPE seulement).
+**Livré en v3.66 (décision de l'utilisateur du 10/12/2026 : « oui pour les U, commence par CON4 », avec les familles UPN et UPE existantes, sans famille UE).** Le type « Platine d'about poutre – poteau » accepte une poutre en U (`PLAB.calculerU`, `commun/platine-about.js`) :
+
+- **Méthode** : composantes de la NF EN 1993-1-8 côté poteau (semelle en flexion, âme tendue, comprimée, panneau, M_j,Rd), composantes de la platine retirées ; platine calculée par le modèle en plaques d'AN1 (parois du U indéformables, contact sur la semelle du poteau, boulons en série avec la souplesse du poteau, Tab. 6.11 ; deux lectures de k_3 pour un poteau raidi, enveloppe) ; traction des boulons du modèle × 1,10 (coefficient de modèle FIP) ; rangée du poteau, déformation plastique de la platine (5 %), effort tranchant par boulon avec le couple V·e (âme ou centre de cisaillement), soudures par les formules de la platine d'about et par les efforts du modèle ; rigidité sécante, classement avec S_j/4.
+- **Essais écartés** : tronçons en T « à la main » pour le U (longueurs efficaces inventées : trop sévères ou non prudentes selon la lecture) ; modèle en plaques sur appui rigide (boulon côté âme à 1,36 fois la note).
+- **Qualification N-AU 1 (CON4)** : boulon le plus tendu 71,0 kN au modèle (note 75,2 ; 0,94), 78,1 kN de calcul (1,04) ; taux des boulons 86,4 % (note 83,1 %) ; rangée du poteau 87,5 % ; cordons de la semelle tendue 105 % (note 98,9 %, plastifiés) ; cordons d'âme 84 % (note 99,5 % : **FIP moins sévère sur ce composant**, alerte « sous la pleine résistance ») ; taux retenu 105 % (note 99,5 % ; 1,06) ; déformation plastique 0,6 % (note 0,3 %) ; rotation 4,3 mrad (note 14,7) : S_j = 9,4 MN·m/rad, valeur prudente S_j/4 = 2,3 (note 2,7). **Écart défavorable documenté** : somme des tractions des quatre boulons tendus 193 kN contre 267 kN dans la note (effet de levier côté poteau, hors du modèle FIP ; couvert par la vérification de la rangée du poteau). 17 tests en direct au manuel.
+- **Limites** : une seule note ; pas de pente, de jarret, d'effort normal ni de torsion propre de la poutre ; un U dans un autre type de nœud est refusé avec un message.
+- **Liaisons (rien de modifié hors AS2)** : S1 ne liste que les nœuds de poutres en I ou H pour l'envoi vers AS2 ; l'envoi des consoles et traverses en UPN reste à faire avec la session S1.
+- **À confirmer par l'utilisateur** : coefficient de modèle 1,10 ; diviseur 4 de la rigidité ; lecture « CON4 refusé à 105 % » (gorge des ailes à porter de 5 à 6 mm).
+
+**Suite** (décision de l'utilisateur) : nœuds suivants du lot (CON5 U sur U, CON11 raboutage par platines d'about, CON12 / CON13 âme contre âme) ; recoupement du forfait 10·E·I/L de S1.
+
+**Rédaction d'origine (avant la v3.66)** : faire des assemblages de U le prochain chantier d'AS2 (niveau 2, § 4.1 : extension du modèle en plaques, torsion comprise) ou non ; si oui, par quel nœud commencer (platine d'about sur poteau en H, CON4, le plus proche du type poutre – poteau ; ou âme contre âme boulonnée, CON12 / CON13, fréquente dans les supports) ; ajouter ou non la famille UE aux profilés (elle n'est pas dans la base : UPN et UPE seulement).
 
 ## 9. Phases
 
@@ -677,7 +688,7 @@ Enseignements (à confirmer) :
 | 2 | Tiges traversantes + contre-plaque sur voile (S1 vérifie déjà les tiges : compléter contre-plaque, platine et voile) | Analytique | AN1 (nouveau mode) |
 | 3 | Oreille de levage | Analytique | AS2 (premier type du catalogue) |
 | 4 | AS2 niveau 1 + import des efforts Robot (**commencé en v3.28** : moteur de la platine d'about, § 8.2 ; faîtage / continuité en v3.31, § 8.6 ; éclissage boulonné en v3.50, § 8.14 ; attache articulée en v3.53, § 8.15 ; rigidité du type poutre – poteau en v3.54, § 8.16 ; rigidité du faîtage / continuité et de l'éclissage en v3.59, § 8.17 ; rigidité axiale des attaches boulonnées de diagonales, dans AS1 et A1, en v3.65, § 8.18) | Composantes | AS2 |
-| 5 | AS2 niveau 2 (UPN, console, crapaud, sandwich) | Composantes + plaques | AS2 + `commun/cbfem.js` |
+| 5 | AS2 niveau 2 (UPN, console, crapaud, sandwich ; **commencé en v3.66** : poutre en U sur platine d'about, § 8.19) | Composantes + plaques | AS2 + `commun/cbfem.js` |
 | 6 | Niveau 3 Inventor Nastran (standard puis expert) | `.nas` / `.f06` | AS2 |
 | 7 | Bois / métal | NF EN 1995-1-1 §8 + AN | à la demande |
 
@@ -700,7 +711,7 @@ L'ordre est à ajuster selon la liste des nœuds récurrents.
 - Rigidité (§ 8.16) : confirmation du choix « k_1 fini pour un poteau raidi par des raidisseurs transversaux » (contre la lecture littérale du Tab. 6.11) ; confirmation du classement des attaches articulées par les critères CNC2M et non par la rigidité ; extrait du §5.2.2 de la NF EN 1993-1-8 (classification) ; une note de rigidité d'un nœud non raidi ; besoin ou non du renvoi de S_j vers S1 et A1.
 - ~~Rigidité (§ 8.17)~~ : décidé le 10/12/2026 (valeur prudente conservée pour le faîtage / continuité, transposition de k_11 et k_12 validée pour l'éclissage, pas de boulons précontraints).
 - Lot 8 (§ 8.18, 10/12/2026) : ~~note de vérification complète~~ (reçue) ; ~~rigidité des pieds de poteau~~ : laissée à AN1, lien vers S1 à faire ; ~~rigidité des attaches de diagonales~~ : livrée en v3.65 ; restent la confirmation des diviseurs 3 et 8 de la valeur prudente et la décision sur le type « gousset de contreventement » (N-GC).
-- Lot 9 (§ 8.19, 10/12/2026) : décision sur les assemblages de profilés en U comme prochain chantier d'AS2 (niveau 2, torsion), nœud de départ, ajout ou non de la famille UE ; recoupement du forfait 10·E·I/L de S1 (session S1).
+- Lot 9 (§ 8.19, 10/12/2026) : ~~décision sur les assemblages de profilés en U, nœud de départ, famille UE~~ (« oui pour les U, commence par CON4 », UPN / UPE ; livré en v3.66) ; restent la confirmation du coefficient de modèle 1,10 sur la traction des boulons et du diviseur 4 de la rigidité, d'autres notes de poutres en U sur platine d'about (profilé, platine non débordante, poteau non raidi), l'ordre des nœuds suivants (CON5, CON11, CON12 / CON13) ; recoupement du forfait 10·E·I/L de S1 (session S1).
 - Version d'Inventor Nastran, lancement en ligne de commande possible ou non, un petit modèle exemple (`.nas` + `.f06`).
 - Statut des oreilles de levage (structure ou accessoire de levage).
 
