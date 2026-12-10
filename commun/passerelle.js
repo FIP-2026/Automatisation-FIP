@@ -4,16 +4,18 @@
    fixés à l'anglaise, platelage et marches en caillebotis, contreventements des volées et des poteaux.
    Modèle : barres 3D élastiques (Barres3D, relâchements d'extrémité) ; X le long de la passerelle, Y transversal, Z vertical.
    Unités : m, kN, kN/m, kN/m² ; sections en mm / cm (format PROFILS).
-   Références : NF EN ISO 14122-1/-2/-3 (accès aux machines), NF E 85-014 / NF E 85-015 (installations industrielles),
+   Références : NF EN ISO 14122-1/-2/-3 (accès aux machines), NF E 85-014 (juillet 2023, passerelles et plates-formes : §4.3 Tab. 1, §4.4, §4.5 – contrôlée sur le texte, 3.60)
+                et NF E 85-015 (escaliers et garde-corps) pour les installations industrielles,
                 NF EN 1990 + AN, NF EN 1991-1-1 + AN, NF EN 1991-1-4 + AN (§7.7), NF EN 1993-1-1 + AN (§5.5, §6.2, §6.3, Annexe B),
                 guide RAGE « Escaliers métalliques rapportés » (mars 2014) §4.1.4, §4.2.2, §4.2.4, §4.2.7, §4.3.1.2, §4.3.1.4,
+                NF EN 1998-1 + AN (§3.2.2.5, §3.2.4, §4.3.3.2, §4.3.3.5, §4.3.4, §4.3.5, §4.4.2.2, §4.4.3.2, §6.1.2) pour le séisme (3.57),
                 catalogue JK Technic (marches et caillebotis pressés / électroforgés).
    Dépend de : Barres3D, ACIER, NUANCES, classeSection, courbes, chi, Mcr, epsilon (commun/acier.js)
    ===================================================================== */
 const PASS = (() => {
   const g0 = 9.81, Ek = 210e6, Gk = 81e6, EPS = 1e-9;
-  const CAS = ["G", "Q", "QX", "QY", "WX", "WY"];
-  const NOMS = { G: "G – poids propre, platelage, marches, garde-corps", Q: "Q – exploitation verticale", QX: "Q<sub>h,X</sub> – 10 % de Q, longitudinal", QY: "Q<sub>h,Y</sub> – 10 % de Q, transversal", WX: "W<sub>X</sub> – vent longitudinal", WY: "W<sub>Y</sub> – vent transversal" };
+  const CAS = ["G", "Q", "QX", "QY", "WX", "WY", "EX", "EY", "EZ"];
+  const NOMS = { G: "G – poids propre, platelage, marches, garde-corps", Q: "Q – exploitation verticale", QX: "Q<sub>h,X</sub> – 10 % de Q, longitudinal", QY: "Q<sub>h,Y</sub> – 10 % de Q, transversal", WX: "W<sub>X</sub> – vent longitudinal", WY: "W<sub>Y</sub> – vent transversal", EX: "E<sub>X</sub> – séisme longitudinal", EY: "E<sub>Y</sub> – séisme transversal", EZ: "E<sub>Z</sub> – séisme vertical" };
 
   /* ---------- caillebotis et marches (catalogue JK Technic, fiche « Marches d'escalier » et pages 6 à 9) ----------
      maille « porteurs × traverses » : entraxe des barreaux porteurs 33,33 mm (mailles 30 × 30 et 30 × 19) ;
@@ -228,15 +230,56 @@ const PASS = (() => {
     return C;
   }
 
+  /* ---------- séisme (NF EN 1998-1 + AN) : méthode des forces latérales, une direction à la fois (3.57) ----------
+     se = { on, ag (m/s²), S, TB, TC, TD, q, psi2, imp:'sol'|'plancher', zH, T1 (s, 0 = inconnue) }
+     masse : G + ψ_E·Q, ψ_E = φ·ψ2 avec φ = 1 (§3.2.4, §4.2.4) ; période T par la méthode de Rayleigh sur la déformée sous le poids appliqué horizontalement ;
+     au sol : S_d(T) du spectre de calcul (§3.2.2.5, β = 0,2), F_b = S_d(T)·m·λ avec λ = 1 (§4.3.3.2.2) ;
+     sur un plancher : élément porté, S_a = α·S·[3·(1 + z/H)/(1 + (1 − T_a/T_1)²) − 0,5] ≥ α·S, F_a = S_a·W_a·γ_a/q_a, γ_a = 1 (§4.3.5.2, éq. 4.24 et 4.25) ;
+     forces réparties au prorata des masses ; torsion accidentelle : δ = 1 + 0,6·x/L_e = 1,3 pour les files extrêmes, appliqué à tout l'ouvrage (§4.3.3.2.4) ;
+     second ordre : θ = P_tot·d_r/(V_tot·h) = q·d_e/H par g (§4.4.2.2 éq. 4.28) ; amplification 1/(1 − θ) si 0,1 < θ ≤ 0,2 ;
+     composante verticale (3.58) : prise en compte dès que a_vg > 0,25·g (§4.3.3.5.2(1) – en pratique la zone 5, Antilles), sur tout l'ouvrage (prudent : le texte ne
+     l'impose qu'aux grandes portées et aux consoles) ; palier du spectre vertical de calcul 2,5·a_vg/q_v, q_v = min(q ; 1,5), S = 1 (§3.2.2.5(5) à (7)). */
+  const DELTA_SIS = 1.3, NU_SIS = 0.4, DR_SIS = 0.010;
+  function spectreSd(o, T) { const { ag, S, TB, TC, TD } = o, q = o.q || 1.5, b = 0.2 * ag;
+    if (T <= TB) return ag * S * (2 / 3 + T / TB * (2.5 / q - 2 / 3));
+    if (T <= TC) return ag * S * 2.5 / q;
+    if (T <= TD) return Math.max(ag * S * 2.5 / q * TC / T, b);
+    return Math.max(ag * S * 2.5 / q * TC * TD / (T * T), b); }
+  function accSis(se, T) {                           // accélération de calcul (m/s²) appliquée aux masses
+    if (se.imp !== "plancher") return { a: spectreSd(se, Math.max(T, se.TB)), palier: T < se.TB, txt: "S<sub>d</sub>(T)" };     // T < T_B : palier retenu (souplesse des attaches et des appuis non modélisée)
+    const al = se.ag / g0, r = se.T1 > 0 ? T / se.T1 : 1, Sa = Math.max(al * se.S, al * se.S * (3 * (1 + (se.zH ?? 1)) / (1 + (1 - r) ** 2) - 0.5));
+    return { a: Sa * g0 / (se.q || 1), Sa, r, txt: "S<sub>a</sub>·g·γ<sub>a</sub>/q<sub>a</sub>" }; }
+  function seisme(D, Gm, M, Ch, base) {
+    const se = D.seisme; if (!se || !se.on || !(se.ag > 0)) return null;
+    const p2 = se.psi2 ?? 0.6, q = se.q || 1.5, ws = M.B.map(() => 0), Fs = new Float64Array(M.N.length);
+    [["G", 1], ["Q", p2]].forEach(([c, k]) => Ch[c].forEach((r) => { ws[r.b] += -k * r.q[2]; }));
+    M.B.forEach((b, k) => { Fs[b.i] += ws[k] * b.L / 2; Fs[b.j] += ws[k] * b.L / 2; });
+    const Wt = Fs.reduce((a, b) => a + b, 0), tete = (n) => Math.abs(n.z - Gm.H) < 1e-6 && Gm.xs.some((x) => Math.abs(x - n.x) < 1e-6);
+    const out = { psi2: p2, q, W: Wt, m: Wt / g0, imp: se.imp === "plancher" ? "plancher" : "sol", delta: DELTA_SIS };
+    ["X", "Y"].forEach((ax, d) => {
+      const u1 = Barres3D.resoudre({ ...base, reparties: M.B.map((b, k) => ({ b: k, q: [d === 0 ? ws[k] : 0, d === 1 ? ws[k] : 0, 0] })) }).U;       // poids appliqué horizontalement (1 g)
+      let a = 0, b2 = 0, de1 = 0; M.N.forEach((n, i) => { const u = u1[6 * i + d]; a += Fs[i] * Math.abs(u); b2 += Fs[i] * u * u; if (tete(n)) de1 = Math.max(de1, Math.abs(u)); });
+      const T = a > 0 ? 2 * Math.PI * Math.sqrt(b2 / (g0 * a)) : 0, ac = accSis(se, T), theta = q * de1 / Gm.H, amp = theta <= 0.1 ? 1 : 1 / (1 - Math.min(theta, 0.3)), k = ac.a / g0 * DELTA_SIS * amp;
+      Ch["E" + ax] = M.B.map((b, i) => ({ b: i, q: [d === 0 ? ws[i] * k : 0, d === 1 ? ws[i] * k : 0, 0] })).filter((r) => Math.abs(r.q[d]) > 1e-12);
+      out[ax] = { T, acc: ac.a, Sa: ac.Sa, rT: ac.r, palier: !!ac.palier, txt: ac.txt, Fb: ac.a * Wt / g0, F: k * Wt, theta, amp, de: de1 * k * 1000, dr: q * de1 * k * 1000, domaine: T <= Math.min(4 * se.TC, 2) }; });
+    if (se.avg > 0.25 * g0) { const qv = Math.min(q, 1.5), av = 2.5 * se.avg / qv;
+      Ch.EZ = M.B.map((b, i) => ({ b: i, q: [0, 0, -ws[i] * av / g0] })).filter((r) => Math.abs(r.q[2]) > 1e-12); out.Z = { acc: av, qv, avg: se.avg, F: av * Wt / g0 }; }
+    return out;
+  }
+
   /* ---------- combinaisons (NF EN 1990 §6.4.3.2 éq. 6.10, §6.5.3 + AN ; guide RAGE §4.2.2 et §4.2.7) ----------
      Q_h = 10 % de Q : accompagne Q (même coefficient), non cumulée avec le vent ; ψ0 : exploitation 0,7, vent 0,6 */
-  function combinaisons(cumul, vent) {
+  function combinaisons(cumul, vent, sis) {
     const ELU = [], ELS = [], nom = (f) => Object.entries(f).filter(([, v]) => v).map(([k, v]) => `${Math.abs(v) === 1 ? (v < 0 ? "−" : "") : v.toLocaleString("fr-FR", { maximumFractionDigits: 2 }).replace("-", "−") + "·"}${k}`).join(" + ").replace(/\+ −/g, "− ");
     const p = (L, f) => L.push({ f, nom: nom(f) });
     p(ELU, { G: 1.35, Q: 1.5 }); p(ELS, { G: 1, Q: 1 });
     ["QX", "QY"].forEach((h) => [1, -1].forEach((s) => { p(ELU, { G: 1.35, Q: 1.5, [h]: 1.5 * s }); p(ELS, { G: 1, Q: 1, [h]: s }); }));
     if (vent) ["WX", "WY"].forEach((w) => [1, -1].forEach((s) => { p(ELU, { G: 1.35, [w]: 1.5 * s }); p(ELU, { G: 1, [w]: 1.5 * s }); p(ELS, { G: 1, [w]: s });
       if (cumul) { p(ELU, { G: 1.35, Q: 1.5, [w]: 0.9 * s }); p(ELU, { G: 1.35, Q: 1.05, [w]: 1.5 * s }); p(ELS, { G: 1, Q: 1, [w]: 0.6 * s }); p(ELS, { G: 1, Q: 0.7, [w]: s }); } }));
+    // situation sismique : G + ψ2·Q + E (NF EN 1990 §6.4.3.4 éq. 6.12b) ; E = E_X « + » 0,3·E_Y et 0,3·E_X « + » E_Y (NF EN 1998-1 §4.3.3.5.1(3))
+    //                      avec la composante verticale : E_X « + » 0,3·E_Y « + » 0,3·E_Z et permutations (§4.3.3.5.2(4))
+    if (sis && !sis.Z) [[1, 0.3], [0.3, 1]].forEach(([a, b]) => [1, -1].forEach((sx) => [1, -1].forEach((sy) => { const f = { G: 1, Q: sis.psi2, EX: a * sx, EY: b * sy }; ELU.push({ f, nom: nom(f), sis: true }); })));
+    if (sis && sis.Z) [[1, 0.3, 0.3], [0.3, 1, 0.3], [0.3, 0.3, 1]].forEach(([a, b, c]) => [1, -1].forEach((sx) => [1, -1].forEach((sy) => [1, -1].forEach((sz) => { const f = { G: 1, Q: sis.psi2, EX: a * sx, EY: b * sy, EZ: c * sz }; ELU.push({ f, nom: nom(f), sis: true }); }))));
     return { ELU, ELS };
   }
 
@@ -253,7 +296,7 @@ const PASS = (() => {
     let cail = D.cail.porteur && D.cail.porteur !== "auto" ? calcCail(D.cail.porteur) : null, auto = !cail;
     if (!cail) { for (const por of PORTEURS) { cail = calcCail(por); if (cail.r <= 1) break; } }
     cail.auto = auto; cail.masse = masseCaille(D.cail.maille, cail.por); cail.r100 = Q1 ? 1.5 * Q1 * 1e3 / 4 * (Lmm - 50) / n1 / cail.p.W / FY_CAIL : 0;
-    const ref2 = "NF EN ISO 14122-2 §4.2.5";
+    const ref2 = refDe(D) === REFS.iso ? "NF EN ISO 14122-2 §4.2.5" : "NF E 85-014 §4.5 et §4.4.1.2";
     L.push({ n: `Platelage caillebotis ${MAILLES[D.cail.maille].n} – porteurs ${cail.por} : contrainte`, ref: `${ref2} · portée ${fmtN(Lmm, 0)} mm · max(1,35g + 1,5q réparti ; 1,5·Q<sub>k</sub> sur 200 × 200 mm, ${fmtN(200 / PAS, 0)} barreaux)`, val: fmtN(Math.max(cail.sq, cail.sQ), 0) + " MPa", lim: FY_CAIL + " MPa", r: Math.max(cail.sq, cail.sQ) / FY_CAIL });
     L.push({ n: "Platelage : flèche", ref: `${ref2} · f ≤ L/200 sous g + q ; ≤ min(L/200 ; 4 mm) sous Q<sub>k</sub> (dénivelé avec le panneau voisin)`, val: `${fmtN(cail.fq, 1)} / ${fmtN(cail.fQ, 1)} mm`, lim: `${fmtN(Lmm / 200, 1)} / ${fmtN(Math.min(Lmm / 200, 4), 1)} mm`, r: Math.max(cail.fq / (Lmm / 200), cail.fQ / Math.min(Lmm / 200, 4)) });
     // marches : modèle standard du catalogue (longueur entre limons, profondeur ≥ giron + recouvrement). La tenue à la charge de 1,5 kN sur 100 × 100 mm
@@ -277,6 +320,7 @@ const PASS = (() => {
   function analyser(D, C) {
     const Gm = geometrie(D), loc = locaux(D, Gm), M = modele(D, Gm, C), Ch = charges(D, Gm, M, loc);
     const base = { noeuds: M.N, barres: M.B, appuis: M.appuis };
+    const sis = seisme(D, Gm, M, Ch, base);
     const sol = {}; CAS.forEach((c) => { sol[c] = Ch[c].length ? Barres3D.resoudre({ ...base, reparties: Ch[c] }) : null; });
     // efforts par cas, barre et section (0, L/2, L)
     const EF = {}; CAS.forEach((c) => { EF[c] = sol[c] ? sol[c].elems.map((el) => [0, el.L / 2, el.L].map((s) => Barres3D.interne(el, s))) : null; });
@@ -291,7 +335,7 @@ const PASS = (() => {
     const freq = { v: ray(uz), x: ray(ux), y: ray(uy), yPal: ray(uy, palier), yVol: Gm.esc.length ? ray(uy, volee) : Infinity, xPal: ray(ux, palier), vVol: Gm.esc.length ? ray(uz, volee) : Infinity, vPal: ray(uz, palier), masse: F.reduce((a, b) => a + b, 0) / g0 * 1000 };
     const umax = Math.max(...CAS.map((c) => (sol[c] ? Math.max(...sol[c].U.map(Math.abs)) : 0)));
     if (!(umax < 2)) throw new Error("Structure instable ou trop souple (déplacement > 2 m) : prévoir un contreventement ou des nœuds rigides.");
-    return { D, C, Gm, M, Ch, sol, EF, loc, freq, comb: combinaisons(D.ch.cumul, D.ch.qp > 0) };
+    return { D, C, Gm, M, Ch, sol, EF, loc, freq, sis, comb: combinaisons(D.ch.cumul, D.ch.qp > 0, sis) };
   }
   const somme = (A, f, get) => CAS.reduce((s, c) => (f[c] && A.sol[c] ? s + f[c] * get(c) : s), 0);
   const efforts = (A, c, b, st) => [0, 1, 2, 3, 4, 5].map((k) => somme(A, c.f, (cas) => A.EF[cas][b][st][k]));
@@ -329,6 +373,10 @@ const PASS = (() => {
     // déplacements horizontaux du palier
     let dh = { d: 0, c: comb.ELS[0], ax: "X" }; M.N.forEach((n, i) => { if (Math.abs(n.z - Gm.H) > 1e-6 || !Gm.xs.some((x) => Math.abs(x - n.x) < 1e-6) || (Math.abs(n.y) > 1e-6 && Math.abs(n.y - Gm.B) > 1e-6)) return; comb.ELS.forEach((c) => { const u = depl(A, c, i); [0, 1].forEach((k) => { if (Math.abs(u[k]) * 1000 > dh.d) dh = { d: Math.abs(u[k]) * 1000, c, ax: k ? "Y" : "X" }; }); }); });
     L.push({ n: `Déplacement horizontal en tête des poteaux (${dh.ax === "Y" ? "transversal" : "longitudinal"})`, ref: `NF EN 1993-1-1/NA §7.2.2 ; guide RAGE §4.3.1.4 · H/${lim.hH}`, val: fmtN(dh.d, 1) + " mm", lim: fmtN(Gm.H * 1000 / lim.hH, 1) + " mm", r: dh.d / (Gm.H * 1000 / lim.hH), comb: dh.c.nom, grp: "dep" });
+    // séisme : sensibilité au second ordre et limitation des dommages (NF EN 1998-1 §4.4.2.2, §4.4.3.2)
+    if (A.sis) ["X", "Y"].forEach((ax) => { const e = A.sis[ax], sens = ax === "X" ? "longitudinal" : "transversal", qn = A.sis.imp === "plancher" ? "q<sub>a</sub>" : "q";
+      L.push({ n: `Séisme ${sens} : sensibilité au second ordre θ`, ref: `NF EN 1998-1 §4.4.2.2 (4.28) : θ = P<sub>tot</sub>·d<sub>r</sub>/(V<sub>tot</sub>·h), d<sub>r</sub> = ${qn}·d<sub>e</sub> · T = ${fmtN(e.T, 2)} s · ${e.theta > 0.1 ? `efforts amplifiés par 1/(1 − θ) = ${fmtN(e.amp, 2)}` : "θ ≤ 0,10 : second ordre négligé"}`, val: fmtN(e.theta, 3), lim: "≤ 0,20 (au-delà : analyse au second ordre)", r: e.theta / 0.2, comb: "E" + ax, grp: "sis" + ax });
+      L.push({ n: `Séisme ${sens} : limitation des dommages (déplacement en tête)`, ref: `NF EN 1998-1 §4.4.3.2 (4.33) : d<sub>r</sub>·ν ≤ 0,010·h, ν = ${fmtN(NU_SIS, 1)} (arrêté du 22/10/2010 modifié), d<sub>r</sub> = ${qn}·d<sub>e</sub> = ${fmtN(A.sis.q, 1)} × ${fmtN(e.de, 1)} mm (§4.3.4)`, val: fmtN(NU_SIS * e.dr, 1) + " mm", lim: fmtN(DR_SIS * Gm.H * 1000, 1) + " mm", r: NU_SIS * e.dr / (DR_SIS * Gm.H * 1000), comb: "E" + ax, grp: "sis" + ax }); });
     // fréquences propres (masses G + 20 % Q)
     const fr = A.freq, refF = "guide RAGE §4.3.1.4 (critère de confort, recommandé) · méthode de Rayleigh, masses G + 0,2·Q";
     if (lim.fv > 0) L.push({ n: "Fréquence propre verticale f<sub>v</sub>", ref: `${refF} · palier ${fmtN(fr.vPal, 1)} Hz${Gm.esc.length ? ` · volées ${fmtN(fr.vVol, 1)} Hz` : ""}`, val: fmtN(fr.v, 1) + " Hz", lim: "≥ " + fmtN(lim.fv, 1) + " Hz", r: lim.fv / fr.v, grp: "fv" });
@@ -336,14 +384,18 @@ const PASS = (() => {
       L.push({ n: "Fréquence propre longitudinale f<sub>h,X</sub>", ref: refF, val: fmtN(fr.x, 1) + " Hz", lim: "≥ " + fmtN(lim.fh, 1) + " Hz", r: lim.fh / fr.x, grp: "fx" }); }
     A.loc.lignes.forEach((l) => L.push({ ...l, grp: "loc" }));
     // descente de charges : réactions par cas et enveloppes ELU (efforts de l'ouvrage sur l'appui : V > 0 compression, H = −réaction)
-    const ddc = M.pieds.map((p) => { const cas = CAS.filter((c) => A.sol[c]).map((c) => ({ c, R: A.sol[c].reactions[p.n] })), env = { Vmax: -Infinity, Vmin: Infinity, Hx: 0, Hy: 0, Mmax: 0 };
-      comb.ELU.forEach((c) => { const R = reaction(A, c, p.n), M2 = Math.hypot(R[3], R[4]); if (R[2] > env.Vmax) { env.Vmax = R[2]; env.cVmax = c; } if (R[2] < env.Vmin) { env.Vmin = R[2]; env.cVmin = c; }
+    const fond = comb.ELU.filter((c) => !c.sis), sisC = comb.ELU.filter((c) => c.sis);                     // enveloppes distinctes : combinaisons fondamentales, situation sismique
+    const envDe = (p, Lc) => { const env = { Vmax: -Infinity, Vmin: Infinity, Hx: 0, Hy: 0, Mmax: 0 };
+      Lc.forEach((c) => { const R = reaction(A, c, p.n), M2 = Math.hypot(R[3], R[4]); if (R[2] > env.Vmax) { env.Vmax = R[2]; env.cVmax = c; } if (R[2] < env.Vmin) { env.Vmin = R[2]; env.cVmin = c; }
         if (Math.abs(R[0]) > Math.abs(env.Hx)) { env.Hx = -R[0]; env.cHx = c; } if (Math.abs(R[1]) > Math.abs(env.Hy)) { env.Hy = -R[1]; env.cHy = c; } if (M2 > env.Mmax) { env.Mmax = M2; env.cM = c; } });
-      return { ...p, cas, env }; });
+      return env; };
+    const ddc = M.pieds.map((p) => ({ ...p, cas: CAS.filter((c) => A.sol[c]).map((c) => ({ c, R: A.sol[c].reactions[p.n] })), env: envDe(p, fond), envS: sisC.length ? envDe(p, sisC) : null }));
     // ouvrage symétrique par rapport à son axe, croix modélisées par une seule diagonale : l'enveloppe est commune aux deux pieds (files A et B) d'une même ligne
-    ddc.forEach((p) => { const q = ddc.find((o) => o !== p && o.type === p.type && Math.abs(o.x - p.x) < 1e-6); if (!q || q.sym) return; const a = p.env, b = q.env, big = (k, c) => (Math.abs(b[k]) > Math.abs(a[k]) ? [Math.abs(b[k]), b[c]] : [Math.abs(a[k]), a[c]]);
-      const e = { Vmax: Math.max(a.Vmax, b.Vmax), cVmax: a.Vmax >= b.Vmax ? a.cVmax : b.cVmax, Vmin: Math.min(a.Vmin, b.Vmin), cVmin: a.Vmin <= b.Vmin ? a.cVmin : b.cVmin };
-      [e.Hx, e.cHx] = big("Hx", "cHx"); [e.Hy, e.cHy] = big("Hy", "cHy"); [e.Mmax, e.cM] = big("Mmax", "cM"); p.env = e; q.env = { ...e }; p.sym = q.sym = true; });
+    ddc.forEach((p) => { const q = ddc.find((o) => o !== p && o.type === p.type && Math.abs(o.x - p.x) < 1e-6); if (!q || q.sym) return;
+      ["env", "envS"].forEach((kE) => { if (!p[kE]) return; const a = p[kE], b = q[kE], big = (k, c) => (Math.abs(b[k]) > Math.abs(a[k]) ? [Math.abs(b[k]), b[c]] : [Math.abs(a[k]), a[c]]);
+        const e = { Vmax: Math.max(a.Vmax, b.Vmax), cVmax: a.Vmax >= b.Vmax ? a.cVmax : b.cVmax, Vmin: Math.min(a.Vmin, b.Vmin), cVmin: a.Vmin <= b.Vmin ? a.cVmin : b.cVmin };
+        [e.Hx, e.cHx] = big("Hx", "cHx"); [e.Hy, e.cHy] = big("Hy", "cHy"); [e.Mmax, e.cM] = big("Mmax", "cM"); p[kE] = e; q[kE] = { ...e }; });
+      p.sym = q.sym = true; });
     const gov = L.reduce((a, l) => (l.r > a.r ? l : a), { r: -1 }); L.forEach((l) => { l.gov = l === gov; });
     return { lignes: L, G, gov, ddc, dh };
   }
@@ -362,13 +414,13 @@ const PASS = (() => {
     for (let it = 0; it < 3; it++) {
       const ko = (...g) => R.err || R.V.lignes.some((l) => g.includes(l.grp) && l.r > 1); let chg = false;
       if (cE.type === "auto" && C.esc === "aucun" && Gm.esc.length && (R.err || ko("limon") || (D.lim.fh > 0 && R.A.freq.yVol < D.lim.fh))) { C.esc = "X"; chg = true; motifsAuto.push("volées : croix (stabilité des limons ou fréquence transversale insuffisante sans contreventement)"); }
-      else if (cP.trans === "auto" && C.trans === "aucun" && (R.err || ko("pot", "trav", "fy") || (R.V.dh.ax === "Y" && ko("dep")))) { C.trans = "X"; chg = true; motifsAuto.push("poteaux, sens transversal : croix (stabilité, fréquence ou déplacement insuffisant sans contreventement)"); }
-      else if (cP.long === "auto" && C.long === "aucun" && (R.err || ko("pot", "fx") || (R.V.dh.ax === "X" && ko("dep")))) { const plate = angle(H / C.nL, Math.max(...Gm.baies)) < 30 && genre(cP.sec) !== "plat"; C.long = plate ? "B" : "X"; chg = true;
+      else if (cP.trans === "auto" && C.trans === "aucun" && (R.err || ko("pot", "trav", "fy") || (R.V.dh.ax === "Y" && ko("dep")) || ko("sisY"))) { C.trans = "X"; chg = true; motifsAuto.push("poteaux, sens transversal : croix (stabilité, fréquence ou déplacement insuffisant sans contreventement)"); }
+      else if (cP.long === "auto" && C.long === "aucun" && (R.err || ko("pot", "fx") || (R.V.dh.ax === "X" && ko("dep")) || ko("sisX"))) { const plate = angle(H / C.nL, Math.max(...Gm.baies)) < 30 && genre(cP.sec) !== "plat"; C.long = plate ? "B" : "X"; chg = true;
         motifsAuto.push(`poteaux, sens longitudinal : ${plate ? "bracons (travée trop longue pour une croix : diagonale à moins de 30°)" : "croix"} (stabilité, fréquence ou déplacement insuffisant sans contreventement)`); }
       if (!chg) break; R = essai();
     }
     if (R.err) throw R.err;
-    R.A.motifsAuto = motifsAuto; R.regles = regles(R.A, R.V); R.nomen = nomenclature(R.A);
+    R.A.motifsAuto = motifsAuto; R.regles = regles(R.A, R.V); R.nomen = nomenclature(R.A); R.asm = assemblages(R.A);
     return R;
   }
 
@@ -376,7 +428,7 @@ const PASS = (() => {
   function regles(A, V) {
     const { D, Gm, C, M } = A, Bl = Gm.Bl, R = [], ok = (c, t) => R.push({ c: c ? "ok" : "warn", t }), info = (t) => R.push({ c: "info", t }), f = fmtN, W = Gm.B, H = Gm.H, gc = D.gc;
     const RF = refDe(D), iso = RF === REFS.iso, nb = Gm.esc.length;
-    info(`Référentiel d'accès : <b>${iso ? "NF EN ISO 14122-2 / -3 (mars 2017)" : "NF E 85-015 (juillet 2019)"}</b> – ${iso ? "moyen d'accès faisant partie intégrante d'une machine" : "lieux de travail et installations industrielles (§1) ; pour un accès faisant partie intégrante d'une machine : NF EN ISO 14122 (§1 NOTE 2)"}. Valeurs contrôlées sur le texte.`);
+    info(`Référentiel d'accès : <b>${iso ? "NF EN ISO 14122-2 / -3 (mars 2017)" : "NF E 85-014 (juillet 2023, passerelles et plates-formes) et NF E 85-015 (juillet 2019, escaliers et garde-corps)"}</b> – ${iso ? "moyen d'accès faisant partie intégrante d'une machine" : "lieux de travail et installations industrielles (§1) ; pour un accès faisant partie intégrante d'une machine : NF EN ISO 14122 (§1 NOTE 2 des deux normes)"}. Valeurs contrôlées sur le texte.`);
     if (nb) {
       ok(Bl.okPas, `Formule de Blondel : g + 2h = ${f(Bl.g, 0)} + 2 × ${f(Bl.h, 1)} = <b>${f(Bl.pas, 0)} mm</b> (600 à 660 mm – ${RF.blondel}).`);
       ok(Bl.alpha > 20 && Bl.alpha <= 45, `Pente de la volée : ${f(Bl.alpha, 1)}° (escalier : plus de 20° et jusqu'à 45° – NF EN ISO 14122-1 §3 ; recommandé 30° à 38° – §6.4)${Bl.alpha >= 30 && Bl.alpha <= 38 ? "" : Bl.alpha > 20 && Bl.alpha <= 45 ? " – hors plage recommandée" : ""}.`);
@@ -394,12 +446,14 @@ const PASS = (() => {
       if (iso) ok(D.ch.qEsc == null || D.ch.qEsc >= 1.5 - 1e-9, `Charge sur les volées : ${f(D.ch.qEsc ?? D.ch.q, 2)} kN/m² (NF EN ISO 14122-3 §4.2.1 : 1,5 kN/m² pour un faible trafic sans charge ; <b>5 kN/m²</b> pour un passage avec charge ou intensif).`);
       else ok((D.ch.qEsc ?? D.ch.q) >= 1.5 - 1e-9 && D.ch.q >= 1.5 - 1e-9, `Charges sur les volées et le palier : ${f(D.ch.qEsc ?? D.ch.q, 2)} et ${f(D.ch.q, 2)} kN/m² (NF E 85-015 §5.1.2.1 : 2 kN/m² ; 1,5 kN/m² si accès occasionnel et une seule personne de front) ; charges à convenir entre client et fournisseur (§5.1.2).`);
     }
-    ok(W >= 0.8 - 1e-9, W >= 0.8 - 1e-9 ? `Largeur de passage ${f(W * 1000, 0)} mm ≥ 800 mm (${iso ? "NF EN ISO 14122-2 §4.2.2 et -3 §5.8 ; 1 000 mm si plusieurs personnes simultanément" : "NF E 85-015 §5.2.7"}).` : `Largeur de passage ${f(W * 1000, 0)} mm < 800 mm : ${iso ? "admis jusqu'à 600 mm seulement pour un usage occasionnel (moins de 30 jours/an et de 2 h/jour) ou par contrainte de la machine (NF EN ISO 14122-2 §4.2.2, -3 §5.8)" : "admis jusqu'à 600 mm seulement pour un second accès (NF E 85-015 §5.2.7)"}${W < 0.6 ? " – inférieure à 600 mm : non admis" : ""}.`);
-    info(`Platelage ouvert : une sphère de 35 mm ne doit pas passer (maille ${MAILLES[D.cail.maille].n} : conforme) ; au-dessus d'un poste de travail, sphère de 20 mm : ${D.cail.maille === "30x19" ? "maille 30 × 19 conforme" : "prévoir la maille 30 × 19"} (NF EN ISO 14122-2 §4.2.4.5.1).`);
-    if (!iso && A.loc.cail.r100 > 0) ok(A.loc.cail.r100 <= 1, `Platelage sous 1 kN sur 100 × 100 mm (NF E 85-015 §5.1.2.1) : taux ${f(A.loc.cail.r100 * 100, 0)} % sur 3 barreaux ${A.loc.cail.por} sans répartition par les traverses${A.loc.cail.r100 > 1 ? " – à justifier par les tables du fabricant (répartition entre barreaux) ou passer à des porteurs plus forts" : ""} ; le platelage est dimensionné sur 1,5 kN sur 200 × 200 mm (NF EN ISO 14122-2 §4.2.5).`);
+    ok(W >= 0.8 - 1e-9, W >= 0.8 - 1e-9 ? `Largeur de passage ${f(W * 1000, 0)} mm ≥ 800 mm (${iso ? "NF EN ISO 14122-2 §4.2.2 et -3 §5.8 ; 1 000 mm si plusieurs personnes simultanément" : `accès principal – NF E 85-014 §4.3 Tab. 1 ; escalier – NF E 85-015 §5.2.7${W < 0.9 - 1e-9 ? " ; <b>900 mm si l'accès sert à l'évacuation</b>" : ""}${W < 1 - 1e-9 ? " ; 1 000 mm recommandé si plusieurs personnes l'empruntent souvent en même temps" : ""}`}).` : `Largeur de passage ${f(W * 1000, 0)} mm < 800 mm : ${iso ? "admis jusqu'à 600 mm seulement pour un usage occasionnel (moins de 30 jours/an et de 2 h/jour) ou par contrainte de la machine (NF EN ISO 14122-2 §4.2.2, -3 §5.8)" : "admis jusqu'à 600 mm seulement pour un accès secondaire, ou si l'environnement l'impose et que l'évaluation du risque le justifie (NF E 85-014 §4.3 Tab. 1 ; NF E 85-015 §5.2.7)"}${W < 0.6 ? " – inférieure à 600 mm : non admis" : ""}.`);
+    info(`Platelage ouvert : une sphère de 35 mm ne doit pas passer (maille ${MAILLES[D.cail.maille].n} : conforme) ; au-dessus d'un poste de travail, sphère de 20 mm : ${D.cail.maille === "30x19" ? "maille 30 × 19 conforme" : "prévoir la maille 30 × 19"}${iso ? "" : ", ouvertures de 100 mm de long au plus"} (${iso ? "NF EN ISO 14122-2 §4.2.4.5.1" : "NF E 85-014 §4.4.1.6"}).`);
+    if (!iso) info("Palier (NF E 85-014) : hauteur libre au-dessus du platelage ≥ 2 100 mm, 1 900 mm admis pour un usage occasionnel ou sur moins de 1 m de parcours (§4.3 k) ; entre panneaux de platelage voisins, dénivelé &lt; 4 mm et jeu &lt; 20 mm (§4.4.1.2) ; surface antidérapante durable (§4.1 d) ; panneaux démontables fixés et contrôlables (§4.4.1.1) ; charges à convenir entre fournisseur et client, 2 kN/m² et 1,5 kN sur 200 × 200 mm au minimum (§4.5).");
+    if (!iso && A.loc.cail.r100 > 0) ok(A.loc.cail.r100 <= 1, `Platelage sous 1 kN sur 100 × 100 mm (NF E 85-015 §5.1.2.1) : taux ${f(A.loc.cail.r100 * 100, 0)} % sur 3 barreaux ${A.loc.cail.por} sans répartition par les traverses${A.loc.cail.r100 > 1 ? " – à justifier par les tables du fabricant (répartition entre barreaux) ou passer à des porteurs plus forts" : ""} ; le platelage est dimensionné sur 1,5 kN sur 200 × 200 mm (NF E 85-014 §4.5).`);
     // garde-corps
     const cotes = [["palier côté A", gc.palA], ["palier côté B", gc.palB]].concat(nb ? [["volées côté A", gc.volA], ["volées côté B", gc.volB]] : []), sans = cotes.filter((c) => !c[1]).map((c) => c[0]);
-    if (H > 0.5) ok(!sans.length, sans.length ? `Hauteur de chute ${f(H, 2)} m > 0,50 m : garde-corps requis sur tous les côtés exposés – absent : ${sans.join(", ")} (admis seulement contre une paroi ou une structure à moins de ${iso ? "180 mm du palier, 120 mm du limon – NF EN ISO 14122-3 §7.1.1, §7.1.2, §7.2.1.1" : "180 mm du palier, 200 mm du limon – NF E 85-015 §7.1.1, §7.2.2"}).` : `Garde-corps sur tous les côtés (hauteur de chute ${f(H, 2)} m > 0,50 m – ${iso ? "NF EN ISO 14122-3 §7.1.1" : "NF E 85-015 §7.1.1"}).`);
+    if (!iso && H < 0.5 - 1e-9 && sans.length) info(`Hauteur de chute ${f(H, 2)} m < 0,50 m : garde-corps à prévoir pour protéger un poste de travail ; pour une zone de circulation, solution à définir par l'évaluation des risques (NF E 85-014 §4.4.2) – sans garde-corps : ${sans.join(", ")}.`);
+    if (H > 0.5 - (iso ? 0 : 1e-9)) ok(!sans.length, sans.length ? `Hauteur de chute ${f(H, 2)} m ${iso ? ">" : "≥"} 0,50 m : garde-corps requis sur tous les côtés exposés – absent : ${sans.join(", ")} (admis seulement contre une paroi ou une structure à moins de ${iso ? "180 mm du palier, 120 mm du limon – NF EN ISO 14122-3 §7.1.1, §7.1.2, §7.2.1.1" : "180 mm du palier, 200 mm du limon – NF E 85-014 §4.4.2, NF E 85-015 §7.1.1, §7.2.2"}).` : `Garde-corps sur tous les côtés (hauteur de chute ${f(H, 2)} m ${iso ? ">" : "≥"} 0,50 m – ${iso ? "NF EN ISO 14122-3 §7.1.1" : "NF E 85-014 §4.4.2, NF E 85-015 §7.1.1"}).`);
     if (cotes.some((c) => c[1])) { ok(gc.h >= RF.hMin - 1e-6 && gc.h <= RF.hMax + 1e-6, `Garde-corps du palier : lisse supérieure à ${f(gc.h * 1000, 0)} mm (${iso ? "≥ 1 100 mm – NF EN ISO 14122-3 §7.1.3" : "1 000 à 1 100 mm – NF E 85-015 §7.1.3"}), lisse intermédiaire (vides ≤ 500 mm), plinthe ≥ 100 mm à 12 mm au plus du plancher (${iso ? "§7.1.4, §7.1.6" : "§7.1.4, §7.1.5"}) ; sur les volées, main courante entre ${RF.hVol[0]} et ${RF.hVol[1].toLocaleString("fr-FR")} mm au-dessus du nez de marche (${iso ? "§7.2.1.4 ; deux mains courantes – §7.2.1.3" : "§7.2.3 ; deux mains courantes si largeur ≥ 1 200 mm – §7.2.1"}).`);
       ok(gc.e <= 1.5 + 1e-6, `Montants de garde-corps : entraxe ${f(gc.e, 2)} m (≤ 1,50 m conseillé – ${iso ? "NF EN ISO 14122-3 §7.1.7" : "NF E 85-015 §7.1.6"}), fixation à l'anglaise par 2 boulons sur le flanc du longeron / limon : la torsion apportée au longeron (M = ${f(A.loc.gc.MEd, 2)} kN·m par montant à l'ELU) est à reprendre par les traverses et les marches.`);
       if (!iso && D.ch.qp > 0) info("Vent sur garde-corps : la NF E 85-015 (§1, §7.1.5) ne couvre pas les garde-corps à prise au vent importante (panneau plein, tôle perforée) : justification selon la NF EN 1991-1-4 ; ici c<sub>p</sub> = 2,0 sur l'aire pleine (guide RAGE §4.2.4)."); }
@@ -428,9 +482,40 @@ const PASS = (() => {
     // domaine et actions non traitées
     if (D.sk > 0) ok(D.ch.q >= 2.8 * D.sk, D.ch.q >= 2.8 * D.sk ? `Neige négligée : q = ${f(D.ch.q, 2)} ≥ 2,8·s<sub>k</sub> = ${f(2.8 * D.sk, 2)} kN/m² (guide RAGE §4.2.3) ; le caillebotis ne retient pas la neige.` : `Neige : q = ${f(D.ch.q, 2)} < 2,8·s<sub>k</sub> = ${f(2.8 * D.sk, 2)} kN/m² – la règle de dispense du guide RAGE §4.2.3 n'est pas satisfaite (caillebotis ajouré : accumulation limitée, à apprécier).`);
     info(`Analyse au 1<sup>er</sup> ordre sans imperfection, admise avec un contreventement et une charge horizontale forfaitaire de 10 % de la charge d'exploitation (guide RAGE §4.3.1.2) ; à défaut, critères de la NF EN 1993-1-1 §5.2.`);
-    info("Non traités : séisme, chocs, assemblages (pieds, attaches des limons, goussets : AS1 / AS2 / AN1), torsion des longerons, fatigue, corrosion. Passerelles des installations industrielles : NF E 85-014 (non consultée) – les valeurs de plate-forme viennent de la NF EN ISO 14122-2.");
+    { const se = D.seisme, S = A.sis;
+      if (!S) info(se && se.zone >= 2 ? `<b>Séisme non pris en compte</b> alors que le projet est en zone de sismicité ${se.zone} (C1) : cocher « Prendre en compte le séisme » si l'ouvrage y est assujetti.` : "Séisme non pris en compte (case décochée ou a<sub>g</sub> = 0).");
+      else { const pl = S.imp === "plancher", fT = (e) => `T = ${f(e.T, 2)} s`;
+        info(`<b>Séisme</b> (NF EN 1998-1 + AN) : méthode des forces latérales (§4.3.3.2), masse G + ${f(S.psi2, 2)}·Q = ${f(S.m * 1000, 0)} kg ; ${pl ? `ouvrage porté par un plancher (§4.3.5, éq. 4.24 et 4.25 ; z/H = ${f(se.zH ?? 1, 2)}, ${se.T1 > 0 ? `T<sub>1</sub> du bâtiment = ${f(se.T1, 2)} s` : "T<sub>1</sub> inconnue : résonance T<sub>a</sub> = T<sub>1</sub>"}, γ<sub>a</sub> = 1, q<sub>a</sub> = ${f(S.q, 1)})` : `ouvrage fondé au sol, spectre de calcul (§3.2.2.5), q = ${f(S.q, 1)}`}${!pl && (S.X.palier || S.Y.palier) ? ", palier du spectre retenu pour T &lt; T<sub>B</sub> (souplesse des attaches et des appuis non modélisée)" : ""} ; longitudinal ${fT(S.X)}, F = ${f(S.X.F, 2)} kN ; transversal ${fT(S.Y)}, F = ${f(S.Y.F, 2)} kN (torsion accidentelle δ = ${f(S.delta, 1)} comprise, §4.3.3.2.4) ; directions combinées à 100 % + 30 % (§4.3.3.5.1). Analyse modale non proposée (prédimensionnement).`);
+        ok(S.X.domaine && S.Y.domaine, `Méthode des forces latérales : T ≤ min(4·T<sub>C</sub> ; 2 s) = ${f(Math.min(4 * se.TC, 2), 2)} s (NF EN 1998-1 §4.3.3.2.1)${S.X.domaine && S.Y.domaine ? "" : " – non respecté : analyse modale à faire hors de l'outil"}.`);
+        ok(pl ? S.q <= 2 + 1e-9 : S.q <= 1.5 + 1e-9, pl ? `Coefficient de comportement de l'élément porté q<sub>a</sub> = ${f(S.q, 1)} (NF EN 1998-1 Tab. 4.4 : 1 pour un ouvrage en console non contreventé, 2 sinon – à vérifier sur le texte).` : `Coefficient de comportement q = ${f(S.q, 1)}${S.q <= 1.5 + 1e-9 ? " : classe de ductilité DCL, dimensionnement selon la NF EN 1993-1-1 sans disposition particulière (NF EN 1998-1 §6.1.2) ; conditions d'emploi de la classe DCL selon la zone et la catégorie d'importance : à vérifier sur l'annexe nationale" : " > 1,5 : classes DCM / DCH, les règles de la section 6 de la NF EN 1998-1 (dimensionnement en capacité, classes de section, attaches) ne sont pas vérifiées par l'outil"}.`);
+        if (S.X.theta > 0.2 || S.Y.theta > 0.2) ok(false, `Sensibilité au second ordre θ = ${f(Math.max(S.X.theta, S.Y.theta), 2)} > 0,20 : analyse au second ordre nécessaire, θ ≤ 0,30 dans tous les cas (NF EN 1998-1 §4.4.2.2) – raidir (contreventement).`);
+        if (S.Z) info(`<b>Composante verticale du séisme prise en compte</b> : a<sub>vg</sub> = ${f(se.avg, 2)} m/s² > 0,25·g = ${f(0.25 * g0, 2)} m/s² (NF EN 1998-1 §4.3.3.5.2(1) – en pratique la zone 5 : Guadeloupe, Martinique, Saint-Martin) ; accélération verticale 2,5·a<sub>vg</sub>/q<sub>v</sub> = ${f(S.Z.acc, 2)} m/s² (palier, q<sub>v</sub> = ${f(S.Z.qv, 1)}, §3.2.2.5), soit ± ${f(S.Z.acc / g0 * 100, 0)} % du poids G + ${f(S.psi2, 2)}·Q ; combinée à 100 % + 30 % + 30 % (§4.3.3.5.2(4)). Le texte ne l'impose qu'aux portées ≥ 20 m, aux consoles > 5 m et aux poutres portant des poteaux : l'outil l'applique à tout l'ouvrage (prudent).`);
+        else info(`Composante verticale du séisme non requise : a<sub>vg</sub> = ${f(se.avg || 0, 2)} m/s² ≤ 0,25·g = ${f(0.25 * g0, 2)} m/s² (NF EN 1998-1 §4.3.3.5.2(1))${se.avg > 0 ? "" : " – a<sub>vg</sub> non renseignée : à saisir (0,8·a<sub>g</sub>, ou 0,9·a<sub>g</sub> en zone 5)"}.`);
+        if (C.trans === "X" || C.long === "X" || C.esc === "X") info("Croix sous séisme : seule la diagonale tendue est comptée (NF EN 1998-1 §6.7.2(2)), comme sous le vent.");
+        info(`Ancrages sous séisme : les torseurs sismiques sont transmis à AN1 avec leur nature (NF EN 1992-4 annexe C). Assujettissement de l'ouvrage à décider avec le maître d'ouvrage : bâtiment « à risque normal » (arrêté du 22 octobre 2010 modifié, exigence affichée par C1) ou installation classée « à risque spécial » (arrêté du 4 octobre 2010 modifié, section II : spectre propre au site, non traité) – à vérifier.`); } }
+    info("<b>Assemblages non vérifiés par PS1</b> : les efforts de chaque attache sont donnés dans la carte « Assemblages », à vérifier dans AS1 (attaches des diagonales en cornière), AS2 (nœuds) et AN1 (pieds). Non traités : chocs, torsion des longerons, fatigue, corrosion. Marches : tenue justifiée par le fabricant.");
     if (Gm.L > 12 || H > 4 || W > 1.4) ok(false, `Hors domaine de l'outil : ${[Gm.L > 12 ? "longueur > 12 m" : "", H > 4 ? "hauteur > 4 m" : "", W > 1.4 ? "largeur > 1,40 m" : ""].filter(Boolean).join(", ")}.`);
     return R;
+  }
+
+  /* ---------- efforts aux assemblages (3.58) : enveloppes ELU et sismiques aux extrémités des barres, à reporter dans AS1 (diagonales), AS2 (nœuds) ou AN1 (pieds) ----------
+     Les assemblages ne sont pas vérifiés ici. N > 0 traction ; V = résultante des efforts tranchants ; M = résultante des moments de flexion à l'extrémité (0 si articulée). */
+  function assemblages(A) {
+    const { M, Gm, comb, D } = A, H = Gm.H, out = [], z = (n) => M.N[n].z;
+    const env = (sel, bout) => { const e = { Nt: 0, Nc: 0, V: 0, Mf: 0, n: 0, sis: {} }, maj = (k, v, c) => { if (v > e[k]) { e[k] = v; e["c" + k] = c; e.sis[k] = !!c.sis; } };
+      M.B.forEach((b, k) => { if (!sel(b)) return; const st = bout(b); if (st == null) return; e.n++; e.p = b.p;
+        comb.ELU.forEach((c) => (Array.isArray(st) ? st : [st]).forEach((x) => { const f = efforts(A, c, k, x); maj("Nt", f[0], c); maj("Nc", -f[0], c); maj("V", Math.hypot(f[1], f[2]), c); maj("Mf", Math.hypot(f[4], f[5]), c); })); });
+      return e; };
+    const haut = (b) => (Math.abs(z(b.i) - H) < 1e-6 ? 0 : Math.abs(z(b.j) - H) < 1e-6 ? 2 : null), rive = (b) => { const r = []; [[b.i, 0], [b.j, 2]].forEach(([n, st]) => { const y = M.N[n].y; if (Math.abs(y) < 1e-6 || Math.abs(y - Gm.B) < 1e-6) r.push(st); }); return r.length ? r : null; };
+    const add = (id, lib, cible, e, extra = {}) => { if (e.n) out.push({ id, lib, cible, p: e.p, n: e.n, Nt: e.Nt, Nc: e.Nc, V: e.V, M: e.Mf, comb: { Nt: e.cNt, Nc: e.cNc, V: e.cV, M: e.cMf }, sis: e.sis, ...extra }); };
+    add("tete", `Tête de poteau – palier (${D.tete === "art" ? "articulée" : "rigide"})`, "AS2", env((b) => b.grp === "pot", haut));
+    add("trav", "Traverse – longeron / poteau", "AS2", env((b) => b.grp === "trav", rive));
+    if (Gm.esc.length) add("limon", "Tête de limon – palier (articulée)", "AS2", env((b) => b.grp === "limon", haut));
+    [["cvE", "X"], ["cvE", "V"], ["cvT", "X"], ["cvT", "1"], ["cvT", "B"], ["cvL", "X"], ["cvL", "1"], ["cvL", "B"]].forEach(([g, m]) => { const nomM = m === "X" ? "croix (diagonale tendue)" : m === "V" ? "V" : m === "1" ? "barre unique" : "bracons";
+      add(g + m, `${LIB[g]} – ${nomM}`, "AS1", env((b) => b.grp === g && b.motif === m, () => 0), { diag: true, tendue: m === "X", L: Math.max(0, ...M.B.filter((b) => b.grp === g && b.motif === m).map((b) => b.L)) }); });
+    add("buton", "Butons intermédiaires", "AS1", env((b) => b.grp === "buton", () => 0), { diag: true });
+    out.forEach((o) => { if (o.tendue) { o.Nt = Math.max(o.Nt, o.Nc); if (o.Nc > 0 && o.Nt === o.Nc) { o.comb.Nt = o.comb.Nc; o.sis.Nt = o.sis.Nc; } o.Nc = 0; } o.NEd = Math.max(o.Nt, o.Nc); });   // croix : diagonale tendue, |N| compté
+    return out;
   }
 
   /* ---------- nomenclature (longueurs entre axes du modèle) ---------- */
@@ -450,5 +535,5 @@ const PASS = (() => {
     return { lignes: L, acier, total: L.reduce((s, l) => s + l.m, 0), lgGC, nMont };
   }
 
-  return { REFS, HJ, limonMin, limonUtile, CAS, NOMS, MAILLES, PORTEURS, MARCHES, PAS, porteur, masseCaille, choisirMarche, percage, plat, genre, resist, verifSection, verifBielle, blondel, geometrie, modele, charges, combinaisons, locaux, analyser, verifier, etudier, regles, nomenclature, efforts, depl, reaction, LIB, BIELLE };
+  return { REFS, HJ, limonMin, limonUtile, CAS, NOMS, MAILLES, PORTEURS, MARCHES, PAS, porteur, masseCaille, choisirMarche, percage, plat, genre, resist, verifSection, verifBielle, blondel, geometrie, modele, charges, combinaisons, spectreSd, locaux, analyser, verifier, etudier, regles, nomenclature, assemblages, efforts, depl, reaction, LIB, BIELLE };
 })();

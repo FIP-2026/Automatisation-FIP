@@ -10,7 +10,7 @@
    vignette : petit schéma SVG affiché sur la carte (facultatif)
    marqueur de catégorie : ● ▬ → ■ ◆ … (couleur d'accent FIP)
    ===================================================================== */
-const CALC_VERSION = "v3.63";
+const CALC_VERSION = "v3.64";
 
 const CALC_CATEGORIES = [
   { id: "clim", nom: "Hypothèses de charges", sousTitre: "Charges climatiques et sismiques, permanentes et d'exploitation de l'affaire · NF EN 1990, NF EN 1991-1-1 / 1-3 / 1-4, NF EN 1998-1 + AN, arrêté du 22/10/2010", couleur: "#e30009", marqueur: "▬" },
@@ -227,10 +227,10 @@ const CALC_APPS = [
   {
     code: "PS1",
     titre: "Passerelle droite et escaliers industriels",
-    description: "Passerelle droite sur poteaux avec 0, 1 ou 2 escaliers : marches selon Blondel (auto ou imposé), limons en plat ou en profilé, caillebotis 30 × 30 / 30 × 19 (catalogue JK Technic), garde-corps industriels fixés à l'anglaise, contreventements des volées et des poteaux (croix, V, buton, bracons ; auto ou choisis), fréquences propres, vent, modèle 3D, descente de charges vers AN1, plan d'ensemble A3 et nomenclature.",
+    description: "Passerelle droite sur poteaux avec 0, 1 ou 2 escaliers : marches selon Blondel (auto ou imposé), limons en plat ou en profilé, caillebotis 30 × 30 / 30 × 19 (catalogue JK Technic), garde-corps industriels fixés à l'anglaise, contreventements des volées et des poteaux (croix, V, buton, bracons ; auto ou choisis), fréquences propres, vent, séisme (forces latérales, composante verticale en zone 5, données de C1), modèle 3D, efforts aux assemblages avec renvoi vers AS1 / AS2, descente de charges vers AN1, plan d'ensemble A3 et nomenclature.",
     url: "passerelle/",
     categorie: "acier",
-    normes: ["NF E 85-015", "NF EN ISO 14122-2/-3", "NF EN 1993-1-1 + AN", "Guide RAGE 2014", "APS/APD"],
+    normes: ["NF E 85-014 / 85-015", "NF EN ISO 14122-2/-3", "NF EN 1993-1-1 + AN", "NF EN 1998-1 + AN", "Guide RAGE 2014", "APS/APD"],
     statut: "ok",
     vignette: `
 <svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif">
@@ -287,7 +287,7 @@ const CALC_APPS = [
   {
     code: "AS1",
     titre: "Barres tendues boulonnées",
-    description: "Cornières simples ou jumelées attachées par une aile, UPN par l'âme, sur gousset : boulons (avec excentricité CTICM), section brute et nette, pression diamétrale, cisaillement de bloc, gousset (diffusion à 30°). Reprend le classeur BE CM ; relié à A1 (diagonales de contreventement : effort reçu, taux renvoyé).",
+    description: "Cornières simples ou jumelées attachées par une aile, UPN par l'âme, sur gousset : boulons (avec excentricité CTICM), section brute et nette, pression diamétrale, cisaillement de bloc, gousset (diffusion à 30°). Reprend le classeur BE CM ; relié à A1 (diagonales de contreventement : effort reçu, taux renvoyé) ; ouvert aussi depuis PS1 (profilé et effort de la diagonale).",
     url: "barres-tendues/",
     categorie: "asm",
     normes: ["NF EN 1993-1-8 + AN", "CTICM"],
