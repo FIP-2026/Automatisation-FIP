@@ -226,6 +226,22 @@ const SCHEMAS = (() => {
     s += tx(470, 70, "pas de moment", { s: 10.5, c: B, b: 1 }) + tx(470, 84, "transmis :", { s: 10.5, c: B, b: 1 }) + tx(470, 98, "la poutre tourne", { s: 10, c: M }) + `<path d="M400,95 q22,26 44,34" fill="none" stroke="${M}" stroke-dasharray="4 3"/>`;
     return s;
   })(), "Attache articulée : l'âme seule est attachée ; les boulons, décalés de e, reprennent V et le moment V·e");
+  /* poutre soudée sur un poteau raidi : efforts des ailes, raidisseurs, panneau d'âme */
+  S["poutre-soudee"] = svg(560, 236, (() => {
+    const J = "#f3ecc4";
+    let s = `<rect x="110" y="20" width="110" height="190" fill="#d9dfe7" stroke="${K}"/><rect x="110" y="20" width="9" height="190" fill="#b9c2cd" stroke="${K}"/><rect x="211" y="20" width="9" height="190" fill="#b9c2cd" stroke="${K}"/>`;
+    s += `<rect x="220" y="62" width="200" height="106" fill="#cfd8e3" stroke="${K}"/><rect x="220" y="62" width="200" height="9" fill="#aab5c3" stroke="${K}"/><rect x="220" y="159" width="200" height="9" fill="#aab5c3" stroke="${K}"/>`;
+    s += `<rect x="119" y="62" width="92" height="9" fill="${J}" stroke="#6b6020"/><rect x="119" y="159" width="92" height="9" fill="${J}" stroke="#6b6020"/>`;
+    s += `<line x1="221.5" y1="58" x2="221.5" y2="172" stroke="${R}" stroke-width="3"/><line x1="209.5" y1="58" x2="209.5" y2="75" stroke="${R}" stroke-width="3"/><line x1="209.5" y1="155" x2="209.5" y2="172" stroke="${R}" stroke-width="3"/>`;
+    s += fl(300, 52, 350, 52, R, 2.2) + tx(360, 56, "F = M/(h − t_f)", { a: "start", c: R, b: 1, s: 10.5 }) + tx(360, 44, "aile tendue", { a: "start", c: M, s: 9.5 });
+    s += fl(350, 180, 300, 180, B, 2.2) + tx(360, 184, "aile comprimée", { a: "start", c: M, s: 9.5 });
+    s += fl(440, 92, 440, 138, C, 2.2) + tx(448, 118, "V", { a: "start", c: C, b: 1, s: 11 });
+    s += fl(200, 66.5, 150, 66.5, R, 1.8) + fl(150, 163.5, 200, 163.5, B, 1.8);
+    s += `<path d="M150,82 V148" stroke="${M}" stroke-dasharray="4 3" fill="none"/>` + fl(150, 82, 150, 100, M, 1.4) + fl(150, 148, 150, 130, M, 1.4) + tx(165, 119, "panneau", { s: 9.5, c: M, a: "start" }) + tx(165, 131, "cisaillé", { s: 9.5, c: M, a: "start" });
+    s += tx(60, 60, "raidisseurs", { s: 10, c: "#6b6020", b: 1 }) + `<line x1="88" y1="62" x2="120" y2="66" stroke="#6b6020"/><line x1="80" y1="66" x2="120" y2="162" stroke="#6b6020"/>`;
+    s += tx(165, 14, "poteau", { s: 10, c: M }) + tx(320, 119, "poutre", { s: 10, c: M }) + tx(262, 200, "cordons d'angle", { s: 9.5, c: R, a: "start" }) + `<line x1="260" y1="196" x2="224" y2="172" stroke="${R}"/>`;
+    return s;
+  })(), "Chaque aile entre dans le raidisseur de son plan, qui rend l'effort à l'âme du poteau");
   /* signal 4–20 mA : droite de mise à l'échelle et plages de défaut (NAMUR NE 43) */
   S.eia = svg(560, 220, (() => {
     const X = (i) => 70 + (i - 0) * 20, Y = (p) => 180 - p * 1.4;
