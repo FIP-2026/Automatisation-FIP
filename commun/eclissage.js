@@ -29,6 +29,18 @@
      Couvre-joints d'âme négligés (cohérent avec « tout le moment sur les semelles ») ; allongement des plats négligé (Tab. 6.11, note 4) ; glissement dans les jeux
      des trous non compris. Non restituée sans couvre-joint de semelle.
 
+   Poutre en U (UPN, UPE ; 3.72, nœud N-AU 6) : couvre-joints d'âme seulement (les couvre-joints de semelle, à une file de boulons par aile, ne sont pas couverts).
+     Efforts donnés au centre de gravité de la section, à e_y = y_s − t_w/2 du plan de l'âme (méthode FIP, même lecture que les autres nœuds en U) :
+     couple de torsion M_x = V·e_y à travers le joint. Deux états d'équilibre, on garde le plus défavorable pour chaque vérification :
+       état 1 (torsion des couvre-joints) : chaque plat reprend M_x/n_faces en torsion de Saint-Venant, τ_T = 3·M_x/(n_faces·h_p·t_p²), cumulée au cisaillement
+         élastique τ_V = 1,5·V/(n_faces·h_p·t_p) : √(σ_N² + 3·(τ_T + τ_V)²) ≤ f_y/γ_M0 ; le couple passe de l'âme aux plats par la traction des boulons de la rangée
+         opposée à l'appui : T = M_x/(n_faces·((n_r − 1)·p_2/2 + h_p/3)), toute sur un boulon (valeur prudente) ;
+       état 2 (plats en opposition) : le plan de cisaillement et le couvre-joint les plus chargés reprennent la part p_V = min(1 ; 1/2 + e_y/(t_w + t_p)) de V
+         (une note de comparaison donne 68 à 90 % de l'effort d'un boulon sur un seul plan).
+     Effort normal : moment latéral N·e_y repris par les deux plats travaillant en sens opposés (bras t_w + t_p) : le plus chargé reprend p_N = 1/2 + e_y/(t_w + t_p) de N
+       (une face : flexion latérale du plat, excentrement y_s + t_p/2) – non qualifié sur une note. Âme tendue : section nette de l'âme seule (à vérifier).
+     Boulons : cisaillement du plan le plus chargé, pression diamétrale sur l'âme (effort entier) et sur le couvre-joint le plus chargé, traction, poinçonnement, interaction.
+
    Unités : N, mm, MPa. Dépend de commun/acier.js et commun/assemblages.js (ASM).
    ===================================================================== */
 const ECL = (() => {
@@ -49,11 +61,14 @@ const ECL = (() => {
     const pb = o.poutre, S = o.sem || null, W = o.ame || null, jeu = Math.max(0, o.jeu || 0);
     if (!pb) return { err: "profilé de la poutre manquant." };
     if (!S && !W) return { err: "aucun couvre-joint : cocher les couvre-joints de semelle, d'âme, ou les deux." };
+    const U = /^UP/.test(pb.f || "");   // poutre en U (3.72)
+    if (U && S) return { err: "poutre en U : les couvre-joints de semelle ne sont pas couverts dans cette version (une seule file de boulons par aile) ; décocher les couvre-joints de semelle, l'éclissage se fait par les couvre-joints d'âme." };
     const B = ASM.boulon(o.boulon), cl = ASM.classe(o.classe), d = B.d, d0 = B.d0, fub = cl.fub, gM0 = ASM.GAMMA.M0, gM1 = ASM.GAMMA.M1, gM2 = ASM.GAMMA.M2;
     const nuB = o.nuB || "S235", nuP = o.nuP || nuB, filete = o.filete !== false, Fv1 = ASM.FvRd(o.boulon, o.classe, filete);
     const acF = ASM.acier(nuB, pb.tf), acW = ASM.acier(nuB, pb.tw), h = pb.h, b = pb.b, tf = pb.tf, tw = pb.tw;
     const A = pb.A * 100, Iy = pb.Iy * 1e4, Af = b * tf, Aw = Math.max(0, A - 2 * Af), hw = h - 2 * tf, Iw = tw * hw * hw * hw / 12, z = h - tf;
     const M = Math.abs(o.MEd || 0), V = Math.abs(o.VEd || 0), N = o.NEd || 0;
+    const ysG = U ? (o.ys > 0 ? +o.ys : pb.ys > 0 ? pb.ys * 10 : (b * b * tf + hw * tw * tw / 2) / (2 * b * tf + hw * tw)) : 0, ey = U ? Math.max(0, ysG - tw / 2) : 0;   // centre de gravité du U depuis le dos de l'âme ; distance au plan de l'âme
     const alertes = [], info = [], dispo = [], lignes = [], T = {}, boulons = [];
     const ligne = (cle, n, ref, Ed, Rd, un) => { const u = taux(Ed, Rd); T[cle] = u; lignes.push({ cle, n, ref, Ed, Rd, u, un: un || "N" }); return u; };
 
@@ -141,20 +156,35 @@ const ECL = (() => {
         const lim = Math.min(fub / fu, 1), abx = Math.min(e1x / (3 * d0), nc > 1 ? p1 / (3 * d0) - 0.25 : INF, lim), k1x = Math.min(2.8 * e2z / d0 - 1.7, nr > 1 ? 1.4 * p2 / d0 - 1.7 : INF, 2.5);
         const abz = Math.min(e2z / (3 * d0), nr > 1 ? p2 / (3 * d0) - 0.25 : INF, lim), k1z = Math.min(2.8 * e1x / d0 - 1.7, nc > 1 ? 1.4 * p1 / d0 - 1.7 : INF, 2.5);
         return { x: Math.max(0, k1x) * abx * fu * d * t / gM2, z: Math.max(0, k1z) * abz * fu * d * t / gM2, abx, k1x, abz, k1z }; };
-      const bW = fb(tw, acW.fu, W.e1b, INF), bP = fb(faces * W.tp, acP.fu, W.e1, e2v), inter = (q, r) => Math.hypot(q.H / r.x, q.Vv / r.z);
-      ligne("ameV", `Boulons d'âme : cisaillement du boulon le plus chargé (${nw} boulons par côté, ${faces} plan${faces > 1 ? "s" : ""})`, "NF EN 1993-1-8 Tab. 3.4 ; répartition polaire autour du centre du groupe", mx.F, Rv);
+      /* poutre en U (3.72) : plan de cisaillement et couvre-joint les plus chargés (état 2) ; fP : nombre de couvre-joints comptés dans leurs vérifications */
+      const bras = tw + W.tp, pV = U && faces === 2 ? Math.min(1, 0.5 + ey / bras) : 1 / faces, pN = U && faces === 2 ? 0.5 + ey / bras : 1 / faces, fP = U ? 1 : faces, MtP = rep.Mw / faces + pV * V * e;
+      const effP = (x, zz) => { const H = pN * Math.abs(rep.Nw) / nw + MtP * Math.abs(zz) / Ip, Vv = pV * V / nw + MtP * Math.abs(x) / Ip; return { H, Vv, F: Math.hypot(H, Vv) }; }, mxP = effP(xs[nc - 1], zs[nr - 1]), qP = U ? mxP : mx;
+      const bW = fb(tw, acW.fu, W.e1b, INF), bP = fb(fP * W.tp, acP.fu, W.e1, e2v), inter = (q, r) => Math.hypot(q.H / r.x, q.Vv / r.z);
+      if (U) ligne("ameV", `Boulons d'âme : cisaillement dans le plan le plus chargé (${nw} boulons par côté, ${faces} plan${faces > 1 ? "s" : ""})`, `NF EN 1993-1-8 Tab. 3.4 ; répartition polaire ; poutre en U : ce plan reprend ${(pV * 100).toFixed(0)} % de V` + (rep.Nw ? ` et ${(pN * 100).toFixed(0)} % de N` : "") + " (méthode FIP)", mxP.F, Fv1);
+      else ligne("ameV", `Boulons d'âme : cisaillement du boulon le plus chargé (${nw} boulons par côté, ${faces} plan${faces > 1 ? "s" : ""})`, "NF EN 1993-1-8 Tab. 3.4 ; répartition polaire autour du centre du groupe", mx.F, Rv);
       T.ameB = inter(mx, bW); lignes.push({ cle: "ameB", n: "Boulons d'âme : pression diamétrale sur l'âme de la poutre (effort oblique)", ref: "Tab. 3.4 ; interaction des composantes, recommandations CNC2M N0175 §2.1 (5)", Ed: mx.F, Rd: mx.F / T.ameB, u: T.ameB });
-      T.ameBp = inter(mx, bP); lignes.push({ cle: "ameBp", n: "Boulons d'âme : pression diamétrale sur les couvre-joints (effort oblique)", ref: "Tab. 3.4 ; interaction des composantes, recommandations CNC2M N0175 §2.1 (5)", Ed: mx.F, Rd: mx.F / T.ameBp, u: T.ameBp });
+      T.ameBp = inter(qP, bP); lignes.push({ cle: "ameBp", n: U && faces === 2 ? "Boulons d'âme : pression diamétrale sur le couvre-joint le plus chargé (effort oblique)" : "Boulons d'âme : pression diamétrale sur les couvre-joints (effort oblique)", ref: "Tab. 3.4 ; interaction des composantes, recommandations CNC2M N0175 §2.1 (5)", Ed: qP.F, Rd: qP.F / T.ameBp, u: T.ameBp });
+      /* poutre en U : couple de torsion V·e_y (état 1) – traction des boulons, torsion des couvre-joints ; âme tendue */
+      let uu = null;
+      if (U) { const Mx = V * ey, lev = (nr - 1) * p2 / 2 + W.hp / 3, Tb = Mx / faces / lev, FtRd = ASM.FtRd(o.boulon, o.classe), BpRd = Math.min(ASM.BpRd(ASM.dm(o.boulon), W.tp, acP.fu), faces === 1 ? ASM.BpRd(ASM.dm(o.boulon), tw, acW.fu) : INF);
+        if (Mx > 0) { ligne("ameT", "Boulons d'âme : traction sous le couple de torsion du U (toute la traction d'une rangée sur un boulon)", `méthode FIP : T = V·e_y/(${faces === 2 ? "2·" : ""}(${nr > 1 ? "(n_r − 1)·p_2/2 + " : ""}h_p/3)) ; Tab. 3.4 : F_t,Rd`, Tb, FtRd);
+          ligne("amePoin", "Boulons d'âme : poinçonnement du couvre-joint" + (faces === 1 ? " ou de l'âme" : ""), "Tab. 3.4 : B_p,Rd", Tb, BpRd);
+          T.ameVT = ASM.interactionVT(mxP.F, Fv1, Tb, FtRd); lignes.push({ cle: "ameVT", n: "Boulons d'âme : interaction traction – cisaillement (plan le plus chargé)", ref: "Tab. 3.4 : F_v,Ed/F_v,Rd + F_t,Ed/(1,4·F_t,Rd) ≤ 1", Ed: T.ameVT, Rd: 1, u: T.ameVT, un: "" }); }
+        const e1 = ysG + W.tp / 2, tauT = 3 * (Mx / faces) / (W.hp * W.tp * W.tp), tauV = 1.5 * (V / faces) / (W.hp * W.tp), sigN = Math.abs(rep.Nw) / faces / (W.hp * W.tp) + (faces === 1 ? 6 * Math.abs(rep.Nw) * e1 / (W.hp * W.tp * W.tp) : 0), sVM = Math.hypot(sigN, R3 * (tauT + tauV));
+        if (Mx > 0 || (faces === 1 && rep.Nw)) ligne("cwT", faces === 2 ? "Couvre-joints d'âme : torsion du U et cisaillement (contrainte élastique équivalente)" : "Couvre-joint d'âme (une face) : torsion du U, cisaillement et flexion latérale (contrainte élastique équivalente)", "NF EN 1993-1-1 §6.2.1 (5), §6.2.7 ; torsion de Saint-Venant d'un plat : τ = 3·M_x/(h_p·t_p²) – méthode FIP, à vérifier", sVM, acP.fy / gM0, "MPa");
+        if (N > 0) ligne("ameNet", "Âme de la poutre tendue : section nette (âme seule)", "NF EN 1993-1-1 §6.2.3 (2) : min(A·f_y/γ_M0 ; 0,9·A_net·f_u/γ_M2) sur l'âme seule (choix FIP prudent : les ailes ne sont pas éclissées – à vérifier)", N, Math.min(tw * hw * acW.fy / gM0, 0.9 * tw * (hw - nr * d0) * acW.fu / gM2));
+        uu = { ys: ysG, ey, Mx, pV, pN, mxP, lev, Tb, FtRd, BpRd, e1, tauT, tauV, sigN, sVM }; }
       /* âme de la poutre : cisaillement de bloc sous V (groupe excentré) */
       const AntW = tw * Math.max(0, W.e1b + (nc - 1) * p1 - (nc - 0.5) * d0), AnvW = tw * Math.max(0, hw / 2 + (nr - 1) * p2 / 2 - (nr - 0.5) * d0), blocW = ASM.bloc({ excentre: true, fu: acW.fu, fy: acW.fy, Ant: AntW, Anv: AnvW });
       /* couvre-joints d'âme */
-      const Ag = faces * W.tp * W.hp, VplP = Ag * acP.fy / R3 / gM0, VnetP = faces * W.tp * (W.hp - nr * d0) * acP.fu / R3 / gM2, WelP = faces * W.tp * W.hp * W.hp / 6;
-      const rho = V > 0.5 * VplP ? Math.min(1, (2 * V / VplP - 1) ** 2) : 0, sig = Mt / WelP + Math.abs(rep.Nw) / Ag, fyR = (1 - rho) * acP.fy / gM0;
-      const blocP = faces * ASM.bloc({ excentre: true, fu: acP.fu, fy: acP.fy, Ant: W.tp * Math.max(0, W.e1 + (nc - 1) * p1 - (nc - 0.5) * d0), Anv: W.tp * Math.max(0, W.hp - e2v - (nr - 0.5) * d0) });
+      const Ag = fP * W.tp * W.hp, VplP = Ag * acP.fy / R3 / gM0, VnetP = fP * W.tp * (W.hp - nr * d0) * acP.fu / R3 / gM2, WelP = fP * W.tp * W.hp * W.hp / 6;
+      const Vp = U ? pV * V : V, MtQ = U ? MtP : Mt, NwQ = U ? pN * Math.abs(rep.Nw) : Math.abs(rep.Nw), cj = U && faces === 2 ? "Couvre-joint d'âme le plus chargé" : "Couvre-joints d'âme";   // poutre en U : un seul couvre-joint, avec sa part des efforts
+      const rho = Vp > 0.5 * VplP ? Math.min(1, (2 * Vp / VplP - 1) ** 2) : 0, sig = MtQ / WelP + NwQ / Ag, fyR = (1 - rho) * acP.fy / gM0;
+      const blocP = fP * ASM.bloc({ excentre: true, fu: acP.fu, fy: acP.fy, Ant: W.tp * Math.max(0, W.e1 + (nc - 1) * p1 - (nc - 0.5) * d0), Anv: W.tp * Math.max(0, W.hp - e2v - (nr - 0.5) * d0) });
       if (V > 0) { ligne("ameBloc", "Âme de la poutre : cisaillement de bloc sous l'effort tranchant", "NF EN 1993-1-8 §3.10.2 (3.10) ; CNC2M N0175 §2.2 (1) (poutre non grugée, à vérifier)", V, blocW);
-        ligne("cwV", "Couvre-joints d'âme : cisaillement (sections brute et nette)", "NF EN 1993-1-1 §6.2.6 : min(A·f_y/(√3·γ_M0) ; A_net·f_u/(√3·γ_M2))", V, Math.min(VplP, VnetP));
-        ligne("cwBloc", "Couvre-joints d'âme : cisaillement de bloc sous l'effort tranchant", "NF EN 1993-1-8 §3.10.2 (3.10)", V, blocP); }
-      if (sig > 0) ligne("cwM", "Couvre-joints d'âme : flexion et effort normal (contrainte élastique)", "NF EN 1993-1-1 §6.2.1 (5)" + (rho > 0 ? ` ; §6.2.8 : V > 0,5·V_pl, ρ = ${rho.toFixed(2)}` : ""), sig, fyR, "MPa");
+        ligne("cwV", cj + " : cisaillement (sections brute et nette)", "NF EN 1993-1-1 §6.2.6 : min(A·f_y/(√3·γ_M0) ; A_net·f_u/(√3·γ_M2))", Vp, Math.min(VplP, VnetP));
+        ligne("cwBloc", cj + " : cisaillement de bloc sous l'effort tranchant", "NF EN 1993-1-8 §3.10.2 (3.10)", Vp, blocP); }
+      if (sig > 0) ligne("cwM", cj + " : flexion et effort normal (contrainte élastique)", "NF EN 1993-1-1 §6.2.1 (5)" + (rho > 0 ? ` ; §6.2.8 : V > 0,5·V_pl, ρ = ${rho.toFixed(2)}` : ""), sig, fyR, "MPa");
       const dp = ASM.dispositions({ e1: Math.min(W.e1, W.e1b), e2: e2v, p1, p2, d0, t: Math.min(tw, W.tp), n: nc, nr });
       if (nr > 1 && p2 < 2.2 * d0) dp.mini.push(`entraxe vertical ${p2} &lt; 2,2·d<sub>0</sub> = ${(2.2 * d0).toFixed(0)} mm`);
       if (nr > 1 && p2 > Math.min(14 * Math.min(tw, W.tp), 200)) dp.maxi.push(`entraxe vertical &gt; min(14t ; 200) = ${Math.min(14 * Math.min(tw, W.tp), 200).toFixed(0)} mm`);
@@ -162,10 +192,17 @@ const ECL = (() => {
       const place = hw - 2 * pb.r; if (W.hp > place + 0.01) alertes.push(`Couvre-joints d'âme : hauteur ${W.hp} mm supérieure à la partie droite de l'âme entre les congés (${place.toFixed(0)} mm).`);
       if (S && S.int && W.hp > hw - 2 * S.int.tp - 0.01) alertes.push("Couvre-joints d'âme et couvre-joints intérieurs de semelle : vérifier qu'ils ne se touchent pas (hauteur du couvre-joint d'âme).");
       if (W.hp < 0.6 * hw) info.push(`Couvre-joints d'âme : hauteur ${W.hp} mm inférieure à 0,6 fois la hauteur de l'âme (${(0.6 * hw).toFixed(0)} mm) ; une hauteur plus grande stabilise mieux la poutre au droit du joint.`);
-      if (faces === 1) info.push("Couvre-joint d'âme sur une seule face (simple cisaillement) : excentrement hors plan non calculé ; préférer deux couvre-joints.");
+      if (faces === 1 && !U) info.push("Couvre-joint d'âme sur une seule face (simple cisaillement) : excentrement hors plan non calculé ; préférer deux couvre-joints.");
+      if (U) { info.push(`Poutre en U : efforts donnés au centre de gravité de la section, à e_y = ${ey.toFixed(1).replace(".", ",")} mm du plan de l'âme (méthode FIP)` + (V > 0 ? ` ; couple de torsion V·e_y = ${(V * ey / 1e4).toFixed(0)} daN·m repris par la torsion des couvre-joints et par la traction des boulons ; le plan de cisaillement le plus chargé reprend ${(pV * 100).toFixed(0)} % de V` : "") + (rep.Nw && faces === 2 ? ` ; moment latéral N·e_y repris par les deux couvre-joints travaillant en sens opposés : le plus chargé reprend ${(pN * 100).toFixed(0)} % de N` : "") + ".");
+        info.push("Poutre en U : flexion latérale, cisaillement et torsion de la poutre elle-même (les efforts ne passent pas par son centre de cisaillement) à vérifier dans la note de la poutre ; des maintiens proches du joint réduisent ces effets.");
+        if (faces === 1) alertes.push("Poutre en U, couvre-joint sur une seule face : il reprend seul la torsion V·e_y et la flexion latérale due à N (excentrement jusqu'au centre de gravité) ; préférer deux couvre-joints.");
+        if (nr < 2 && V > 0) alertes.push("Poutre en U, une seule rangée de boulons : le couple de torsion V·e_y n'a qu'un faible bras de levier (h_p/3) ; prévoir au moins deux rangées."); }
       if (faces * W.tp < tw - 0.01) info.push(`Couvre-joints d'âme : épaisseur cumulée ${(faces * W.tp).toFixed(0)} mm inférieure à celle de l'âme (${tw} mm).`);
-      R.ame = { nc, nr, nw, faces, e, Mt, Ip, mx, Rv, bW, bP, e2v, blocW, AntW, AnvW, VplP, VnetP, WelP, rho, sig, blocP, Lw: 2 * (jeu / 2 + W.e1b + (nc - 1) * p1 + W.e1), xs, zs };
-      for (let cote = -1; cote <= 1; cote += 2) xs.forEach((x) => zs.forEach((zz) => { const q = eff(x, zz); boulons.push({ grp: "ame", x: cote * (e + x), z: zz, F: q.F, H: q.H, Vv: q.Vv, u: Math.max(taux(q.F, Rv), inter(q, bW), inter(q, bP)) }); }));
+      R.ame = { nc, nr, nw, faces, e, Mt, Ip, mx, Rv, bW, bP, e2v, blocW, AntW, AnvW, VplP, VnetP, WelP, rho, sig, blocP, Lw: 2 * (jeu / 2 + W.e1b + (nc - 1) * p1 + W.e1), xs, zs, u: uu };
+      for (let cote = -1; cote <= 1; cote += 2) xs.forEach((x) => zs.forEach((zz) => { const q = eff(x, zz);
+        if (U) { const qp = effP(x, zz), coin = Math.abs(x) === Math.abs(xs[nc - 1]) && Math.abs(zz) === Math.abs(zs[nr - 1]);   // poutre en U : plan le plus chargé ; traction comptée sur les boulons d'angle
+          boulons.push({ grp: "ame", x: cote * (e + x), z: zz, F: q.F, H: q.H, Vv: q.Vv, Fp: qp.F, T: coin ? uu.Tb : 0, u: Math.max(taux(qp.F, Fv1), inter(q, bW), inter(qp, bP), coin && uu.Mx > 0 ? ASM.interactionVT(qp.F, Fv1, uu.Tb, uu.FtRd) : 0) }); }
+        else boulons.push({ grp: "ame", x: cote * (e + x), z: zz, F: q.F, H: q.H, Vv: q.Vv, u: Math.max(taux(q.F, Rv), inter(q, bW), inter(q, bP)) }); }));
     } else if (V > 0) {
       T.sansAme = Infinity; lignes.push({ cle: "sansAme", n: "Effort tranchant sans couvre-joint d'âme", ref: "aucun chemin d'effort vérifié : ajouter des couvre-joints d'âme", Ed: V, Rd: 0, u: Infinity });
       alertes.push("Effort tranchant sans couvre-joint d'âme : les couvre-joints de semelle ne sont pas vérifiés pour le reprendre (flexion hors plan des plats, traction des boulons) ; ajouter des couvre-joints d'âme.");
@@ -176,7 +213,7 @@ const ECL = (() => {
     if (S && W) info.push(`Répartition des efforts (enveloppe prudente, choix FIP) : tout le moment sur les semelles (bras h − t_f = ${z.toFixed(0)} mm) ; l'âme reprend en plus la part I_w/I = ${(100 * Iw / Iy).toFixed(0)} % du moment, l'effort tranchant et son moment d'excentrement.`);
     info.push("Boulons non précontraints (catégorie A) : le joint peut glisser dans les jeux des trous (rotation et flèche supplémentaires, contre-flèche) ; un joint sans glissement demande des boulons précontraints (catégories B ou C), non traités dans cette version.");
     const uMax = Math.max(0, ...Object.values(T));
-    return { ...R, taux: T, uMax, lignes, alertes, info, dispo, boulons, d0, d, Fv1, hw, Iw, Af, Aw, jeu };
+    return { ...R, taux: T, uMax, lignes, alertes, info, dispo, boulons, d0, d, Fv1, hw, Iw, Af, Aw, jeu, enU: U, ey };
   }
   return { calculer, chiPlat };
 })();
