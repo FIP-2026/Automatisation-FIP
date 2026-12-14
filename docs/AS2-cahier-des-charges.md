@@ -666,7 +666,7 @@ Les rigidités « en sécante » sont le rapport M/Φ des valeurs données par l
 Enseignements (à confirmer) :
 - **Rigidité** : quel que soit le détail (soudé, platine d'about, sur HEA ou sur U, pied de poteau), un encastrement d'UE 240 sort entre 1,9 et 3,0 MN·m/rad, soit 8 à 13 fois sous la limite « rigide » (25,4 à 6 m). Les platines d'about sans jarret de poutres en I du lot 1 donnaient 8 à 42 MN·m/rad (§ 8.16). C'est la section en U (torsion, distorsion de l'âme mince) qui gouverne, pas l'attache.
 - **Liaison S1 (à signaler à la session S1, rien n'est modifié)** : l'option « platines semi-rigides » de S1 prend un forfait S_j = 10·E·I/L ; pour un UE 240 de 6 m, 10·E·I/L = 10,2 MN·m/rad, soit 3 à 5 fois les valeurs de ce lot (et l'écart croît quand la barre est courte). ~~À recouper sur un profilé et une longueur de support réels avant de conclure.~~ Recoupé le 14/12/2026 : § 8.20.
-- **Pied de poteau « 8 »** : à AN1, comme les pieds du lot 8 (décision du 10/12/2026).
+- **Pied de poteau « 8 »** : à AN1, comme les pieds du lot 8 (décision du 10/12/2026). Déjà comparé par AN1 en v3.67 (cas « PU ») ; complément en lecture seule au § 8.21 (14/12/2026).
 - **Soudures** : presque toutes les notes sont à 98 – 105 % sur les soudures ; avec une âme de 5,6 mm, la gorge utile est vite limitée par l'épaisseur.
 
 **Livré en v3.66 (décision de l'utilisateur du 10/12/2026 : « oui pour les U, commence par CON4 », avec les familles UPN et UPE existantes, sans famille UE).** Le type « Platine d'about poutre – poteau » accepte une poutre en U (`PLAB.calculerU`, `commun/platine-about.js`) :
@@ -762,7 +762,7 @@ Enseignements (à confirmer) :
 - **Limites** : une seule note ; raidisseurs obligatoires des deux côtés de l'âme ; flexion locale de la semelle du poteau, torsion du poteau, vérification des barres, voilement, fatigue et rigidité non traités ; poutre en I ou H et poutre soudée sur l'âme du poteau refusées ; pas d'envoi depuis S1.
 - ~~**Points soumis à l'utilisateur** : tout le moment par les ailes de la traverse, réparti uniformément (1,25 fois la note sur ces cordons ; variante non programmée : répartition élastique sur l'ensemble des cordons, de l'ordre de 110 % sur ce cas) ; cordon d'entrée des raidisseurs sous l'effort linéique de l'aile, sans étalement ; partage de l'aile entre les deux raidisseurs par les largeurs en face ; raidisseurs obligatoires des deux côtés ; panneau avec le complément (6.8), β = 1 ; position de la traverse au choix, torsions du poteau hors taux, cordons de l'âme de la traverse sans coefficient de modèle (0,60 de la note).~~ **Validés le 14/12/2026** (« ok pour les 6 points, continue avec le recoupement du forfait S1 ») : calcul gardé tel quel.
 
-**Suite** (décision de l'utilisateur) : ~~recoupement du forfait 10·E·I/L de S1~~ (fait le 14/12/2026, § 8.20, aucun outil modifié) ; reste le dernier nœud du lot 9 (« 8 » : pied de poteau, domaine d'AN1).
+**Suite** (décision de l'utilisateur) : ~~recoupement du forfait 10·E·I/L de S1~~ (fait le 14/12/2026, § 8.20, aucun outil modifié) ; ~~reste le dernier nœud du lot 9 (« 8 » : pied de poteau, domaine d'AN1)~~ : déjà comparé par AN1 en v3.67, complément en lecture seule au § 8.21 (14/12/2026) ; **le lot 9 est terminé côté AS2**.
 
 **Rédaction d'origine (avant la v3.66)** : faire des assemblages de U le prochain chantier d'AS2 (niveau 2, § 4.1 : extension du modèle en plaques, torsion comprise) ou non ; si oui, par quel nœud commencer (platine d'about sur poteau en H, CON4, le plus proche du type poutre – poteau ; ou âme contre âme boulonnée, CON12 / CON13, fréquente dans les supports) ; ajouter ou non la famille UE aux profilés (elle n'est pas dans la base : UPN et UPE seulement).
 
@@ -824,6 +824,32 @@ Lecture pour l'UPN 100 de 1 m sur platine de 10 mm : axe fort, la rotation du pi
 **Transmis le 14/12/2026** aux sessions S1 et AN1, avec l'accord de l'utilisateur (« ok pour transmettre aux sessions S1 et AN1 ») : un message de liaison à chaque session, qui résume ce paragraphe et y renvoie (constats, limites et propositions ci-dessus ; information seulement, toute évolution de S1 ou d'AN1 se décide dans la session concernée). Aucun fichier de S1 ni d'AN1 n'est modifié.
 
 **Points soumis à l'utilisateur** : ~~accord pour transmettre ces conclusions aux sessions S1 et AN1~~ (donné et fait le 14/12/2026) ; une ou deux notes de comparaison d'un petit pied de support avec sa rigidité (par exemple UPN 100 sur platine 200 × 200 × 10, quatre chevilles M12, sous un moment selon chaque axe) pour conclure selon l'axe faible ; l'extrait du §5.2.2.5.
+
+### 8.21 Pied de poteau « 8 » du lot 9 : déjà comparé dans AN1 ; balayage des raideurs des tiges et du béton d'assise (14/12/2026 ; aucun outil modifié)
+
+Demande de l'utilisateur du 14/12/2026 (« continue avec le pied de poteau « 8 » »). Vérification « déjà fait ? » : **oui, dans AN1**. Le pied « 8 » est le cas « PU » de la v3.67 (10/12/2026, commit `74327c2`, session AN1, fusionnée dans `main`) : poteau en U de 240, platine 400 × 250 × 20, quatre tiges M16 ; comparaison à la note sur les tiges, la platine, les cordons et le béton (chapitre AN1 du manuel, tests « CBFEM – pied PU ») ; tige la plus tendue à −51 % de la note, somme des tractions à −23 % (écarts non sécuritaires, connus, non corrigés), alerte dans AN1 pour les tiges préscellées calculées en platine flexible. Décisions en attente dans la session AN1 : raideurs des tiges et du béton d'assise, coefficients du cône, âme de la bêche, point d'application des efforts d'un U. Avec la décision du 10/12/2026 (pieds de poteau : AN1), **rien n'est à livrer dans AS2 sur ce nœud ; le lot 9 est terminé côté AS2**. Rien n'est modifié dans AN1 ni dans `commun/cbfem.js`.
+
+**Complément en lecture seule** (accord de l'utilisateur du 14/12/2026 pour le noter ici et le transmettre à la session AN1) : le constat de rigidité du § 8.20 éclaire-t-il l'écart sur les tractions ? Balayage de la raideur des tiges k_a et de celle du béton d'assise k_c sur trois pieds des tests 3.67, avec `CBFEM.calculer` appelé tel quel (mêmes données que les tests ; toutes les résolutions convergent). Écarts à la note : tige la plus tendue ; somme des tractions ; rigidité S_j selon l'axe fort (rapport FIP / note) ; pression moyenne du béton.
+
+| Réglage | PP1, H de 300, platine nue de 20 | PP2, platine de 16 raidie | PU, U de 240 (pied « 8 ») |
+|---|---|---|---|
+| Note | 45,7 kN ; 78,7 kN ; 29,6 MN·m/rad ; 10,2 N/mm² | 43,2 kN ; — ; 40,1 | 52,2 kN ; 62,1 kN ; 3,0 ; 21,4 N/mm² |
+| Valeurs par défaut d'AN1 | −28 % ; −19 % ; 2,3 fois ; 12,3 N/mm² | −34 % ; 1,9 fois | −51 % ; −23 % ; 16 fois ; 22,2 N/mm² |
+| k_a ÷ 4 et k_c ÷ 10 (retrouve la rigidité de PP1, § 8.20) | −36 % ; −29 % ; 1,0 fois ; 6,3 | −38 % ; 0,8 fois | −55 % ; −33 % ; 6,3 fois ; 10,1 |
+| k_a × 3 (piste examinée par AN1 en 3.67) | −8 % ; +4 % ; 3,4 fois ; 11,9 | −13 % ; 2,6 fois | −36 % ; +3 % ; 21 fois ; 20,9 |
+| k_c × 0,03 | −11 % ; −8 % ; 1,3 fois ; 4,2 | −11 % ; 0,9 fois | −27 % ; −4 % ; 6,1 fois ; 6,5 |
+| k_a × 3 et k_c × 0,03 | +3 % ; +4 % ; 1,6 fois ; 3,9 | +4 % ; 1,1 fois | −15 % ; +8 % ; 6,9 fois ; 5,8 |
+| k_a × 3 et k_c × 0,01 | +18 % ; +15 % ; 1,0 fois ; 3,1 | +18 % ; 0,7 fois | 0 % ; +26 % ; 3,8 fois ; 5,0 |
+
+Lecture :
+1. **La raideur des tiges ne peut pas rapprocher à la fois les tractions et la rigidité** : assouplir les tiges retrouve la rigidité mais aggrave l'écart des tractions (PP1 : −28 % → −36 %) ; les raidir retrouve les tractions mais éloigne la rigidité (2,3 → 3,4 fois).
+2. **Assouplir le béton d'assise va dans le bon sens pour les deux**, mais il faut le multiplier par 0,03 (soit une hauteur h_c de l'ordre de 1 m au lieu de 30 mm) et raidir les tiges par 3 pour retrouver les tractions des deux pieds en H (+3 % et +4 %) avec une rigidité 1,1 à 1,6 fois celle des notes ; la pression moyenne du béton tombe alors à 3,9 N/mm² contre 10,2 dans la note (−62 %), alors qu'elle est retrouvée à +21 % avec les valeurs par défaut. **Aucun couple (k_a, k_c) essayé ne retrouve ensemble les tractions, la rigidité et la pression du béton** ; les deux facteurs n'ont pas de justification physique.
+3. **Pied en U : aucun couple ne convient, même sans regarder le béton.** Avec k_a × 3 et k_c × 0,03, la tige la plus tendue reste à −15 % et la rigidité à 6,9 fois la note. L'écart tient surtout à la **répartition** : la note met 84 % de la traction sur une seule tige (52,2 kN sur 62,1), FIP 53 % avec les valeurs par défaut (25,4 et 20,3 kN sur les deux tiges du côté tendu, la plus chargée du côté de l'âme) et 67 % au mieux. Avec k_a × 3, la somme est retrouvée (+3 %) et la tige la plus tendue reste à −36 %.
+4. **Hypothèse (non vérifiée)** : la souplesse qui manque n'est ni dans les tiges ni dans le béton, mais dans le profilé et sa liaison à la platine, que les parois indéformables du modèle ne voient pas ; pour le U, la distorsion et la torsion de la section (âme de 5,6 mm) concentrent en plus la traction sur une tige. C'est le sens de la piste « parois déformables » examinée par AN1 en 3.67 et des constats sur les U d'AS2 (§ 8.19 : la section en U gouverne la rigidité, pas l'attache). La position de la tige la plus tendue dans la note (côté de l'âme ou bout des ailes) n'a pas été relue ici.
+
+Limites : trois pieds, une combinaison chacun ; balayage par facteurs entiers, pas un recalage ; la rigidité de PU dans la note est une sécante lue par FIP (§ 8.19). **Aucune conclusion de calcul n'en est tirée dans AS2** : les décisions (raideurs, parois, point d'application) restent celles de la session AN1 et de l'utilisateur.
+
+**Transmis le 14/12/2026 à la session AN1** (message de liaison qui résume ce paragraphe et y renvoie ; information seulement).
 
 ## 9. Phases
 
