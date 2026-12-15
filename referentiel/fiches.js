@@ -377,8 +377,19 @@ const FICHES = [
   bref: "Un tuyau entre deux supports est une poutre : il ne doit ni trop travailler (contrainte), ni trop fléchir (points bas, vidange), ni vibrer.",
   corps: `<div class="form">Contrainte : σ = P·D/(4·e) + M/Z ≤ f &nbsp; (pression + flexion) <br>Flèche (tuyau continu) : f ≈ q·L⁴/(185·E·I) &nbsp; Fréquence propre ≥ 4 Hz (usuel)</div>
   <ul><li><b>f</b> : contrainte admissible du matériau à chaud (R<sub>p0,2,t</sub>/1,5 ; R<sub>m</sub>/2,4).</li><li>Le tuyau est chargé <b>plein</b> (fluide ou eau d'épreuve) + calorifuge.</li>
-  <li>Ordre de grandeur : DN100 acier plein d'eau ≈ 5 à 6 m entre supports.</li></ul>`,
-  refs: "CODETI Div. 1 ; NF EN 13480-3 §5, §12 ; ASME B31.3 §302.", calc: "T1" },
+  <li>Ordre de grandeur : DN100 acier plein d'eau ≈ 5 à 6 m entre supports.</li></ul>
+  <p><b>Quel critère pour quel réseau ?</b> (liste « Type de réseau » de T1, version 3.78)</p>
+  <table><tr><th>Réseau</th><th>Contrainte</th><th>Flèche absolue</th><th>Flèche relative</th><th>Fréquence</th></tr>
+  <tr><td>Process liquide, eau, utilités (ligne horizontale)</td><td>oui</td><td>2,5 mm</td><td>–</td><td>–</td></tr>
+  <tr><td>Air comprimé, gaz, vapeur (distribution)</td><td>oui</td><td>2,5 mm</td><td>–</td><td>–</td></tr>
+  <tr><td>Ligne en pente à vidanger (condensats, purges)</td><td>oui</td><td>–</td><td>L/(4/i) : L/400 pour 1 %</td><td>–</td></tr>
+  <tr><td>Ligne soumise à vibrations (machine à pistons, écoulement pulsé ou diphasique)</td><td>oui</td><td>2,5 mm</td><td>–</td><td>≥ 4 Hz au moins</td></tr>
+  <tr><td>Ligne extérieure légère exposée au vent</td><td>oui</td><td>2,5 mm</td><td>–</td><td>≥ 4 Hz</td></tr></table>
+  <ul><li><b>Contrainte</b> : toujours, c'est l'exigence du code.</li>
+  <li><b>Flèche absolue</b> : évite les points bas et la flèche visible d'une ligne posée à plat. 2,5 mm est la base des portées de l'ASME B31.1.</li>
+  <li><b>Flèche relative</b> : sur une ligne en pente, le tuyau ne doit pas remonter avant l'appui suivant. Sa rotation à l'appui vaut 3,2 fois δ/L ; on retient δ ≤ pente × L / 4.</li>
+  <li><b>Fréquence</b> : seulement s'il y a une source de vibration. Près d'un compresseur à pistons, 4 Hz ne suffit pas : l'étude du constructeur prime.</li></ul>`,
+  refs: "CODETI Div. 1 ; NF EN 13480-3 §5, §12.3.2 ; ASME B31.3 §302 ; ASME B31.1 §121.5, Tab. 121.5 ; NF EN 1991-1-4 Annexe E (détachement tourbillonnaire). À vérifier sur le texte : NF EN 13480-3 Annexe Q, AD 2000 HP 100 R, MSS SP-58, API 618.", calc: "T1" },
 { id: "supportage", theme: "Tuyauterie", titre: "Glissant, guidé, butée, point fixe : libertés des supports et dilatation",
   bref: "Un tuyau chaud s'allonge (≈ 1,2 mm par mètre pour 100 °C). Les supports le laissent glisser (glissant), le guident (guidé) ou le bloquent (point fixe).",
   corps: `<div class="form">Allongement : Δ = α·ΔT·L (acier α ≈ 12·10⁻⁶ /K) &nbsp; Frottement sur un support : F = μ·G (μ = 0,3 acier/acier ; 0,1 PTFE)</div>

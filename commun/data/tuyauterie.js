@@ -67,3 +67,31 @@ const FLUIDS=[
    FLUIDS_ORDRE = ordre d'affichage (Personnalisé en dernier). Essence et distillat : ρ à 15 °C (valeurs de base de H1). */
 const FLUIDS_ORDRE=FLUIDS.map((x,i)=>i).sort((a,b)=>(FLUIDS[a].r===null)-(FLUIDS[b].r===null)||a-b);
 
+
+/* =====================================================================
+   T1 – TYPES DE RÉSEAU (3.78) : aide au choix des critères de portée.
+   La contrainte longitudinale soutenue est toujours vérifiée ; un type règle les critères de service :
+   d1 = flèche absolue (mm, null = inactif), d2 = flèche relative déduite de la pente (true / false), f = fréquence propre mini (Hz, null = inactif).
+   Références marquées « à vérifier » : non contrôlées sur le texte.
+   ===================================================================== */
+const RESEAUX_T1 = [
+ {id:'liq', n:'Process liquide, eau, utilités – ligne horizontale sans pente imposée', d1:2.5, d2:false, f:null,
+  ex:'eau industrielle, eau glacée, eau incendie, process liquide, hydrocarbures liquides',
+  note:'<b>Contrainte + flèche absolue 2,5 mm.</b> Cas général : la flèche limite les points bas (rétention, vidange incomplète) et l\'aspect. 2,5 mm est la base des portées suggérées de l\'ASME B31.1 (§121.5, Tab. 121.5) ; la MSS SP-58, l\'EN 13480-3 Annexe Q (informative) et l\'AD 2000 HP 100 R donnent des portées sur des bases voisines (3 mm jusqu\'au DN 50 et 5 mm au-delà pour les deux dernières : <i>valeurs à vérifier sur le texte</i>). Fréquence : inutile sans source de vibration.'},
+ {id:'gaz', n:'Air comprimé, gaz, vapeur – réseau de distribution', d1:2.5, d2:false, f:null,
+  ex:'air comprimé, air instrument, azote, gaz naturel, vapeur sèche',
+  note:'<b>Contrainte + flèche absolue 2,5 mm</b> (colonne « gaz, vapeur, air » du Tab. 121.5 de l\'ASME B31.1, même base de flèche). Le contenu est léger : choisir le fluide « Gaz / air / vapeur » et laisser coché le cas « rempli d\'eau » si la ligne est éprouvée à l\'eau (le décocher seulement si l\'épreuve est pneumatique). Si la ligne est posée <b>en pente vers des purges</b> (condensats d\'air comprimé ou de vapeur), prendre le type « ligne en pente ». À moins de quelques travées d\'un <b>compresseur à pistons</b>, prendre le type « ligne soumise à vibrations ».'},
+ {id:'pente', n:'Ligne en pente à vidanger par gravité (condensats, purges, écoulement gravitaire)', d1:null, d2:true, f:null,
+  ex:'collecteur de condensats, vapeur avec purgeurs, air comprimé humide en pente, égout process, ligne à vidanger entre campagnes',
+  note:'<b>Contrainte + flèche relative déduite de la pente.</b> Pour qu\'aucune poche ne se forme, la rotation du tuyau à l\'appui doit rester inférieure à la pente i. Travée sur appuis simples sous charge uniforme : θ = qL³/(24EI) = 3,2·δ/L, d\'où δ ≤ i·L/3,2 ; l\'outil retient <b>δ ≤ i·L/4</b> (pratique de tuyauterie, arrondi du côté de la sécurité), soit L/(4/i) : L/400 pour 1 %, L/800 pour 0,5 %. La flèche absolue est désactivée : c\'est la pente qui fixe la flèche utile. Sans pente, revenir au type « ligne horizontale ».'},
+ {id:'vib', n:'Ligne soumise à vibrations (machine alternative, écoulement pulsé ou diphasique)', d1:2.5, d2:false, f:4,
+  ex:'aspiration / refoulement d\'un compresseur ou d\'une pompe à pistons, ligne diphasique, aval d\'une vanne de détente, ligne fixée sur un châssis de machine',
+  note:'<b>Contrainte + flèche absolue + fréquence propre ≥ 4 Hz.</b> La fréquence éloigne la travée des excitations à basse fréquence. 4 Hz est un minimum d\'usage en tuyauterie de process ; près d\'une machine alternative, viser plus haut et écarter f₁ des fréquences d\'excitation (vitesse de rotation et ses harmoniques, marge de l\'ordre de ± 20 % : API 618, <i>à vérifier sur le texte</i>) : l\'étude vibratoire ou pulsatoire du constructeur prime. f₁ est ici celle d\'une travée droite sur appuis simples, sans la masse d\'une vanne : une charge ponctuelle l\'abaisse.'},
+ {id:'vent', n:'Ligne extérieure exposée au vent (rack, grande portée, tube vide ou gaz)', d1:2.5, d2:false, f:4,
+  ex:'ligne de gaz ou de torche sur rack, traversée de voirie, tube léger de grand diamètre',
+  note:'<b>Contrainte + flèche absolue + fréquence propre ≥ 4 Hz.</b> Un tube léger et élancé peut être excité par le détachement tourbillonnaire : vitesse critique v<sub>crit</sub> = f₁·D/St avec St = 0,18 pour un cylindre (NF EN 1991-1-4 Annexe E, §E.1.3.1 et Tab. E.1) ; pas de vérification nécessaire si v<sub>crit</sub> &gt; 1,25·v<sub>m</sub> (§E.1.2). Relever f₁ (portée plus courte) éloigne v<sub>crit</sub> des vitesses de vent courantes. La charge de vent sur le tuyau et le support se traite dans S1.'},
+ {id:'perso', n:'Personnalisé (critères choisis à la main)', d1:undefined, d2:undefined, f:undefined, ex:'',
+  note:'Critères cochés à la main. Rappel : <b>flèche absolue</b> pour une ligne horizontale (points bas, aspect) ; <b>flèche relative</b> pour une ligne en pente à vidanger (δ ≤ i·L/4) ou si le cahier des charges du client l\'impose ; <b>fréquence</b> s\'il existe une source de vibration (machine alternative, écoulement pulsé ou diphasique, vent sur une ligne légère).'},
+];
+/* Flèche relative équivalente à une pente (en %) : δ ≤ i·L/4, soit L/(400/pente) ; le dénominateur est renvoyé. */
+function T1_RATIO_PENTE(pentePct){ return pentePct>0 ? 400/pentePct : Infinity; }
