@@ -4,46 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.76"></script>
-<script src="../commun/suivi.js?v=3.76"></script>
-<script src="../commun/projet.js?v=3.76"></script>
+<script src="../commun/auth.js?v=3.79"></script>
+<script src="../commun/suivi.js?v=3.79"></script>
+<script src="../commun/projet.js?v=3.79"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.76">
-<script src="../commun/apps.js?v=3.76"></script>
-<script src="../commun/data/profils.js?v=3.76"></script>
-<script src="../commun/barres3d.js?v=3.76"></script>
-<script src="../commun/acier.js?v=3.76"></script>
-<script src="../commun/data/tuyauterie.js?v=3.76"></script>
-<script src="../commun/charges.js?v=3.76"></script>
-<script src="../commun/coefvent.js?v=3.76"></script>
-<script src="../commun/assemblages.js?v=3.76"></script>
-<script src="../commun/platine-about.js?v=3.76"></script>
-<script src="../commun/eclissage.js?v=3.76"></script>
-<script src="../commun/attache.js?v=3.76"></script>
-<script src="../commun/plat-ame-u.js?v=3.76"></script>
-<script src="../commun/tete-u.js?v=3.76"></script>
-<script src="../commun/ame-ame.js?v=3.76"></script>
-<script src="../commun/ailes-cornieres.js?v=3.76"></script>
-<script src="../commun/poutre-soudee.js?v=3.76"></script>
-<script src="../commun/tendues.js?v=3.76"></script>
-<script src="../commun/portique.js?v=3.76"></script>
-<script src="../commun/passerelle.js?v=3.76"></script>
-<script src="../commun/chevilles.js?v=3.76"></script>
-<script src="../commun/prescellements.js?v=3.76"></script>
-<script src="../commun/cbfem.js?v=3.76"></script>
-<script src="../commun/isovaleurs.js?v=3.76"></script>
-<script src="../commun/topo.js?v=3.76"></script>
-<script src="../commun/zip.js?v=3.76"></script>
-<script src="../commun/laser.js?v=3.76"></script>
-<script src="../commun/fluides.js?v=3.76"></script>
-<script src="../commun/libertes.js?v=3.76"></script>
-<script src="../commun/fipsup.js?v=3.76"></script>
-<script src="../commun/cahier.js?v=3.76"></script>
-<script src="../commun/formation.js?v=3.76"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.79">
+<script src="../commun/apps.js?v=3.79"></script>
+<script src="../commun/data/profils.js?v=3.79"></script>
+<script src="../commun/barres3d.js?v=3.79"></script>
+<script src="../commun/acier.js?v=3.79"></script>
+<script src="../commun/data/tuyauterie.js?v=3.79"></script>
+<script src="../commun/charges.js?v=3.79"></script>
+<script src="../commun/coefvent.js?v=3.79"></script>
+<script src="../commun/assemblages.js?v=3.79"></script>
+<script src="../commun/platine-about.js?v=3.79"></script>
+<script src="../commun/eclissage.js?v=3.79"></script>
+<script src="../commun/attache.js?v=3.79"></script>
+<script src="../commun/plat-ame-u.js?v=3.79"></script>
+<script src="../commun/tete-u.js?v=3.79"></script>
+<script src="../commun/ame-ame.js?v=3.79"></script>
+<script src="../commun/ailes-cornieres.js?v=3.79"></script>
+<script src="../commun/poutre-soudee.js?v=3.79"></script>
+<script src="../commun/tendues.js?v=3.79"></script>
+<script src="../commun/portique.js?v=3.79"></script>
+<script src="../commun/passerelle.js?v=3.79"></script>
+<script src="../commun/chevilles.js?v=3.79"></script>
+<script src="../commun/prescellements.js?v=3.79"></script>
+<script src="../commun/cbfem.js?v=3.79"></script>
+<script src="../commun/isovaleurs.js?v=3.79"></script>
+<script src="../commun/topo.js?v=3.79"></script>
+<script src="../commun/zip.js?v=3.79"></script>
+<script src="../commun/laser.js?v=3.79"></script>
+<script src="../commun/fluides.js?v=3.79"></script>
+<script src="../commun/libertes.js?v=3.79"></script>
+<script src="../commun/fipsup.js?v=3.79"></script>
+<script src="../commun/cahier.js?v=3.79"></script>
+<script src="../commun/formation.js?v=3.79"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -316,6 +316,7 @@ Mode auto : pour chaque n (140 ≤ h ≤ 250 mm), g multiple de 5 mm au plus pr�
 <b>Séisme</b> (3.57, NF EN 1998-1 + AN, option ; a<sub>g</sub>, S, T<sub>B</sub>, T<sub>C</sub>, T<sub>D</sub> repris de C1) : méthode des forces latérales §4.3.3.2 dans chaque direction X et Y ; masse m = (G + ψ<sub>2</sub>·Q)/g (§3.2.4, φ = 1 ; ψ<sub>2</sub> = 0,6 par défaut depuis la 3.60 – passerelle assimilée à la catégorie C comme dans Q1 –, à convenir) ; période T = 2π·√(ΣF<sub>i</sub>·u<sub>i</sub>² / (g·ΣF<sub>i</sub>·u<sub>i</sub>)) (Rayleigh, poids appliqué horizontalement) ; ouvrage fondé au sol : a = S<sub>d</sub>(T) du spectre de calcul §3.2.2.5 (β = 0,2 ; q ≤ 1,5 en classe DCL §6.1.2 ; palier 2,5·a<sub>g</sub>·S/q retenu pour T &lt; T<sub>B</sub>, la souplesse des attaches et des appuis n'étant pas modélisée), F<sub>b</sub> = a·m·λ avec λ = 1 ; ouvrage posé sur un plancher : a = S<sub>a</sub>·g·γ<sub>a</sub>/q<sub>a</sub>, S<sub>a</sub> = α·S·[3·(1 + z/H)/(1 + (1 − T<sub>a</sub>/T<sub>1</sub>)²) − 0,5] ≥ α·S, α = a<sub>g</sub>/g, γ<sub>a</sub> = 1, T<sub>a</sub> = T<sub>1</sub> si la période du bâtiment est inconnue (§4.3.5.2, éq. 4.24 et 4.25) ; forces réparties au prorata des masses, × δ = 1,3 pour la torsion accidentelle (§4.3.3.2.4 : δ = 1 + 0,6·x/L<sub>e</sub> pour la file extrême, appliqué à tout l'ouvrage) ; second ordre θ = P<sub>tot</sub>·d<sub>r</sub>/(V<sub>tot</sub>·h) = q·d<sub>e</sub>(1 g)/H (§4.4.2.2 éq. 4.28) : efforts × 1/(1 − θ) si 0,1 &lt; θ ≤ 0,2, hors domaine au-delà ; combinaisons G + ψ<sub>2</sub>·Q ± E<sub>X</sub> ± 0,3·E<sub>Y</sub> et G + ψ<sub>2</sub>·Q ± 0,3·E<sub>X</sub> ± E<sub>Y</sub> (NF EN 1990 éq. 6.12b ; §4.3.3.5.1(3)), vérifiées comme les combinaisons ELU (γ<sub>M</sub> inchangés) ; limitation des dommages d<sub>r</sub>·ν ≤ 0,010·h, d<sub>r</sub> = q·d<sub>e</sub> (§4.3.4, §4.4.3.2 éq. 4.33), ν = 0,4. <i>À vérifier sur les textes (valeurs non contrôlées sur la norme) : ν = 0,4 et conditions d'emploi de la classe DCL (annexe nationale, arrêté du 22 octobre 2010 modifié), q<sub>a</sub> du Tab. 4.4, ψ<sub>2</sub> applicable à un accès industriel.</i> Pas d'analyse modale (hors cadre du prédimensionnement)<br>
 <b>Composante verticale du séisme</b> (3.58) : prise en compte dès que a<sub>vg</sub> &gt; 0,25·g = 2,45 m/s² (§4.3.3.5.2(1)) – a<sub>vg</sub> = 0,8·a<sub>g</sub> (zones 1 à 4) ou 0,9·a<sub>g</sub> (zone 5), reprise de C1 : seule la zone 5 (Guadeloupe, Martinique, Saint-Martin) dépasse le seuil ; cas E<sub>Z</sub> = ± (2,5·a<sub>vg</sub>/q<sub>v</sub>)·m, palier du spectre vertical de calcul, S = 1, q<sub>v</sub> = min(q ; 1,5) (§3.2.2.5(5) à (7)), réparti au prorata des masses, sans majoration de torsion ; combinaisons G + ψ<sub>2</sub>·Q ± E<sub>X</sub> ± 0,3·E<sub>Y</sub> ± 0,3·E<sub>Z</sub> et permutations (§4.3.3.5.2(4)) : 24 combinaisons au lieu de 8. Le texte ne l'impose qu'aux éléments horizontaux de portée ≥ 20 m, aux consoles &gt; 5 m et aux poutres portant des poteaux : l'outil l'applique à tout l'ouvrage (prudent) – <i>liste et seuil à vérifier sur le texte</i><br>
 <b>Efforts aux assemblages</b> (3.58, <code>PASS.assemblages</code>) : par type d'attache (tête de poteau, extrémités de traverse en rive, tête de limon, diagonales par motif, butons), maximum sur les combinaisons ELU et sismiques, à l'extrémité de barre la plus sollicitée, de N en traction, N en compression, V = √(V<sub>y</sub>² + V<sub>z</sub>²) et M = √(M<sub>y</sub>² + M<sub>z</sub>²) (valeurs non concomitantes) ; croix : |N| compté en traction. Aucune vérification d'assemblage dans PS1 : renvoi vers AS1 (envoi du profilé et de N<sub>Ed</sub> par <code>fip.as1.pre</code> pour une cornière ou un UPN), AS2 (efforts à reporter, nœuds types en I ou H) et AN1 (pieds)<br>
+<b>Retour du taux d'AS1</b> (3.79, <code>PASS.envoiAS1</code>, <code>ASM.LIEN1</code>) : l'envoi porte une clé par type d'attache (« PS1 | repère du document | identifiant de l'attache ») et l'empreinte de { type, profilé, N<sub>Ed</sub> arrondi à 0,01 kN, nuance } ; AS1 écrit à chaque calcul le taux gouvernant et la description de l'attache dans <code>fip.as1.retour</code> ; PS1 les affiche dans la carte « Assemblages » (✔ si taux ≤ 100 %, ✘ sinon, ⚠ « à relancer » si l'empreinte a changé, mention si l'effort ou le profilé a été modifié dans AS1) et les résume, avec les retours d'AN1 pour les pieds, dans une ligne des règles de conception. Un bracon aussi comprimé est envoyé avec |N| maxi ; les nœuds renvoyés vers AS2 n'ont pas de retour<br>
 <b>Platelage</b> : barreaux porteurs h/t au pas de 33,33 mm, portée B ; σ = max[(1,35g + 1,5q)·B²/8 par barreau ; 1,5·Q<sub>k</sub>·(B − 100)/4 sur 6 barreaux] / (t·h²/6) ≤ 235 MPa ; flèche ≤ B/200 et ≤ 4 mm sous Q<sub>k</sub> (NF EN ISO 14122-2 §4.2.5) ; en NF E 85-015, taux indicatif sous 1 kN sur 100 × 100 mm (3 barreaux, sans répartition par les traverses) donné dans les règles de conception<br>
 <b>Marches</b> : choix dans le catalogue JK Technic (longueur ≥ largeur de passage, profondeur ≥ g + recouvrement (50 mm en NF E 85-015, 10 mm en ISO 14122), barreaux porteurs et entraxe de perçage d de la fiche) ; tenue à 1,5 kN au nez garantie par le fabricant, non recalculée<br>
 <b>Garde-corps à l'anglaise</b> : F = 300 N/m × entraxe e en tête ; M<sub>Ed</sub> = k<sub>U</sub>·F·e·(h + d) ≤ W<sub>el</sub>·f<sub>y</sub>, k<sub>U</sub> = 2,07 (NF E 85-015 §7.3.4) ou 1,75 (NF EN ISO 14122-3 §8.2.2.2) ; flèche k<sub>S</sub>·F·e·(h + d)³/(3EI) ≤ 30 mm, k<sub>S</sub> = 1,2 ou 1 ; boulons F<sub>t,Ed</sub> = M<sub>Ed</sub>/z ≤ 0,9·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> (NF EN 1993-1-8 Tab. 3.4)</div>
@@ -481,7 +482,7 @@ Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</
 Section brute A·f<sub>y</sub>/γ<sub>M0</sub> ; nette : cornière §3.10.3 (1 boulon : 2(e<sub>2</sub> − d<sub>0</sub>/2)·t·f<sub>u</sub>/γ<sub>M2</sub> ; 2 : β<sub>2</sub> 0,4 → 0,7 ; ≥ 3 : β<sub>3</sub> 0,5 → 0,7, p<sub>1</sub>/d<sub>0</sub> de 2,5 à 5), UPN 0,9·A<sub>net</sub>·f<sub>u</sub>/γ<sub>M2</sub><br>
 Pression diamétrale F<sub>b,Rd</sub> = k<sub>1</sub>·α<sub>b</sub>·f<sub>u</sub>·d·t/γ<sub>M2</sub> (Tab. 3.4), cornières : n/√(1/F<sub>b,∥</sub>² + (β·n/F<sub>b,⊥</sub>)²) ; bloc §3.10.2 : 0,5·f<sub>u</sub>·A<sub>nt</sub>/γ<sub>M2</sub> + f<sub>y</sub>·A<sub>nv</sub>/(√3·γ<sub>M0</sub>) (excentré) ; gousset : l<sub>g</sub> par diffusion à 30°</div>
 <p><b>Validation</b> : exemples du classeur BE CM (double cornière 50×5, 2 M12 8.8 ; 2 UPN 200, 2 × 3 M24 8.8) reproduits à 0,1 % près (chapitre 16) ; seules différences : axe neutre non arrondi (14,04 mm au lieu de 14 mm).</p>
-<p><b>Liaison avec A1 (3.62)</b> : A1 envoie la cornière, la nuance et l'effort N<sub>Ed</sub> de ses diagonales de contreventement (<code>fip.as1.pre</code>, avec une clé et une empreinte) ; AS1 renvoie à chaque calcul le taux gouvernant et la description de l'attache (<code>fip.as1.retour</code>, <code>ASM.LIEN1</code>), affichés dans la carte « Assemblages » d'A1 ; un envoi sans clé (ancien format) reste lu sans retour.</p>
+<p><b>Liaison avec A1 (3.62)</b> : A1 envoie la cornière, la nuance et l'effort N<sub>Ed</sub> de ses diagonales de contreventement (<code>fip.as1.pre</code>, avec une clé et une empreinte) ; AS1 renvoie à chaque calcul le taux gouvernant et la description de l'attache (<code>fip.as1.retour</code>, <code>ASM.LIEN1</code>), affichés dans la carte « Assemblages » d'A1 ; un envoi sans clé (ancien format) reste lu sans retour. <b>Liaison avec PS1 (3.79)</b> : même mécanisme pour les diagonales, bracons et butons en cornière ou en UPN de la passerelle, une clé par type d'attache ; aucun calcul d'AS1 n'est modifié.</p>
 <h3>Rigidité axiale de l'attache (3.65, indicative)</h3>
 <p>La NF EN 1993-1-8 ne donne pas de rigidité axiale pour une attache de barre (elle est calculée articulée, en résistance). <code>ASM.rigAttache</code> (<code>commun/assemblages.js</code>) transpose les composantes des boulons cisaillés et de la pression diamétrale du Tab. 6.11, relues sur l'extrait et déjà retenues pour l'éclissage (3.59, transposition validée par l'utilisateur le 10/12/2026) ; <code>TENDUES.calculer</code> restitue <code>rig</code> (k<sub>11</sub>, k<sub>12</sub>, K, K<sub>pr</sub>, glissement, longueur équivalente) quand le gousset est saisi.</p>
 <div class="form">k<sub>11</sub> = n<sub>plans</sub>·16·n<sub>b</sub>·d²·f<sub>ub</sub>/(E·d<sub>M16</sub>) ; k<sub>12</sub> = 24·n<sub>b</sub>·k<sub>b</sub>·k<sub>t</sub>·d·f<sub>u</sub>/E par plat (× 2 pour deux plats identiques), k<sub>b</sub> = min(0,25·e/d + 0,5 ; 0,25·p/d + 0,375 ; 1,25), k<sub>t</sub> = min(1,5·t/d<sub>M16</sub> ; 2,5) ; n<sub>b</sub> = nombre de boulons de l'attache<br>
@@ -1190,6 +1191,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.79</td><td>PS1, AS1 (liaison)</td><td><b>Retour du taux d'AS1 dans PS1</b> (demande de l'utilisateur du 16/12/2026), par le mécanisme déjà utilisé par A1 (<code>ASM.LIEN1</code>, 3.62). PS1 envoie chaque type de diagonale en cornière ou en UPN (contreventement des volées, des poteaux, bracons, butons) avec une clé et une empreinte ; AS1 renvoie le taux gouvernant et la description de l'attache à chaque calcul ; la carte « Assemblages » de PS1 l'affiche (✔ / ✘, ⚠ « à relancer » si le profilé, la nuance ou N<sub>Ed</sub> a changé depuis) et une ligne des règles de conception résume l'état des attaches (AS1) et des pieds (AN1). Carte relue au retour d'AS1 ou d'AN1 ouverts dans un autre onglet. PS1 charge <code>commun/assemblages.js</code> ; moteur : <code>PASS.envoiAS1</code>. Aide de PS1 et d'AS1, fiche du Référentiel, 3 tests. Vérification « déjà fait ? » : non (absent de main, des branches et des PR ; n° 3.77 et 3.78 pris par les branches AN1 et T1 en cours).</td><td><b>Aucun résultat modifié</b> dans PS1 ni dans AS1 ; N<sub>Ed</sub> est désormais envoyé arrondi à 0,01 kN (au lieu de la valeur complète, déjà arrondie à la réception)</td></tr>
 <tr><td>3.76</td><td>AS2</td><td><b>Poutre en U soudée sur la semelle d'un poteau en I ou H raidi (nœud N-TM, deuxième configuration)</b> (demande de l'utilisateur du 14/12/2026, nœud suivant du lot 9). Moteur <code>commun/poutre-soudee.js</code> (objet <code>PSO</code>) étendu : poteau en I ou H raidi des deux côtés de son âme dans le plan de chaque aile de la poutre ; position de la poutre en travers de la semelle (centre de gravité dans l'axe du poteau, âme dans l'axe, ou poutre centrée) ; effort linéique de l'aile f = F·cos α/b, part de chaque raidisseur F<sub>i</sub> = f·l<sub>i</sub> (largeur en face), partie en face de l'âme du poteau directement à l'âme ; cordon d'entrée sous l'effort linéique sans étalement, couple Q<sub>i</sub> = F<sub>i</sub>·e<sub>i</sub>/h<sub>s</sub>, cordon d'âme, cordon de la semelle opposée, plat ; panneau d'âme par la formule (6.7) avec le complément (6.8) des raidisseurs (à vérifier sur le texte) ; torsion locale et torsion d'ensemble du poteau affichées hors taux. Page AS2 : le type « Poutre en U soudée sur la semelle d'un poteau en U, I ou H » garde le poteau en I ou H choisi, liste « Position de la poutre sur la semelle », disposition automatique, tableau des quatre raidisseurs, coupe et vue 3D avec les deux raidisseurs de chaque niveau. Aide, fiche du référentiel, cahier des charges mis à jour. <b>N-TP 2 (3.75)</b> : les six points soumis sont validés par l'utilisateur (« ok pour les 6 points », 14/12/2026), calcul gardé tel quel.</td><td><b>Aucun résultat existant modifié</b> : poutre en U sur poteau en U identique (619 cas comparés à la version 3.75), autres types et moteurs non touchés (non-régression des moteurs et des pages vérifiée) ; un poteau en I ou H, jusque-là refusé par ce type, est maintenant calculé. <b>Qualification N-TM 2</b> (note de comparaison du lot 9, U 240 × 90 sur HEA 200, cordons de 4 et 3 mm, raidisseurs de 10 mm à cordons de 5 mm, M = 60 kN·m, V = 40 kN) : la note et FIP refusent le nœud ; <b>taux retenu 130,4 % pour 105,1 % (1,24 : FIP plus sévère)</b> ; cordons des ailes de la poutre 130,4 % pour 104,4 % (1,25) ; cordon d'entrée des raidisseurs 95,2 % pour 98,1 % (0,97) ; plat des raidisseurs 1,04 ; cordon des raidisseurs sur l'âme du poteau 50,7 % pour 29,3 % (1,73) ; <b>cordons de l'âme de la poutre 62,9 % pour 105,1 % plastifié (0,60) et cordon de la semelle opposée 14,1 % pour 36,0 % (0,39) : écarts documentés, points soumis</b>. 18 tests ajoutés. Valeurs à vérifier sur le texte : formules (6.7) et (6.8), §4.5.3.2 (4.1), §4.5.2, §4.12.</td></tr>
 <tr><td>3.75</td><td>AS2</td><td><b>Poteau sous poutre : poteau en U sous une poutre en U, platine de tête boulonnée (nœud N-TP, extension)</b> (demande de l'utilisateur du 14/12/2026, nœud suivant du lot 9). Nouveau moteur <code>commun/tete-u.js</code> (objet <code>TPU</code>) : deux modèles en plaques du moteur d'AN1 (non modifié), la platine de tête portée par le poteau et la semelle de la poutre tenue par son âme et ses raidisseurs ; deux lectures du point d'application de l'effort normal (centre de gravité du poteau, plan de l'âme de la poutre), enveloppe ; tractions × 1,10 ; boulons (traction, poinçonnement, cisaillement, interaction), cordons du poteau, goussets de débord (modèle et lecture « console »), raidisseurs de la poutre et leurs cordons, âme de la poutre (effort local, compression transversale par (6.9) transposée, panneau) ; cisaillement de compatibilité des boulons avec la poutre fléchie affiché hors taux. Page AS2 : le type « Poteau sous poutre » accepte deux U (une file de boulons dans l'axe ou deux files, goussets sous les débords, raidisseurs sous les semelles du poteau ou aux bouts de la platine), disposition proposée, tableau des boulons et des modèles, élévation, vue de dessous et vue 3D. Aide, fiche du référentiel, cahier des charges mis à jour. <b>N-DC 4 (3.74)</b> : les six points soumis sont validés par l'utilisateur (« ok pour les 6 points », 14/12/2026), calcul gardé tel quel.</td><td><b>Aucun résultat existant modifié</b> : la tête de poteau en I ou H (<code>PLAB.tete</code>), le moteur en plaques et les autres types ne sont pas touchés (non-régression des moteurs et des pages vérifiée) ; deux profilés en U, jusque-là refusés par ce type, sont maintenant calculés. <b>Qualification N-TP 2</b> (note de comparaison du lot 9, deux U 240 × 90, platine 12 × 90 × 480, 4 M16, goussets de 5 mm, N = −120 kN, poutre fléchie à 90 kN·m) : F<sub>t,Rd</sub> identique (90,4 kN) ; platine sans plastification dans les deux calculs ; mêmes pièces déterminantes (goussets) ; <b>taux retenu 76,8 % pour 98,5 % dans la note (0,78) : FIP moins sévère</b>, la note comptant la déformation imposée par la poutre fléchie (goussets plastifiés à 1 %, cordons au plateau de 98 %), que FIP traite hors taux : cisaillement de compatibilité des boulons 21,8 kN pour 24,1 kN (0,90), alertes sur les goussets et les cordons ; <b>écarts documentés, points soumis</b>. 23 tests ajoutés. Valeurs à vérifier sur le texte : (6.9) transposée à un appui long, aire de cisaillement d'un U, limite 14·ε des goussets.</td></tr>
 <tr><td>3.74</td><td>AS2</td><td><b>Attache articulée : poutre en U attachée par un plat d'âme sur la semelle d'un poteau en U (nœud N-DC, extension)</b> (demande de l'utilisateur du 11/12/2026, nœud suivant du lot 9). Nouveau moteur <code>commun/plat-ame-u.js</code> (objet <code>PAU</code>), qui appelle le moteur de l'attache articulée (<code>commun/attache.js</code>, inchangé) pour le plan de l'âme et ajoute les effets hors plan propres aux U : effort au centre de gravité de la poutre, couple V·e<sub>i</sub> au plan de joint (traction des boulons par l'enveloppe de deux modèles en plaques du moteur d'AN1, non modifié, × 1,10 ; poinçonnement ; interaction traction – cisaillement ; déformation plastique ≤ 5 %), couple V·e<sub>p</sub> dans le plat (interaction plastique flexion – cisaillement – torsion) et dans ses deux cordons (cisaillement longitudinal de sens opposé), cisaillement local de l'âme du poteau, torsion de la poutre affichée hors taux. Page AS2 : le type « Attache articulée de poutre » accepte deux U (plat d'âme soudé sur la semelle du poteau, plat entre les ailes ou contre le dos de la poutre), disposition automatique, tableau des tractions, vue de dessus et vue 3D des deux U. Aide, fiche du référentiel, cahier des charges mis à jour. <b>N-TM 1 (3.73)</b> : les six points soumis sont validés par l'utilisateur (« ok pour les 6 points », 11/12/2026), calcul gardé tel quel.</td><td><b>Aucun résultat existant modifié</b> : le moteur de l'attache articulée, le moteur en plaques et les autres types ne sont pas touchés (non-régression des moteurs et des pages vérifiée) ; les poutres et supports en U, jusque-là refusés par ce type, sont maintenant calculés dans la configuration décrite. <b>Qualification N-DC 4</b> (note de comparaison du lot 9, deux U 240 × 90, plat de 10 mm, 2 M16, V = 70 kN) : résistances identiques (F<sub>t,Rd</sub> 90,4 kN, B<sub>p,Rd</sub> 105,0 kN, F<sub>b,Rd</sub> 87,8 kN) ; taux retenu 128,8 % (interaction traction – cisaillement, enveloppe de la rotule) pour 98,0 % dans la note : <b>FIP plus sévère (1,31), nœud refusé</b> ; plat à sa limite dans les deux calculs (0,975 ; 0,2 % plastique) ; <b>traction des boulons 38,0 kN pour 57,8 kN (0,66) et cordons 78,7 % pour 98,0 % en pointe (0,80) : écarts documentés, alertes dans l'outil, points soumis</b> (dans la note, la poutre est plastifiée en torsion, ce que l'outil ne vérifie pas et signale). 21 tests ajoutés. Valeur à vérifier sur le texte : NF EN 1993-1-1 §6.2.7 (torsion du plat).</td></tr>
@@ -1395,6 +1397,10 @@ function tests(){
         ajout('PS1 – séisme, a_vg = 0,88 m/s² ≤ 0,25·g : pas de composante verticale (1 = oui)','a_vg ≤ 2,45 m/s²',PASS.etudier({...D,seisme:{...se,avg:0.88}}).A.sis.Z?0:1,1,''); }
       { const dg=R.asm.find(a=>a.id==='cvEX'), kd=R.A.M.B.map((b,k)=>b.grp==='cvE'?k:-1).filter(k=>k>=0), nmax=Math.max(...kd.flatMap(k=>R.A.comb.ELU.map(c=>Math.abs(PASS.efforts(R.A,c,k,0)[0]))));
         ajout('PS1 – assemblages : N_Ed de la diagonale tendue des volées = max |N| sur les barres et les combinaisons','max |N| (croix)',dg.NEd,nmax,'kN'); ajout('PS1 – assemblages : la tête de poteau renvoie vers AS2, les diagonales vers AS1 (1 = oui)','cibles',R.asm.find(a=>a.id==='tete').cible==='AS2'&&dg.cible==='AS1'?1:0,1,''); }
+      if(typeof ASM!=='undefined'){ const cor={diag:true,p:{f:'L',n:'L 50x50x5'},NEd:12.4149}, e1=PASS.envoiAS1(cor,'S235'), e2=PASS.envoiAS1({...cor,NEd:12.4251},'S235'), E=ASM.LIEN1.empreinte;
+        ajout('PS1 → AS1 (3.79) : N_Ed envoyé arrondi au centième de kN','arrondi(12,4149 ; 0,01)',e1.NEd,12.41,'kN');
+        ajout('PS1 → AS1 : cornière → type L, UPN → type U ; tube, plat ou nœud hors diagonale → pas d\'envoi (1 = oui)','types reçus par AS1',e1.type==='L'&&PASS.envoiAS1({diag:true,p:{f:'UPN',n:'UPN 80'},NEd:5},'S235').type==='U'&&PASS.envoiAS1({diag:true,p:{f:'SHS',n:'SHS 50x50x3'},NEd:5},'S235')===null&&PASS.envoiAS1({diag:true,p:{f:'PLAT',n:'Plat 60x6'},NEd:5},'S235')===null&&PASS.envoiAS1(R.asm.find(a=>a.id==='tete'),'S235')===null?1:0,1,'');
+        ajout('PS1 → AS1 : empreinte stable pour un envoi identique, différente si N_Ed, le profilé ou la nuance change (1 = oui)','retour périmé détecté',E(e1)===E(PASS.envoiAS1({...cor},'S235'))&&E(e1)!==E(e2)&&E(e1)!==E(PASS.envoiAS1(cor,'S355'))&&E(e1)!==E(PASS.envoiAS1({...cor,p:{f:'L',n:'L 60x60x6'}},'S235'))?1:0,1,''); }
       const Rp=PASS.etudier({...D,seisme:{...se,imp:'plancher',q:2}}); ajout('PS1 – séisme, passerelle sur plancher (z/H = 1, résonance, q_a = 2)','a_g·S·(3 × 2 − 0,5)/q_a',Rp.A.sis.Y.acc,1.1*1.5*5.5/2,'m/s²'); }
     ajout('PS1 – limons en plat : contreventement automatique des volées = croix (1 = oui)','stabilité des limons hors plan',R.A.C.esc==='X'?1:0,1,''); }
   if(typeof PORTIQUE!=='undefined'&&typeof PROFILS!=='undefined'){ const P=n=>PROFILS.find(p=>p.n===n), col=P('HEA 300'), tra=P('IPE 400'), L=20, H=6, e=6;
@@ -2239,6 +2245,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.76"></script>
+<script src="../commun/replier.js?v=3.79"></script>
 </body>
 </html>
