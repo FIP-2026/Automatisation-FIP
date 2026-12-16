@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.82"></script>
-<script src="../commun/suivi.js?v=3.82"></script>
-<script src="../commun/projet.js?v=3.82"></script>
+<script src="../commun/auth.js?v=3.83"></script>
+<script src="../commun/suivi.js?v=3.83"></script>
+<script src="../commun/projet.js?v=3.83"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — C1 Charges climatiques et sismiques</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
@@ -14,12 +14,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../commun/lib/leaflet/leaflet.css">
 <script src="../commun/lib/leaflet/leaflet.js"></script>
-<script src="data/zonage.js?v=3.82"></script>
-<script src="data/communes.js?v=3.82"></script>
-<script src="data/departements.js?v=3.82"></script>
-<script src="../commun/coefvent.js?v=3.82"></script>
-<script src="../commun/icpe.js?v=3.82"></script>
-<script src="../commun/charges.js?v=3.82"></script>
+<script src="data/zonage.js?v=3.83"></script>
+<script src="data/communes.js?v=3.83"></script>
+<script src="data/departements.js?v=3.83"></script>
+<script src="../commun/coefvent.js?v=3.83"></script>
+<script src="../commun/icpe.js?v=3.83"></script>
+<script src="../commun/charges.js?v=3.83"></script>
 <style>
 :root{
   --fip-bleu:#114088; --fip-bleu-fonce:#0b2d63; --fip-rouge:#e30009; --fip-ciel:#0098db;
@@ -737,7 +737,7 @@ function renderSeisme(Z,E){
   const inp=(k,n,v,st)=>`<input id="fa_${n}_${k}" type="number" step="${st}" value="${$('fa_'+n+'_'+k)?.value??v}" style="width:70px">`;
   let t=`<table class="cpx"><tr><th>Élément</th><th class="n">W<sub>a</sub> (kN/m²)</th><th>z/H</th><th>T<sub>a</sub>/T<sub>1</sub></th><th>q<sub>a</sub></th><th>γ<sub>a</sub></th><th class="n">S<sub>a</sub></th><th class="n">F<sub>a</sub> (kN/m²)</th></tr>`;
   E.fa.forEach(x=>{t+=`<tr><td>${x.k==='bard'?'Bardage':'Couverture'} (complexe G1)</td><td class="n">${f(x.W,3)}</td><td>${inp(x.k,'zH',1,.1)}</td><td>${inp(x.k,'TaT',1,.1)}</td><td>${inp(x.k,'qa',2,.5)}</td><td>${inp(x.k,'ga',1,.1)}</td><td class="n">${f(x.Sa,3)}</td><td class="n"><b>${f(x.Fa,4)}</b></td></tr>`});
-  t+=`</table><div class="note">S<sub>a</sub> = α·S·[3(1+z/H)/(1+(1−T<sub>a</sub>/T<sub>1</sub>)²) − 0,5] ≥ α·S (éq. 4.24) ; q<sub>a</sub> = 2,0 pour façades/cloisons (Tab. 4.4) ; γ<sub>a</sub> = 1,0 (§4.3.5.3) ; z/H = 1 et T<sub>a</sub>/T<sub>1</sub> = 1 (enveloppe) → S<sub>a</sub> = 5,5·α·S. Hypothèses à justifier selon l'élément (fixations comprises).</div>`;
+  t+=`</table><div class="note">S<sub>a</sub> = α·S·[3(1+z/H)/(1+(1−T<sub>a</sub>/T<sub>1</sub>)²) − 0,5] ≥ α·S (éq. 4.24) ; q<sub>a</sub> = 2,0 pour façades/cloisons (Tab. 4.4) ; γ<sub>a</sub> = 1,0 (§4.3.5.3(2) ; 1,5 au moins pour un ancrage d'équipement de réseau vital ou un réservoir de substance toxique ou explosive, §4.3.5.3(1)P ; AN sans modification) ; z/H = 1 et T<sub>a</sub>/T<sub>1</sub> = 1 (enveloppe) → S<sub>a</sub> = 5,5·α·S. Hypothèses à justifier selon l'élément (fixations comprises).</div>`;
   const foc=document.activeElement?.id; $('seismeFa').innerHTML=t;
   document.querySelectorAll('#seismeFa input').forEach(i=>i.oninput=render);
   if(foc&&$(foc)&&foc.startsWith('fa_')){$(foc).focus();}
@@ -779,7 +779,7 @@ function renderICPE(K,E){
     h+=`<table><tr><th>Comparaison (rocher × sol)</th><th class="n">a<sub>g</sub> (m/s²)</th><th class="n">S</th><th class="n">a<sub>g</sub>·S (m/s²)</th><th class="n">α·S</th><th class="n">Écart</th></tr>
       <tr><td>Risque normal : catégorie ${E.cat} (γ<sub>I</sub> = ${f(E.gI,1)}), ${E.sol==='DE'?'sol D/E':'sol '+E.sol}</td><td class="n">${f(E.ag,2)}</td><td class="n">${f(E.S,2)}</td><td class="n">${f(n,2)}</td><td class="n">${f(n/9.81,3)}</td><td class="n">référence</td></tr>
       <tr class="key"><td>ICPE ${LIB_INST[K.install]} (${f(I.retour,0)} ans), ${K.sol==='DE'?'sol D/E':'sol '+K.sol}</td><td class="n">${f(I.ag,2)}</td><td class="n">${f(I.S,2)}</td><td class="n">${f(i,2)}</td><td class="n">${f(i/9.81,3)}</td><td class="n">${i>=n?'+':'−'}${f(Math.abs(i/n-1)*100,0)} %</td></tr></table>`; }
-  h+=`<div class="msg warn"><b>À vérifier</b> : l'arrêté fixe le spectre élastique, pas la méthode de calcul des équipements. Le coefficient de comportement (q ou q<sub>a</sub>) et le coefficient γ<sub>a</sub> relèvent des guides techniques reconnus par le ministère (art. 11 et 12), non consultés. Proposition prudente en attendant : q<sub>a</sub> = 1 et γ<sub>a</sub> = 1,5 (EN 1998-1 §4.3.5.3, matières dangereuses).</div>`;
+  h+=`<div class="msg warn"><b>Coefficients des équipements critiques</b> : l'arrêté fixe le spectre élastique, pas la méthode de calcul des équipements. <b>γ<sub>a</sub></b> : NF EN 1998-1 §4.3.5.3 (AN française sans modification) : γ<sub>a</sub> ≥ 1,5 pour les ancrages de machines et d'équipements nécessaires au fonctionnement des réseaux vitaux et pour les réservoirs et récipients contenant des substances toxiques ou explosives présentant des risques pour la sécurité publique (1)P ; γ<sub>a</sub> = 1,0 dans les autres cas (2). Un équipement critique d'une installation Seveso relève en général du (1)P : <b>γ<sub>a</sub> ≥ 1,5</b> (réservoirs, récipients) ; pour une tuyauterie de matière dangereuse, que la clause ne cite pas, γ<sub>a</sub> = 1,5 est retenu par prudence. <b>À vérifier</b> : le coefficient de comportement q<sub>a</sub> (proposition prudente : 1) et les exigences éventuelles des guides reconnus par le ministère (art. 11 et 12 ; DT 106, DT 111, DT 114), non consultés.</div>`;
   $('icpeRes').innerHTML=h; $('icpeGraph').innerHTML=graphICPE(I,E);
 }
 function graphICPE(I,E){
@@ -934,7 +934,8 @@ function renderSyn(Z,V,N,E,cc,cb,CVH={},cp={tot:0},K=null){
       +r('Palier élastique S<sub>e</sub> = 2,5·a<sub>g</sub>·S',f(I.Sepal,3),'m/s²','art. 14 ; EN 1998-1 éq. (3.3)')
       +r('Vertical : a<sub>vg</sub> / T<sub>Bv</sub>–T<sub>Cv</sub>–T<sub>Dv</sub>',`${f(I.avg,2)} m/s² / ${f(I.TBv,2)}–${f(I.TCv,2)}–${f(I.TDv,2)} s`,'',refICPE(I))
       +r('Étude séisme (art. 12)',K.exc&&K.exc.applique?'art. 12 non applicable (étude locale)':K.oblig?'obligatoire':'non exigée','','art. 12 et 13',K.oblig&&K.ech?'échéance : '+K.ech:'')
-      +r('q / q<sub>a</sub> et γ<sub>a</sub> des équipements critiques','à vérifier','','Guides reconnus (art. 11 et 12)','proposition prudente : qa = 1, γa = 1,5')); }
+      +r('γ<sub>a</sub> des équipements critiques','≥ 1,5','','NF EN 1998-1 §4.3.5.3(1)P (AN sans modification)','réservoirs et récipients de substances toxiques ou explosives ; tuyauteries : 1,5 par prudence')
+      +r('q<sub>a</sub> des équipements critiques','à vérifier','','Guides reconnus (art. 11 et 12)','proposition prudente : qa = 1')); }
   h+=(CVH.prof||'')+(CVH.bat||'')+(CVH.ti||'')+(CVH.mi||'');
   if(V&&E) h+=`<div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><h2>Profil q<sub>p</sub>(z)</h2>${graphVent(V)}</div><div><h2>Spectres de réponse (H et V)</h2>${graphSpectre(E)}</div></div>`;
   h+=`<div class="note">Zones issues de la base de zonage du classeur « ${esc(ZONAGE.source)} » (vent/neige : par canton ; séisme : par commune), à confirmer sur les textes en vigueur. Outil d'aide : les résultats doivent être vérifiés par l'ingénieur ; il ne dispense pas de la lecture des textes. Non traités : accumulations de neige (obstacles, noues, acrotères), procédure 2 d'orographie (obstacle isolé : valeur à saisir), cas cycloniques des DROM.</div>`;
@@ -1078,12 +1079,12 @@ function ecrireClimat(Z,V,N,E,K){ const c=S.commune;
 }
 $('versS1').onclick=()=>{ render(); location.href='../supports/'; };
 </script>
-<script src="../commun/cahier.js?v=3.82"></script>
+<script src="../commun/cahier.js?v=3.83"></script>
 <script>CAHIER.remplir({affaire:'affaire',auteur:'realise'});</script>
-<script src="../commun/replier.js?v=3.82"></script>
-<script src="../commun/aide.js?v=3.82"></script>
-<script src="aide-c1.js?v=3.82"></script>
-<script src="../commun/export.js?v=3.82"></script>
+<script src="../commun/replier.js?v=3.83"></script>
+<script src="../commun/aide.js?v=3.83"></script>
+<script src="aide-c1.js?v=3.83"></script>
+<script src="../commun/export.js?v=3.83"></script>
 <script>EXPORT.init({code:'C1',titre:'Charges climatiques et sismiques',
   zones:()=>[...document.querySelectorAll('#syn > .card')].concat(['ventRes','neigeRes','neigeToit','seismeRes','seismeGraph','icpeRes','seismeFa'].map(id=>document.getElementById(id).closest('.card')).filter(c=>!c.hidden)),
   donnees:()=>[document.querySelector('.panneau'),...document.querySelectorAll('main .card')],
