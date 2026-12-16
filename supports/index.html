@@ -517,7 +517,7 @@ function casDeCharge(D,Gm){
     // épreuve hydraulique (fluide moins dense que l'eau) : situation où le fluide de service est remplacé par l'eau, classée Q.
     // FL = fluide en service (compris dans G, retiré dans les combinaisons d'épreuve) ; EP = eau d'épreuve (contenu complet)
     if(D.cEP&&P.leger){ d.FL=(P.qop-P.qvide)*Lp; d.EP=(P.qeau-P.qvide)*Lp; if(d.FL>0) add('FL',t.n,transfert(t,[0,0,-d.FL])); if(d.EP>0) add('EP',t.n,transfert(t,[0,0,-d.EP])); }
-    if(D.cE){ const LE=+t.LE>0?+t.LE:Lp, E=LIBERTES.seisme(t.fonc,G,t.mu,kE,P.qop*LE+(+t.Gsup||0)); d.E=E; add('EX',t.n,transfert(t,[E.x,0,0])); add('EY',t.n,transfert(t,[0,E.y,0])); }   // séisme selon les libertés (3.79) : frottement si l'axe est libre
+    if(D.cE){ const LE=+t.LE>0?+t.LE:Lp, E=LIBERTES.seisme(t.fonc,G,t.mu,kE,P.qop*LE+(+t.Gsup||0)); d.E=E; add('EX',t.n,transfert(t,[E.x,0,0])); add('EY',t.n,transfert(t,[0,E.y,0])); }   // séisme selon les libertés (3.80) : frottement si l'axe est libre
     detail.push(d);
   }
   Gm.barres.forEach((e,k)=>{
