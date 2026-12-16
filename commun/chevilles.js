@@ -264,7 +264,7 @@ const CHEV = (() => {
         const rang = A.filter((a) => cOf(a) <= c1 + 1), front = po.annul ? A : rang;   // espace annulaire non comblé : rangée la plus proche du bord
         const par = (a) => (ux ? a.y : a.x), lo = ux ? -E.ym : -E.xm, hi = ux ? E.yp : E.xp;
         /* résistance du bord pour un ensemble de chevilles F, un angle α_V et une excentricité e_V.
-           3.77 : élément mince et étroit (c2,max < 1,5 c1 et h < 1,5 c1) : c1 remplacé par c1' = max(c2,max/1,5 ; h/1,5 ; s2,max/3) – §7.2.2.5, éq. (7.49)/(7.50), de mémoire, à vérifier sur le texte */
+           3.84 : élément mince et étroit (c2,max < 1,5 c1 et h < 1,5 c1) : c1 remplacé par c1' = max(c2,max/1,5 ; h/1,5 ; s2,max/3) – §7.2.2.5, éq. (7.49)/(7.50), de mémoire, à vérifier sur le texte */
         const resBord = (F, alphaV, eV1) => { const ps = [...new Set(F.map(par))].sort((p, q) => p - q), c2a = ps[0] - lo, c2b = hi - ps[ps.length - 1], c2max = Math.max(c2a, c2b), s2max = ps.length > 1 ? Math.max(...ps.slice(1).map((p, j) => p - ps[j])) : 0;
           const mince = c2max < 1.5 * c1 && h < 1.5 * c1, c1e = mince ? Math.min(c1, Math.max(c2max / 1.5, h / 1.5, s2max / 3)) : c1;
           const lf = Math.min(hef, d <= 24 ? 12 * d : Math.max(8 * d, 300)), al = 0.1 * Math.sqrt(lf / c1e), be = 0.1 * Math.pow(d / c1e, 0.2), k9 = cr ? 1.7 : 2.4;
@@ -280,7 +280,7 @@ const CHEV = (() => {
         let L = null;
         if (Vperp > 1e-6 || Vpar > 1e-6) { const alphaV = Vperp > 1e-6 ? Math.atan2(Vpar, Vperp) : Math.PI / 2, r = resBord(front, alphaV, ux ? ey : ex);
           L = { Ed: Vperp > 1e-6 ? Math.hypot(Vperp, Vpar) : Vpar, Rd: r.Rd, det: r.det }; }
-        /* 3.77 – efforts de sens opposés (torsion) : la somme algébrique du groupe annule les composantes vers le bord. Rangée la plus proche du bord vérifiée avec ses propres efforts :
+        /* 3.84 – efforts de sens opposés (torsion) : la somme algébrique du groupe annule les composantes vers le bord. Rangée la plus proche du bord vérifiée avec ses propres efforts :
            composantes perpendiculaires au bord en valeur absolue (prudent), composantes parallèles en somme algébrique, e_V = moment des efforts de la rangée par rapport à son centre / V_Ed
            (convention recoupée en boîte noire sur deux notes de torsion seule – à vérifier sur le texte, §6.2.2.2 et §7.2.2.5). On retient la plus défavorable des deux vérifications. */
         if (tors) { const iR = A.map((a, j) => j).filter((j) => cOf(A[j]) <= c1 + 1), vp = (j) => V[j].x * ux + V[j].y * uy, vl = (j) => V[j].x * uy - V[j].y * ux;

@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.77"></script>
-<script src="../commun/suivi.js?v=3.77"></script>
-<script src="../commun/projet.js?v=3.77"></script>
+<script src="../commun/auth.js?v=3.84"></script>
+<script src="../commun/suivi.js?v=3.84"></script>
+<script src="../commun/projet.js?v=3.84"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.77">
+<link rel="stylesheet" href="../commun/calc.css?v=3.84">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=3.77"></script>
-<script src="../commun/data/tuyauterie.js?v=3.77"></script>
-<script src="../commun/libertes.js?v=3.77"></script>
-<script src="../commun/acier.js?v=3.77"></script>
-<script src="../commun/assemblages.js?v=3.77"></script>
-<script src="../commun/barres3d.js?v=3.77"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.77"></script>
-<script src="../commun/data/gabarit-a2.js?v=3.77"></script>
-<script src="../commun/dessin.js?v=3.77"></script>
-<script src="../commun/zip.js?v=3.77"></script>
-<script src="../commun/coefvent.js?v=3.77"></script>
-<script src="../commun/cahier.js?v=3.77"></script>
-<script src="../commun/chevilles.js?v=3.77"></script>
-<script src="../commun/topo.js?v=3.77"></script>
+<script src="../commun/data/profils.js?v=3.84"></script>
+<script src="../commun/data/tuyauterie.js?v=3.84"></script>
+<script src="../commun/libertes.js?v=3.84"></script>
+<script src="../commun/acier.js?v=3.84"></script>
+<script src="../commun/assemblages.js?v=3.84"></script>
+<script src="../commun/barres3d.js?v=3.84"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.84"></script>
+<script src="../commun/data/gabarit-a2.js?v=3.84"></script>
+<script src="../commun/dessin.js?v=3.84"></script>
+<script src="../commun/zip.js?v=3.84"></script>
+<script src="../commun/coefvent.js?v=3.84"></script>
+<script src="../commun/cahier.js?v=3.84"></script>
+<script src="../commun/chevilles.js?v=3.84"></script>
+<script src="../commun/topo.js?v=3.84"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -173,6 +173,8 @@
     <label class="chk"><input type="checkbox" id="cEP"> Épreuve hydraulique (eau en Q, lignes à fluide plus léger que l'eau)</label>
     <h3>Climat et séisme du projet (C1)</h3>
     <div class="note" id="infoC1"></div>
+    <div id="blocICPE" hidden><label>Séisme appliqué au support</label><select id="sisReg"><option value="icpe">ICPE – équipement critique au séisme (C1, arrêté du 4/10/2010 modifié, section II)</option><option value="rn">Risque normal (NF EN 1998-1, catégorie d'importance) – équipement non critique</option></select>
+      <details class="noprint" style="margin-top:4px"><summary class="note" style="cursor:pointer">❓ ICPE ou risque normal pour ce support ?</summary><div class="note">« ICPE » si le support porte au moins une tuyauterie ou un équipement listé comme <b>critique au séisme</b> par l'exploitant (étude séisme ou étude de dangers) : sa défaillance en cas de séisme entraînerait des effets graves hors du site (arrêté du 4/10/2010 modifié, art. 9). Sinon « Risque normal » (art. 10) : utilités, eau, air, lignes sans produit dangereux, supports dont la ruine ne touche aucun équipement critique. Sans la liste de l'exploitant, garder « ICPE » (prudent). L'option ICPE elle-même se règle dans <a href="../climat/">C1, onglet Séisme</a> (guide « Faut-il activer l'option ICPE ? »).</div></details></div>
     <div id="blocC1man">
       <div class="row"><div><label>q<sub>p</sub>(z) (kN/m²)</label><input id="qp" type="number" step="0.01" value="0.70"></div><div><label>s<sub>k</sub> (kN/m²)</label><input id="sk" type="number" step="0.05" value="0.45"></div></div>
       <div class="row"><div><label>Neige (ψ)</label><select id="altN"><option value="0">Alt. ≤ 1000 m</option><option value="1">Alt. > 1000 m</option></select></div><div><label>α·S = a<sub>g</sub>·S/g</label><input id="aS" type="number" step="0.01" value="0.10"></div></div>
@@ -327,6 +329,7 @@ function cartesTuyaux(){
       <div><label>Hauteur de l'élément sous le tuyau (mm)</label><input data-k="hl" type="number" step="5" value="${t.hl??''}" placeholder="auto"></div>
       <div><label>μ frottement</label><select data-k="mu">${opt([[0.3,'0,3 acier/acier'],[0.1,'0,1 PTFE (cale téflon ép. 10)'],[0,'0 (aucun)']],t.mu)}</select></div>
       ${LIBERTES.bloque(t.fonc,'Lo')?`<div><label>F<sub>x</sub> sur le support (kN)</label><input data-k="Fx" type="number" step="0.1" value="${t.fonc==='fixe'&&t.est?ancrage(t).F.toFixed(2):t.Fx}" ${t.fonc==='fixe'&&t.est?'disabled title="Estimé (voir ci-dessous)"':''} title="Effort axial transmis au support (résultat du calcul de tuyauterie)"></div>`:''}
+      ${LIBERTES.bloque(t.fonc,'Lo')?`<div><label>L<sub>E</sub> ligne tenue axialement au séisme (m)</label><input data-k="LE" type="number" step="1" min="0" value="${t.LE??''}" placeholder="portée" title="Séisme le long du tuyau : l'appui bloqué axialement (butée, point fixe) reprend l'inertie de toute la longueur de ligne qu'il tient (les guides et supports glissants ne reprennent que le frottement). Longueur issue de l'étude de flexibilité ; vide = portée du tuyau (minimum)."></div>`:''}
       ${LIBERTES.bloque(t.fonc,'Tr')?`<div><label>F<sub>y</sub> sur le support (kN)</label><input data-k="Fy" type="number" step="0.1" value="${t.Fy}"></div>`:''}
       ${LIBERTES.bloque(t.fonc,'Vr')?`<div><label>F<sub>z</sub> sur le support (kN, &gt; 0 soulèvement)</label><input data-k="Fz" type="number" step="0.1" value="${t.Fz}"></div>`:''}
       <div><label>G suppl. (kN)</label><input data-k="Gsup" type="number" step="0.1" value="${t.Gsup}"></div>
@@ -516,7 +519,7 @@ function casDeCharge(D,Gm){
     // épreuve hydraulique (fluide moins dense que l'eau) : situation où le fluide de service est remplacé par l'eau, classée Q.
     // FL = fluide en service (compris dans G, retiré dans les combinaisons d'épreuve) ; EP = eau d'épreuve (contenu complet)
     if(D.cEP&&P.leger){ d.FL=(P.qop-P.qvide)*Lp; d.EP=(P.qeau-P.qvide)*Lp; if(d.FL>0) add('FL',t.n,transfert(t,[0,0,-d.FL])); if(d.EP>0) add('EP',t.n,transfert(t,[0,0,-d.EP])); }
-    if(D.cE){ d.E=kE*G; add('EX',t.n,transfert(t,[d.E,0,0])); add('EY',t.n,transfert(t,[0,d.E,0])); }
+    if(D.cE){ const LE=+t.LE>0?+t.LE:Lp, E=LIBERTES.seisme(t.fonc,G,t.mu,kE,P.qop*LE+(+t.Gsup||0)); d.E=E; add('EX',t.n,transfert(t,[E.x,0,0])); add('EY',t.n,transfert(t,[0,E.y,0])); }   // séisme selon les libertés (3.80) : frottement si l'axe est libre
     detail.push(d);
   }
   Gm.barres.forEach((e,k)=>{
@@ -626,7 +629,7 @@ function donnees(){
     pm:profil($('prof').value),pt:multi?profil($('prof2').value):null,sabot:num('sabot'),tuyaux:tuyaux.map(t=>({...t,P:propsTuyau(t)})),
     cT:$('cT').checked,cW:$('cW').checked,cS:$('cS').checked,cE:$('cE').checked,cEP:$('cEP').checked,
     qp:num('qp'),cft:num('cft',1.2),cfp:$('cfp').value===''?null:num('cfp',2),sk:num('sk'),mus:num('mus',0.8),altN:$('altN').value==='1',
-    aS:num('aS'),zH:num('zH',1),TaT:num('TaT',1),qa:num('qa',1),ga:num('ga',1),dlim:num('dlim',150),dmax:num('dmax',5),jeu:num('jeu',50),
+    aS:num('aS'),sis:SIS_C1?{reg:SIS_C1.reg,ic:SIS_C1.ic}:null,zH:num('zH',1),TaT:num('TaT',1),qa:num('qa',1),ga:num('ga',1),dlim:num('dlim',150),dmax:num('dmax',5),jeu:num('jeu',50),
     eUU:Math.min(Math.max(num('eUU',0.2),0),Math.max(Math.max(num('Lt',0.8),0.1)-Math.min(Math.max(num('W2',0.6),0.1),Math.max(num('Lt',0.8),0.1)),0)),platine:$('platine').value,Sj:num('Sj',500),cible:Math.min(Math.max(num('rCible',90),50),100)/100,app:typ==='murA'?appDims():null};
 }
 function majFormulaire(){
@@ -1103,9 +1106,9 @@ function ddc(V,env){
   $('rDDC').innerHTML=h;
 }
 function charges(V,D){
-  $('rCharges').innerHTML=`<table><tr><th>Tuyauterie</th><th>Barre</th><th class="n">G (kN)</th><th class="n">T : F<sub>x</sub> / F<sub>y</sub> / F<sub>z</sub> (kN)</th><th class="n">S (kN)</th><th class="n">W (kN)</th><th class="n">E<sub>P</sub> eau (kN)</th><th class="n">E (kN)</th></tr>`+
-   V.CC.detail.map((d,k)=>`<tr><td>${escH(d.nom)}</td><td>${escH(V.Gm.B[V.Gm.T[k].bi].lib)}</td><td class="n">${f(d.G,2)}</td><td class="n">${d.T.map(x=>f(x,2)).join(' / ')}</td><td class="n">${f(d.S,2)}</td><td class="n">${f(d.W,2)}</td><td class="n">${d.EP?f(d.EP,2)+(d.FL!=null?`<br><span class="note">fluide ${f(d.FL,2)}</span>`:''):'—'}</td><td class="n">${f(d.E,2)}</td></tr>`).join('')+
-   `</table><div class="note">G = q<sub>service</sub> × portée + G suppl. · E<sub>P</sub> = eau d'épreuve × portée (lignes à fluide moins dense que l'eau, l'eau remplaçant le fluide de service) · T : frottement μ·G (glissant), + F<sub>y</sub> (guidé), efforts saisis (point fixe) · S = μ·s<sub>k</sub>·D<sub>cal</sub>·portée · W = q<sub>p</sub>·c<sub>f</sub>·D<sub>cal</sub>·portée (EN 1991-1-4 §7.9) · E = S<sub>a</sub>·γ<sub>a</sub>/q<sub>a</sub>·G avec S<sub>a</sub> = ${f(V.CC.Sa,3)} (EN 1998-1 éq. 4.24). Profilés : poids propre, vent q<sub>p</sub>·c<sub>f</sub>·largeur exposée (ψ<sub>λ</sub> = 1), c<sub>f</sub> = ${D.cfp!=null?f(D.cfp,2)+' (saisi)':[...new Set(V.Gm.B.map(b=>b.p.f))].map(fa=>fa+' '+f(CF_FAM[fa]??2,2)).join(', ')+' (NF EN 1991-1-4/NA fig. 7.39–7.50, ramené à la largeur projetée)'}, masse sismique.</div>`;
+  $('rCharges').innerHTML=`<table><tr><th>Tuyauterie</th><th>Barre</th><th class="n">G (kN)</th><th class="n">T : F<sub>x</sub> / F<sub>y</sub> / F<sub>z</sub> (kN)</th><th class="n">S (kN)</th><th class="n">W (kN)</th><th class="n">E<sub>P</sub> eau (kN)</th><th class="n">E : X / Y (kN)</th></tr>`+
+   V.CC.detail.map((d,k)=>`<tr><td>${escH(d.nom)}</td><td>${escH(V.Gm.B[V.Gm.T[k].bi].lib)}</td><td class="n">${f(d.G,2)}</td><td class="n">${d.T.map(x=>f(x,2)).join(' / ')}</td><td class="n">${f(d.S,2)}</td><td class="n">${f(d.W,2)}</td><td class="n">${d.EP?f(d.EP,2)+(d.FL!=null?`<br><span class="note">fluide ${f(d.FL,2)}</span>`:''):'—'}</td><td class="n">${d.E?`${f(d.E.x,2)} / ${f(d.E.y,2)}<br><span class="note">${d.E.fx==='frottement'?'X frott.':'X bloqué'} · ${d.E.fy==='frottement'?'Y frott.':'Y bloqué'}</span>`:'—'}</td></tr>`).join('')+
+   `</table><div class="note">G = q<sub>service</sub> × portée + G suppl. · E<sub>P</sub> = eau d'épreuve × portée (lignes à fluide moins dense que l'eau, l'eau remplaçant le fluide de service) · T : frottement μ·G (glissant), + F<sub>y</sub> (guidé), efforts saisis (point fixe) · S = μ·s<sub>k</sub>·D<sub>cal</sub>·portée · W = q<sub>p</sub>·c<sub>f</sub>·D<sub>cal</sub>·portée (EN 1991-1-4 §7.9) · E = k<sub>E</sub>·G, k<sub>E</sub> = S<sub>a</sub>·γ<sub>a</sub>/q<sub>a</sub> = ${f(V.CC.kE,3)} avec S<sub>a</sub> = ${f(V.CC.Sa,3)} (EN 1998-1 éq. 4.24), transmis selon les libertés de l'appui : direction libre → frottement min(k<sub>E</sub> ; μ)·G (la tuyauterie glisse) ; direction bloquée → effort complet, k<sub>E</sub>·(q·L<sub>E</sub> + G suppl.) le long du tuyau (L<sub>E</sub> : longueur de ligne tenue axialement, la portée par défaut). Profilés : poids propre, vent q<sub>p</sub>·c<sub>f</sub>·largeur exposée (ψ<sub>λ</sub> = 1), c<sub>f</sub> = ${D.cfp!=null?f(D.cfp,2)+' (saisi)':[...new Set(V.Gm.B.map(b=>b.p.f))].map(fa=>fa+' '+f(CF_FAM[fa]??2,2)).join(', ')+' (NF EN 1991-1-4/NA fig. 7.39–7.50, ramené à la largeur projetée)'}, masse sismique.</div>`;
 }
 function entraxes(D,V){
   const T=V.Gm.T,out=[];
@@ -1262,7 +1265,11 @@ function alertes(D,V){
     add('info','Support double U : assemblages traverse – montant',`Modèle à nœuds rigides : traverse haute en tête des montants, traverse basse à h = ${f(D.hUU*1000,0)} mm sous la traverse haute, fixée sur la face des montants (platine d'about boulonnée ou soudure). Ces assemblages (boulons, platine, excentricités de la traverse par rapport à l'axe du montant) sont à vérifier dans AS2 (bouton « Vérifier l'assemblage dans AS2 », profilés en I ou H) ou à justifier par ailleurs.`,'NF EN 1993-1-8 §6'); }
   if(D.typ==='murJ'&&D.pt){ const bc=V.Gm.B[0], bj=V.Gm.B[1], lc=bc.ext([1,0,0])*1000, lj=bj.ext([1,0,0])*1000, pos=$('orient').value==='0'?'sur chant':'à plat';
     if(lj>lc+0.5) add('bloq',`Jambe de force plus large que la console`,`Largeur perpendiculaire au plan du support (profilés ${pos}) : jambe ${escH(D.pt.n)} = ${f(lj,0)} mm &gt; console ${escH(D.pm.n)} = ${f(lc,0)} mm. La jambe doit tenir dans la largeur de la console pour être soudée : prendre une jambe moins large (ou une console plus large).`,'Règle de conception (assemblage soudé)','t'); }
-  if(D.cE){ let cl=null; try{cl=JSON.parse(localStorage.getItem('fip.climat'));}catch(e){} const avg=cl&&cl.seisme&&cl.seisme.avg;
+  if(D.cE){ const frX=V.CC.detail.filter(d=>d.E&&d.E.fx==='frottement'), blX=Gm.T.filter(t=>LIBERTES.bloque(t.fonc,'Lo'));      // séisme selon les libertés (3.80)
+    if(frX.length) add('info','Séisme le long des tuyaux plafonné par le frottement',`${frX.map(d=>escH(d.nom)).join(', ')} : appui${frX.length>1?'s':''} libre${frX.length>1?'s':''} le long du tuyau, la tuyauterie glisse ; le support ne reprend que le frottement min(k<sub>E</sub> ; μ)·G (k<sub>E</sub> = ${f(V.CC.kE,2)}). L'inertie axiale de la ligne doit être reprise par ses points fixes et butées axiales : à confirmer par l'étude de flexibilité (CAESAR II ou autre).`,'NF EN 1998-1 §4.3.5 ; libertés de l\'appui');
+    if(blX.length) add('info','Séisme le long des tuyaux sur un appui bloqué axialement',`${blX.map(t=>`${escH(t.nom)} (L<sub>E</sub> = ${f(+t.LE>0?+t.LE:+t.portee||0,1)} m${+t.LE>0?'':', portée par défaut'})`).join(', ')} : l'appui reprend l'inertie de toute la ligne qu'il tient axialement, k<sub>E</sub>·q·L<sub>E</sub>. Saisir L<sub>E</sub> d'après l'étude de flexibilité.`,'NF EN 1998-1 §4.3.5');
+    const avg=SIS_C1&&SIS_C1.avg;                                                   // a_vg du séisme retenu (ICPE ou risque normal)
+    if(D.sis&&D.sis.reg==='icpe'){ const I=D.sis.ic; add(D.ga<1.5||D.qa>1?'warn':'info',D.ga<1.5?'Séisme ICPE (équipement critique) : γ<sub>a</sub> < 1,5 et q<sub>a</sub> à vérifier':'Séisme ICPE (équipement critique) : q<sub>a</sub> à vérifier',`α·S = ${f(D.aS,3)} pris dans C1 (arrêté du 4/10/2010 modifié, section II : Seveso seuil ${escH(I.seveso)}, installation ${escH(I.install)}, ${f(I.retour,0)} ans, a<sub>g</sub> = ${f(I.ag,2)} m/s² sans γ<sub>I</sub>, sol ${escH(I.sol==='DE'?'D/E':I.sol)} S = ${f(I.S,2)}${I.source==='etude'?', étude locale art. 14-2':''}). Retenu ici q<sub>a</sub> = ${f(D.qa,1)}, γ<sub>a</sub> = ${f(D.ga,1)}. γ<sub>a</sub> : au moins 1,5 pour les réservoirs et récipients de substances toxiques ou explosives et les ancrages d'équipements de réseaux vitaux (NF EN 1998-1 §4.3.5.3(1)P, AN sans modification) ; pour une tuyauterie de matière dangereuse, que la clause ne cite pas, 1,5 par prudence${D.ga<1.5?' : <b>γ<sub>a</sub> = '+f(D.ga,1)+' à justifier</b>':''}. q<sub>a</sub> : l'arrêté ne le fixe pas (guides reconnus par le ministère, art. 12, non consultés) : proposition prudente q<sub>a</sub> = 1, à vérifier.`,'Arrêté du 4/10/2010 modifié, art. 14-1 ; NF EN 1998-1 §4.3.5.3'); }
     const long=Gm.B.filter(b=>!b.vert&&b.paf&&b.Lref>5);
     if(avg>0.25*9.81&&long.length) add('warn','Séisme : composante verticale à considérer',`a<sub>vg</sub> = ${f(avg,2)} m/s² &gt; 0,25·g et porte-à-faux de plus de 5 m (${long.map(b=>escH(b.lib)).join(', ')}) : composante verticale non calculée par S1, à vérifier séparément.`,'NF EN 1998-1 §4.3.3.5.2(1)');
     else if(avg>0.25*9.81) add('info','Séisme : composante verticale','a<sub>vg</sub> &gt; 0,25·g (zone 5), mais aucune console de plus de 5 m ni portée de 20 m : la composante verticale n\'est pas requise pour ce support.','NF EN 1998-1 §4.3.3.5.2(1)'); }
@@ -1836,15 +1843,18 @@ function optimiser(){
   },30);
 }
 /* données climatiques et sismiques du projet (C1, fip.climat) appliquées à chaque calcul ; sans C1 : saisie manuelle */
+let SIS_C1=null;                                          // séisme retenu (C1) : { reg 'icpe' | 'rn', avg, ic, rn }
 function appliquerC1(){
   let o=null; try{o=JSON.parse(localStorage.getItem('fip.climat'));}catch(e){}
   $('blocC1man').hidden=!!o;
-  if(!o){$('infoC1').innerHTML='⚠ Pas de données C1 dans le projet : valeurs saisies ci-dessous. <a href="../climat/">Renseigner C1</a> pour les relier au projet.';return false;}
+  if(!o){SIS_C1=null; $('blocICPE').hidden=true; $('infoC1').innerHTML='⚠ Pas de données C1 dans le projet : valeurs saisies ci-dessous. <a href="../climat/">Renseigner C1</a> pour les relier au projet.';return false;}
   const z=Math.max(num('zsol',2)+(['mur','murJ','murA'].includes(typeSup())?0:num('Lm',1)),0.1);
   if(o.vent){const v=o.vent;const co=v.coMode==='p1'&&v.dAc!=null?Math.max(1,1+0.004*v.dAc*Math.exp(-0.014*(Math.max(z,10)-10))):(v.co||1),zz=Math.max(z,v.zmin),cr=v.kr*Math.log(zz/v.z0),vm=cr*co*v.vb,Iv=v.kI/Math.log(zz/v.z0);$('qp').value=((1+7*Iv)*0.5*v.rho*vm*vm/1000).toFixed(3);}
   if(o.neige){$('sk').value=o.neige.sk.toFixed(3);$('altN').value=o.neige.alt>1000?'1':'0';}
-  if(o.seisme){$('aS').value=(o.seisme.alpha*o.seisme.S).toFixed(4);}
-  $('infoC1').innerHTML=`✓ Données du projet (C1, mises à jour automatiquement) : ${escH(o.lieu||'')} – q<sub>p</sub> recalculé à z = ${f(z,1)} m (sol + support)${o.vent?`, c<sub>o</sub>(z) = ${f(o.vent.coMode==='p1'&&o.vent.dAc!=null?Math.max(1,1+0.004*o.vent.dAc*Math.exp(-0.014*(Math.max(z,10)-10))):(o.vent.co||1),3)}`:''} ; s<sub>k</sub> = ${o.neige?f(o.neige.sk,2):'—'} kN/m² ; α·S = ${o.seisme?f(o.seisme.alpha*o.seisme.S,3):'—'}. <a href="../climat/">Modifier dans C1</a>`;
+  const ic=o.seismeICPE&&o.seismeICPE.alpha>0?o.seismeICPE:null; $('blocICPE').hidden=!ic;          // séisme ICPE des équipements critiques (C1, 3.81) : choix par support (3.82)
+  const se=ic&&$('sisReg').value!=='rn'?ic:o.seisme; SIS_C1=se?{reg:se===ic?'icpe':'rn',avg:se.avg,ic,rn:o.seisme}:null;
+  if(se){$('aS').value=(se.alpha*se.S).toFixed(4);}
+  $('infoC1').innerHTML=`✓ Données du projet (C1, mises à jour automatiquement) : ${escH(o.lieu||'')} – q<sub>p</sub> recalculé à z = ${f(z,1)} m (sol + support)${o.vent?`, c<sub>o</sub>(z) = ${f(o.vent.coMode==='p1'&&o.vent.dAc!=null?Math.max(1,1+0.004*o.vent.dAc*Math.exp(-0.014*(Math.max(z,10)-10))):(o.vent.co||1),3)}`:''} ; s<sub>k</sub> = ${o.neige?f(o.neige.sk,2):'—'} kN/m²  ; α·S = ${SIS_C1?f(+$('aS').value,3):'—'}${SIS_C1&&SIS_C1.reg==='icpe'?` (<b>séisme ICPE</b> : Seveso seuil ${ic.seveso}, installation ${ic.install}, ${f(ic.retour,0)} ans, a<sub>g</sub> = ${f(ic.ag,2)} m/s² sans γ<sub>I</sub>, S = ${f(ic.S,2)}${o.seisme?` ; risque normal : α·S = ${f(o.seisme.alpha*o.seisme.S,3)}`:''})`:ic?` (risque normal ; séisme ICPE de C1 non appliqué : α·S = ${f(ic.alpha*ic.S,3)})`:''}. <a href="../climat/">Modifier dans C1</a>`;
   return true;
 }
 function importerC1(){ appliquerC1(); calc(); }
@@ -1987,13 +1997,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=3.77"></script>
-<script src="../commun/aide.js?v=3.77"></script>
-<script src="../commun/notes.js?v=3.77"></script>
-<script src="ndc-s1.js?v=3.77"></script>
+<script src="../commun/replier.js?v=3.84"></script>
+<script src="../commun/aide.js?v=3.84"></script>
+<script src="../commun/notes.js?v=3.84"></script>
+<script src="ndc-s1.js?v=3.84"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=3.77"></script>
-<script src="../commun/export.js?v=3.77"></script>
+<script src="aide-s1.js?v=3.84"></script>
+<script src="../commun/export.js?v=3.84"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>

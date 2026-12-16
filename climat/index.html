@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.77"></script>
-<script src="../commun/suivi.js?v=3.77"></script>
-<script src="../commun/projet.js?v=3.77"></script>
+<script src="../commun/auth.js?v=3.84"></script>
+<script src="../commun/suivi.js?v=3.84"></script>
+<script src="../commun/projet.js?v=3.84"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — C1 Charges climatiques et sismiques</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
@@ -14,11 +14,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../commun/lib/leaflet/leaflet.css">
 <script src="../commun/lib/leaflet/leaflet.js"></script>
-<script src="data/zonage.js?v=3.77"></script>
-<script src="data/communes.js?v=3.77"></script>
-<script src="data/departements.js?v=3.77"></script>
-<script src="../commun/coefvent.js?v=3.77"></script>
-<script src="../commun/charges.js?v=3.77"></script>
+<script src="data/zonage.js?v=3.84"></script>
+<script src="data/communes.js?v=3.84"></script>
+<script src="data/departements.js?v=3.84"></script>
+<script src="../commun/coefvent.js?v=3.84"></script>
+<script src="../commun/icpe.js?v=3.84"></script>
+<script src="../commun/charges.js?v=3.84"></script>
 <style>
 :root{
   --fip-bleu:#114088; --fip-bleu-fonce:#0b2d63; --fip-rouge:#e30009; --fip-ciel:#0098db;
@@ -114,6 +115,7 @@ tr.key td.n{color:var(--fip-bleu)}
 .msg.bad{background:var(--bad-soft);color:var(--bad)}
 .msg.ok{background:var(--ok-soft);color:var(--ok)}
 .msg.info{background:#eaf1fa;color:var(--ink)}
+.guideIC{margin:8px 0;padding:6px 10px;border:1px solid #c9d6e8;border-radius:6px;background:#f6f9fd}.guideIC summary{cursor:pointer;font-weight:700;color:var(--ink)}.guideIC ul{margin:4px 0 4px 18px;padding:0}
 .note{font-size:12px;color:var(--muted)}
 .cpx td{padding:3px 4px}.cpx select,.cpx input{padding:4px 6px;font-size:12px}
 .cpx input.e{width:80px}
@@ -285,10 +287,34 @@ svg text{font-family:inherit}
       <label>Bâtiment de plus de 2 niveaux ?</label><select id="niv"><option>Non</option><option>Oui</option></select>
       <label>Forçage de la zone de sismicité (facultatif)</label><select id="fSeisme"><option value="">— base de zonage —</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
       <div class="note">Catégorie : arrêté du 22/10/2010, art. 2. Classe de sol : NF EN 1998-1 §3.1.2, Tab. 3.1 (étude de sol). q : §4.3.3.4 et chapitres matériaux, à justifier (ossature acier peu dissipative, classe DCL : q = 1,5 en général, NF EN 1998-1 §6.1.2, Tab. 6.1 + AN). Masse : combinaison G + ψ<sub>2</sub>·Q.</div>
+      <h2 style="margin-top:16px">ICPE – équipements critiques au séisme</h2>
+      <details class="noprint guideIC" id="icGuide"><summary>❓ Faut-il activer l'option ICPE ? (guide de décision)</summary>
+        <div class="note" style="margin:6px 0">Les réponses viennent du client ou de l'exploitant : arrêté préfectoral d'autorisation (statut Seveso), étude de dangers et étude séisme (liste des équipements critiques), date de la première autorisation.</div>
+        <label>1. Le site est-il une installation classée (ICPE) <b>Seveso</b> ?</label><select id="gq1"><option value="">— répondre —</option><option value="haut">Oui, seuil haut</option><option value="bas">Oui, seuil bas</option><option value="non">Non (non classé, ou ICPE non Seveso)</option><option value="nsp">Je ne sais pas</option></select>
+        <label>2. L'ouvrage étudié porte-t-il des <b>équipements critiques au séisme</b> ?</label><select id="gq2"><option value="">— répondre —</option><option value="oui">Oui, au moins un (tuyauterie, réservoir, équipement listé par l'exploitant)</option><option value="non">Non, aucun équipement critique</option><option value="nsp">Je ne sais pas</option></select>
+        <label>3. Date de la <b>première autorisation</b> de l'installation</label><select id="gq3"><option value="">— répondre —</option><option value="nouvelle">À partir du 1er janvier 2013, ou modification substantielle avec constructions nouvelles après cette date</option><option value="existante">Avant le 1er janvier 2013, sans modification substantielle depuis</option><option value="nsp">Je ne sais pas</option></select>
+        <div id="gRes"></div>
+      </details>
+      <label class="chk" style="display:flex;gap:6px;align-items:flex-start"><input type="checkbox" id="icOn" checked style="width:auto;margin-top:2px"> <span>Appliquer la section II de l'arrêté du 4/10/2010 modifié (installations Seveso)</span></label>
+      <div id="icChamps">
+        <div class="row">
+          <div><label>Statut Seveso</label><select id="icSev"><option value="haut" selected>Seuil haut</option><option value="bas">Seuil bas</option><option value="non">Non Seveso (section II sans objet)</option></select></div>
+          <div><label>Installation (art. 9)</label><select id="icInst"><option value="nouvelle" selected>Nouvelle – période de retour 5 000 ans</option><option value="existante">Existante – période de retour 3 000 ans</option></select></div>
+        </div>
+        <label>Spectre</label><select id="icSrc"><option value="arrete" selected>Arrêté, art. 14-1 (valeurs par zone de sismicité)</option><option value="etude">Étude de zonage sismique locale, art. 14-2 (valeurs saisies)</option></select>
+        <div id="icEtude" hidden>
+          <div class="row"><div><label>a<sub>g</sub> horizontale au rocher (m/s²)</label><input id="icAg" type="number" step="0.01" min="0"></div><div><label>a<sub>vg</sub> verticale (m/s²)</label><input id="icAvg" type="number" step="0.01" min="0"></div></div>
+          <div class="row4"><div><label>S</label><input id="icS" type="number" step="0.05" min="0"></div><div><label>T<sub>B</sub> (s)</label><input id="icTB" type="number" step="0.01" min="0"></div><div><label>T<sub>C</sub> (s)</label><input id="icTC" type="number" step="0.05" min="0"></div><div><label>T<sub>D</sub> (s)</label><input id="icTD" type="number" step="0.25" min="0"></div></div>
+          <div class="row4"><div><label>Vertical T<sub>Bv</sub> (s)</label><input id="icTBv" type="number" step="0.01" min="0"></div><div><label>T<sub>Cv</sub> (s)</label><input id="icTCv" type="number" step="0.05" min="0"></div><div><label>T<sub>Dv</sub> (s)</label><input id="icTDv" type="number" step="0.25" min="0"></div><div></div></div>
+          <label>Référence de l'étude (organisme agréé, n° et date)</label><input id="icRef" placeholder="ex. étude de zonage sismique local, réf., date">
+        </div>
+      </div>
+      <div class="note">Seuls les <b>équipements critiques au séisme</b> des installations Seveso sont visés (art. 9 : équipement dont la défaillance en cas de séisme conduit à des phénomènes dangereux générant des zones de dangers graves hors du site, hors zones sans occupation humaine permanente). Le reste de l'installation (structures, bâtiments, supports non critiques) garde le séisme « à risque normal » ci-dessus (art. 10). Installation nouvelle : première autorisation à partir du 1<sup>er</sup> janvier 2013, ou modification substantielle avec constructions nouvelles après cette date ; sinon existante. La classe de sol et la zone sont celles saisies ci-dessus.</div>
     </div>
     <div>
       <div class="card"><h2>Action sismique — arrêté du 22/10/2010 + NF EN 1998-1 + AN</h2><div id="seismeRes"></div></div>
       <div class="card"><h2>Spectres de réponse horizontal et vertical (η = 1, amortissement 5 %)</h2><div id="seismeGraph"></div></div>
+      <div class="card" id="icpeCarte" hidden><h2>Séisme ICPE – équipements critiques (arrêté du 4/10/2010 modifié le 15/02/2018, section II)</h2><div id="icpeRes"></div><div id="icpeGraph"></div></div>
       <div class="card"><h2>Éléments non structuraux — F<sub>a</sub> = S<sub>a</sub>·W<sub>a</sub>·γ<sub>a</sub>/q<sub>a</sub> (EN 1998-1 §4.3.5.2)</h2><div id="seismeFa"></div><div id="cpxG1" style="margin-top:8px"></div></div>
     </div>
   </div></section>
@@ -507,6 +533,19 @@ function calcSeisme(zs,Wcouv,Wbard){
   return{zs,agR,cat,gI,ag,alpha,sol,S:S_,TB,TC,TD,env:sp.env,avg,rv,TBv,TCv,TDv,qv,Sve,Sdv,q,beta,Se,Sd,Sepal:ag*S_*2.5,Sdpal:ag*S_*2.5/q,Ct,H,T1,lam,m,Fb,domaine,fa,
     exig:EXIG[zs][['I','II','III','IV'].indexOf(cat)]};
 }
+/* ---------- ICPE : séisme des équipements critiques (commun/icpe.js), en parallèle du séisme à risque normal ---------- */
+function calcICPE(zs){
+  if(!$('icOn').checked||!zs) return null;
+  const seveso=$('icSev').value, install=$('icInst').value, src=$('icSrc').value, sol=$('sol').value;
+  if(seveso==='non') return {seveso,nonVise:true};
+  const A=ICPE.spectre({zone:zs,sol,install});
+  const I=src==='etude'?ICPE.spectreEtude({zone:zs,sol,install,ag:num('icAg'),avg:num('icAvg'),S:num('icS'),TB:num('icTB'),TC:num('icTC'),TD:num('icTD'),TBv:num('icTBv'),TCv:num('icTCv'),TDv:num('icTDv')}):A;
+  return {seveso,install,src,sol,zone:zs,I,A,ref:$('icRef').value.trim(),oblig:ICPE.etudeObligatoire({seveso,install,zone:zs,sol}),ech:ICPE.echeance({seveso,install,zone:zs}),
+    plancher:ICPE.plancherEtude(I),exc:ICPE.exceptionEtude(I,seveso)};
+}
+/* objet transmis au projet (fip.climat.seismeICPE, note d'hypothèses) : null si la section II n'est pas appliquée */
+const icpeProjet=K=>K&&K.I?{regime:'ICPE-II',seveso:K.seveso,install:K.install,retour:K.I.retour,source:K.src,ref:K.src==='etude'?K.ref:'',zone:K.zone,sol:K.sol,
+  ag:K.I.ag,alpha:K.I.alpha,S:K.I.S,TB:K.I.TB,TC:K.I.TC,TD:K.I.TD,avg:K.I.avg,TBv:K.I.TBv,TCv:K.I.TCv,TDv:K.I.TDv,etude:K.oblig}:null;
 function calcComplexe(k){                                   // complexes saisis dans G1 (1er complexe du type) : utilisés pour les forces sismiques des éléments non structuraux
   const G=CH.lire('G'), c=G&&(G.complexes||[]).find(x=>x.type===k);
   if(!c) return {lignes:[],st:0,maj:0,majv:0,tot:0,nom:null};
@@ -523,19 +562,20 @@ const msgStatut=s=>s.startsWith('⚠')?`<div class="msg warn">${esc(s)}</div>`:`
 function render(){
   const Z=zones();
   const cc=calcComplexe('couv'), cb=calcComplexe('bard'), cp=calcComplexe('plan');
-  const V=Z.zv||Z.vb0i?calcVent(Z.zv,Z.vb0i):null, N=Z.zn?calcNeige(Z.zn):null, E=Z.zs?calcSeisme(Z.zs,cc.tot,cb.tot):null;
-  window.__R={Z,V,N,E,cc,cb};
-  renderPanneau(Z,V,N,E); renderVent(Z,V); renderNeige(Z,N); renderSeisme(Z,E); renderCpxG1(cc,cb); const CVH=renderCV(V); renderSyn(Z,V,N,E,cc,cb,CVH,cp); colorerCarte(Z);
-  sauverNH(Z,V,N,E); ecrireClimat(Z,V,N,E);
+  const V=Z.zv||Z.vb0i?calcVent(Z.zv,Z.vb0i):null, N=Z.zn?calcNeige(Z.zn):null, E=Z.zs?calcSeisme(Z.zs,cc.tot,cb.tot):null, K=calcICPE(Z.zs);
+  window.__R={Z,V,N,E,cc,cb,K};
+  renderPanneau(Z,V,N,E); renderVent(Z,V); renderNeige(Z,N); renderSeisme(Z,E); renderICPE(K,E); renderCpxG1(cc,cb); const CVH=renderCV(V); renderSyn(Z,V,N,E,cc,cb,CVH,cp,K); colorerCarte(Z);
+  sauverNH(Z,V,N,E,K); ecrireClimat(Z,V,N,E,K);
 }
 /* enregistrement pour la note d'hypothèses (NH) : résumé + synthèse + détails */
-function sauverNH(Z,V,N,E){
+function sauverNH(Z,V,N,E,K){
   const c=S.commune, carte=id=>{ const el=$(id); const cd=el&&el.closest('.card'); return cd?cd.outerHTML:''; };
   const res={lieu:c?`${c.n} (${c.d}) – INSEE ${c.i}`:'', alt:num('alt'), adr:S.adr||'',
     vent:V?{zone:Z.zv||'—',vb0:V.vb0,vb0imp:V.imp,vb:V.vb,cat:V.t.id,z0:V.t.z0,ze:V.ze,co:V.co,qp:V.p.qp/1000,ce:V.p.ce,H:V.H,bat:$('bfOn').checked?CPI_NH:null,ti:$('tiOn').checked,mi:$('miOn').checked}:null,
     neige:N?{zone:Z.zn,A:N.A,sk:N.sk,sAd:N.sAd,Ce:N.Ce,Ct:N.Ct,m1:N.m1,m2:N.m2,maj:N.maj}:null,
     seisme:E?{zone:E.zs,cat:E.cat,gI:E.gI,agr:E.agR,ag:E.ag,sol:E.sol,S:E.S,TB:E.TB,TC:E.TC,TD:E.TD,q:E.q,Sepal:E.Sepal,Sdpal:E.Sdpal,avg:E.avg,exig:E.exig}:null};
-  CH.ecrire('C',{res,saisie:lireSaisie(),syn:$('syn').innerHTML,det:['ventRes','neigeRes','neigeToit','seismeRes','seismeFa'].map(carte).join('')});
+  const ic=icpeProjet(K); if(ic) res.seismeICPE=ic;
+  CH.ecrire('C',{res,saisie:lireSaisie(),syn:$('syn').innerHTML,det:['ventRes','neigeRes','neigeToit','seismeRes'].concat(ic?['icpeRes']:[],['seismeFa']).map(carte).join('')});
 }
 
 /* ---------- saisies conservées dans le projet (fip.hyp.C, champ « saisie ») : site et champs des onglets, relus à l'ouverture ---------- */
@@ -705,10 +745,82 @@ function renderSeisme(Z,E){
   const inp=(k,n,v,st)=>`<input id="fa_${n}_${k}" type="number" step="${st}" value="${$('fa_'+n+'_'+k)?.value??v}" style="width:70px">`;
   let t=`<table class="cpx"><tr><th>Élément</th><th class="n">W<sub>a</sub> (kN/m²)</th><th>z/H</th><th>T<sub>a</sub>/T<sub>1</sub></th><th>q<sub>a</sub></th><th>γ<sub>a</sub></th><th class="n">S<sub>a</sub></th><th class="n">F<sub>a</sub> (kN/m²)</th></tr>`;
   E.fa.forEach(x=>{t+=`<tr><td>${x.k==='bard'?'Bardage':'Couverture'} (complexe G1)</td><td class="n">${f(x.W,3)}</td><td>${inp(x.k,'zH',1,.1)}</td><td>${inp(x.k,'TaT',1,.1)}</td><td>${inp(x.k,'qa',2,.5)}</td><td>${inp(x.k,'ga',1,.1)}</td><td class="n">${f(x.Sa,3)}</td><td class="n"><b>${f(x.Fa,4)}</b></td></tr>`});
-  t+=`</table><div class="note">S<sub>a</sub> = α·S·[3(1+z/H)/(1+(1−T<sub>a</sub>/T<sub>1</sub>)²) − 0,5] ≥ α·S (éq. 4.24) ; q<sub>a</sub> = 2,0 pour façades/cloisons (Tab. 4.4) ; γ<sub>a</sub> = 1,0 (§4.3.5.3) ; z/H = 1 et T<sub>a</sub>/T<sub>1</sub> = 1 (enveloppe) → S<sub>a</sub> = 5,5·α·S. Hypothèses à justifier selon l'élément (fixations comprises).</div>`;
+  t+=`</table><div class="note">S<sub>a</sub> = α·S·[3(1+z/H)/(1+(1−T<sub>a</sub>/T<sub>1</sub>)²) − 0,5] ≥ α·S (éq. 4.24) ; q<sub>a</sub> = 2,0 pour façades/cloisons (Tab. 4.4) ; γ<sub>a</sub> = 1,0 (§4.3.5.3(2) ; 1,5 au moins pour un ancrage d'équipement de réseau vital ou un réservoir de substance toxique ou explosive, §4.3.5.3(1)P ; AN sans modification) ; z/H = 1 et T<sub>a</sub>/T<sub>1</sub> = 1 (enveloppe) → S<sub>a</sub> = 5,5·α·S. Hypothèses à justifier selon l'élément (fixations comprises).</div>`;
   const foc=document.activeElement?.id; $('seismeFa').innerHTML=t;
   document.querySelectorAll('#seismeFa input').forEach(i=>i.oninput=render);
   if(foc&&$(foc)&&foc.startsWith('fa_')){$(foc).focus();}
+}
+/* ---------- ICPE : résultats, obligations (art. 12, 13) et comparaison avec le risque normal ---------- */
+const LIB_SEV={haut:'Seveso seuil haut',bas:'Seveso seuil bas'}, LIB_INST={nouvelle:'nouvelle',existante:'existante'};
+const refICPE=I=>I.source==='etude'?'Arrêté 4/10/2010 mod., art. 14-2 (étude locale)':`Arrêté 4/10/2010 mod., art. ${I.article}`;
+/* ---------- guide de décision : faut-il activer l'option ICPE ? (art. 9, 10, 12 de l'arrêté du 4/10/2010 modifié) ---------- */
+function conseilICPE(q1,q2,q3){
+  if(!q1) return null;
+  const inst=q3==='existante'?'existante':'nouvelle', libI=inst==='nouvelle'?'nouvelle (5 000 ans)':'existante (3 000 ans)';
+  if(q1==='non') return {on:false,niv:'ok',txt:'<b>Décocher l\'option.</b> Hors installation Seveso, la section II de l\'arrêté du 4/10/2010 ne s\'applique pas : tout le projet suit le séisme « à risque normal » (art. 10 pour une ICPE soumise à autorisation ; arrêté du 22/10/2010 et Eurocode 8 dans tous les cas).'};
+  if(q1==='nsp') return {on:true,sev:'haut',inst,niv:'warn',txt:'<b>Statut Seveso à obtenir</b> auprès du client : il figure dans l\'arrêté préfectoral d\'autorisation et l\'étude de dangers. Indices : dépôt pétrolier, stockage de liquides inflammables, de gaz liquéfiés ou de produits toxiques en grande quantité (par exemple produits pétroliers à partir de 2 500 t en seuil bas et 25 000 t en seuil haut, directive Seveso III annexe I, <i>seuils à vérifier</i>). <b>En attendant</b> : laisser l\'option cochée en seuil haut (hypothèse la plus sévère) et le signaler dans la note d\'hypothèses.'};
+  const sev=q1, libS=sev==='haut'?'seuil haut':'seuil bas';
+  if(q2==='non') return {on:false,niv:'ok',txt:`<b>Décocher l'option.</b> Installation Seveso ${libS}, mais l'ouvrage ne porte aucun équipement critique au séisme : il suit le séisme à risque normal (art. 10 ; les art. 11 à 14 ne visent que les équipements critiques, art. 9).`};
+  if(q2==='nsp'||!q2) return {on:true,sev,inst,niv:'warn',txt:`<b>Liste des équipements critiques à obtenir</b> auprès de l'exploitant (étude séisme de l'art. 12 ou étude de dangers ; méthode du guide DT 106). Un équipement est critique si sa défaillance en cas de séisme conduit à des phénomènes dangereux générant des zones de dangers graves hors du site, en dehors des zones sans occupation humaine permanente (art. 9) : en pratique, une ligne ou un réservoir de produit inflammable ou toxique dont la perte de confinement a des effets hors des limites du site. <b>En attendant</b> : laisser l'option cochée (Seveso ${libS}, installation ${libI}).`};
+  return {on:true,sev,inst,niv:'ok',txt:`<b>Cocher l'option</b> : Seveso ${libS}, installation ${libI}${q3==='nsp'||!q3?' (date d\'autorisation inconnue : « nouvelle » retenue, hypothèse la plus sévère)':''}. Les valeurs ICPE ne valent que pour les équipements critiques : dans S1, garder « ICPE » pour les supports qui les portent et choisir « Risque normal » pour les autres.`};
+}
+function renderGuideICPE(){
+  const c=conseilICPE($('gq1').value,$('gq2').value,$('gq3').value), el=$('gRes'); if(!c){ el.innerHTML=''; return; }
+  const ok=c.on?($('icOn').checked&&$('icSev').value===c.sev&&$('icInst').value===c.inst):!$('icOn').checked;
+  el.innerHTML=`<div class="msg ${c.niv}" style="margin-top:8px">${c.txt}</div>`+(ok?'<div class="msg ok small">✔ Les réglages actuels correspondent à cette recommandation.</div>':`<div class="msg warn small">⚠ Les réglages actuels ne correspondent pas à cette recommandation. <button type="button" class="sec" id="gAppl">Appliquer la recommandation</button></div>`);
+  if($('gAppl')) $('gAppl').onclick=()=>{ $('icOn').checked=c.on; if(c.on){ $('icSev').value=c.sev; $('icInst').value=c.inst; } render(); };
+}
+function renderICPE(K,E){
+  renderGuideICPE();
+  const on=$('icOn').checked; $('icChamps').style.opacity=on?1:.45; document.querySelectorAll('#icChamps input, #icChamps select').forEach(e=>e.disabled=!on);
+  $('icEtude').hidden=$('icSrc').value!=='etude'||$('icSev').value==='non';
+  $('icpeCarte').hidden=!K; if(!K){ $('icpeRes').innerHTML=''; $('icpeGraph').innerHTML=''; return; }
+  if(K.nonVise){ $('icpeRes').innerHTML='<div class="msg ok">Installation non Seveso : la section II de l\'arrêté du 4/10/2010 (art. 11 à 14) ne s\'applique pas. Les règles « à risque normal » s\'appliquent (art. 10) : séisme calculé ci-dessus. Aucune donnée ICPE n\'est transmise au projet.</div>'; $('icpeGraph').innerHTML=''; return; }
+  const I=K.I; let h='';
+  if(!I){ $('icpeRes').innerHTML='<div class="msg warn">⚠ Étude locale (art. 14-2) : saisie incomplète ou incohérente (a<sub>g</sub>, a<sub>vg</sub>, S &gt; 0 ; T<sub>B</sub> ≤ T<sub>C</sub> ≤ T<sub>D</sub>, horizontal et vertical). Aucune donnée ICPE n\'est transmise au projet tant que la saisie n\'est pas complète.'+(K.A?` Pour mémoire, arrêté art. ${K.A.article} : a<sub>g</sub> = ${f(K.A.ag,2)} m/s², a<sub>vg</sub> = ${f(K.A.avg,2)} m/s², S = ${f(K.A.S,2)}.`:'')+'</div>'; $('icpeGraph').innerHTML=''; return; }
+  h+=`<div class="msg info small">Valeurs applicables aux seuls <b>équipements critiques au séisme</b> (art. 9 et 11 à 14). Les structures, bâtiments et supports non critiques gardent le séisme à risque normal (art. 10).</div>`;
+  h+=tete+ligne('Statut / installation',`${LIB_SEV[K.seveso]} / ${LIB_INST[K.install]}`,'','Arrêté 4/10/2010 mod., art. 9 et 12')
+   +ligne('Période de retour',f(I.retour,0),'ans',I.install==='nouvelle'?'art. 12 et 14-1-I-a':'art. 12 et 14-1-I-b')
+   +ligne('Zone de sismicité',K.zone,'','Décret n°2010-1255')
+   +ligne('a<sub>g</sub> horizontale au rocher (sans γ<sub>I</sub>)',f(I.ag,2),'m/s²',refICPE(I),1)
+   +ligne('a<sub>g</sub>/g',f(I.alpha,4),'','')
+   +ligne('Classe de sol / S',I.env?`enveloppe D/E / ${f(I.S,2)} (D : ${f(I.env[0].S,2)} ; E : ${f(I.env[1].S,2)})`:`${K.sol==='DE'?'inconnue':K.sol} / ${f(I.S,2)}`,'',I.source==='etude'?'art. 14-2 (étude locale)':'art. 14-1-II'+(K.zone>=4?' (zones 4 et 5)':' (zones 1 à 3)'))
+   +ligne('T<sub>B</sub> / T<sub>C</sub> / T<sub>D</sub>',I.env?`D : ${f(I.env[0].TB,2)} / ${f(I.env[0].TC,2)} / ${f(I.env[0].TD,2)} ; E : ${f(I.env[1].TB,2)} / ${f(I.env[1].TC,2)} / ${f(I.env[1].TD,2)}`:`${f(I.TB,2)} / ${f(I.TC,2)} / ${f(I.TD,2)}`,'s',I.source==='etude'?'art. 14-2 (étude locale)':'art. 14-1-III'+(I.env?' (spectre = maximum des deux)':''))
+   +ligne('a<sub>g</sub>·S',f(I.ag*I.S,3),'m/s²','')
+   +ligne('α·S = a<sub>g</sub>·S/g (transmis au projet)',f(I.alpha*I.S,3),'','EN 1998-1 §4.3.5.2',1)
+   +ligne('Palier élastique S<sub>e</sub> = 2,5·a<sub>g</sub>·S',`${f(I.Sepal,3)} (${f(I.Sepal/9.81,3)} g)`,'m/s²','art. 14 ; EN 1998-1 §3.2.2.2, éq. (3.3)')
+   +ligne('<b>Vertical</b> : a<sub>vg</sub> (donnée directement, sans rapport a<sub>vg</sub>/a<sub>g</sub>)',f(I.avg,2),'m/s²',refICPE(I),1)
+   +ligne('Vertical : T<sub>Bv</sub> / T<sub>Cv</sub> / T<sub>Dv</sub>',`${f(I.TBv,2)} / ${f(I.TCv,2)} / ${f(I.TDv,2)}`,'s',I.source==='etude'?'art. 14-2 (étude locale)':'art. 14-1-III (toutes classes de sol)')
+   +ligne('Vertical : palier élastique S<sub>ve</sub> = 3,0·a<sub>vg</sub>',f(I.Svepal,3),'m/s²','art. 14 ; EN 1998-1 éq. (3.8) à (3.11)')+'</table>';
+  if(I.source==='etude') h+=`<div class="msg ${K.ref?'ok':'warn'}">${K.ref?'Étude locale : '+esc(K.ref):'⚠ Étude locale : indiquer la référence de l\'étude (organisme agréé, art. 15).'}</div>`;
+  if(K.plancher) h+=`<div class="msg ${K.plancher.ok?'ok':'bad'}"><b>Plancher de l'étude locale (art. 14-2, installation nouvelle)</b> : le spectre de l'étude ne peut pas être plus faible que celui de l'art. 14-1-I-a pour la zone directement inférieure (zone ${K.plancher.zoneInf}, a<sub>g</sub> = ${f(K.plancher.plancher.ag,2)} m/s², S = ${f(K.plancher.plancher.S,2)}). Rapport minimal étude / plancher sur 0 à 4 s : horizontal ${f(K.plancher.rH,2)}, vertical ${f(K.plancher.rV,2)} → ${K.plancher.ok?'respecté':'<b>non respecté : retenir au moins le spectre de la zone '+K.plancher.zoneInf+'</b>'}.</div>`;
+  else if(I.source==='etude'&&I.install==='nouvelle') h+=`<div class="msg info small">Zone 1 : pas de zone inférieure, le plancher de l'art. 14-2 est sans objet.</div>`;
+  // art. 12 : étude séisme
+  const solTxt=K.sol==='DE'?'sol inconnu, traité comme D ou E':'sol '+K.sol;
+  if(K.exc&&K.exc.applique) h+=`<div class="msg ok"><b>Étude séisme (art. 12)</b> : l'étude locale donne des accélérations plus faibles (a<sub>g</sub>·S = ${f(I.ag*I.S,2)} m/s², a<sub>vg</sub> = ${f(I.avg,2)} m/s²) que celles de la zone la plus basse visée pour la classe de sol (zone ${K.exc.zone} : ${f(K.exc.ref.ag*K.exc.ref.S,2)} et ${f(K.exc.ref.avg,2)} m/s²) : l'art. 12 ne s'applique pas. <span class="note">— dernier alinéa de l'art. 12, comparaison à vérifier sur le texte</span></div>`;
+  else h+=`<div class="msg ${K.oblig?'warn':'ok'}"><b>Étude séisme (art. 12)</b> : ${K.oblig?'obligatoire':'non exigée'} pour une installation ${LIB_SEV[K.seveso]} ${LIB_INST[K.install]} en zone ${K.zone} (${solTxt}).${K.oblig?(K.install==='nouvelle'?' Elle est remise avec la demande d\'autorisation.':K.ech?' Échéance de l\'art. 13 : '+esc(K.ech)+'.':''):' Le spectre ci-dessous reste donné pour information.'}${K.sol==='DE'&&K.zone===2?' Classe de sol à déterminer : elle conditionne l\'obligation en zone 2.':''} <span class="note">— seuil haut : existante zones 3 à 5 ou zone 2 avec sol D ou E, nouvelle toutes zones ; seuil bas : existante zones 4 et 5, nouvelle zones 3 à 5 ou zone 2 avec sol D ou E</span></div>`;
+  h+=`<div class="msg info small">Art. 11 : les équipements critiques au séisme font l'objet d'un plan de visite (contenu et périodicité à vérifier sur le texte et les guides reconnus).</div>`;
+  // comparaison avec le risque normal
+  if(E){ const n=E.ag*E.S, i=I.ag*I.S;
+    h+=`<table><tr><th>Comparaison (rocher × sol)</th><th class="n">a<sub>g</sub> (m/s²)</th><th class="n">S</th><th class="n">a<sub>g</sub>·S (m/s²)</th><th class="n">α·S</th><th class="n">Écart</th></tr>
+      <tr><td>Risque normal : catégorie ${E.cat} (γ<sub>I</sub> = ${f(E.gI,1)}), ${E.sol==='DE'?'sol D/E':'sol '+E.sol}</td><td class="n">${f(E.ag,2)}</td><td class="n">${f(E.S,2)}</td><td class="n">${f(n,2)}</td><td class="n">${f(n/9.81,3)}</td><td class="n">référence</td></tr>
+      <tr class="key"><td>ICPE ${LIB_INST[K.install]} (${f(I.retour,0)} ans), ${K.sol==='DE'?'sol D/E':'sol '+K.sol}</td><td class="n">${f(I.ag,2)}</td><td class="n">${f(I.S,2)}</td><td class="n">${f(i,2)}</td><td class="n">${f(i/9.81,3)}</td><td class="n">${i>=n?'+':'−'}${f(Math.abs(i/n-1)*100,0)} %</td></tr></table>`; }
+  h+=`<div class="msg warn"><b>Coefficients des équipements critiques</b> : l'arrêté fixe le spectre élastique, pas la méthode de calcul des équipements. <b>γ<sub>a</sub></b> : NF EN 1998-1 §4.3.5.3 (AN française sans modification) : γ<sub>a</sub> ≥ 1,5 pour les ancrages de machines et d'équipements nécessaires au fonctionnement des réseaux vitaux et pour les réservoirs et récipients contenant des substances toxiques ou explosives présentant des risques pour la sécurité publique (1)P ; γ<sub>a</sub> = 1,0 dans les autres cas (2). Un équipement critique d'une installation Seveso relève en général du (1)P : <b>γ<sub>a</sub> ≥ 1,5</b> (réservoirs, récipients) ; pour une tuyauterie de matière dangereuse, que la clause ne cite pas, γ<sub>a</sub> = 1,5 est retenu par prudence. <b>À vérifier</b> : le coefficient de comportement q<sub>a</sub> (proposition prudente : 1) et les exigences éventuelles des guides reconnus par le ministère (art. 11 et 12 ; DT 106, DT 111, DT 114), non consultés.</div>`;
+  $('icpeRes').innerHTML=h; $('icpeGraph').innerHTML=graphICPE(I,E);
+}
+function graphICPE(I,E){
+  const W=560,Hh=260,m={l:52,r:16,t:14,b:38}, Tm=4, N=200, pts=[...Array(N+1)].map((_,i)=>i*Tm/N);
+  const ym=Math.ceil(Math.max(I.Sepal,I.Svepal,E?E.Sepal:0)/9.81*1.1*10)/10||.1, X=t=>m.l+t/Tm*(W-m.l-m.r), Y=v=>Hh-m.b-v/ym*(Hh-m.t-m.b);
+  const C=[['#e30009','2.4','',`ICPE horizontal S<tspan font-size="8" dy="2">e</tspan><tspan dy="-2">(T)/g</tspan>`,I.Se],['#d9822b','1.8','5 3',`ICPE vertical S<tspan font-size="8" dy="2">ve</tspan><tspan dy="-2">(T)/g</tspan>`,I.Sve]];
+  if(E) C.push(['#0098db','2','2 2',`Risque normal S<tspan font-size="8" dy="2">e</tspan><tspan dy="-2">(T)/g</tspan>`,E.Se]);
+  let s=`<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:600px">`;
+  for(let t=0;t<=Tm;t+=.5) s+=`<line x1="${X(t)}" y1="${m.t}" x2="${X(t)}" y2="${Hh-m.b}" stroke="#e1e3e7"/><text x="${X(t)}" y="${Hh-m.b+14}" font-size="10" text-anchor="middle" fill="#5f6670">${f(t,1)}</text>`;
+  for(let i=0;i<=5;i++){const v=ym*i/5;s+=`<line x1="${m.l}" y1="${Y(v)}" x2="${W-m.r}" y2="${Y(v)}" stroke="#e1e3e7"/><text x="${m.l-6}" y="${Y(v)+3}" font-size="10" text-anchor="end" fill="#5f6670">${f(v,2)}</text>`}
+  C.forEach(([c,w,d,,fn])=>{ s+=`<polyline fill="none" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''} points="${pts.map(t=>X(t)+','+Y(fn(t)/9.81)).join(' ')}"/>`; });
+  s+=`<rect x="${W-200}" y="${m.t+4}" width="182" height="${C.length*17+8}" fill="#fff" stroke="#e1e3e7"/>`;
+  C.forEach(([c,w,d,lab],i)=>{ const y=m.t+17+i*17; s+=`<line x1="${W-192}" y1="${y}" x2="${W-170}" y2="${y}" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''}/><text x="${W-164}" y="${y+4}" font-size="11">${lab}</text>`; });
+  s+=`<text x="${(W+m.l)/2}" y="${Hh-6}" font-size="11" text-anchor="middle">T [s]</text><text x="12" y="${Hh/2}" font-size="11" transform="rotate(-90 12 ${Hh/2})" text-anchor="middle">S/g (spectres élastiques, η = 1)</text></svg>`;
+  return s;
 }
 function graphSpectre(E){
   const W=560,Hh=300,m={l:52,r:16,t:14,b:38}, Tm=4, N=200, pts=[...Array(N+1)].map((_,i)=>i*Tm/N);
@@ -807,7 +919,7 @@ function renderCV(V){
   $('cvMi').innerHTML=m; if($('miOn').checked) out.mi=`<div class="card"><h2>Vent – mur isolé (l = ${f(l,1)} m, h = ${f(hm,1)} m)</h2>${m}</div>`;
   return out;
 }
-function renderSyn(Z,V,N,E,cc,cb,CVH={},cp={tot:0}){
+function renderSyn(Z,V,N,E,cc,cb,CVH={},cp={tot:0},K=null){
   const c=S.commune, T=(titre,rows)=>`<div class="card"><h2>${titre}</h2><table><tr><th>Paramètre</th><th class="n">Valeur</th><th>Unité</th><th>Référence normative</th><th>Contrôle</th></tr>${rows}</table></div>`;
   const r=(p,v,u,ref,ct,key)=>`<tr class="${key?'key':''}"><td>${p}</td><td class="n">${v}</td><td>${u||''}</td><td class="ref">${ref||''}</td><td class="note">${ct?esc(ct):''}</td></tr>`;
   const dt=$('date').value?new Date($('date').value).toLocaleDateString('fr-FR'):'';
@@ -837,6 +949,19 @@ function renderSyn(Z,V,N,E,cc,cb,CVH={},cp={tot:0}){
     +r('Spectre vertical : a<sub>vg</sub> / T<sub>Bv</sub>–T<sub>Cv</sub>–T<sub>Dv</sub>',`${f(E.avg,3)} m/s² / ${f(E.TBv,2)}–${f(E.TCv,2)}–${f(E.TDv,2)} s`,'','Arrêté 22/10/2010 mod. 08/09/2021 ; EN 1998-1 §3.2.2.3',E.avg>0.25*9.81?'requis (structure)':'non requis §4.3.3.5.2')+r(`Palier vertical de calcul S<sub>vd</sub> (q<sub>v</sub> = ${f(E.qv,1)})`,f(2.5*E.avg/E.qv,3),'m/s²','§3.2.2.5(5)','')+r('Période fondamentale estimée T<sub>1</sub>',f(E.T1,3),'s','§4.3.3.2.2',E.domaine)
     +r('Effort tranchant à la base F<sub>b</sub> (indicatif)',f(E.Fb,1),'kN','§4.3.3.2.2, éq. (4.5)')+r('Force sismique sur le bardage F<sub>a</sub>',f(E.fa[0].Fa,4),'kN/m²','§4.3.5.2, éq. (4.24)')
     +r('Force sismique sur la couverture F<sub>a</sub>',f(E.fa[1].Fa,4),'kN/m²','§4.3.5.2, éq. (4.24)')+r('Exigence réglementaire',E.exig,'','Arrêté art. 3-4','',1));
+  if(K&&K.I){ const I=K.I;
+    h+=T('Séisme ICPE – équipements critiques (arrêté du 4/10/2010 modifié le 15/02/2018, section II)',
+      r('Statut / installation',`${LIB_SEV[K.seveso]} / ${LIB_INST[K.install]}`,'','art. 9 et 12','équipements critiques au séisme seulement (art. 10 : risque normal pour le reste)')
+      +r('Période de retour',f(I.retour,0),'ans','art. 12')+r('Zone de sismicité',K.zone,'','Décret n°2010-1255')
+      +r('a<sub>g</sub> horizontale au rocher (sans γ<sub>I</sub>)',f(I.ag,2),'m/s²',refICPE(I),I.source==='etude'?(K.ref||'référence de l\'étude à indiquer'):'','1')
+      +r('Classe de sol / S',`${K.sol==='DE'?'enveloppe D/E':K.sol} / ${f(I.S,2)}`,'',I.source==='etude'?'art. 14-2':'art. 14-1-II')
+      +r('T<sub>B</sub> / T<sub>C</sub> / T<sub>D</sub>',`${f(I.TB,2)} / ${f(I.TC,2)} / ${f(I.TD,2)}`,'s',I.source==='etude'?'art. 14-2':'art. 14-1-III',I.env?'enveloppe D/E':'')
+      +r('α·S = a<sub>g</sub>·S/g',f(I.alpha*I.S,3),'','EN 1998-1 §4.3.5.2',E?`risque normal : ${f(E.alpha*E.S,3)}`:'',1)
+      +r('Palier élastique S<sub>e</sub> = 2,5·a<sub>g</sub>·S',f(I.Sepal,3),'m/s²','art. 14 ; EN 1998-1 éq. (3.3)')
+      +r('Vertical : a<sub>vg</sub> / T<sub>Bv</sub>–T<sub>Cv</sub>–T<sub>Dv</sub>',`${f(I.avg,2)} m/s² / ${f(I.TBv,2)}–${f(I.TCv,2)}–${f(I.TDv,2)} s`,'',refICPE(I))
+      +r('Étude séisme (art. 12)',K.exc&&K.exc.applique?'art. 12 non applicable (étude locale)':K.oblig?'obligatoire':'non exigée','','art. 12 et 13',K.oblig&&K.ech?'échéance : '+K.ech:'')
+      +r('γ<sub>a</sub> des équipements critiques','≥ 1,5','','NF EN 1998-1 §4.3.5.3(1)P (AN sans modification)','réservoirs et récipients de substances toxiques ou explosives ; tuyauteries : 1,5 par prudence')
+      +r('q<sub>a</sub> des équipements critiques','à vérifier','','Guides reconnus (art. 11 et 12)','proposition prudente : qa = 1')); }
   h+=(CVH.prof||'')+(CVH.bat||'')+(CVH.ti||'')+(CVH.mi||'');
   if(V&&E) h+=`<div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><h2>Profil q<sub>p</sub>(z)</h2>${graphVent(V)}</div><div><h2>Spectres de réponse (H et V)</h2>${graphSpectre(E)}</div></div>`;
   h+=`<div class="note">Zones issues de la base de zonage du classeur « ${esc(ZONAGE.source)} » (vent/neige : par canton ; séisme : par commune), à confirmer sur les textes en vigueur. Outil d'aide : les résultats doivent être vérifiés par l'ingénieur ; il ne dispense pas de la lecture des textes. Non traités : accumulations de neige (obstacles, noues, acrotères), procédure 2 d'orographie (obstacle isolé : valeur à saisir), cas cycloniques des DROM.</div>`;
@@ -968,25 +1093,26 @@ function init(){
 init();
 /* ---------- transmission des hypothèses à la calculette supports S1 ---------- */
 /* données du projet transmises automatiquement à S1 et au cahier (fip.climat) à chaque calcul */
-function ecrireClimat(Z,V,N,E){ const c=S.commune;
+function ecrireClimat(Z,V,N,E,K){ const c=S.commune;
   const o={lieu:(c?c.n+' ('+c.d+')':'')+' – alt. '+f(num('alt'),0)+' m',
     vent:V?{cfFam:CV.cfFamilles(),zone:Z.zv||'—',vb0:V.vb0,vb0imp:V.imp,vb:V.vb,rho:V.rho,z0:V.t.z0,zmin:V.t.zmin,kr:V.kr,kI:V.t.kI,co:V.co,coMode:$('coMode').value,dAc:$('coMode').value==='p1'&&S.oro?S.oro.dAc??null:null,cat:V.t.id}:null,
     neige:N?{zone:Z.zn,sk:N.sk,sAd:N.sAd,alt:N.A}:null,
     seisme:E?{avg:E.avg,zone:E.zs,ag:E.ag,alpha:E.alpha,S:E.S,cat:E.cat,sol:E.sol}:null};
+  const ic=icpeProjet(K); if(ic) o.seismeICPE=ic;      // équipements critiques ICPE : en plus de « seisme », jamais à sa place
   let prec=null; try{ prec=JSON.parse(localStorage.getItem('fip.climat')); }catch(e){}
   if(prec&&JSON.stringify({...prec,date:0})===JSON.stringify({...o,date:0})) return;      // inchangé : pas de réécriture
   o.date=new Date().toISOString(); try{ localStorage.setItem('fip.climat',JSON.stringify(o)); }catch(e){}
 }
 $('versS1').onclick=()=>{ render(); location.href='../supports/'; };
 </script>
-<script src="../commun/cahier.js?v=3.77"></script>
+<script src="../commun/cahier.js?v=3.84"></script>
 <script>CAHIER.remplir({affaire:'affaire',auteur:'realise'});</script>
-<script src="../commun/replier.js?v=3.77"></script>
-<script src="../commun/aide.js?v=3.77"></script>
-<script src="aide-c1.js?v=3.77"></script>
-<script src="../commun/export.js?v=3.77"></script>
+<script src="../commun/replier.js?v=3.84"></script>
+<script src="../commun/aide.js?v=3.84"></script>
+<script src="aide-c1.js?v=3.84"></script>
+<script src="../commun/export.js?v=3.84"></script>
 <script>EXPORT.init({code:'C1',titre:'Charges climatiques et sismiques',
-  zones:()=>[...document.querySelectorAll('#syn > .card')].concat(['ventRes','neigeRes','neigeToit','seismeRes','seismeGraph','seismeFa'].map(id=>document.getElementById(id).closest('.card'))),
+  zones:()=>[...document.querySelectorAll('#syn > .card')].concat(['ventRes','neigeRes','neigeToit','seismeRes','seismeGraph','icpeRes','seismeFa'].map(id=>document.getElementById(id).closest('.card')).filter(c=>!c.hidden)),
   donnees:()=>[document.querySelector('.panneau'),...document.querySelectorAll('main .card')],
   avant:()=>render(), nom:()=>document.getElementById('affaire').value||(S.commune&&S.commune.n)});</script>
 </body>
