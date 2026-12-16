@@ -10,7 +10,7 @@
    vignette : petit schéma SVG affiché sur la carte (facultatif)
    marqueur de catégorie : ● ▬ → ■ ◆ … (couleur d'accent FIP)
    ===================================================================== */
-const CALC_VERSION = "v3.80";
+const CALC_VERSION = "v3.81";
 
 const CALC_CATEGORIES = [
   { id: "clim", nom: "Hypothèses de charges", sousTitre: "Charges climatiques et sismiques, permanentes et d'exploitation de l'affaire · NF EN 1990, NF EN 1991-1-1 / 1-3 / 1-4, NF EN 1998-1 + AN, arrêté du 22/10/2010", couleur: "#e30009", marqueur: "▬" },
@@ -327,10 +327,10 @@ const CALC_APPS = [
   {
     code: "C1",
     titre: "Charges climatiques et sismiques",
-    description: "Localisation sur carte (adresse, altitude IGN), zones de vent / neige / sismicité, qp(z), sk et toiture, spectres horizontal et vertical, Fb, synthèse pour la note d'hypothèses.",
+    description: "Localisation sur carte (adresse, altitude IGN), zones de vent / neige / sismicité, qp(z), sk et toiture, spectres horizontal et vertical, Fb, séisme ICPE des équipements critiques (Seveso, arrêté du 4/10/2010), synthèse pour la note d'hypothèses.",
     url: "climat/",
     categorie: "clim",
-    normes: ["NF EN 1991-1-3", "NF EN 1991-1-4", "NF EN 1998-1", "Arrêté 22/10/2010"],
+    normes: ["NF EN 1991-1-3", "NF EN 1991-1-4", "NF EN 1998-1", "Arrêté 22/10/2010", "Arrêté 04/10/2010 (ICPE)"],
     statut: "ok",
     vignette: `
 <svg viewBox="0 0 400 195" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif">

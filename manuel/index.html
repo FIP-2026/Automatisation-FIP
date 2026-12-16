@@ -4,46 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.80"></script>
-<script src="../commun/suivi.js?v=3.80"></script>
-<script src="../commun/projet.js?v=3.80"></script>
+<script src="../commun/auth.js?v=3.81"></script>
+<script src="../commun/suivi.js?v=3.81"></script>
+<script src="../commun/projet.js?v=3.81"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.80">
-<script src="../commun/apps.js?v=3.80"></script>
-<script src="../commun/data/profils.js?v=3.80"></script>
-<script src="../commun/barres3d.js?v=3.80"></script>
-<script src="../commun/acier.js?v=3.80"></script>
-<script src="../commun/data/tuyauterie.js?v=3.80"></script>
-<script src="../commun/charges.js?v=3.80"></script>
-<script src="../commun/coefvent.js?v=3.80"></script>
-<script src="../commun/assemblages.js?v=3.80"></script>
-<script src="../commun/platine-about.js?v=3.80"></script>
-<script src="../commun/eclissage.js?v=3.80"></script>
-<script src="../commun/attache.js?v=3.80"></script>
-<script src="../commun/plat-ame-u.js?v=3.80"></script>
-<script src="../commun/tete-u.js?v=3.80"></script>
-<script src="../commun/ame-ame.js?v=3.80"></script>
-<script src="../commun/ailes-cornieres.js?v=3.80"></script>
-<script src="../commun/poutre-soudee.js?v=3.80"></script>
-<script src="../commun/tendues.js?v=3.80"></script>
-<script src="../commun/portique.js?v=3.80"></script>
-<script src="../commun/passerelle.js?v=3.80"></script>
-<script src="../commun/chevilles.js?v=3.80"></script>
-<script src="../commun/prescellements.js?v=3.80"></script>
-<script src="../commun/cbfem.js?v=3.80"></script>
-<script src="../commun/isovaleurs.js?v=3.80"></script>
-<script src="../commun/topo.js?v=3.80"></script>
-<script src="../commun/zip.js?v=3.80"></script>
-<script src="../commun/laser.js?v=3.80"></script>
-<script src="../commun/fluides.js?v=3.80"></script>
-<script src="../commun/libertes.js?v=3.80"></script>
-<script src="../commun/fipsup.js?v=3.80"></script>
-<script src="../commun/cahier.js?v=3.80"></script>
-<script src="../commun/formation.js?v=3.80"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.81">
+<script src="../commun/apps.js?v=3.81"></script>
+<script src="../commun/data/profils.js?v=3.81"></script>
+<script src="../commun/barres3d.js?v=3.81"></script>
+<script src="../commun/acier.js?v=3.81"></script>
+<script src="../commun/data/tuyauterie.js?v=3.81"></script>
+<script src="../commun/charges.js?v=3.81"></script>
+<script src="../commun/coefvent.js?v=3.81"></script>
+<script src="../commun/icpe.js?v=3.81"></script>
+<script src="../commun/assemblages.js?v=3.81"></script>
+<script src="../commun/platine-about.js?v=3.81"></script>
+<script src="../commun/eclissage.js?v=3.81"></script>
+<script src="../commun/attache.js?v=3.81"></script>
+<script src="../commun/plat-ame-u.js?v=3.81"></script>
+<script src="../commun/tete-u.js?v=3.81"></script>
+<script src="../commun/ame-ame.js?v=3.81"></script>
+<script src="../commun/ailes-cornieres.js?v=3.81"></script>
+<script src="../commun/poutre-soudee.js?v=3.81"></script>
+<script src="../commun/tendues.js?v=3.81"></script>
+<script src="../commun/portique.js?v=3.81"></script>
+<script src="../commun/passerelle.js?v=3.81"></script>
+<script src="../commun/chevilles.js?v=3.81"></script>
+<script src="../commun/prescellements.js?v=3.81"></script>
+<script src="../commun/cbfem.js?v=3.81"></script>
+<script src="../commun/isovaleurs.js?v=3.81"></script>
+<script src="../commun/topo.js?v=3.81"></script>
+<script src="../commun/zip.js?v=3.81"></script>
+<script src="../commun/laser.js?v=3.81"></script>
+<script src="../commun/fluides.js?v=3.81"></script>
+<script src="../commun/libertes.js?v=3.81"></script>
+<script src="../commun/fipsup.js?v=3.81"></script>
+<script src="../commun/cahier.js?v=3.81"></script>
+<script src="../commun/formation.js?v=3.81"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -168,7 +169,15 @@
 <h3 id="c1-seisme">6.4 Séisme (NF EN 1998-1 + AN, arrêté du 22/10/2010 modifié)</h3>
 <div class="form">a<sub>g</sub> = γ<sub>I</sub>·a<sub>gr</sub> ; a<sub>gr</sub> = 0,4 / 0,7 / 1,1 / 1,6 / 3,0 m/s² (zones 1 à 5) ; γ<sub>I</sub> = 0,8 / 1,0 / 1,2 / 1,4 (cat. I à IV)<br>S<sub>e</sub>(T) : 0 ≤ T ≤ T<sub>B</sub> : a<sub>g</sub>S[1 + T/T<sub>B</sub>(2,5η − 1)] ; T<sub>B</sub>–T<sub>C</sub> : 2,5a<sub>g</sub>Sη ; T<sub>C</sub>–T<sub>D</sub> : ×T<sub>C</sub>/T ; &gt; T<sub>D</sub> : ×T<sub>C</sub>T<sub>D</sub>/T² (3.2–3.5), η = 1<br>S<sub>d</sub>(T) : idem avec 2,5/q, minoré par β·a<sub>g</sub>, β = 0,2 (3.13–3.16)<br>Vertical : a<sub>vg</sub>/a<sub>g</sub> = 0,8 (zones 1–4) / 0,9 (zone 5) ; T<sub>B</sub>, T<sub>C</sub>, T<sub>D</sub> = 0,03 / 0,20 / 2,5 s ou 0,15 / 0,40 / 2,0 s ; S<sub>ve</sub> : plateau 3,0·a<sub>vg</sub> (3.8–3.11) ; q<sub>v</sub> ≤ 1,5<br>T<sub>1</sub> = C<sub>t</sub>·H<sup>3/4</sup> (4.6) ; F<sub>b</sub> = S<sub>d</sub>(T<sub>1</sub>)·m·λ (4.5)<br>Éléments non structuraux : S<sub>a</sub> = α·S·[3(1 + z/H)/(1 + (1 − T<sub>a</sub>/T<sub>1</sub>)²) − 0,5] ≥ α·S (4.25) ; F<sub>a</sub> = S<sub>a</sub>·W<sub>a</sub>·γ<sub>a</sub>/q<sub>a</sub> (4.24)</div>
 <p>Classe de sol inconnue : enveloppe des spectres D et E. <b>Valeurs par défaut (3.01)</b> : catégorie d'importance IV (γ<sub>I</sub> = 1,4) et classe de sol « enveloppe D/E », hypothèses les plus défavorables à remplacer par la catégorie réelle (arrêté du 22/10/2010, art. 2) et la classe de sol de l'étude géotechnique (NF EN 1998-1 Tab. 3.1). <b>Exemple</b> : zone 3, catégorie II, sol C (S = 1,5) → plateau S<sub>e</sub> = 1,1 × 1,5 × 2,5 = <b>4,125 m/s²</b> ; S<sub>d</sub> (q = 1,5) = 2,75 m/s².</p>
-<p class="ref">Références : NF EN 1991-1-4/NA, 1991-1-3/NA, 1998-1/NA ; arrêté du 22/10/2010 art. 4 (modifié le 08/09/2021) ; CNC2M (toitures isolées).</p>
+<p id="c1-icpe"><b>Séisme ICPE – équipements critiques des installations Seveso (3.81, <code>commun/icpe.js</code>)</b> : arrêté du 4 octobre 2010 modifié par l'arrêté du 15 février 2018, section II (valeurs recopiées du texte, impression Légifrance du 16/12/2026). Calcul mené <b>en parallèle</b> du séisme à risque normal, qui reste inchangé et s'applique au reste de l'installation (art. 10). Case de l'onglet Séisme <b>cochée par défaut</b> (Seveso seuil haut, installation nouvelle), à décocher hors ICPE. Le spectre a la forme de l'EN 1998-1 (art. 14) ; les accélérations sont données au rocher pour la période de retour visée et s'emploient <b>sans γ<sub>I</sub></b>.</p>
+<table><tr><th rowspan="2">Zone</th><th colspan="2">Installation nouvelle – 5 000 ans (art. 14-1-I-a)</th><th colspan="2">Installation existante – 3 000 ans (art. 14-1-I-b)</th></tr><tr><th>a<sub>g</sub> (m/s²)</th><th>a<sub>vg</sub> (m/s²)</th><th>a<sub>g</sub> (m/s²)</th><th>a<sub>vg</sub> (m/s²)</th></tr>
+<tr><td>1</td><td>0,88</td><td>0,79</td><td>0,74</td><td>0,67</td></tr><tr><td>2</td><td>1,54</td><td>1,39</td><td>1,30</td><td>1,17</td></tr><tr><td>3</td><td>2,42</td><td>2,18</td><td>2,04</td><td>1,84</td></tr><tr><td>4</td><td>3,52</td><td>2,82</td><td>2,96</td><td>2,37</td></tr><tr><td>5</td><td>6,60</td><td>5,28</td><td>5,55</td><td>4,44</td></tr></table>
+<table><tr><th rowspan="2">Sol</th><th colspan="4">Zones 1 à 3 (art. 14-1-II et III)</th><th colspan="4">Zones 4 et 5</th></tr><tr><th>S</th><th>T<sub>B</sub></th><th>T<sub>C</sub></th><th>T<sub>D</sub></th><th>S</th><th>T<sub>B</sub></th><th>T<sub>C</sub></th><th>T<sub>D</sub></th></tr>
+<tr><td>A</td><td>1,0</td><td>0,03</td><td>0,2</td><td>2,5</td><td>1,0</td><td>0,15</td><td>0,4</td><td>2</td></tr><tr><td>B</td><td>1,35</td><td>0,05</td><td>0,25</td><td>2,5</td><td>1,2</td><td>0,15</td><td>0,5</td><td>2</td></tr><tr><td>C</td><td>1,5</td><td>0,06</td><td>0,4</td><td>2</td><td>1,15</td><td>0,2</td><td>0,6</td><td>2</td></tr><tr><td>D</td><td>1,6</td><td>0,1</td><td>0,6</td><td>1,5</td><td>1,35</td><td>0,2</td><td>0,8</td><td>2</td></tr><tr><td>E</td><td>1,8</td><td>0,08</td><td>0,45</td><td>1,25</td><td>1,4</td><td>0,15</td><td>0,5</td><td>2</td></tr>
+<tr><td>Vertical (toutes classes)</td><td>–</td><td>0,03</td><td>0,20</td><td>2,5</td><td>–</td><td>0,15</td><td>0,40</td><td>2</td></tr></table>
+<p>Différences avec le risque normal : pas de γ<sub>I</sub> ; second jeu de coefficients de sol <b>dès la zone 4</b> (zone 5 seulement en risque normal) ; a<sub>vg</sub> lue dans la table, sans rapport a<sub>vg</sub>/a<sub>g</sub>. Sol inconnu : enveloppe des classes D et E, comme en risque normal. <b>Étude séisme obligatoire (art. 12)</b> : seuil haut existante en zones 3 à 5 ou en zone 2 avec sol D ou E ; seuil haut nouvelle en toutes zones ; seuil bas existante en zones 4 et 5 ; seuil bas nouvelle en zones 3 à 5 ou en zone 2 avec sol D ou E (sol inconnu traité comme D ou E). <b>Échéances des installations existantes (art. 13)</b> : seuil haut, zone 2 : 31/12/2021 ; zones 3 et 4 : 31/12/2020 ; zone 5 : 31/12/2018 ; seuil bas, zone 4 : 31/12/2022 ; zone 5 : 31/12/2018. <b>Étude locale (art. 14-2)</b> : valeurs saisies ; pour une installation nouvelle, contrôle que le spectre saisi n'est pas inférieur, entre 0 et 4 s, à celui de l'art. 14-1-I-a pour la zone directement inférieure ; exception de l'art. 12 signalée si a<sub>g</sub>·S et a<sub>vg</sub> de l'étude sont inférieurs à ceux de la zone la plus basse visée (<b>lecture à vérifier sur le texte</b>). <b>À vérifier</b> : q (ou q<sub>a</sub>) et γ<sub>a</sub> des équipements critiques, fixés par les guides reconnus par le ministère (art. 11 et 12), non consultés ; contenu du plan de visite de l'art. 11. Données transmises au projet : objet <code>seismeICPE</code> de <code>fip.climat</code> et de la note d'hypothèses, à côté de <code>seisme</code> (inchangé) ; l'emploi par S1 (case « équipement critique » par support) n'est pas encore programmé.</p>
+<p><b>Exemple de contrôle</b> : zone 4, sol inconnu (enveloppe D/E), installation nouvelle → a<sub>g</sub> = 3,52 m/s², S = 1,4, a<sub>g</sub>·S = 4,93 m/s², <b>α·S = 0,502</b> ; installation existante : 2,96 × 1,4 = 4,14 m/s², α·S = 0,422 ; risque normal, catégorie IV : 1,4 × 1,6 × 1,8 = 4,03 m/s², α·S = 0,411 (écarts +22 % et +3 %).</p>
+<p class="ref">Références : NF EN 1991-1-4/NA, 1991-1-3/NA, 1998-1/NA ; arrêté du 22/10/2010 art. 4 (modifié le 08/09/2021) ; arrêté du 4/10/2010 modifié (15/02/2018), section II, art. 9 à 14-2 ; CNC2M (toitures isolées).</p>
 <h3 id="g1">6.5 G1 – Charges permanentes (NF EN 1991-1-1 + AN)</h3>
 <div class="form">Complexe (couverture, bardage, plancher) : g = (1 + m)·Σ g<sub>i</sub> ; couche définie par une épaisseur : g<sub>i</sub> = γ<sub>i</sub>·e<sub>i</sub> (γ en kN/m³, e en m) ; couche catalogue : g<sub>i</sub> surfacique (kN/m²) ; m = majoration (fixations, recouvrements)<br>Tuyauterie (linéique) : q<sub>vide</sub> = g·[π/4·(D² − d<sub>i</sub>²)·ρ<sub>acier</sub> + π/4·((D + 2t<sub>c</sub>)² − D²)·ρ<sub>calo</sub>] ; q<sub>service</sub> = q<sub>vide</sub> + g·π/4·d<sub>i</sub>²·ρ<sub>f</sub> ; q<sub>eau</sub> = q<sub>vide</sub> + g·π/4·d<sub>i</sub>²·1000 (même base que T1 et S1)<br>Classement : service G = q<sub>service</sub> ; si ρ<sub>f</sub> &lt; 1000 kg/m³, situation d'épreuve hydraulique où l'eau remplace le fluide : G = q<sub>vide</sub>, Q<sub>ép</sub> = q<sub>eau</sub> − q<sub>vide</sub> (action variable, situation transitoire) ; ELU γ<sub>G</sub>·q<sub>vide</sub> + 1,5·Q<sub>ép</sub>, sans autre action variable (cas E<sub>P</sub> de S1) ; sinon épreuve couverte par G<br>Équipement : G = m<sub>vide</sub>·g (permanent) ; (m<sub>service</sub> − m<sub>vide</sub>)·g à classer par l'ingénieur (G ou Q selon la NF EN 1991-1-1 §2.1) ; charge par appui = G / n</div>
 <p>Poids volumiques : Annexe A de la NF EN 1991-1-1 (Tab. A.1 à A.12, pour les matériaux à fourchette, valeur <b>médiane</b> retenue à défaut de spécification du projet, conformément à l'AN 2 de la NF P 06-111-2 ; Annexe A informative). <b>Le poids propre des éléments calculés n'est pas saisi dans G1</b> : il est ajouté automatiquement par chaque outil de calcul (S1 : profilés du support ; P1 : poids linéique de la poutre ; P2 : poids du poteau ajouté à N<sub>G</sub> ; T1 : tube). <b>Exemple</b> : DN100 (114,3 × 6,02) P265GH, sans calorifuge : q<sub>vide</sub> = 0,158 kN/m ; plein d'eau <b>0,238 kN/m</b> (G, Q<sub>ép</sub> = 0) ; au gaz G = 0,158 kN/m en service et, à l'épreuve, G = 0,158 + <b>Q<sub>ép</sub> = 0,081 kN/m</b> (eau). <b>Import des lignes (3.40) guidé par le cahier de supportage</b> : la liste vient du cahier – nomenclature des supports posés issue de la maquette (repère de ligne, DN, épaisseur d'isolation ; supports absents de la maquette ignorés), à défaut colonne « Lignes / iso » des configurations – à raison d'une ligne G1 par repère et par DN (DN en pouces converti par la table NPS de la base tubes). Schedule, matériau, fluide et calorifuge sont repris du tube du support S1 qui porte la ligne (support affecté dans la nomenclature ou dont la configuration cite la ligne : tube de même repère, sinon de même DN, sinon tube unique) ; sans support S1 qui la décrive, valeurs par défaut (sch 40, P265GH, eau 1 000 kg/m³, calorifuge de la maquette à 100 kg/m³) signalées « ⚠️ à compléter » ; ligne sans DN connu non reprise. Sans ligne repérée dans le cahier, l'import reprend les tubes distincts des supports S1 (comportement antérieur). Lignes déjà présentes dans G1 (même repère, même DN) ignorées.</p>
@@ -1179,7 +1188,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 </article>
 
 <article class="card" id="valid"><div class="theme">Qualification</div><h2>16. Tests de validation (exécutés en direct)</h2>
-<p>Les tests ci-dessous exécutent le <b>moteur de calcul de la version en cours</b> (fichiers <code>commun/barres3d.js</code>, <code>commun/acier.js</code>, <code>commun/assemblages.js</code>, <code>commun/portique.js</code>, <code>commun/passerelle.js</code>, <code>commun/charges.js</code>, <code>commun/coefvent.js</code>, utilisés par S1, P1, P2, A1, G1, Q1, C1) et le comparent à des solutions analytiques ou tabulées indépendantes. Tolérance : 0,1 %.</p>
+<p>Les tests ci-dessous exécutent le <b>moteur de calcul de la version en cours</b> (fichiers <code>commun/barres3d.js</code>, <code>commun/acier.js</code>, <code>commun/assemblages.js</code>, <code>commun/portique.js</code>, <code>commun/passerelle.js</code>, <code>commun/charges.js</code>, <code>commun/coefvent.js</code>, <code>commun/icpe.js</code>, utilisés par S1, P1, P2, A1, G1, Q1, C1) et le comparent à des solutions analytiques ou tabulées indépendantes. Tolérance : 0,1 %.</p>
 <div id="tests"><div class="msg info">⏳ Exécution des tests…</div></div>
 <h3>Cas de recoupement S1 (calcul manuel, version 2.32)</h3>
 <table><tr><th>Cas</th><th>Calcul manuel</th><th>S1</th></tr>
@@ -1191,6 +1200,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.81</td><td>C1, NH</td><td><b>Séisme ICPE des équipements critiques</b> (installations Seveso, arrêté du 4/10/2010 modifié le 15/02/2018, section II) : nouveau bloc de l'onglet Séisme de C1, <b>coché par défaut en Seveso seuil haut, installation nouvelle</b>, à décocher hors ICPE ; a<sub>g</sub> et a<sub>vg</sub> à 5 000 ans (nouvelle) ou 3 000 ans (existante) sans γ<sub>I</sub>, coefficients de sol des zones 4-5 dès la zone 4, étude locale (art. 14-2) avec contrôle du plancher, obligation d'étude (art. 12), échéances (art. 13), comparaison avec le risque normal ; objet <code>seismeICPE</code> transmis au projet et à la note d'hypothèses. q / q<sub>a</sub> et γ<sub>a</sub> des équipements critiques : à vérifier (guides non consultés).</td><td>Aucun sur le séisme à risque normal (<code>seisme</code> inchangé) ni sur S1, PS1, A1 et le cahier, qui ne lisent pas encore <code>seismeICPE</code>. La note d'hypothèses et la synthèse de C1 gagnent un paragraphe ICPE tant que la case reste cochée.</td></tr>
 <tr><td>3.80</td><td>S1</td><td><b>Séisme plafonné par les libertés des appuis</b> (demande de l'utilisateur du 16/12/2026, à la suite d'un support mural de dépôt pétrolier en zone 4, catégorie IV, sol D/E : k<sub>E</sub> = 2,26). Comme pour le cas T, l'effort sismique d'un tuyau sur un axe <b>libre</b> est limité au frottement min(k<sub>E</sub> ; μ)·G ; sur un axe <b>bloqué</b> il est repris en entier, k<sub>E</sub>·G, et le long du tuyau k<sub>E</sub>·(q·L<sub>E</sub> + G<sub>sup</sub>) avec la nouvelle donnée L<sub>E</sub> (longueur de ligne tenue axialement, par défaut la portée). Tableau des actions (E : X / Y avec le mode), note de calcul et alertes (inertie le long des tuyaux à reprendre aux points fixes, à confirmer par CAESAR II). Poids propre des profilés inchangé. Test en direct.</td><td>Supports guidés et glissants : E le long du tuyau (et en travers pour les glissants) ramené de k<sub>E</sub>·G à μ·G dès que k<sub>E</sub> &gt; μ ; forte baisse des taux sismiques (support ST-09 reproduit : traverse et montant de 94 / 77 % à 28 / 18 %). Butées et ancrages : inchangé tant que L<sub>E</sub> est vide, plus fort si L<sub>E</sub> &gt; portée.</td></tr>
 <tr><td>3.79</td><td>PS1, AS1 (liaison)</td><td><b>Retour du taux d'AS1 dans PS1</b> (demande de l'utilisateur du 16/12/2026), par le mécanisme déjà utilisé par A1 (<code>ASM.LIEN1</code>, 3.62). PS1 envoie chaque type de diagonale en cornière ou en UPN (contreventement des volées, des poteaux, bracons, butons) avec une clé et une empreinte ; AS1 renvoie le taux gouvernant et la description de l'attache à chaque calcul ; la carte « Assemblages » de PS1 l'affiche (✔ / ✘, ⚠ « à relancer » si le profilé, la nuance ou N<sub>Ed</sub> a changé depuis) et une ligne des règles de conception résume l'état des attaches (AS1) et des pieds (AN1). Carte relue au retour d'AS1 ou d'AN1 ouverts dans un autre onglet. PS1 charge <code>commun/assemblages.js</code> ; moteur : <code>PASS.envoiAS1</code>. Aide de PS1 et d'AS1, fiche du Référentiel, 3 tests. Vérification « déjà fait ? » : non (absent de main, des branches et des PR ; n° 3.77 et 3.78 pris par les branches AN1 et T1 en cours).</td><td><b>Aucun résultat modifié</b> dans PS1 ni dans AS1 ; N<sub>Ed</sub> est désormais envoyé arrondi à 0,01 kN (au lieu de la valeur complète, déjà arrondie à la réception)</td></tr>
 <tr><td>3.76</td><td>AS2</td><td><b>Poutre en U soudée sur la semelle d'un poteau en I ou H raidi (nœud N-TM, deuxième configuration)</b> (demande de l'utilisateur du 14/12/2026, nœud suivant du lot 9). Moteur <code>commun/poutre-soudee.js</code> (objet <code>PSO</code>) étendu : poteau en I ou H raidi des deux côtés de son âme dans le plan de chaque aile de la poutre ; position de la poutre en travers de la semelle (centre de gravité dans l'axe du poteau, âme dans l'axe, ou poutre centrée) ; effort linéique de l'aile f = F·cos α/b, part de chaque raidisseur F<sub>i</sub> = f·l<sub>i</sub> (largeur en face), partie en face de l'âme du poteau directement à l'âme ; cordon d'entrée sous l'effort linéique sans étalement, couple Q<sub>i</sub> = F<sub>i</sub>·e<sub>i</sub>/h<sub>s</sub>, cordon d'âme, cordon de la semelle opposée, plat ; panneau d'âme par la formule (6.7) avec le complément (6.8) des raidisseurs (à vérifier sur le texte) ; torsion locale et torsion d'ensemble du poteau affichées hors taux. Page AS2 : le type « Poutre en U soudée sur la semelle d'un poteau en U, I ou H » garde le poteau en I ou H choisi, liste « Position de la poutre sur la semelle », disposition automatique, tableau des quatre raidisseurs, coupe et vue 3D avec les deux raidisseurs de chaque niveau. Aide, fiche du référentiel, cahier des charges mis à jour. <b>N-TP 2 (3.75)</b> : les six points soumis sont validés par l'utilisateur (« ok pour les 6 points », 14/12/2026), calcul gardé tel quel.</td><td><b>Aucun résultat existant modifié</b> : poutre en U sur poteau en U identique (619 cas comparés à la version 3.75), autres types et moteurs non touchés (non-régression des moteurs et des pages vérifiée) ; un poteau en I ou H, jusque-là refusé par ce type, est maintenant calculé. <b>Qualification N-TM 2</b> (note de comparaison du lot 9, U 240 × 90 sur HEA 200, cordons de 4 et 3 mm, raidisseurs de 10 mm à cordons de 5 mm, M = 60 kN·m, V = 40 kN) : la note et FIP refusent le nœud ; <b>taux retenu 130,4 % pour 105,1 % (1,24 : FIP plus sévère)</b> ; cordons des ailes de la poutre 130,4 % pour 104,4 % (1,25) ; cordon d'entrée des raidisseurs 95,2 % pour 98,1 % (0,97) ; plat des raidisseurs 1,04 ; cordon des raidisseurs sur l'âme du poteau 50,7 % pour 29,3 % (1,73) ; <b>cordons de l'âme de la poutre 62,9 % pour 105,1 % plastifié (0,60) et cordon de la semelle opposée 14,1 % pour 36,0 % (0,39) : écarts documentés, points soumis</b>. 18 tests ajoutés. Valeurs à vérifier sur le texte : formules (6.7) et (6.8), §4.5.3.2 (4.1), §4.5.2, §4.12.</td></tr>
@@ -1949,6 +1959,18 @@ function tests(){
   if(typeof CV!=='undefined'){ const M=CV.murs(30,20,8);
     ajout('C1 – c_pe,10 zone D, h/d = 0,40','Tab. 7.1, interpolation 0,70 → 0,80',M.cpe.D,0.72,''); ajout('C1 – c_p,net,max zone D, c_pi forfaitaire −0,3','c_pe − min(c_pi)',M.cpe.D-Math.min(...CV.CPI),1.02,'');
     ajout('C1 – c_pi face dominante D, rapport 3','0,9·c_pe (éq. 7.2)',0.9*M.cpe.D,0.648,''); }
+  { const n4=ICPE.spectre({zone:4,sol:'E',install:'nouvelle'}), e4=ICPE.spectre({zone:4,sol:'DE',install:'existante'}), e3=ICPE.spectre({zone:3,sol:'E',install:'nouvelle'}), b=v=>v?1:0;
+    ajout('C1 ICPE – a_g zone 4, installation nouvelle (5 000 ans)','Arrêté 4/10/2010 mod., art. 14-1-I-a',n4.ag,3.52,'m/s²'); ajout('C1 ICPE – a_g zone 4, installation existante (3 000 ans)','art. 14-1-I-b',e4.ag,2.96,'m/s²');
+    ajout('C1 ICPE – sol E, zone 4 : S','art. 14-1-II (zones 4 et 5)',n4.S,1.4,''); ajout('Idem : T_C','art. 14-1-III',n4.TC,0.5,'s'); ajout('C1 ICPE – sol E, zone 3 : S','art. 14-1-II (zones 1 à 3)',e3.S,1.8,'');
+    ajout('C1 ICPE – a_vg zone 4, installation nouvelle','art. 14-1-I-a',n4.avg,2.82,'m/s²'); ajout('C1 ICPE – vertical zone 4 : T_Cv','art. 14-1-III',n4.TCv,0.40,'s');
+    ajout('C1 ICPE – zone 4, sol D/E, nouvelle : α·S','3,52 × 1,4 / 9,81',ICPE.spectre({zone:4,sol:'DE',install:'nouvelle'}).alpha*1.4,0.5023,'',2e-3); ajout('C1 ICPE – zone 4, sol D/E, existante : a_g·S','2,96 × 1,4',e4.ag*e4.S,4.144,'m/s²');
+    ajout('C1 ICPE – plateau élastique zone 3, sol E, nouvelle : S_e(T_B…T_C)','2,5 × 2,42 × 1,8',e3.Se(0.2),10.89,'m/s²'); ajout('C1 ICPE – plateau vertical zone 4, nouvelle : S_ve','3,0 × 2,82',n4.Sve(0.3),8.46,'m/s²');
+    ajout('C1 ICPE – étude obligatoire : seuil bas existante, zone 3','art. 12 : non (0)',b(ICPE.etudeObligatoire({seveso:'bas',install:'existante',zone:3,sol:'C'})),0,'',0);
+    ajout('C1 ICPE – étude obligatoire : seuil bas nouvelle, zone 2, sol D','art. 12 : oui (1)',b(ICPE.etudeObligatoire({seveso:'bas',install:'nouvelle',zone:2,sol:'D'})),1,'',0);
+    ajout('C1 ICPE – étude obligatoire : seuil haut existante, zone 2, sol C','art. 12 : non (0)',b(ICPE.etudeObligatoire({seveso:'haut',install:'existante',zone:2,sol:'C'})),0,'',0);
+    ajout('C1 ICPE – étude obligatoire : seuil haut nouvelle, zone 1','art. 12 : oui (1)',b(ICPE.etudeObligatoire({seveso:'haut',install:'nouvelle',zone:1,sol:'A'})),1,'',0);
+    const et=ICPE.spectreEtude({zone:4,sol:'B',install:'nouvelle',ag:2.0,avg:1.8,S:1.2,TB:.15,TC:.5,TD:2,TBv:.15,TCv:.4,TDv:2}), pl=ICPE.plancherEtude(et);
+    ajout('C1 ICPE – étude locale zone 4, sol B, a_g = 2,0 : plancher de la zone 3 (a_g = 2,42) non respecté','art. 14-2 (0 = non respecté)',b(pl.ok),0,'',0); }
   if(typeof CH!=='undefined'){ const D=114.3,di=D-2*6.02,a=d=>Math.PI/4*d*d*1e-6,rs=(MATS.find(m=>m.id==='P265GH')||{rho:7850}).rho, qv=(a(D)-a(di))*rs*9.81/1000, qw=qv+a(di)*1000*9.81/1000;
     const r1=CH.qTuyau({dn:100,sch:'40',mat:'P265GH',rhoF:1000,ecal:0,rhoCal:0}), r2=CH.qTuyau({dn:100,sch:'40',mat:'P265GH',rhoF:0,ecal:0,rhoCal:0}), r3=CH.qTuyau({dn:100,sch:'40',mat:'P265GH',rhoF:840,ecal:50,rhoCal:100});
     ajout('G1 – DN100 sch 40 plein d\'eau : G en service','g·[π/4(D²−dᵢ²)ρ + π/4·dᵢ²·1000]',r1.qServ,qw,'kN/m'); ajout('Idem : surcharge d\'épreuve (ρ_f = ρ_eau)','0',r1.qEp,0,'kN/m');
@@ -2248,6 +2270,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.80"></script>
+<script src="../commun/replier.js?v=3.81"></script>
 </body>
 </html>
