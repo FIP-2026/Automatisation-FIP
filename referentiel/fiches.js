@@ -162,7 +162,8 @@ const FICHES = [
   corps: `<div class="form">F<sub>a</sub> = S<sub>a</sub>·W<sub>a</sub>·γ<sub>a</sub>/q<sub>a</sub> &nbsp; avec S<sub>a</sub> = α·S·[3·(1 + z/H)/(1 + (1 − T<sub>a</sub>/T<sub>1</sub>)²) − 0,5] ≥ α·S</div>
   <ul><li><b>α = a<sub>g</sub>/g</b> : accélération du sol (zone 1 à 5 et catégorie d'importance).</li><li><b>S</b> : amplification due au sol (classes A à E). Sans étude de sol, C1 retient par défaut l'enveloppe des classes D et E ; sans information sur le bâtiment, la catégorie d'importance IV (γ<sub>I</sub> = 1,4).</li>
   <li><b>z/H</b> : position de l'équipement dans le bâtiment (plus haut = plus sollicité).</li><li><b>q<sub>a</sub></b> : capacité à dissiper (1 à 2) ; γ<sub>a</sub> : importance (1 à 1,5).</li></ul>
-  <p>S1 combine les directions 100 % / 30 % (X et Y) avec le poids (G + ψ<sub>2</sub>·Q + E).</p>`,
+  <p>S1 combine les directions 100 % / 30 % (X et Y) avec le poids (G + ψ<sub>2</sub>·Q + E).</p>
+  <p><b>Tuyauteries posées sur le support</b> : l'effort suit les libertés de l'appui (comme la dilatation). Dans une direction <b>libre</b>, le tuyau glisse dès que k<sub>E</sub> dépasse le frottement μ : le support ne reçoit que min(k<sub>E</sub> ; μ)·G et l'inertie de la ligne va aux points fixes. Dans une direction <b>bloquée</b> (guide en travers, butée, ancrage), il reçoit k<sub>E</sub>·G, et le long du tuyau k<sub>E</sub>·q·L<sub>E</sub> pour la longueur de ligne L<sub>E</sub> que tient la butée.</p>`,
   refs: "NF EN 1998-1 §4.3.5 (éq. 4.24, 4.25) + AN ; arrêté du 22 octobre 2010 modifié ; §4.3.3.5.2 (combinaison des directions).", calc: "C1 → S1" },
 
 /* ---------------- ACIER ---------------- */
