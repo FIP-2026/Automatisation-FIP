@@ -261,21 +261,36 @@ const CHEV = (() => {
         if (sansBetonV || !isFinite(E[k])) return;
         const cOf = (a) => (k === "xp" ? E.xp - a.x : k === "xm" ? a.x + E.xm : k === "yp" ? E.yp - a.y : a.y + E.ym), c1 = Math.min(...A.map(cOf));
         if (c1 >= lim) return;
-        const front = po.annul ? A : A.filter((a) => cOf(a) <= c1 + 1);   // espace annulaire non comblé : rangée la plus proche du bord
+        const rang = A.filter((a) => cOf(a) <= c1 + 1), front = po.annul ? A : rang;   // espace annulaire non comblé : rangée la plus proche du bord
+        const par = (a) => (ux ? a.y : a.x), lo = ux ? -E.ym : -E.xm, hi = ux ? E.yp : E.xp;
+        /* résistance du bord pour un ensemble de chevilles F, un angle α_V et une excentricité e_V.
+           3.84 : élément mince et étroit (c2,max < 1,5 c1 et h < 1,5 c1) : c1 remplacé par c1' = max(c2,max/1,5 ; h/1,5 ; s2,max/3) – §7.2.2.5, éq. (7.49)/(7.50), de mémoire, à vérifier sur le texte */
+        const resBord = (F, alphaV, eV1) => { const ps = [...new Set(F.map(par))].sort((p, q) => p - q), c2a = ps[0] - lo, c2b = hi - ps[ps.length - 1], c2max = Math.max(c2a, c2b), s2max = ps.length > 1 ? Math.max(...ps.slice(1).map((p, j) => p - ps[j])) : 0;
+          const mince = c2max < 1.5 * c1 && h < 1.5 * c1, c1e = mince ? Math.min(c1, Math.max(c2max / 1.5, h / 1.5, s2max / 3)) : c1;
+          const lf = Math.min(hef, d <= 24 ? 12 * d : Math.max(8 * d, 300)), al = 0.1 * Math.sqrt(lf / c1e), be = 0.1 * Math.pow(d / c1e, 0.2), k9 = cr ? 1.7 : 2.4;
+          const V0 = k9 * Math.pow(d, al) * Math.pow(lf, be) * Math.sqrt(fck) * Math.pow(c1e, 1.5);
+          // surface A_c,V : union des bandes ±1,5 c1 parallèles au bord, hauteur min(h ; 1,5 c1), bornée par les bords latéraux
+          const AcV = aireUnion(F.map((a) => [par(a) - 1.5 * c1e, 0, par(a) + 1.5 * c1e, Math.min(h, 1.5 * c1e)]), [lo, 0, hi, Infinity]), Ac0V = 4.5 * c1e * c1e;
+          const c2 = Math.min(c2a, c2b), psiS = Math.min(1, 0.7 + 0.3 * c2 / (1.5 * c1e)), psiH = Math.max(1, Math.sqrt(1.5 * c1e / h));
+          const psiA = Math.max(1, 1 / Math.sqrt(Math.cos(alphaV) ** 2 + (0.5 * Math.sin(alphaV)) ** 2)), psiEcV = Math.min(1, 1 / (1 + 2 * eV1 / (3 * c1e)));
+          const VRkc = V0 * AcV / Ac0V * psiS * psiH * psiEcV * psiA * (po.reV ? 1.4 : 1);
+          return { Rd: VRkc * agap * aeq("e") / G.gc * rV, det: { c1, ...(mince ? { c1p: c1e } : {}), k9, lf, alpha: al, beta: be, V0Rk_c: V0, AcV, Ac0V, psiS, psiH, psiA, psiEc: psiEcV, eV: eV1, alphaV: alphaV * 180 / Math.PI, n: F.length } }; };
         // composantes vers le bord (somme algébrique) et parallèles au bord (somme des valeurs absolues, prudent – Fig. 7.12)
         const Vperp = A.reduce((s2, _, k) => s2 + V[k].x * ux + V[k].y * uy, 0), Vpar = A.reduce((s2, _, k) => s2 + Math.abs(V[k].x * uy - V[k].y * ux), 0);
-        if (Vperp <= 1e-6 && Vpar <= 1e-6) return;
-        const alphaV = Vperp > 1e-6 ? Math.atan2(Vpar, Vperp) : Math.PI / 2, VEd = Vperp > 1e-6 ? Math.hypot(Vperp, Vpar) : Vpar;
-        const lf = Math.min(hef, d <= 24 ? 12 * d : Math.max(8 * d, 300)), al = 0.1 * Math.sqrt(lf / c1), be = 0.1 * Math.pow(d / c1, 0.2), k9 = cr ? 1.7 : 2.4;
-        const V0 = k9 * Math.pow(d, al) * Math.pow(lf, be) * Math.sqrt(fck) * Math.pow(c1, 1.5);
-        // surface A_c,V : union des bandes ±1,5 c1 parallèles au bord, hauteur min(h ; 1,5 c1), bornée par les bords latéraux
-        const par = (a) => (ux ? a.y : a.x), lo = ux ? -E.ym : -E.xm, hi = ux ? E.yp : E.xp;
-        const AcV = aireUnion(front.map((a) => [par(a) - 1.5 * c1, 0, par(a) + 1.5 * c1, Math.min(h, 1.5 * c1)]), [lo, 0, hi, Infinity]), Ac0V = 4.5 * c1 * c1;
-        const c2 = Math.min(...front.map((a) => Math.min(par(a) - lo, hi - par(a)))), psiS = Math.min(1, 0.7 + 0.3 * c2 / (1.5 * c1)), psiH = Math.max(1, Math.sqrt(1.5 * c1 / h));
-        const psiA = Math.max(1, 1 / Math.sqrt(Math.cos(alphaV) ** 2 + (0.5 * Math.sin(alphaV)) ** 2)), psiEcV = Math.min(1, 1 / (1 + 2 * (ux ? ey : ex) / (3 * c1)));
-        const VRkc = V0 * AcV / Ac0V * psiS * psiH * psiEcV * psiA * (po.reV ? 1.4 : 1);
-        ajout({ id: "Vc" + k, t: "V", lib: `Rupture du bord du béton (${lab})`, ref: "§7.2.2.5, éq. (7.40) à (7.48)" + (sis ? ", §C.5" : ""), Ed: VEd, Rd: VRkc * agap * aeq("e") / G.gc * rV,
-          det: { c1, k9, lf, alpha: al, beta: be, V0Rk_c: V0, AcV, Ac0V, psiS, psiH, psiA, psiEc: psiEcV, alphaV: alphaV * 180 / Math.PI, n: front.length } });
+        let L = null;
+        if (Vperp > 1e-6 || Vpar > 1e-6) { const alphaV = Vperp > 1e-6 ? Math.atan2(Vpar, Vperp) : Math.PI / 2, r = resBord(front, alphaV, ux ? ey : ex);
+          L = { Ed: Vperp > 1e-6 ? Math.hypot(Vperp, Vpar) : Vpar, Rd: r.Rd, det: r.det }; }
+        /* 3.84 – efforts de sens opposés (torsion) : la somme algébrique du groupe annule les composantes vers le bord. Rangée la plus proche du bord vérifiée avec ses propres efforts :
+           composantes perpendiculaires au bord en valeur absolue (prudent), composantes parallèles en somme algébrique, e_V = moment des efforts de la rangée par rapport à son centre / V_Ed
+           (convention recoupée en boîte noire sur deux notes de torsion seule – à vérifier sur le texte, §6.2.2.2 et §7.2.2.5). On retient la plus défavorable des deux vérifications. */
+        if (tors) { const iR = A.map((a, j) => j).filter((j) => cOf(A[j]) <= c1 + 1), vp = (j) => V[j].x * ux + V[j].y * uy, vl = (j) => V[j].x * uy - V[j].y * ux;
+          const Vp1 = iR.reduce((s2, j) => s2 + Math.abs(vp(j)), 0), Vl1 = Math.abs(iR.reduce((s2, j) => s2 + vl(j), 0)), VEd1 = Math.hypot(Vp1, Vl1);
+          if (VEd1 > 1e-6) { const gxR = iR.reduce((s2, j) => s2 + A[j].x, 0) / iR.length, gyR = iR.reduce((s2, j) => s2 + A[j].y, 0) / iR.length;
+            const MR = iR.reduce((s2, j) => s2 + (A[j].x - gxR) * V[j].y - (A[j].y - gyR) * V[j].x, 0), r = resBord(rang, Math.atan2(Vl1, Vp1), Math.abs(MR) / VEd1);
+            const u1 = r.Rd > 0 ? VEd1 / r.Rd : Infinity, u0 = L ? (L.Rd > 0 ? L.Ed / L.Rd : Infinity) : -1;
+            if (u1 > u0) L = { Ed: VEd1, Rd: r.Rd, det: { ...r.det, rangee: iR.map((j) => j + 1).join(", ") }, tors: true }; } }
+        if (!L) return;
+        ajout({ id: "Vc" + k, t: "V", lib: `Rupture du bord du béton (${lab})` + (L.tors ? " – rangée de bord (torsion)" : ""), ref: "§7.2.2.5, éq. (7.40) à (7.48)" + (L.det.c1p ? ", c₁' éq. (7.50) – à vérifier sur le texte" : "") + (L.tors ? " ; efforts de la rangée de bord – à vérifier sur le texte" : "") + (sis ? ", §C.5" : ""), Ed: L.Ed, Rd: L.Rd, det: L.det });
       });
     }
     // --- TIGES PRÉSCELLÉES : rondelle soudée sur la platine (tige la plus sollicitée par vérification) et bêche ---
