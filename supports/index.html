@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.81"></script>
-<script src="../commun/suivi.js?v=3.81"></script>
-<script src="../commun/projet.js?v=3.81"></script>
+<script src="../commun/auth.js?v=3.82"></script>
+<script src="../commun/suivi.js?v=3.82"></script>
+<script src="../commun/projet.js?v=3.82"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.81">
+<link rel="stylesheet" href="../commun/calc.css?v=3.82">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=3.81"></script>
-<script src="../commun/data/tuyauterie.js?v=3.81"></script>
-<script src="../commun/libertes.js?v=3.81"></script>
-<script src="../commun/acier.js?v=3.81"></script>
-<script src="../commun/assemblages.js?v=3.81"></script>
-<script src="../commun/barres3d.js?v=3.81"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.81"></script>
-<script src="../commun/data/gabarit-a2.js?v=3.81"></script>
-<script src="../commun/dessin.js?v=3.81"></script>
-<script src="../commun/zip.js?v=3.81"></script>
-<script src="../commun/coefvent.js?v=3.81"></script>
-<script src="../commun/cahier.js?v=3.81"></script>
-<script src="../commun/chevilles.js?v=3.81"></script>
-<script src="../commun/topo.js?v=3.81"></script>
+<script src="../commun/data/profils.js?v=3.82"></script>
+<script src="../commun/data/tuyauterie.js?v=3.82"></script>
+<script src="../commun/libertes.js?v=3.82"></script>
+<script src="../commun/acier.js?v=3.82"></script>
+<script src="../commun/assemblages.js?v=3.82"></script>
+<script src="../commun/barres3d.js?v=3.82"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.82"></script>
+<script src="../commun/data/gabarit-a2.js?v=3.82"></script>
+<script src="../commun/dessin.js?v=3.82"></script>
+<script src="../commun/zip.js?v=3.82"></script>
+<script src="../commun/coefvent.js?v=3.82"></script>
+<script src="../commun/cahier.js?v=3.82"></script>
+<script src="../commun/chevilles.js?v=3.82"></script>
+<script src="../commun/topo.js?v=3.82"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -173,6 +173,7 @@
     <label class="chk"><input type="checkbox" id="cEP"> Épreuve hydraulique (eau en Q, lignes à fluide plus léger que l'eau)</label>
     <h3>Climat et séisme du projet (C1)</h3>
     <div class="note" id="infoC1"></div>
+    <div id="blocICPE" hidden><label>Séisme appliqué au support</label><select id="sisReg"><option value="icpe">ICPE – équipement critique au séisme (C1, arrêté du 4/10/2010 modifié, section II)</option><option value="rn">Risque normal (NF EN 1998-1, catégorie d'importance) – équipement non critique</option></select></div>
     <div id="blocC1man">
       <div class="row"><div><label>q<sub>p</sub>(z) (kN/m²)</label><input id="qp" type="number" step="0.01" value="0.70"></div><div><label>s<sub>k</sub> (kN/m²)</label><input id="sk" type="number" step="0.05" value="0.45"></div></div>
       <div class="row"><div><label>Neige (ψ)</label><select id="altN"><option value="0">Alt. ≤ 1000 m</option><option value="1">Alt. > 1000 m</option></select></div><div><label>α·S = a<sub>g</sub>·S/g</label><input id="aS" type="number" step="0.01" value="0.10"></div></div>
@@ -627,7 +628,7 @@ function donnees(){
     pm:profil($('prof').value),pt:multi?profil($('prof2').value):null,sabot:num('sabot'),tuyaux:tuyaux.map(t=>({...t,P:propsTuyau(t)})),
     cT:$('cT').checked,cW:$('cW').checked,cS:$('cS').checked,cE:$('cE').checked,cEP:$('cEP').checked,
     qp:num('qp'),cft:num('cft',1.2),cfp:$('cfp').value===''?null:num('cfp',2),sk:num('sk'),mus:num('mus',0.8),altN:$('altN').value==='1',
-    aS:num('aS'),zH:num('zH',1),TaT:num('TaT',1),qa:num('qa',1),ga:num('ga',1),dlim:num('dlim',150),dmax:num('dmax',5),jeu:num('jeu',50),
+    aS:num('aS'),sis:SIS_C1?{reg:SIS_C1.reg,ic:SIS_C1.ic}:null,zH:num('zH',1),TaT:num('TaT',1),qa:num('qa',1),ga:num('ga',1),dlim:num('dlim',150),dmax:num('dmax',5),jeu:num('jeu',50),
     eUU:Math.min(Math.max(num('eUU',0.2),0),Math.max(Math.max(num('Lt',0.8),0.1)-Math.min(Math.max(num('W2',0.6),0.1),Math.max(num('Lt',0.8),0.1)),0)),platine:$('platine').value,Sj:num('Sj',500),cible:Math.min(Math.max(num('rCible',90),50),100)/100,app:typ==='murA'?appDims():null};
 }
 function majFormulaire(){
@@ -1266,7 +1267,8 @@ function alertes(D,V){
   if(D.cE){ const frX=V.CC.detail.filter(d=>d.E&&d.E.fx==='frottement'), blX=Gm.T.filter(t=>LIBERTES.bloque(t.fonc,'Lo'));      // séisme selon les libertés (3.80)
     if(frX.length) add('info','Séisme le long des tuyaux plafonné par le frottement',`${frX.map(d=>escH(d.nom)).join(', ')} : appui${frX.length>1?'s':''} libre${frX.length>1?'s':''} le long du tuyau, la tuyauterie glisse ; le support ne reprend que le frottement min(k<sub>E</sub> ; μ)·G (k<sub>E</sub> = ${f(V.CC.kE,2)}). L'inertie axiale de la ligne doit être reprise par ses points fixes et butées axiales : à confirmer par l'étude de flexibilité (CAESAR II ou autre).`,'NF EN 1998-1 §4.3.5 ; libertés de l\'appui');
     if(blX.length) add('info','Séisme le long des tuyaux sur un appui bloqué axialement',`${blX.map(t=>`${escH(t.nom)} (L<sub>E</sub> = ${f(+t.LE>0?+t.LE:+t.portee||0,1)} m${+t.LE>0?'':', portée par défaut'})`).join(', ')} : l'appui reprend l'inertie de toute la ligne qu'il tient axialement, k<sub>E</sub>·q·L<sub>E</sub>. Saisir L<sub>E</sub> d'après l'étude de flexibilité.`,'NF EN 1998-1 §4.3.5');
-    let cl=null; try{cl=JSON.parse(localStorage.getItem('fip.climat'));}catch(e){} const avg=cl&&cl.seisme&&cl.seisme.avg;
+    const avg=SIS_C1&&SIS_C1.avg;                                                   // a_vg du séisme retenu (ICPE ou risque normal)
+    if(D.sis&&D.sis.reg==='icpe'){ const I=D.sis.ic; add(D.ga<1.5||D.qa>1?'warn':'info','Séisme ICPE (équipement critique) : q<sub>a</sub> et γ<sub>a</sub> à vérifier',`α·S = ${f(D.aS,3)} pris dans C1 (arrêté du 4/10/2010 modifié, section II : Seveso seuil ${escH(I.seveso)}, installation ${escH(I.install)}, ${f(I.retour,0)} ans, a<sub>g</sub> = ${f(I.ag,2)} m/s² sans γ<sub>I</sub>, sol ${escH(I.sol==='DE'?'D/E':I.sol)} S = ${f(I.S,2)}${I.source==='etude'?', étude locale art. 14-2':''}). L'arrêté ne fixe ni q<sub>a</sub> ni γ<sub>a</sub> (guides reconnus par le ministère, art. 12) : retenu ici q<sub>a</sub> = ${f(D.qa,1)}, γ<sub>a</sub> = ${f(D.ga,1)}${D.ga<1.5||D.qa>1?' ; proposition prudente pour une tuyauterie de matière dangereuse : q<sub>a</sub> = 1, γ<sub>a</sub> = 1,5 (NF EN 1998-1 §4.3.5.3)':''}. À vérifier.`,'Arrêté du 4/10/2010 modifié, art. 14-1 ; NF EN 1998-1 §4.3.5'); }
     const long=Gm.B.filter(b=>!b.vert&&b.paf&&b.Lref>5);
     if(avg>0.25*9.81&&long.length) add('warn','Séisme : composante verticale à considérer',`a<sub>vg</sub> = ${f(avg,2)} m/s² &gt; 0,25·g et porte-à-faux de plus de 5 m (${long.map(b=>escH(b.lib)).join(', ')}) : composante verticale non calculée par S1, à vérifier séparément.`,'NF EN 1998-1 §4.3.3.5.2(1)');
     else if(avg>0.25*9.81) add('info','Séisme : composante verticale','a<sub>vg</sub> &gt; 0,25·g (zone 5), mais aucune console de plus de 5 m ni portée de 20 m : la composante verticale n\'est pas requise pour ce support.','NF EN 1998-1 §4.3.3.5.2(1)'); }
@@ -1840,15 +1842,18 @@ function optimiser(){
   },30);
 }
 /* données climatiques et sismiques du projet (C1, fip.climat) appliquées à chaque calcul ; sans C1 : saisie manuelle */
+let SIS_C1=null;                                          // séisme retenu (C1) : { reg 'icpe' | 'rn', avg, ic, rn }
 function appliquerC1(){
   let o=null; try{o=JSON.parse(localStorage.getItem('fip.climat'));}catch(e){}
   $('blocC1man').hidden=!!o;
-  if(!o){$('infoC1').innerHTML='⚠ Pas de données C1 dans le projet : valeurs saisies ci-dessous. <a href="../climat/">Renseigner C1</a> pour les relier au projet.';return false;}
+  if(!o){SIS_C1=null; $('blocICPE').hidden=true; $('infoC1').innerHTML='⚠ Pas de données C1 dans le projet : valeurs saisies ci-dessous. <a href="../climat/">Renseigner C1</a> pour les relier au projet.';return false;}
   const z=Math.max(num('zsol',2)+(['mur','murJ','murA'].includes(typeSup())?0:num('Lm',1)),0.1);
   if(o.vent){const v=o.vent;const co=v.coMode==='p1'&&v.dAc!=null?Math.max(1,1+0.004*v.dAc*Math.exp(-0.014*(Math.max(z,10)-10))):(v.co||1),zz=Math.max(z,v.zmin),cr=v.kr*Math.log(zz/v.z0),vm=cr*co*v.vb,Iv=v.kI/Math.log(zz/v.z0);$('qp').value=((1+7*Iv)*0.5*v.rho*vm*vm/1000).toFixed(3);}
   if(o.neige){$('sk').value=o.neige.sk.toFixed(3);$('altN').value=o.neige.alt>1000?'1':'0';}
-  if(o.seisme){$('aS').value=(o.seisme.alpha*o.seisme.S).toFixed(4);}
-  $('infoC1').innerHTML=`✓ Données du projet (C1, mises à jour automatiquement) : ${escH(o.lieu||'')} – q<sub>p</sub> recalculé à z = ${f(z,1)} m (sol + support)${o.vent?`, c<sub>o</sub>(z) = ${f(o.vent.coMode==='p1'&&o.vent.dAc!=null?Math.max(1,1+0.004*o.vent.dAc*Math.exp(-0.014*(Math.max(z,10)-10))):(o.vent.co||1),3)}`:''} ; s<sub>k</sub> = ${o.neige?f(o.neige.sk,2):'—'} kN/m² ; α·S = ${o.seisme?f(o.seisme.alpha*o.seisme.S,3):'—'}. <a href="../climat/">Modifier dans C1</a>`;
+  const ic=o.seismeICPE&&o.seismeICPE.alpha>0?o.seismeICPE:null; $('blocICPE').hidden=!ic;          // séisme ICPE des équipements critiques (C1, 3.81) : choix par support (3.82)
+  const se=ic&&$('sisReg').value!=='rn'?ic:o.seisme; SIS_C1=se?{reg:se===ic?'icpe':'rn',avg:se.avg,ic,rn:o.seisme}:null;
+  if(se){$('aS').value=(se.alpha*se.S).toFixed(4);}
+  $('infoC1').innerHTML=`✓ Données du projet (C1, mises à jour automatiquement) : ${escH(o.lieu||'')} – q<sub>p</sub> recalculé à z = ${f(z,1)} m (sol + support)${o.vent?`, c<sub>o</sub>(z) = ${f(o.vent.coMode==='p1'&&o.vent.dAc!=null?Math.max(1,1+0.004*o.vent.dAc*Math.exp(-0.014*(Math.max(z,10)-10))):(o.vent.co||1),3)}`:''} ; s<sub>k</sub> = ${o.neige?f(o.neige.sk,2):'—'} kN/m²  ; α·S = ${SIS_C1?f(+$('aS').value,3):'—'}${SIS_C1&&SIS_C1.reg==='icpe'?` (<b>séisme ICPE</b> : Seveso seuil ${ic.seveso}, installation ${ic.install}, ${f(ic.retour,0)} ans, a<sub>g</sub> = ${f(ic.ag,2)} m/s² sans γ<sub>I</sub>, S = ${f(ic.S,2)}${o.seisme?` ; risque normal : α·S = ${f(o.seisme.alpha*o.seisme.S,3)}`:''})`:ic?` (risque normal ; séisme ICPE de C1 non appliqué : α·S = ${f(ic.alpha*ic.S,3)})`:''}. <a href="../climat/">Modifier dans C1</a>`;
   return true;
 }
 function importerC1(){ appliquerC1(); calc(); }
@@ -1991,13 +1996,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=3.81"></script>
-<script src="../commun/aide.js?v=3.81"></script>
-<script src="../commun/notes.js?v=3.81"></script>
-<script src="ndc-s1.js?v=3.81"></script>
+<script src="../commun/replier.js?v=3.82"></script>
+<script src="../commun/aide.js?v=3.82"></script>
+<script src="../commun/notes.js?v=3.82"></script>
+<script src="ndc-s1.js?v=3.82"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=3.81"></script>
-<script src="../commun/export.js?v=3.81"></script>
+<script src="aide-s1.js?v=3.82"></script>
+<script src="../commun/export.js?v=3.82"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>
