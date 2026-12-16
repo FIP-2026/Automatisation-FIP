@@ -4,28 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.76"></script>
-<script src="../commun/suivi.js?v=3.76"></script>
-<script src="../commun/projet.js?v=3.76"></script>
+<script src="../commun/auth.js?v=3.79"></script>
+<script src="../commun/suivi.js?v=3.79"></script>
+<script src="../commun/projet.js?v=3.79"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — PS1 Passerelle droite et escaliers industriels</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.76">
-<script src="../commun/apps.js?v=3.76"></script>
-<script src="../commun/cahier.js?v=3.76"></script>
-<script src="../commun/data/profils.js?v=3.76"></script>
-<script src="../commun/acier.js?v=3.76"></script>
-<script src="../commun/barres3d.js?v=3.76"></script>
-<script src="../commun/charges.js?v=3.76"></script>
-<script src="../commun/notes.js?v=3.76"></script>
-<script src="../commun/ident.js?v=3.76"></script>
-<script src="../commun/topo.js?v=3.76"></script>
-<script src="../commun/passerelle.js?v=3.76"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.76"></script>
-<script src="../commun/dessin.js?v=3.76"></script>
-<script src="../commun/zip.js?v=3.76"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.79">
+<script src="../commun/apps.js?v=3.79"></script>
+<script src="../commun/cahier.js?v=3.79"></script>
+<script src="../commun/data/profils.js?v=3.79"></script>
+<script src="../commun/acier.js?v=3.79"></script>
+<script src="../commun/assemblages.js?v=3.79"></script>
+<script src="../commun/barres3d.js?v=3.79"></script>
+<script src="../commun/charges.js?v=3.79"></script>
+<script src="../commun/notes.js?v=3.79"></script>
+<script src="../commun/ident.js?v=3.79"></script>
+<script src="../commun/topo.js?v=3.79"></script>
+<script src="../commun/passerelle.js?v=3.79"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.79"></script>
+<script src="../commun/dessin.js?v=3.79"></script>
+<script src="../commun/zip.js?v=3.79"></script>
 <style>
   .fig svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0}
@@ -339,19 +340,34 @@ function ddcAfficher(){ if(!RES) return; const {A,V}=RES, Gm=A.Gm, mode=$('ddcMo
 $('ddcMode').addEventListener('change',ddcAfficher);
 /* ---------- assemblages : efforts enveloppes par attache et renvoi vers AS1 (diagonales), AS2 (nœuds), AN1 (pieds) ---------- */
 const IH_AS2=p=>['IPE','HEA','HEB','HEM'].includes(p.f), AS1_OK=p=>p.f==='L'||p.f==='UPN';
-function ouvrirAS1(id){ const a=RES&&RES.asm.find(x=>x.id===id); if(!a||!AS1_OK(a.p)) return;
-  try{ localStorage.setItem('fip.as1.pre',JSON.stringify({t:Date.now(),type:a.p.f==='L'?'L':'U',prof:a.p.n,NEd:a.NEd,nuance:RES.A.D.nuance,src:'PS1 – '+net(a.lib).toLowerCase()+(a.comb.Nt&&a.NEd===a.Nt?' ('+net(a.comb.Nt.nom)+')':a.comb.Nc?' ('+net(a.comb.Nc.nom)+')':''),retour:'../passerelle/'})); }catch(e){} location.href='../barres-tendues/'; }
+/* vers AS1 (3.79) : envoi avec clé et empreinte (ASM.LIEN1), comme A1 ; AS1 renvoie le taux de l'attache à chaque calcul (fip.as1.retour[clé]), affiché dans la carte « Assemblages » ;
+   une clé par type d'attache (cvEX, cvTB…) ; empreinte du profilé, de la nuance et de N_Ed : le retour est signalé périmé (⚠) dès que l'un d'eux change */
+const cleAS1=id=>'PS1|'+(IDENT.lire().repere||'')+'|'+id;
+function preAS1(id){ const a=RES&&RES.asm.find(x=>x.id===id), o=a&&PASS.envoiAS1(a,RES.A.D.nuance); if(!o) return null; const c=a.comb.Nt&&a.NEd===a.Nt?a.comb.Nt:a.comb.Nc;
+  return {t:Date.now(),...o,src:'PS1 – '+net(a.lib).toLowerCase()+(c?' ('+net(c.nom)+')':''),srcCourt:'PS1',retour:'../passerelle/',cle:cleAS1(id),emp:ASM.LIEN1.empreinte(o)}; }
+function ouvrirAS1(id){ const pre=preAS1(id); if(pre&&ASM.LIEN1.envoyer(pre)) location.href='../barres-tendues/'; }
+/* synthèse des retours dans les règles de conception : attaches envoyées à AS1 et pieds envoyés à AN1 (les nœuds AS2 n'ont pas de retour) */
+function asmSynthese(){ const ul=$('rReg').querySelector('ul.regles'), old=document.getElementById('regAsm'); if(old) old.remove(); if(!RES||!ul) return;
+  const E=[]; RES.asm.forEach(a=>{ const pre=preAS1(a.id); if(pre) E.push({lib:net(a.lib),mod:'AS1',r:ASM.LIEN1.retour(pre.cle),emp:pre.emp}); });
+  [['poteau','Pieds de poteaux'],['escalier','Pieds de limons']].forEach(([k,lib])=>{ const pre=preAN1(k); if(pre) E.push({lib,mod:'AN1',r:TOPO.retour(pre.cle),emp:pre.emp}); });
+  if(!E.length) return; E.forEach(e=>{ e.per=!!e.r&&!!e.emp&&e.r.emp!==e.emp; e.ko=!!e.r&&!e.per&&!(isFinite(e.r.u)&&e.r.u<=1); e.bon=!!e.r&&!e.per&&!e.ko&&!e.r.partiel; });
+  const txt=e=>!e.r?`${e.lib} : non vérifié dans ${e.mod}`:e.per?`${e.lib} : ${e.mod} à relancer (efforts modifiés)`:`${e.lib} : ${e.mod} ${isFinite(e.r.u)?Math.round(e.r.u*100)+' %':'non vérifiable'}${e.r.partiel?' (partiel)':''}`;
+  const tous=E.every(e=>e.bon), mauvais=E.some(e=>e.ko||e.per);
+  ul.insertAdjacentHTML('beforeend',`<li id="regAsm" class="${mauvais?'warn':tous?'ok':'info'}">Assemblages (carte « Assemblages ») – ${E.map(txt).map(h).join(' ; ')}.${tous?'':' Les assemblages ne sont pas vérifiés par PS1 : les détailler dans AS1 et AN1.'} Nœuds renvoyés vers AS2 : efforts à reporter, pas de retour.</li>`); }
 function asmAfficher(){ if(!RES) return; const {A,asm}=RES, Gm=A.Gm, D=A.D, v=(x,a,k)=>x>0.005?`<b title="${h(net(a.comb[k]?a.comb[k].nom:''))}">${f(x,1)}</b>${a.sis[k]?' <span class="note">sism.</span>':''}`:'—';
-  const cible=a=>{ if(a.diag) return AS1_OK(a.p)?`<button type="button" class="sec noprint" onclick="ouvrirAS1('${a.id}')">🔩 AS1 – attache</button><div class="note">N<sub>Ed</sub> = ${f(a.NEd,1)} kN${a.tendue?'':' (barre aussi comprimée : attache à vérifier pour |N| maxi)'}</div>`:`<a href="../barres-tendues/">AS1</a> : cornières et UPN seulement<div class="note">${a.p.f==='PLAT'?'plat : choisir une cornière pour une attache boulonnée vérifiable dans AS1, ou justifier le plat à part':'tube : attache par gousset ou platine à justifier à part'} – N<sub>Ed</sub> = ${f(a.NEd,1)} kN</div>`;
+  const cible=a=>{ if(a.diag) return AS1_OK(a.p)?`<button type="button" class="sec noprint" onclick="ouvrirAS1('${a.id}')" title="Envoyer le profilé, la nuance et N_Ed à AS1 ; le taux de l'attache revient ici">🔩 AS1 – attache</button> ${(p=>p?ASM.LIEN1.badge(p.cle,p.emp):'')(preAS1(a.id))}<div class="note">N<sub>Ed</sub> = ${f(a.NEd,1)} kN${a.tendue?'':' (barre aussi comprimée : attache à vérifier pour |N| maxi)'}</div>`:`<a href="../barres-tendues/">AS1</a> : cornières et UPN seulement<div class="note">${a.p.f==='PLAT'?'plat : choisir une cornière pour une attache boulonnée vérifiable dans AS1, ou justifier le plat à part':'tube : attache par gousset ou platine à justifier à part'} – N<sub>Ed</sub> = ${f(a.NEd,1)} kN</div>`;
     const autre=D.sec.long, ih=IH_AS2(a.p)&&IH_AS2(autre), type=a.id==='tete'?(D.tete==='art'?'articulation en tête':'« Poteau sous poutre (tête de poteau) »'):'« Attache articulée de poutre »';
     return `<a href="../assemblages/">AS2</a> – ${ih?`nœud type ${type} : reporter ces efforts`:`profilés hors des nœuds types actuels (I ou H)`}<div class="note">${ih?'envoi automatique non proposé : saisir les efforts ci-contre dans AS2':`${h(a.p.n)} sur ${h(autre.n)} : type « platine sur UPN, cornière, tube » à venir dans AS2 – attache à justifier avec ces efforts`}</div>`; };
-  let t=`<div class="msg warn">Prédimensionnement (phase APS/APD) – non valable pour exécution. <b>Les assemblages ne sont pas vérifiés par PS1</b> : ce tableau donne, par type d'attache, les efforts enveloppes de l'extrémité de barre la plus sollicitée (${A.comb.ELU.length} combinaisons ELU${A.sis?' et sismiques':''}), à vérifier dans le module indiqué.</div>
+  let t=`<div class="msg warn">Prédimensionnement (phase APS/APD) – non valable pour exécution. <b>Les assemblages ne sont pas vérifiés par PS1</b> : ce tableau donne, par type d'attache, les efforts enveloppes de l'extrémité de barre la plus sollicitée (${A.comb.ELU.length} combinaisons ELU${A.sis?' et sismiques':''}), à vérifier dans le module indiqué. Le taux calculé dans AS1 (attaches des diagonales) ou AN1 (pieds) revient ici ; ⚠ : efforts modifiés depuis, à relancer.</div>
     <table><tr><th>Attache</th><th>Barre</th><th class="n">N traction (kN)</th><th class="n">N compression (kN)</th><th class="n">V (kN)</th><th class="n">M (kN·m)</th><th style="width:38%">Vérification</th></tr>`+
     asm.map(a=>`<tr><td><b>${a.lib}</b></td><td>${h(a.p.n)}<div class="note">${a.n} extrémité${a.n>1?'s':''}${a.L?` · L ≤ ${f(a.L,2)} m`:''}</div></td><td class="n">${v(a.Nt,a,'Nt')}</td><td class="n">${v(a.Nc,a,'Nc')}</td><td class="n">${a.diag?'—':v(a.V,a,'V')}</td><td class="n">${a.diag?'—':v(a.M,a,'M')}</td><td>${cible(a)}</td></tr>`).join('')+
     `<tr><td><b>Pieds de poteaux</b> (${D.pied==='enc'?'encastrés':'articulés'})</td><td>${h(D.sec.pot.n)}</td><td class="n" colspan="4">voir la descente de charges</td><td><button type="button" class="sec noprint" onclick="ouvrirAN1('poteau')">⚓ AN1 – ancrage</button> ${badgeAN1('poteau')}</td></tr>`+
     (Gm.esc.length?`<tr><td><b>Pieds de limons</b> (articulés)</td><td>${h(D.sec.limon.n)}</td><td class="n" colspan="4">voir la descente de charges</td><td><button type="button" class="sec noprint" onclick="ouvrirAN1('escalier')">⚓ AN1 – ancrage</button> ${badgeAN1('escalier')}</td></tr>`:'')+`</table>
     <div class="note">N : effort normal de la barre ; V : résultante des efforts tranchants ; M : résultante des moments de flexion à l'extrémité (nulle si l'extrémité est articulée) – valeurs maximales non concomitantes ; « sism. » : maximum atteint sous une combinaison sismique (la combinaison s'affiche au survol de la valeur). Croix : seule la diagonale tendue est comptée. Fixation des garde-corps à l'anglaise : boulons vérifiés dans les vérifications locales. AS1 : boulons, section nette, pression diamétrale, cisaillement de bloc et gousset d'une cornière ou d'un UPN ; AS2 : nœuds types en profilés I ou H ; AN1 : chevilles et platines de pied (torseurs sismiques repérés).</div>`;
-  $('rAsm').innerHTML=t; }
+  $('rAsm').innerHTML=t; asmSynthese(); }
+/* retour d'AS1 ou d'AN1 dans un autre onglet, ou page restituée par le bouton « précédent » : badges et synthèse relus */
+window.addEventListener('storage',e=>{ if(RES&&(e.key===ASM.LIEN1.RET||e.key==='fip.an1.retour')){ ddcAfficher(); asmAfficher(); } });
+window.addEventListener('pageshow',e=>{ if(e.persisted&&RES){ ddcAfficher(); asmAfficher(); } });
 /* ---------- calcul et affichage ---------- */
 let RES=null;
 /* tableau du séisme : période, accélération et effort par direction */
@@ -409,7 +425,7 @@ function calc(){
       <li><b>Platelage, marches, garde-corps</b> : platelage vérifié sur ses barreaux porteurs seuls (charge concentrée sur 200 mm, sans répartition par les traverses) ; marches standard justifiées par le fabricant ; garde-corps : montant en console sous 300 N/m × entraxe, résistance élastique sous ${f(D.gc.kU,2)}·F et flèche ≤ 30 mm sous ${f(PASS.REFS[D.norme].kS,1)}·F (${PASS.REFS[D.norme].rGc}).</li>
       <li><b>Normes d'accès</b> : référentiel retenu <b>${D.norme==='iso'?'NF EN ISO 14122-2 / -3 (mars 2017), accès faisant partie intégrante d\'une machine':'NF E 85-014 (juillet 2023, passerelles et plates-formes) et NF E 85-015 (juillet 2019, escaliers et garde-corps), lieux de travail et installations industrielles'}</b> ; valeurs contrôlées sur le texte des NF EN ISO 14122-1 / -2 / -3, NF E 85-014 et NF E 85-015 (charges de plate-forme identiques dans la NF E 85-014 §4.5 et la NF EN ISO 14122-2 §4.2.5). Le guide RAGE vise les escaliers rapportés des bâtiments : charge horizontale de 10 %, vent sur garde-corps, flèches d'ossature et fréquences en sont repris à titre de recommandation (seuils modifiables).</li>
       <li><b>Séisme</b> (NF EN 1998-1 + AN) : ${A.sis?`méthode des forces latérales (§4.3.3.2) dans les deux directions, masse G + ${f(A.sis.psi2,2)}·Q, période par la méthode de Rayleigh, ${A.sis.imp==='plancher'?'ouvrage porté par un plancher (§4.3.5, éq. 4.24 et 4.25)':`spectre de calcul (§3.2.2.5), q = ${f(A.sis.q,1)}`} ; torsion accidentelle δ = 1,3 (§4.3.3.2.4), directions combinées à 100 % + 30 % (§4.3.3.5.1), second ordre par θ (§4.4.2.2), limitation des dommages d<sub>r</sub>·ν ≤ 0,010·h avec ν = 0,4 (§4.4.3.2) ; composante verticale ${A.sis.Z?'prise en compte (a<sub>vg</sub> &gt; 0,25·g, §4.3.3.5.2)':'non requise (a<sub>vg</sub> ≤ 0,25·g)'} ; pas d'analyse modale`:'non pris en compte (case décochée ou a<sub>g</sub> = 0)'}.</li>
-      <li><b>Assemblages</b> : non vérifiés ici ; les efforts de chaque attache sont donnés dans la carte « Assemblages », à vérifier dans AS1 (diagonales), AS2 (nœuds) et AN1 (pieds).</li>
+      <li><b>Assemblages</b> : non vérifiés ici ; les efforts de chaque attache sont donnés dans la carte « Assemblages », à vérifier dans AS1 (diagonales), AS2 (nœuds) et AN1 (pieds) ; les taux calculés dans AS1 et AN1 sont repris dans la carte (retour par le projet).</li>
       <li><b>Non traités</b> : torsion des longerons sous les garde-corps, chocs, fatigue, phases de montage.</li></ul>${typeof NOTES!=='undefined'?`<h3>Unités</h3>${NOTES.unites('s1')}`:''}`;
     try{ localStorage.setItem('fip.ps1.res',JSON.stringify({t:Date.now(),ident:IDENT.lire(),resume:{L:D.L,B:D.B,H:D.H,esc:Gm.esc.length,n:Bl.n,h:Bl.h,g:Bl.g,long:D.sec.long.n,pot:D.sec.pot.n,limon:D.sec.limon.n,masse:R.nomen.total},gov:{n:gov.n,r:gov.r,comb:gov.comb},lignes:L.map(l=>({n:l.n,r:l.r,val:l.val,lim:l.lim,ref:l.ref,comb:l.comb})),ddc:V.ddc.map(p=>({rep:p.rep,Vmax:p.env.Vmax,Vmin:p.env.Vmin,Hx:p.env.Hx,Hy:p.env.Hy,sis:p.envS?{Vmax:p.envS.Vmax,Vmin:p.envS.Vmin,Hx:p.envS.Hx,Hy:p.envS.Hy}:null})),sis:A.sis?{imp:A.sis.imp,q:A.sis.q,psi2:A.sis.psi2,m:A.sis.m,TX:A.sis.X.T,FX:A.sis.X.F,TY:A.sis.Y.T,FY:A.sis.Y.F}:null})); }catch(e){}
   }catch(err){ RES=null; $('rSyn').innerHTML=`<h2>Synthèse</h2><div class="msg bad">Calcul impossible : ${h(err.message)}</div>`; ['rEsc','rMod','rCas','r3d','rVer','rReg','rPlan','rNom','rDdc','rAsm','rHyp'].forEach(i=>{ $(i).innerHTML=''; }); console.error(err); }
@@ -425,10 +441,10 @@ const ok=charger(); srcSis(!ok); if(!ok) repC1(); else { const C=CH.lire('C'); S
 document.querySelectorAll('#form input, #form select').forEach(el=>el.addEventListener('change',()=>{ if(['loFam','trFam','poFam','liFam','cvEt','cvPt'].includes(el.id)) return; calc(); }));
 calc();
 </script>
-<script src="../commun/replier.js?v=3.76"></script>
-<script src="../commun/export.js?v=3.76"></script>
+<script src="../commun/replier.js?v=3.79"></script>
+<script src="../commun/export.js?v=3.79"></script>
 <script>EXPORT.init({code:'PS1',titre:'Passerelle droite et escaliers industriels – prédimensionnement',zones:()=>[...document.querySelectorAll('#res > .card')],donnees:()=>[document.getElementById('form')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.num||'passerelle'; }});</script>
-<script src="../commun/aide.js?v=3.76"></script>
-<script src="aide-ps1.js?v=3.76"></script>
+<script src="../commun/aide.js?v=3.79"></script>
+<script src="aide-ps1.js?v=3.79"></script>
 </body>
 </html>

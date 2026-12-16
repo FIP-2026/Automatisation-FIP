@@ -493,7 +493,7 @@ const PASS = (() => {
         else info(`Composante verticale du séisme non requise : a<sub>vg</sub> = ${f(se.avg || 0, 2)} m/s² ≤ 0,25·g = ${f(0.25 * g0, 2)} m/s² (NF EN 1998-1 §4.3.3.5.2(1))${se.avg > 0 ? "" : " – a<sub>vg</sub> non renseignée : à saisir (0,8·a<sub>g</sub>, ou 0,9·a<sub>g</sub> en zone 5)"}.`);
         if (C.trans === "X" || C.long === "X" || C.esc === "X") info("Croix sous séisme : seule la diagonale tendue est comptée (NF EN 1998-1 §6.7.2(2)), comme sous le vent.");
         info(`Ancrages sous séisme : les torseurs sismiques sont transmis à AN1 avec leur nature (NF EN 1992-4 annexe C). Assujettissement de l'ouvrage à décider avec le maître d'ouvrage : bâtiment « à risque normal » (arrêté du 22 octobre 2010 modifié, exigence affichée par C1) ou installation classée « à risque spécial » (arrêté du 4 octobre 2010 modifié, section II : spectre propre au site, non traité) – à vérifier.`); } }
-    info("<b>Assemblages non vérifiés par PS1</b> : les efforts de chaque attache sont donnés dans la carte « Assemblages », à vérifier dans AS1 (attaches des diagonales en cornière), AS2 (nœuds) et AN1 (pieds). Non traités : chocs, torsion des longerons, fatigue, corrosion. Marches : tenue justifiée par le fabricant.");
+    info("<b>Assemblages non vérifiés par PS1</b> : les efforts de chaque attache sont donnés dans la carte « Assemblages », à vérifier dans AS1 (attaches des diagonales en cornière ou en UPN), AS2 (nœuds) et AN1 (pieds) ; les taux calculés dans AS1 et AN1 reviennent dans cette carte. Non traités : chocs, torsion des longerons, fatigue, corrosion. Marches : tenue justifiée par le fabricant.");
     if (Gm.L > 12 || H > 4 || W > 1.4) ok(false, `Hors domaine de l'outil : ${[Gm.L > 12 ? "longueur > 12 m" : "", H > 4 ? "hauteur > 4 m" : "", W > 1.4 ? "largeur > 1,40 m" : ""].filter(Boolean).join(", ")}.`);
     return R;
   }
@@ -518,6 +518,11 @@ const PASS = (() => {
     return out;
   }
 
+  /* envoi d'une diagonale à AS1 (3.79) : cornière ou UPN seulement, sinon null ; N_Ed arrondi au centième de kN (valeur reçue et comparée par AS1).
+     La page y ajoute la clé et l'empreinte (ASM.LIEN1) : le taux de l'attache revient par fip.as1.retour */
+  function envoiAS1(a, nuance) { if (!a || !a.diag || !a.p || (a.p.f !== "L" && a.p.f !== "UPN")) return null;
+    return { type: a.p.f === "L" ? "L" : "U", prof: a.p.n, NEd: Math.round(a.NEd * 100) / 100, nuance }; }
+
   /* ---------- nomenclature (longueurs entre axes du modèle) ---------- */
   function nomenclature(A) {
     const { D, Gm, M, C } = A, Bl = Gm.Bl, W = Gm.B, H = Gm.H, L = [], nE = Gm.esc.length, nu = D.nuance, gc = D.gc;
@@ -535,5 +540,5 @@ const PASS = (() => {
     return { lignes: L, acier, total: L.reduce((s, l) => s + l.m, 0), lgGC, nMont };
   }
 
-  return { REFS, HJ, limonMin, limonUtile, CAS, NOMS, MAILLES, PORTEURS, MARCHES, PAS, porteur, masseCaille, choisirMarche, percage, plat, genre, resist, verifSection, verifBielle, blondel, geometrie, modele, charges, combinaisons, spectreSd, locaux, analyser, verifier, etudier, regles, nomenclature, assemblages, efforts, depl, reaction, LIB, BIELLE };
+  return { REFS, HJ, limonMin, limonUtile, CAS, NOMS, MAILLES, PORTEURS, MARCHES, PAS, porteur, masseCaille, choisirMarche, percage, plat, genre, resist, verifSection, verifBielle, blondel, geometrie, modele, charges, combinaisons, spectreSd, locaux, analyser, verifier, etudier, regles, nomenclature, assemblages, envoiAS1, efforts, depl, reaction, LIB, BIELLE };
 })();
