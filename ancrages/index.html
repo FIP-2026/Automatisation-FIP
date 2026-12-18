@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.85"></script>
-<script src="../commun/suivi.js?v=3.85"></script>
-<script src="../commun/projet.js?v=3.85"></script>
+<script src="../commun/auth.js?v=3.87"></script>
+<script src="../commun/suivi.js?v=3.87"></script>
+<script src="../commun/projet.js?v=3.87"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AN1 Ancrages</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.85">
+<link rel="stylesheet" href="../commun/calc.css?v=3.87">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/apps.js?v=3.85"></script>
-<script src="../commun/data/profils.js?v=3.85"></script>
-<script src="../commun/ident.js?v=3.85"></script>
-<script src="../commun/acier.js?v=3.85"></script>
-<script src="../commun/assemblages.js?v=3.85"></script>
-<script src="../commun/chevilles.js?v=3.85"></script>
-<script src="../commun/prescellements.js?v=3.85"></script>
-<script src="../commun/cbfem.js?v=3.85"></script>
-<script src="../commun/export.js?v=3.85"></script>
+<script src="../commun/apps.js?v=3.87"></script>
+<script src="../commun/data/profils.js?v=3.87"></script>
+<script src="../commun/ident.js?v=3.87"></script>
+<script src="../commun/acier.js?v=3.87"></script>
+<script src="../commun/assemblages.js?v=3.87"></script>
+<script src="../commun/chevilles.js?v=3.87"></script>
+<script src="../commun/prescellements.js?v=3.87"></script>
+<script src="../commun/cbfem.js?v=3.87"></script>
+<script src="../commun/export.js?v=3.87"></script>
 <style>
   /* mise en page type logiciel : panneau de saisie | vues | résultats, combinaisons en bas */
   main.app{display:grid;grid-template-columns:380px minmax(0,1fr) 300px;grid-template-rows:auto auto;gap:12px;max-width:none;padding:12px}
@@ -411,12 +411,15 @@ function regles(){ if(PROD[$('fam').value].diam.indexOf($('diam').value)<0) retu
   const hors=A.filter(a=>Math.abs(a.x)>lx/2||Math.abs(a.y)>ly/2); if(hors.length) av(`${hors.length} cheville(s) hors de la platine.`);
   if((+$('tp').value||0)>40) av(`Platine de ${f(+$('tp').value,0)} mm &gt; 40 mm : f<sub>y</sub> = ${f(FY[$('nuP').value]||235,0)} MPa est la valeur pour t ≤ 40 mm ; NF EN 1993-1-1 Tab. 3.1 : valeur réduite au-delà (à vérifier, correction prévue).`);
   const e=Math.min(...A.map(a=>Math.min(lx/2-Math.abs(a.x),ly/2-Math.abs(a.y)))); if(e<1.2*d0) av(`Pince sur la platine ${f(e,0)} mm < 1,2·d₀ = ${f(1.2*d0,0)} mm (NF EN 1993-1-8 Tab. 3.3, d₀ = ${d0} mm selon NF EN 1992-4 Tab. 6.1).`); else ok(`Pince sur la platine ${f(e,0)} mm ≥ 1,2·d₀ = ${f(1.2*d0,0)} mm (NF EN 1993-1-8 Tab. 3.3).`);
-  if(P.smin){ let s=1e9; A.forEach((a,j)=>A.forEach((b,k)=>{ if(k>j) s=Math.min(s,Math.hypot(a.x-b.x,a.y-b.y)); })); if(A.length>1) (s<P.smin[i]?av:ok)(`Entraxe mini ${f(s,0)} mm ${s<P.smin[i]?'<':'≥'} s_min = ${P.smin[i]} mm (ETE).`); } else if(P.coule) inf('Tige préscellée sans ETE : entraxes, distances aux bords et enrobages minimaux à fixer au projet (NF EN 1992-1-1 §4.4 et §8.2 ; dispositions du massif).'); else inf('Entraxe et distance au bord minimaux, épaisseur minimale : ETE, contrôlés en phase 1.');
+  if(P.smin){ const B0=bordsFinis(), PM=CHEV.poseMin($('fam').value,$('diam').value,{fck:+$('classe').value,cr:$('fiss').value==='cr',hef,h:+$('h').value,A,bords:{xp:B0.cxp,xm:B0.cxm,yp:B0.cyp,ym:B0.cym}}), ref=`NF EN 1992-4 §7.2.1.7 (1), ${P.eta.replace(/ du .*/,'')} ${P.asp?(+$('classe').value<20?'Tab. B8':'Tab. B7'):'Tab. B2'}`;
+    if(A.length>1) (PM.s<PM.smin?av:ok)(`Entraxe mini ${f(PM.s,0)} mm ${PM.s<PM.smin?'<':'≥'} s<sub>min</sub> = ${PM.smin} mm (${ref}).`);
+    if(isFinite(PM.c)&&PM.c>0) (PM.c<PM.cmin?av:ok)(`Distance au bord mini ${f(PM.c,0)} mm ${PM.c<PM.cmin?'<':'≥'} c<sub>min</sub> = ${PM.cmin} mm (${ref}${P.asp&&+$('classe').value<20?', béton C12/15 à C16/20':''}).`);
+    if(PM.asp){ const q=PM.asp; (q.ok?ok:av)(`Fendage à la pose (${P.eta.replace(/ du .*/,'')} ${q.tab}) : cheville ${q.j+1}, c = ${f(q.c,0)} mm, s = ${isFinite(q.s)?f(q.s,0)+' mm':'sans voisine'} : A<sub>sp,ef</sub> = ${f(q.L,0)} × ${f(q.D,0)} = ${f(q.Aef,0)} mm² ${q.ok?'≥':'<'} A<sub>sp,req</sub> = ${f(q.Areq,0)} mm² (béton ${$('fiss').value==='cr'?'fissuré':'non fissuré'})${q.ok?'.':' : éloigner la cheville du bord, augmenter l\'entraxe ou l\'épaisseur du support.'}`); } } else if(P.coule) inf('Tige préscellée sans ETE : entraxes, distances aux bords et enrobages minimaux à fixer au projet (NF EN 1992-1-1 §4.4 et §8.2 ; dispositions du massif).'); else inf('Entraxe et distance au bord minimaux, épaisseur minimale : ETE, contrôlés en phase 1.');
   { const B2=bordsFinis(), out2=A.map((a,j)=>((B2.cxp!=null&&a.x>=B2.cxp)||(B2.cxm!=null&&a.x<=-B2.cxm)||(B2.cyp!=null&&a.y>=B2.cyp)||(B2.cym!=null&&a.y<=-B2.cym))?j+1:0).filter(Boolean); if(out2.length) av(`Cheville(s) ${out2.join(', ')} hors du béton : rapprocher les chevilles ou corriger les distances aux bords.`); }
   const lim=Math.max(10*hef,60*d), bords=[['+X','cxp',a=>+$('cxp').value-a.x],['−X','cxm',a=>+$('cxm').value+a.x],['+Y','cyp',a=>+$('cyp').value-a.y],['−Y','cym',a=>+$('cym').value+a.y]].filter(([,k])=>!document.querySelector(`[data-inf="${k}"]`).checked);
   const pres=bords.filter(([,,c])=>Math.min(...A.map(c))<lim);
   const cisaille=C.some(c=>c.Vx||c.Vy||c.Mz), BTN=' <button type="button" class="sec mini noprint" data-combler>Combler l\'espace annulaire</button>', sansJeu='supprimer le jeu entre les chevilles et les trous de la platine (rondelle de remplissage avec injection de mortier ou de résine, ou trou rempli de mortier)';
-  if(pres.length){ if(!$('annul').checked) av(cisaille&&![1,2,4].includes(A.length)?`Bord ${pres.map(b=>b[0]).join(', ')} à moins de max(10·h_ef ; 60·d) = ${f(lim,0)} mm, ${A.length} chevilles cisaillées avec jeu dans les trous : disposition hors du domaine de la NF EN 1992-4 (Fig. 1.2 : 1, 2 ou 4 chevilles près d'un bord avec jeu). Pour la couvrir, ${sansJeu}.${BTN}`:`Bord ${pres.map(b=>b[0]).join(', ')} à moins de max(10·h_ef ; 60·d) = ${f(lim,0)} mm avec jeu dans les trous : le cisaillement vers le bord n'est repris que par la rangée la plus proche du bord (NF EN 1992-4 §6.2.2). Pour le répartir sur toutes les chevilles, ${sansJeu}.${cisaille?BTN:''}`); else ok(`Bord ${pres.map(b=>b[0]).join(', ')} proche (< ${f(lim,0)} mm) avec espace annulaire comblé : cisaillement couvert.`); if(P.cmin){ const cm=Math.min(...pres.map(([,,c])=>Math.min(...A.map(c)))); (cm<P.cmin[i]?av:ok)(`Distance au bord ${f(cm,0)} mm ${cm<P.cmin[i]?'<':'≥'} c_min = ${P.cmin[i]} mm (ETE).`); } }
+  if(pres.length){ if(!$('annul').checked) av(cisaille&&![1,2,4].includes(A.length)?`Bord ${pres.map(b=>b[0]).join(', ')} à moins de max(10·h_ef ; 60·d) = ${f(lim,0)} mm, ${A.length} chevilles cisaillées avec jeu dans les trous : disposition hors du domaine de la NF EN 1992-4 (Fig. 1.2 : 1, 2 ou 4 chevilles près d'un bord avec jeu). Pour la couvrir, ${sansJeu}.${BTN}`:`Bord ${pres.map(b=>b[0]).join(', ')} à moins de max(10·h_ef ; 60·d) = ${f(lim,0)} mm avec jeu dans les trous : le cisaillement vers le bord n'est repris que par la rangée la plus proche du bord (NF EN 1992-4 §6.2.2). Pour le répartir sur toutes les chevilles, ${sansJeu}.${cisaille?BTN:''}`); else ok(`Bord ${pres.map(b=>b[0]).join(', ')} proche (< ${f(lim,0)} mm) avec espace annulaire comblé : cisaillement couvert.`); }
   else ok('Pas de bord à moins de max(10·h_ef ; 60·d) : rupture du bord non déterminante.');
   { const pf=PROFILS.find(q=>q.n===$('pnom').value);
     if(pf){ const ca=Math.cos(PR.a*Math.PI/180), sa=Math.sin(PR.a*Math.PI/180), loc=(x,y)=>{ const dx=x-PR.x, dy=y-PR.y; return [dx*ca+dy*sa,-dx*sa+dy*ca]; }, mr=d;   // marge ≈ rayon de l'écrou / rondelle
@@ -429,7 +432,7 @@ function regles(){ if(PROD[$('fam').value].diam.indexOf($('diam').value)<0) retu
       const coins=[[-Lx/2,-Ly/2],[Lx/2,-Ly/2],[Lx/2,Ly/2],[-Lx/2,Ly/2]].map(([u,v])=>[PR.x+u*ca-v*sa,PR.y+u*sa+v*ca]);
       if(coins.some(([x,y])=>Math.abs(x)>lx/2+.1||Math.abs(y)>ly/2+.1)) av('Le profilé déborde de la platine.');
       if(PR.x||PR.y) inf(`Profilé excentré (e_x = ${PR.x} mm, e_y = ${PR.y} mm) : efforts saisis au centre du profilé, reportés au centre de la platine (M_x' = M_x + N·e_y ; M_y' = M_y − N·e_x ; M_z' = M_z + e_x·V_y − e_y·V_x).`); } }
-  { const hm=P.hmin(i,hef); (+$('h').value<hm?av:ok)(`Épaisseur du support h = ${$('h').value} mm ${+$('h').value<hm?'<':'≥'} h_min = ${Math.round(hm)} mm (${P.eta}).`); }
+  { const hm=P.hmin(i,hef); (+$('h').value<hm?av:ok)(`Épaisseur du support h = ${$('h').value} mm ${+$('h').value<hm?'<':'≥'} h<sub>min</sub> = ${Math.round(hm)} mm (${P.coule?P.eta:'NF EN 1992-4 §7.2.1.7 (1), '+P.eta.replace(/ du .*/,'')+(P.asp?' Tab. B7':' Tab. B2')}).`); }
   { const [a1,b1]=P.hef[i]; if(hef<a1||hef>b1) av(`h_ef = ${hef} mm hors de la plage de l'ETE (${a1} à ${b1} mm).`); }
   if(P.coule&&typeof PRESC!=='undefined'){ const pr=prescEntree(), pa=profilAN(), hp=Math.max(lx,ly), th=+$('prTheta').value/1000, art=PRESC.articulation({hp,hc:pa?pa.h:0,theta:th,N:(+$('prNser').value||0)*10});
     (art.ok===true?ok:art.ok===false?av:inf)(`Pied de poteau articulé (NF EN 1993-1-8/NA clause 5.2.1 (2), charges non pondérées) : ${art.txt.replace(/h_p/g,'h<sub>p</sub>').replace(/h_c/g,'h<sub>c</sub>')}${art.ok===false?' : prévoir un pied encastré ou semi-rigide dans le modèle, ou réduire la platine.':'.'}${art.cas==='b'&&!pa?' Profilé à choisir pour h<sub>c</sub>.':''}`);
@@ -1048,11 +1051,11 @@ if(CH0){ ['diam','cl'].forEach(k=>{ if(CH0[k]&&[...$(k).options].some(o=>o.value
 PRET=true; majCheville();
 </script>
 <script>EXPORT.init({code:'AN1',titre:'Note de calcul – ancrage de platine',excel:false,avant:()=>preparerNote(),zones:()=>[$('note')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.repere||K.num||'ancrage'; }});</script>
-<script src="../commun/aide.js?v=3.85"></script>
+<script src="../commun/aide.js?v=3.87"></script>
 <script>AIDE.init({titre:"Aide – AN1 Ancrages",manuel:"an1",intro:"AN1 vérifie les ancrages d'une platine sur béton (chevilles mécaniques et chimiques) selon la NF EN 1992-4 et son annexe nationale, avec les données des ETE : répartition des efforts en platine rigide, tous les modes de rupture en traction et en cisaillement, interactions, situation sismique (annexe C) et h_ef optimale. Prédimensionnement APS/APD : la platine rigide est une hypothèse à justifier, ou à contrôler avec la méthode CBFEM (platine flexible en éléments finis)",
   etapes:[{t:"Saisie",html:"Panneau de gauche : identification, béton (NF EN 1992-1-1 Tab. 3.1), bords, cheville (données de l'ETE, schéma de pose coté : tige ou goujon, trou de platine, perçage, résine ou clip d'expansion, h<sub>ef</sub>, t<sub>fix</sub>, h), disposition, platine et profilé, méthode. Les conditions de pose (température, perçage, état du trou, durée d'utilisation, espace annulaire, α<sub>sus</sub>, armatures) sont regroupées dans un bloc replié « Conditions de pose » de la carte Cheville, avec leur résumé ; valeurs par défaut : plage I, perforateur, trou sec, 50 ans, espace annulaire comblé, ψ<sub>re,N</sub> = 1. Elles figurent dans les hypothèses de la cheville des notes.",cible:"#pSaisie"},
     {t:"Vues",html:"Vue 3D cotée (rotation et zoom à la souris ; chaînes de cotes platine / chevilles, l<sub>x</sub>, l<sub>y</sub>, épaisseur h, distances aux bords finis en rouge ; SCU X/Y/Z placé hors de la platine) ou plan 2D coté (mêmes cotes, bords du béton : trait fort si fini, trait mixte si infini ou lointain) . Barre d'outils du plan 2D : « ↖ Sélection » (cliquer une cheville ou le profilé puis glisser, accrochage au quadrillage), « ＋ Chevilles » (clic pour poser), « ✕ Supprimer » ou touche Suppr, « ↺ / ↻ 90° » pour tourner le profilé.",cible:"#v3d"},
-    {t:"Règles de conception",html:"Contrôles géométriques réels : domaine de la NF EN 1992-4 (rectangulaire ≤ 3×3), pinces sur la platine, entraxe et distance au bord minimaux (ETE), bord proche et espace annulaire.",cible:"#cRegles"},
+    {t:"Règles de conception",html:"Contrôles géométriques réels : domaine de la NF EN 1992-4 (rectangulaire ≤ 3×3), pinces sur la platine, minima de pose de l'ETE (NF EN 1992-4 §7.2.1.7 (1)) : entraxe s<sub>min</sub>, distance au bord c<sub>min</sub> et épaisseur h<sub>min</sub>, et pour la HST4 l'aire de fendage A<sub>sp,ef</sub> ≥ A<sub>sp,req</sub> (ETA-21/0878 Tab. B7 à B9, c<sub>min</sub> du M20 porté à 120 mm en béton C12/15 à C16/20), bord proche et espace annulaire.",cible:"#cRegles"},
     {t:"Profondeur et profilé",html:"h<sub>ef</sub> : « Saisie » (valeur imposée, dans la plage de l'ETE) ou « Optimale » (plus petite profondeur vérifiant tous les modes de rupture, calculée en phase 1) ; h<sub>ef,limite</sub> = maximum de l'ETE. Profilé : excentricités X / Y et angle, ou déplacement et rotation dans le plan 2D.",cible:"#pSaisie"},
     {t:"Raidisseurs et soudures",html:"Carte « Raidisseurs et soudures » : type et gorge des soudures du profilé (ailes, âme ou parois), disposition type des raidisseurs puis tableau des positions modifiable, forme (triangulaire, chanfreinée, rectangulaire), dimensions, nuance et soudure des raidisseurs. En platine flexible, AN1 affiche le taux des soudures et celui des raidisseurs (indicatifs).",cible:"#dRaid"},
     {t:"Cartes de couleurs",html:"Liste « Résultat » au-dessus des vues : contrainte σ<sub>Ed</sub> (platine, raidisseurs et bande en pied de paroi du profilé), déformation plastique, déplacement, pression sur le béton, et « Soudures : contrainte σ_w » (cordons colorés le long des parois et des raidisseurs, profilé translucide). Mêmes cartes sur le plan 2D. Le détail par cordon et par raidisseur est dans les résultats (« Détail par cordon et par raidisseur »).",cible:"#carte"},

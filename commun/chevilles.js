@@ -46,6 +46,9 @@ const CHEV = (() => {
       hef: [[30, 90], [30, 100], [40, 125], [65, 160], [101, 180]],
       hmin: (i, hef) => [Math.max(80, 1.5 * hef), Math.max(80, 1.5 * hef), Math.max(100, 1.5 * hef), Math.max(120, 1.5 * hef), 160 + hef - 101][i],
       smin: [35, 40, 50, 65, 90], cmin: [40, 45, 55, 65, 80],
+      // fendage à la pose (ETE Tab. B7, B8, B9) : aire de fendage A_sp,ef ≥ A_sp,req (mm²) ; béton C12/15 à C16/20 : Tab. B8 (c_min du M20 = 120 mm)
+      asp: { c20: { cr: [13667, 22279, 32228, 44350, 61000], ucr: [18910, 27082, 41557, 57997, 79800], cmin: [40, 45, 55, 65, 80] },
+             c12: { cr: [24894, 41276, 47885, 57777, 117000], ucr: [33495, 53976, 61340, 75554, 153000], cmin: [40, 45, 55, 65, 120] } },
       cl: { acier: { nrks: [21.0, 32.5, 46.0, 75.0, 124.2], gN: 1.4, gV: 1.25, m0: [31, 63, 110, 247, 457] } },
       nrkp: { cr: [12, 19, 28, 38, 35], ucr: [19, 30, 42, 55, 49.9] },   // kN, C20/25, perçage au marteau (Tab. C1)
       v0rks: (i, hef) => [16.3, 24.8, Math.min(0.166 * hef + 27.49, 37.4), 62.9, 83.9][i] * 1000,   // Tab. C4 (béton ≥ C20/25)
@@ -313,6 +316,30 @@ const CHEV = (() => {
     if (sis && (!P.sis || !SI || !SI.ok(i, cl))) { out.nv = true; out.uMax = NaN; }   // performance sismique non couverte : non vérifiable
     return out;
   }
+  /* Minima de pose de l'ETE (NF EN 1992-4 §7.2.1.7 (1) : c_min, s_min, h_min de la spécification technique européenne).
+     o = {fck, cr (fissuré), hef, h, A: [{x, y}], bords: {xp, xm, yp, ym} (distance du centre de la platine au bord, null si infini)}
+     Retour : {smin, cmin, hmin, s (entraxe mini), c (distance au bord mini, Infinity si aucun bord fini), asp (null si sans objet)}.
+     asp (HST4, ETE Tab. B9) : pour chaque cheville, c = distance au bord fini le plus proche, s = distance à la cheville la plus proche
+     (Infinity si seule) ; A_sp,ef = L·D avec L = 6·c si s > 3·c, sinon 3·c + s ;
+     D = h_ef + 1,5·c (h_ef < 1,5·c) ou 3·c (h_ef ≥ 1,5·c) si h > h_ef + 1,5·c ; sinon D = h (h_ef < 1,5·c) ou h − h_ef + 1,5·c (h_ef ≥ 1,5·c).
+     La cheville au plus petit rapport A_sp,ef / A_sp,req est retenue. */
+  function poseMin(prod, diam, o) {
+    const P = PROD[prod], i = P.diam.indexOf(diam), A = o.A || [], B = o.bords || {};
+    if (!P || i < 0 || !P.smin) return null;
+    const T = P.asp ? (o.fck < 20 ? P.asp.c12 : P.asp.c20) : null, cmin = T ? T.cmin[i] : P.cmin[i];
+    const cA = (a) => Math.min(B.xp != null ? B.xp - a.x : Infinity, B.xm != null ? B.xm + a.x : Infinity, B.yp != null ? B.yp - a.y : Infinity, B.ym != null ? B.ym + a.y : Infinity);
+    const sA = (a, j) => Math.min(Infinity, ...A.filter((b, k) => k !== j).map((b) => Math.hypot(a.x - b.x, a.y - b.y)));
+    const s = Math.min(Infinity, ...A.map(sA)), c = Math.min(Infinity, ...A.map(cA));
+    let asp = null;
+    if (T) A.forEach((a, j) => {
+      const cj = cA(a), sj = sA(a, j); if (!isFinite(cj) || cj <= 0) return;
+      const L = sj > 3 * cj ? 6 * cj : 3 * cj + sj, mince = o.h <= o.hef + 1.5 * cj, prof = o.hef >= 1.5 * cj;
+      const D = mince ? (prof ? o.h - o.hef + 1.5 * cj : o.h) : (prof ? 3 * cj : o.hef + 1.5 * cj);
+      const Aef = L * D, Areq = (o.cr ? T.cr : T.ucr)[i];
+      if (!asp || Aef / Areq < asp.Aef / asp.Areq) asp = { j, c: cj, s: sj, L, D, Aef, Areq, ok: Aef >= Areq, tab: o.fck < 20 ? "Tab. B8 et B9" : "Tab. B7 et B9" };
+    });
+    return { smin: P.smin[i], cmin, hmin: P.hmin(i, o.hef), s, c, asp };
+  }
   /* h_ef optimale : plus petite profondeur de la plage ETE vérifiant toutes les combinaisons */
   function hefOpti(base, combs, pas = 5) {
     const P = PROD[base.prod], i = P.diam.indexOf(base.diam), [a, b] = P.hef[i];
@@ -331,6 +358,6 @@ const CHEV = (() => {
     const { u1, u2, n } = axesPlatine(k), d = (a, o) => a[0] * F[o] + a[1] * F[o + 1] + a[2] * F[o + 2];
     return { N: d(n, 0), Vx: d(u1, 0), Vy: d(u2, 0), Mx: d(u1, 3), My: d(u2, 3), Mz: d(n, 3) };
   }
-  return { PROD, AS, verifier, repartition, aireUnion, hefOpti, gammas, axesPlatine, effortsPlatine };
+  return { PROD, AS, verifier, repartition, aireUnion, hefOpti, poseMin, gammas, axesPlatine, effortsPlatine };
 })();
 if (typeof module !== "undefined") module.exports = CHEV;
