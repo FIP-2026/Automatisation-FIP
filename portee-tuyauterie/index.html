@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.85"></script>
-<script src="../commun/suivi.js?v=3.85"></script>
-<script src="../commun/projet.js?v=3.85"></script>
-<script src="../commun/data/tuyauterie.js?v=3.85"></script>
+<script src="../commun/auth.js?v=3.86"></script>
+<script src="../commun/suivi.js?v=3.86"></script>
+<script src="../commun/projet.js?v=3.86"></script>
+<script src="../commun/data/tuyauterie.js?v=3.86"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — T1 Portée de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
@@ -300,10 +300,10 @@ function appliquerReseau(){
 function allowable(m,T,code){
   const rp=interp(T,m.rp), rp20=m.rp[0];
   if(code==='CODETI'){
-    if(m.fam==='A'&&m.rp1){const r1=interp(T,m.rp1);return{f:r1/1.5,txt:`f = R<sub>p1,0,t</sub>/1,5 = ${fmt(r1,0)}/1,5`,ref:'EN 13480-3 §5.2.2.2 (aciers austénitiques, A ≥ 30 %) ; CODETI Div.1 Partie C, contraintes nominales de calcul'};}
-    if(m.fam==='A'){return{f:rp/1.5,txt:`f = R<sub>p0,2,t</sub>/1,5 = ${fmt(rp,0)}/1,5 (R<sub>p1,0</sub> non disponible, conservatif)`,ref:'EN 13480-3 §5.2.2.2 (approche conservative)'};}
+    if(m.fam==='A'&&m.rp1){const r1=interp(T,m.rp1);return{f:r1/1.5,txt:`f = R<sub>p1,0,t</sub>/1,5 = ${fmt(r1,0)}/1,5`,ref:'NF EN 13480-3:2024 §5.2.2.1, éq. (5.2.2-1) (aciers austénitiques, A ≥ 35 % ; pour 30 % ≤ A < 35 %, éq. (5.2.2-2) : min(R<sub>p1,0,t</sub>/1,5 ; R<sub>m,t</sub>/2,4)) ; CODETI Div.1 Partie C, contraintes nominales de calcul'};}
+    if(m.fam==='A'){return{f:rp/1.5,txt:`f = R<sub>p0,2,t</sub>/1,5 = ${fmt(rp,0)}/1,5 (R<sub>p1,0</sub> non disponible, conservatif)`,ref:'NF EN 13480-3:2024 §5.2.2.1 (approche conservative)'};}
     const f=Math.min(rp/1.5,m.Rm/2.4);
-    return{f,txt:`f = min(R<sub>eH,t</sub>/1,5 ; R<sub>m</sub>/2,4) = min(${fmt(rp,0)}/1,5 ; ${m.Rm}/2,4)`,ref:'EN 13480-3 §5.2.2.1 (aciers non austénitiques) ; CODETI Div.1 Partie C, contraintes nominales de calcul'};
+    return{f,txt:`f = min(R<sub>eH,t</sub>/1,5 ; R<sub>m</sub>/2,4) = min(${fmt(rp,0)}/1,5 ; ${m.Rm}/2,4)`,ref:'NF EN 13480-3:2024 §5.2.1.1, éq. (5.2.1-1) (aciers autres qu\'austénitiques) ; CODETI Div.1 Partie C, contraintes nominales de calcul'};
   }
   if(m.fam==='A'){const f=Math.min(m.Rm/3,2/3*rp20,0.9*rp);
     return{f,txt:`S<sub>h</sub> ≈ min(S<sub>T</sub>/3 ; 2/3·S<sub>Y</sub> ; 0,9·S<sub>Y,T</sub>) = min(${m.Rm}/3 ; 2/3·${rp20} ; 0,9·${fmt(rp,0)})`,ref:'ASME B31.3 §302.3.2(d)(e). Approximation : retenir de préférence la valeur du Tableau A-1'};}
@@ -333,7 +333,7 @@ function computeCase(inp,cas){
   const freq=L=>Math.PI/(2*L*L)*Math.sqrt(cas.E*1e9*I*1e-12/(cas.mtot+1e-9));
   const crit=[];
   crit.push({k:'S',n:'Contrainte longitudinale soutenue',lim:cas.f,unit:'MPa',val:sig,L:bisect(sig,cas.f),
-    ref:inp.code==='CODETI'?'EN 13480-3 §12.3.2, éq. (12.3.2-1) ; CODETI Div.1 Partie C, charges permanentes':'ASME B31.3 §302.3.5(c) et §320'});
+    ref:inp.code==='CODETI'?'NF EN 13480-3:2024 §12.3.2, éq. (12.3.2-1), terme de pression pris sous la forme p·d<sub>o</sub>/(4e) (conservatif) ; CODETI Div.1 Partie C, charges permanentes':'ASME B31.3 §302.3.5(c) et §320'});
   if(inp.cD1)crit.push({k:'D1',n:'Flèche absolue',lim:inp.dlim,unit:'mm',val:def,L:bisect(def,inp.dlim),ref:'Limite fixée par le projet (2,5 mm = base du Tableau 121.5 de l\'ASME B31.1)'});
   if(inp.cD2){const r=L=>def(L)/(L*1000/inp.dratio);crit.push({k:'D2',n:`Flèche relative L/${inp.dratio}`,lim:1,unit:'',val:def,valLim:L=>L*1000/inp.dratio,L:bisect(r,1),ratioFn:r,ref:inp.pente?`Ligne en pente ${fmt(inp.pente,2)} % : δ ≤ i·L/4 (rotation d'appui 3,2·δ/L inférieure à la pente, pas de poche)`:'Limite fixée par le projet'});}
   if(inp.cF){const inv=L=>1/freq(L);crit.push({k:'F',n:'Fréquence propre f₁',lim:inp.fmin,unit:'Hz',val:freq,L:bisect(inv,1/inp.fmin),inverse:true,ref:'f₁ = (π/2L²)·√(EI/m), mode fondamental d\'une travée sur appuis simples (pratique : f₁ ≥ 3 à 5 Hz)'});}
@@ -462,7 +462,7 @@ function render(o){
   const r0=o.res[0];
   t+=`<h3>Détail : contrainte longitudinale soutenue</h3>
   <div class="small">${o.code==='CODETI'
-    ?`σ<sub>1</sub> = p<sub>c</sub>·d<sub>o</sub>/(4·e) + 0,75·i·M<sub>A</sub>/Z ≤ f<sub>h</sub>, avec 0,75·i ≥ 1, donc facteur 1 pour un tube droit (EN 13480-3 §12.3.2)`
+    ?`σ<sub>1</sub> = p<sub>c</sub>·d<sub>o</sub>/(4·e) + 0,75·i·M<sub>A</sub>/Z ≤ f<sub>h</sub>, avec 0,75·i ≥ 1, donc facteur 1 pour un tube droit (NF EN 13480-3:2024 §12.3.2). L'édition 2024 écrit le terme de pression i<sub>QA</sub>·Q<sub>xA</sub>/A<sub>c</sub> avec Q<sub>xA</sub> = p<sub>c</sub>·π·d<sub>i</sub>²/4 pour un tube droit sans compensateur, soit p<sub>c</sub>·d<sub>i</sub>²/(d<sub>o</sub>² − d<sub>i</sub>²), un peu inférieur à p<sub>c</sub>·d<sub>o</sub>/(4e) : T1 garde la forme p·d<sub>o</sub>/(4e), du côté de la sécurité ; f<sub>f</sub> = min(f ; f<sub>cr</sub>), hors fluage ici.`
     :`S<sub>L</sub> = P·D/(4·t) + M/Z ≤ S<sub>h</sub>, avec t = T − c (ASME B31.3 §302.3.5(c))`}<br>
   M = k<sub>M</sub>·q·L² + P·L/4 &nbsp;avec k<sub>M</sub> = ${fmt(o.mod.kM,4)} &nbsp;·&nbsp; σ<sub>pression</sub> = ${fmt(o.inp.Pmpa,2)}×${o.D}/(4×${fmt(o.ec,2)}) = <b>${fmt(r0.sigP,1)} MPa</b><br>
   Z (épaisseur e = ${fmt(o.ec,2)} mm) = ${fmt(r0.Z/1000,2)} cm³ · I (e<sub>n</sub>) = ${fmt(r0.I/1e4,1)} cm⁴<br>
@@ -502,7 +502,7 @@ function render(o){
   <li>Tube droit horizontal, travées égales, sans coude ni té dans la travée. Pour un coude entre deux supports, la pratique est de réduire la portée d'environ 25 %.</li>
   <li>Contrainte : seules les charges permanentes (poids et pression) sont prises en compte. La dilatation (EN 13480-3 §12.3.4, B31.3 §319), le séisme et le vent relèvent d'un calcul de flexibilité (CAESAR II, ROHR2…).</li>
   <li>Z est calculé avec l'épaisseur e<sub>n</sub> − c (et la tolérance si elle est saisie) ; I et les masses avec l'épaisseur nominale.</li>
-  <li>Cas « rempli d'eau » : admissible à 20 °C, pression d'épreuve non cumulée (simplification). En toute rigueur, vérifier selon EN 13480-5 / B31.3 §345.</li>
+  <li>Cas « rempli d'eau » : admissible à 20 °C, pression d'épreuve non cumulée (simplification). En toute rigueur (NF EN 13480-3:2024 §12.3.2, dernier alinéa), l'éq. (12.3.2-1) se vérifie avec p<sub>test</sub> (EN 13480-5:2024) et f<sub>f</sub> remplacé par 95 % R<sub>eH</sub> à la température d'essai ; ASME : B31.3 §345.</li>
   <li>Fréquence : la masse de la charge ponctuelle n'est pas incluse.</li>
   <li>Les caractéristiques matériaux et les dimensions de la base sont <b>indicatives</b>. Les contrôler sur les normes produit (EN 10216-2/-5, ASME BPVC II-D, B36.10M/B36.19M) et dans l'édition du CODETI applicable. En ASME, saisir de préférence la valeur S<sub>h</sub> du Tableau A-1 de la B31.3 dans le champ « contrainte admissible imposée ».</li>
   <li>Dans le CODETI Div.1, les règles correspondantes se trouvent en Partie C (calcul), avec la même structure de formules que l'EN 13480-3. Les numéros de paragraphe varient selon l'édition et sont à vérifier.</li></ul>`;
@@ -547,12 +547,12 @@ function schemaSVG(o){
 
 initUI();calc();
 </script>
-<script src="../commun/cahier.js?v=3.85"></script>
+<script src="../commun/cahier.js?v=3.86"></script>
 <script>CAHIER.remplir({affaire:'affaire',auteur:'realise'});</script>
-<script src="../commun/replier.js?v=3.85"></script>
-<script src="../commun/aide.js?v=3.85"></script>
-<script src="aide-t1.js?v=3.85"></script>
-<script src="../commun/export.js?v=3.85"></script>
+<script src="../commun/replier.js?v=3.86"></script>
+<script src="../commun/aide.js?v=3.86"></script>
+<script src="aide-t1.js?v=3.86"></script>
+<script src="../commun/export.js?v=3.86"></script>
 <script>EXPORT.init({code:'T1',titre:'Portée maximale entre supports de tuyauterie',
   zones:()=>[...document.querySelectorAll('#results > .card')], donnees:()=>[document.getElementById('form')],
   avant:()=>calc(), nom:()=>document.getElementById('ligne').value||document.getElementById('affaire').value});</script>

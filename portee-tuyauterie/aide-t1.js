@@ -14,6 +14,7 @@ AIDE.init({
     { q: "La fréquence de 4 Hz suffit-elle près d'un compresseur ?", r: "Non, c'est un minimum d'usage. Près d'une machine alternative, il faut écarter la fréquence propre des fréquences d'excitation (vitesse de rotation et harmoniques) : l'étude vibratoire ou pulsatoire du constructeur prime (API 618, à vérifier sur le texte). T1 calcule f₁ d'une travée droite sans la masse des vannes." },
     { q: "Quelle portée retenir dans S1 ?", r: "La portée réellement prévue entre supports (inférieure ou égale à celle de T1). Dans S1, la « portée » d'un tuyau est la longueur reprise par le support (moyenne des deux portées voisines)." },
     { q: "Pourquoi la flèche gouverne souvent ?", r: "Pour les petits diamètres, le tuyau est souple : il fléchit avant d'atteindre sa contrainte admissible. La flèche est limitée pour éviter les points bas (rétention, vidange)." },
+    { q: "Pourquoi 2,5 mm et pas la valeur de l'EN 13480-3 ?", r: "La NF EN 13480-3:2024, Annexe Q (informative), calcule ses portées du Tableau Q.1 avec une flèche de 3 mm jusqu'au DN 50 et 5 mm au-delà (Q.6.1.1.2). T1 retient 2,5 mm (base de l'ASME B31.1, Tab. 121.5), plus sévère. Le projet ou le client peut imposer une autre valeur : la saisir, le type de réseau passe alors sur « Personnalisé »." },
   ],
   liens: [["#reseau", "portee", "Portée entre supports d'une tuyauterie"], ["#resMain", "portee", "Portée entre supports d'une tuyauterie"], ["#resCrit", "portee", "Portée entre supports d'une tuyauterie"], ["#resReact", "supportage", "Supportage et dilatation"]],
 });

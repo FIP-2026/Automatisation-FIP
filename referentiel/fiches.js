@@ -389,10 +389,10 @@ const FICHES = [
   <tr><td>Ligne soumise à vibrations (machine à pistons, écoulement pulsé ou diphasique)</td><td>oui</td><td>2,5 mm</td><td>–</td><td>≥ 4 Hz au moins</td></tr>
   <tr><td>Ligne extérieure légère exposée au vent</td><td>oui</td><td>2,5 mm</td><td>–</td><td>≥ 4 Hz</td></tr></table>
   <ul><li><b>Contrainte</b> : toujours, c'est l'exigence du code.</li>
-  <li><b>Flèche absolue</b> : évite les points bas et la flèche visible d'une ligne posée à plat. 2,5 mm est la base des portées de l'ASME B31.1.</li>
+  <li><b>Flèche absolue</b> : évite les points bas et la flèche visible d'une ligne posée à plat. 2,5 mm est la base des portées de l'ASME B31.1 ; la NF EN 13480-3 (Annexe Q, informative) admet 3 mm jusqu'au DN 50 et 5 mm au-delà.</li>
   <li><b>Flèche relative</b> : sur une ligne en pente, le tuyau ne doit pas remonter avant l'appui suivant. Sa rotation à l'appui vaut 3,2 fois δ/L ; on retient δ ≤ pente × L / 4.</li>
   <li><b>Fréquence</b> : seulement s'il y a une source de vibration. Près d'un compresseur à pistons, 4 Hz ne suffit pas : l'étude du constructeur prime.</li></ul>`,
-  refs: "CODETI Div. 1 ; NF EN 13480-3 §5, §12.3.2 ; ASME B31.3 §302 ; ASME B31.1 §121.5, Tab. 121.5 ; NF EN 1991-1-4 Annexe E (détachement tourbillonnaire). À vérifier sur le texte : NF EN 13480-3 Annexe Q, AD 2000 HP 100 R, MSS SP-58, API 618.", calc: "T1" },
+  refs: "CODETI Div. 1 ; NF EN 13480-3:2024 §5.2.1.1, §5.2.2.1, §12.3.2 éq. (12.3.2-1), Annexe Q (informative : Tableau Q.1, flèche 3 mm jusqu'au DN 50 et 5 mm au-delà, Q.6.1.1.2) ; ASME B31.3 §302 ; ASME B31.1 §121.5, Tab. 121.5 ; NF EN 1991-1-4 Annexe E, §E.1.2, §E.1.3.1, Tab. E.1 (détachement tourbillonnaire). À vérifier sur le texte : AD 2000 HP 100 R, MSS SP-58, API 618, ASME B31.1 et B31.3 (absents du référentiel).", calc: "T1" },
 { id: "supportage", theme: "Tuyauterie", titre: "Glissant, guidé, butée, point fixe : libertés des supports et dilatation",
   bref: "Un tuyau chaud s'allonge (≈ 1,2 mm par mètre pour 100 °C). Les supports le laissent glisser (glissant), le guident (guidé) ou le bloquent (point fixe).",
   corps: `<div class="form">Allongement : Δ = α·ΔT·L (acier α ≈ 12·10⁻⁶ /K) &nbsp; Frottement sur un support : F = μ·G (μ = 0,3 acier/acier ; 0,1 PTFE)</div>
