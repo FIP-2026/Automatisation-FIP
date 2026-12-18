@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.84"></script>
-<script src="../commun/suivi.js?v=3.84"></script>
-<script src="../commun/projet.js?v=3.84"></script>
-<script src="../commun/data/tuyauterie.js?v=3.84"></script>
+<script src="../commun/auth.js?v=3.85"></script>
+<script src="../commun/suivi.js?v=3.85"></script>
+<script src="../commun/projet.js?v=3.85"></script>
+<script src="../commun/data/tuyauterie.js?v=3.85"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — T1 Portée de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
@@ -177,6 +177,10 @@ svg text{fill:var(--ink);font-family:inherit}
     <label>Conditions d'appui (modèle de poutre)</label>
     <select id="model"></select>
     <h3>Critères</h3>
+    <label>Type de réseau (règle les critères ci-dessous)</label>
+    <select id="reseau"></select>
+    <div id="penteBox" style="display:none"><label>Pente de la ligne (%)</label><input id="pente" type="number" step="0.1" min="0.1" value="1"></div>
+    <div id="reseauNote" class="msg info small"></div>
     <label class="chk"><input type="checkbox" id="cS" checked disabled> Contrainte longitudinale soutenue (toujours vérifiée)</label>
     <label class="chk"><input type="checkbox" id="cD1" checked> Flèche absolue ≤ <input id="dlim" type="number" step="0.5" value="2.5" style="width:70px"> mm</label>
     <label class="chk"><input type="checkbox" id="cD2"> Flèche relative ≤ L / <input id="dratio" type="number" step="50" value="500" style="width:70px"></label>
@@ -244,6 +248,13 @@ function initUI(){
   FLUIDS_ORDRE.forEach(i=>{const f=FLUIDS[i];$('fluid').add(new Option(f.n+(f.r!==null?` (${f.r} kg/m³)`:''),i));});
   $('fluid').value=0; $('rhof').value=1000;
   Object.entries(MODELS).forEach(([k,m])=>$('model').add(new Option(m.n,k)));
+  RESEAUX_T1.forEach(r=>$('reseau').add(new Option(r.n,r.id)));
+  $('reseau').value='liq';
+  $('reseau').onchange=()=>{appliquerReseau();calc()};
+  $('pente').oninput=()=>{appliquerReseau();calc()};
+  // un critère modifié à la main fait passer le type de réseau sur « Personnalisé » (avant le recalcul)
+  ['cD1','cD2','cF','dlim','dratio','fmin'].forEach(id=>$(id).addEventListener('input',()=>{$('reseau').value='perso';appliquerReseau()}));
+  appliquerReseau();
   fillSch('40');
   $('dn').onchange=()=>{fillSch($('sch').value);calc()};
   $('sch').onchange=()=>{setPipe();calc()};
@@ -272,6 +283,18 @@ function setPipe(){
   const p=PIPES[$('dn').value];$('D').value=p.od;$('en').value=p.s[$('sch').value];
 }
 const mode=()=>document.querySelector('input[name=mode]:checked').value;
+const reseau=()=>RESEAUX_T1.find(r=>r.id===$('reseau').value)||RESEAUX_T1[0];
+/* Type de réseau → critères actifs et limites (base : RESEAUX_T1, commun/data/tuyauterie.js). « Personnalisé » ne touche à rien. */
+function appliquerReseau(){
+  const r=reseau();
+  $('penteBox').style.display=r.d2===true?'block':'none';
+  if(r.id!=='perso'){
+    $('cD1').checked=r.d1!=null; if(r.d1!=null)$('dlim').value=r.d1;
+    $('cD2').checked=!!r.d2; if(r.d2)$('dratio').value=Math.round(T1_RATIO_PENTE(num('pente',1)));
+    $('cF').checked=r.f!=null; if(r.f!=null)$('fmin').value=r.f;
+  }
+  $('reseauNote').innerHTML=r.note+(r.ex?`<br><span class="note">Exemples : ${r.ex}.</span>`:'');
+}
 
 /* ======================== CALCUL ======================== */
 function allowable(m,T,code){
@@ -312,7 +335,7 @@ function computeCase(inp,cas){
   crit.push({k:'S',n:'Contrainte longitudinale soutenue',lim:cas.f,unit:'MPa',val:sig,L:bisect(sig,cas.f),
     ref:inp.code==='CODETI'?'EN 13480-3 §12.3.2, éq. (12.3.2-1) ; CODETI Div.1 Partie C, charges permanentes':'ASME B31.3 §302.3.5(c) et §320'});
   if(inp.cD1)crit.push({k:'D1',n:'Flèche absolue',lim:inp.dlim,unit:'mm',val:def,L:bisect(def,inp.dlim),ref:'Limite fixée par le projet (2,5 mm = base du Tableau 121.5 de l\'ASME B31.1)'});
-  if(inp.cD2){const r=L=>def(L)/(L*1000/inp.dratio);crit.push({k:'D2',n:`Flèche relative L/${inp.dratio}`,lim:1,unit:'',val:def,valLim:L=>L*1000/inp.dratio,L:bisect(r,1),ratioFn:r,ref:'Limite fixée par le projet'});}
+  if(inp.cD2){const r=L=>def(L)/(L*1000/inp.dratio);crit.push({k:'D2',n:`Flèche relative L/${inp.dratio}`,lim:1,unit:'',val:def,valLim:L=>L*1000/inp.dratio,L:bisect(r,1),ratioFn:r,ref:inp.pente?`Ligne en pente ${fmt(inp.pente,2)} % : δ ≤ i·L/4 (rotation d'appui 3,2·δ/L inférieure à la pente, pas de poche)`:'Limite fixée par le projet'});}
   if(inp.cF){const inv=L=>1/freq(L);crit.push({k:'F',n:'Fréquence propre f₁',lim:inp.fmin,unit:'Hz',val:freq,L:bisect(inv,1/inp.fmin),inverse:true,ref:'f₁ = (π/2L²)·√(EI/m), mode fondamental d\'une travée sur appuis simples (pratique : f₁ ≥ 3 à 5 Hz)'});}
   return{I,Z,q,sigP,crit,sig,def,freq};
 }
@@ -323,7 +346,7 @@ function calc(){
   const mod=MODELS[$('model').value];
   const D=num('D'),en=num('en'),c=num('c'),tol=num('tol'),T=num('T',20),Pbar=num('P');
   const ec=en*(1-tol/100)-c;
-  const inp={code,D,en,ec,mod,Pmpa:Pbar/10,Ppt:num('Ppt'),cD1:$('cD1').checked,dlim:num('dlim',2.5),cD2:$('cD2').checked,dratio:num('dratio',500),cF:$('cF').checked,fmin:num('fmin',4)};
+  const inp={code,D,en,ec,mod,Pmpa:Pbar/10,Ppt:num('Ppt'),cD1:$('cD1').checked,dlim:num('dlim',2.5),cD2:$('cD2').checked,dratio:num('dratio',500),cF:$('cF').checked,fmin:num('fmin',4),pente:reseau().d2===true?num('pente'):0};
   const rhof=num('rhof'),ti=num('ti'),rhoi=num('rhoi'),qadd=num('qadd');
   const msgs=[];
   if(!(D>0&&en>0&&ec>0&&2*en<D)){$('resMain').innerHTML='<div class="msg bad">Géométrie invalide : vérifier D, e<sub>n</sub>, c et la tolérance.</div>';return;}
@@ -363,6 +386,8 @@ function calc(){
     cr.valAt=valAt;cr.limAt=limAt;cr.ratio=ratio;
   }));
   if(res[0].sigP>=fT)msgs.push(['bad','La contrainte de pression seule P·D/(4e) atteint ou dépasse l\'admissible : l\'épaisseur est insuffisante vis-à-vis de la pression.']);
+  if(reseau().d2===true&&!(num('pente')>0))msgs.push(['bad','Ligne en pente : saisir une pente strictement positive (en %).']);
+  if(!inp.cD1&&!inp.cD2)msgs.push(['warn','Aucun critère de flèche actif : la portée n\'est limitée que par la contrainte'+(inp.cF?' et la fréquence':'')+'. À réserver aux lignes sans exigence de vidange ni d\'aspect.']);
   if(Lmax>=59.9)msgs.push(['info','Portée > 60 m : aucun critère actif n\'est limitant dans la plage étudiée.']);
 
   // ---- réactions (kN) à la portée retenue
@@ -469,7 +494,8 @@ function render(o){
   <tr><td>Matériau</td><td>${o.m.name} : R<sub>m</sub> = ${o.m.Rm} MPa, R<sub>p0,2</sub>(${o.T} °C) = ${fmt(interp(o.T,o.m.rp),0)} MPa${o.m.rp1?`, R<sub>p1,0</sub>(${o.T} °C) = ${fmt(interp(o.T,o.m.rp1),0)} MPa`:''}, E = ${fmt(o.ET,0)} GPa</td></tr>
   <tr><td>Conditions</td><td>T = ${o.T} °C, P = ${o.Pbar} bar</td></tr>
   <tr><td>Fluide</td><td>${FLUIDS[$('fluid').value].n} : ρ = ${o.rhof} kg/m³</td></tr>
-  <tr><td>Modèle</td><td>${o.mod.n}. ${o.mod.src}</td></tr></table>`;
+  <tr><td>Modèle</td><td>${o.mod.n}. ${o.mod.src}</td></tr>
+  <tr><td>Type de réseau</td><td>${reseau().n}${o.inp.pente?` : pente ${fmt(o.inp.pente,2)} %`:''}. Critères actifs : contrainte soutenue${o.inp.cD1?`, flèche absolue ≤ ${o.inp.dlim} mm`:''}${o.inp.cD2?`, flèche relative ≤ L/${o.inp.dratio}`:''}${o.inp.cF?`, fréquence propre ≥ ${o.inp.fmin} Hz`:''}.<div class="note">${reseau().note}</div></td></tr></table>`;
 
   // ---------- Notes
   $('resNotes').innerHTML=`<h2>Hypothèses et limites</h2><ul class="small">
@@ -521,12 +547,12 @@ function schemaSVG(o){
 
 initUI();calc();
 </script>
-<script src="../commun/cahier.js?v=3.84"></script>
+<script src="../commun/cahier.js?v=3.85"></script>
 <script>CAHIER.remplir({affaire:'affaire',auteur:'realise'});</script>
-<script src="../commun/replier.js?v=3.84"></script>
-<script src="../commun/aide.js?v=3.84"></script>
-<script src="aide-t1.js?v=3.84"></script>
-<script src="../commun/export.js?v=3.84"></script>
+<script src="../commun/replier.js?v=3.85"></script>
+<script src="../commun/aide.js?v=3.85"></script>
+<script src="aide-t1.js?v=3.85"></script>
+<script src="../commun/export.js?v=3.85"></script>
 <script>EXPORT.init({code:'T1',titre:'Portée maximale entre supports de tuyauterie',
   zones:()=>[...document.querySelectorAll('#results > .card')], donnees:()=>[document.getElementById('form')],
   avant:()=>calc(), nom:()=>document.getElementById('ligne').value||document.getElementById('affaire').value});</script>
