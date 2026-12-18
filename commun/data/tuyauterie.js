@@ -69,10 +69,10 @@ const FLUIDS_ORDRE=FLUIDS.map((x,i)=>i).sort((a,b)=>(FLUIDS[a].r===null)-(FLUIDS
 
 
 /* =====================================================================
-   T1 – TYPES DE RÉSEAU (3.85, références relues en 3.86) : aide au choix des critères de portée.
+   T1 – TYPES DE RÉSEAU (3.85, références relues en 3.88) : aide au choix des critères de portée.
    La contrainte longitudinale soutenue est toujours vérifiée ; un type règle les critères de service :
    d1 = flèche absolue (mm, null = inactif), d2 = flèche relative déduite de la pente (true / false), f = fréquence propre mini (Hz, null = inactif).
-   Références marquées « à vérifier » : non contrôlées sur le texte. NF EN 13480-3:2024 (Annexe Q) et NF EN 1991-1-4 (Annexe E) relues sur le texte (3.86).
+   Références marquées « à vérifier » : non contrôlées sur le texte. NF EN 13480-3:2024 (Annexe Q) et NF EN 1991-1-4 (Annexe E) relues sur le texte (3.88).
    ===================================================================== */
 const RESEAUX_T1 = [
  {id:'liq', n:'Process liquide, eau, utilités – ligne horizontale sans pente imposée', d1:2.5, d2:false, f:null,
