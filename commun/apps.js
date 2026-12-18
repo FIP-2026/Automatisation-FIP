@@ -10,7 +10,7 @@
    vignette : petit schéma SVG affiché sur la carte (facultatif)
    marqueur de catégorie : ● ▬ → ■ ◆ … (couleur d'accent FIP)
    ===================================================================== */
-const CALC_VERSION = "v3.84";
+const CALC_VERSION = "v3.85";
 
 const CALC_CATEGORIES = [
   { id: "clim", nom: "Hypothèses de charges", sousTitre: "Charges climatiques et sismiques, permanentes et d'exploitation de l'affaire · NF EN 1990, NF EN 1991-1-1 / 1-3 / 1-4, NF EN 1998-1 + AN, arrêté du 22/10/2010", couleur: "#e30009", marqueur: "▬" },
@@ -119,7 +119,7 @@ const CALC_APPS = [
   {
     code: "T1",
     titre: "Portée entre supports de tuyauterie",
-    description: "Portée maximale ou vérification d'une portée, critère dimensionnant, charges à vide / rempli et descente de charges G / fluide.",
+    description: "Portée maximale ou vérification d'une portée, critères réglés par le type de réseau (liquide, air comprimé / gaz, ligne en pente, vibrations, vent), critère dimensionnant, charges à vide / rempli et descente de charges G / fluide.",
     url: "portee-tuyauterie/",
     categorie: "tuy",
     normes: ["CODETI", "EN 13480-3", "ASME B31.3", "EN 1991-1-1"],
