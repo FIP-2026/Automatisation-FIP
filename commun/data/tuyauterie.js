@@ -69,15 +69,15 @@ const FLUIDS_ORDRE=FLUIDS.map((x,i)=>i).sort((a,b)=>(FLUIDS[a].r===null)-(FLUIDS
 
 
 /* =====================================================================
-   T1 – TYPES DE RÉSEAU (3.85) : aide au choix des critères de portée.
+   T1 – TYPES DE RÉSEAU (3.85, références relues en 3.88) : aide au choix des critères de portée.
    La contrainte longitudinale soutenue est toujours vérifiée ; un type règle les critères de service :
    d1 = flèche absolue (mm, null = inactif), d2 = flèche relative déduite de la pente (true / false), f = fréquence propre mini (Hz, null = inactif).
-   Références marquées « à vérifier » : non contrôlées sur le texte.
+   Références marquées « à vérifier » : non contrôlées sur le texte. NF EN 13480-3:2024 (Annexe Q) et NF EN 1991-1-4 (Annexe E) relues sur le texte (3.88).
    ===================================================================== */
 const RESEAUX_T1 = [
  {id:'liq', n:'Process liquide, eau, utilités – ligne horizontale sans pente imposée', d1:2.5, d2:false, f:null,
   ex:'eau industrielle, eau glacée, eau incendie, process liquide, hydrocarbures liquides',
-  note:'<b>Contrainte + flèche absolue 2,5 mm.</b> Cas général : la flèche limite les points bas (rétention, vidange incomplète) et l\'aspect. 2,5 mm est la base des portées suggérées de l\'ASME B31.1 (§121.5, Tab. 121.5) ; la MSS SP-58, l\'EN 13480-3 Annexe Q (informative) et l\'AD 2000 HP 100 R donnent des portées sur des bases voisines (3 mm jusqu\'au DN 50 et 5 mm au-delà pour les deux dernières : <i>valeurs à vérifier sur le texte</i>). Fréquence : inutile sans source de vibration.'},
+  note:'<b>Contrainte + flèche absolue 2,5 mm.</b> Cas général : la flèche limite les points bas (rétention, vidange incomplète) et l\'aspect. 2,5 mm est la base des portées suggérées de l\'ASME B31.1 (§121.5, Tab. 121.5) ; la NF EN 13480-3:2024 Annexe Q (informative) donne des portées sur une base voisine : Q.2.2 et Tableau Q.1, flèche f = 3 mm jusqu\'au DN 50 et 5 mm au-delà, travée sur appuis simples, E = 200 GPa (Q.6.1.1.2) ; 2,5 mm est donc plus sévère. MSS SP-58 et AD 2000 HP 100 R : bases voisines, <i>à vérifier sur le texte</i>. Fréquence : inutile sans source de vibration.'},
  {id:'gaz', n:'Air comprimé, gaz, vapeur – réseau de distribution', d1:2.5, d2:false, f:null,
   ex:'air comprimé, air instrument, azote, gaz naturel, vapeur sèche',
   note:'<b>Contrainte + flèche absolue 2,5 mm</b> (colonne « gaz, vapeur, air » du Tab. 121.5 de l\'ASME B31.1, même base de flèche). Le contenu est léger : choisir le fluide « Gaz / air / vapeur » et laisser coché le cas « rempli d\'eau » si la ligne est éprouvée à l\'eau (le décocher seulement si l\'épreuve est pneumatique). Si la ligne est posée <b>en pente vers des purges</b> (condensats d\'air comprimé ou de vapeur), prendre le type « ligne en pente ». À moins de quelques travées d\'un <b>compresseur à pistons</b>, prendre le type « ligne soumise à vibrations ».'},
