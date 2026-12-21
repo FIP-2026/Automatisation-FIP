@@ -255,12 +255,12 @@ const PLAB = (() => {
      extérieure de la semelle 1 du poteau), la poutre est la barre support (sa semelle inférieure est le tronçon en T en vis-à-vis, son âme est tendue ou comprimée
      transversalement, raidisseurs facultatifs sous les deux semelles du poteau, panneau d'âme de la poutre en cisaillement).
      Effort normal (N > 0 traction) et moment du poteau (M > 0 tend le côté 1) : équilibre de deux efforts, un par côté, comme pour un pied de poteau (§6.2.8.3, Tab. 6.7,
-     de mémoire : à vérifier) ; un côté est tendu (somme des résistances F_tr,Rd des rangées situées de ce côté de l'axe du poteau, répartition du §6.2.7.2 et de l'annexe
+     texte relu en 3.89 ; transposition FIP à la tête de poteau) ; un côté est tendu (somme des résistances F_tr,Rd des rangées situées de ce côté de l'axe du poteau, répartition du §6.2.7.2 et de l'annexe
      nationale, appliquée au centre de ces résistances) ou comprimé (centre de la semelle du poteau ; résistance min(semelle et âme du poteau comprimées, 6.21 ;
      âme de la poutre en compression transversale, 6.9, raidisseur compris)). Le taux de chaque côté est l'effort sur la résistance ; à excentricité e = M/N constante,
      il vaut M_Ed/M_j,Rd du Tab. 6.7. Panneau d'âme de la poutre : V_wp,Ed = |M|/z + |N|/2 (5.3 transposée, signes cumulés : prudent).
      Soudures du poteau sur la platine : la compression passe par les cordons (contact non compté, prudent) ; longueur utile en compression limitée à la largeur d'appui
-     (semelle de la poutre si elle est raidie, largeur efficace du §4.10 sinon : à vérifier).
+     (semelle de la poutre si elle est raidie, largeur efficace du §4.10 (4.6a) sinon, texte relu en 3.89).
      o = { poteau, poutre (profilés), nuP (poteau), nuB (poutre), nuPl (platine), platine:{bp (en travers de la poutre), hp (le long de la poutre), tp, haut (débord côté 1)},
            w, rangees, boulon, classe, af, aw (gorges des semelles et de l'âme du poteau), raid:{ts, a} ou null, NEd (N), MEd (N·mm), VEd (N), Mb (N·mm : moment de la poutre
            sur l'appui, pour k_wc), Lb } */
@@ -297,7 +297,7 @@ const PLAB = (() => {
     const VRd = B.reduce((s, b) => s + 2 * b.Fv, 0);
     // soudures du poteau sur la platine (§4.5.3.2, méthode directionnelle pour un effort normal au cordon)
     //    longueur utile en compression : largeur de la semelle de la poutre si elle est raidie sous la semelle du poteau, sinon largeur efficace b_eff = t_w + 2·r + 7·k·t_f
-    //    d'un plat soudé sur une semelle non raidie (§4.10, éq. 4.6a, transposée : à vérifier), k = (t_f,poutre/t_f,poteau)·(f_y,poutre/f_y,poteau) ≤ 1
+    //    d'un plat soudé sur une semelle non raidie (§4.10 (2), éq. (4.6a) à (4.6d), relue en 3.89 ; s = r pour un laminé, √2·a pour une PRS), k = (t_f,poutre/t_f,poteau)·(f_y,poutre/f_y,poteau) ≤ 1
     const fyPc = ASM.acier(o.nuP || "S235", pc.tf).fy, kS = Math.min(1, pb.tf / pc.tf * acB.fy / fyPc), bAppui = o.raid ? pb.b : Math.min(pb.b, pb.tw + 2 * pb.r + 7 * kS * pb.tf);
     const fw = ASM.limSoudure(o.nuP || "S235"), R2s = Math.SQRT2, Ffl = C.map((c) => Math.abs(c.F)), Lt = 2 * pc.b - pc.tw, Lc = 2 * Math.min(pc.b, bAppui) - pc.tw;
     const FwFl = C.map((c) => (o.af > 0 ? o.af * (c.F >= 0 ? Lt : Lc) * fw / R2s : 0)), lame = 2 * (pc.h - 2 * pc.tf - 2 * pc.r), FwAme = o.aw > 0 ? o.aw * lame * fw / Math.sqrt(3) : 0;

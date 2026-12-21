@@ -40,7 +40,7 @@ const TPU = (() => {
   const E = 210000, R2 = Math.SQRT2, R3 = Math.sqrt(3), K_MOD = 1.10, CACHE = new Map();
   const estU = (p) => !!p && /^UP/.test(p.f || "");
   const ysU = (p) => (p.ys > 0 ? p.ys * 10 : (p.b * p.b * p.tf + (p.h - 2 * p.tf) * p.tw * p.tw / 2) / (2 * p.b * p.tf + (p.h - 2 * p.tf) * p.tw));   // centre de gravité depuis le dos de l'âme (trois rectangles si le catalogue ne le donne pas)
-  const AvU = (p) => (p.Avz > 0 ? p.Avz * 100 : p.A * 100 - 2 * p.b * p.tf + (p.tw + p.r) * p.tf);                                                 // aire de cisaillement d'un U chargé dans le plan de l'âme (formule du §6.2.6 (3) de la NF EN 1993-1-1 : à vérifier)
+  const AvU = (p) => (p.Avz > 0 ? p.Avz * 100 : p.A * 100 - 2 * p.b * p.tf + (p.tw + p.r) * p.tf);                                                 // aire de cisaillement d'un U chargé dans le plan de l'âme (NF EN 1993-1-1 §6.2.6 (3) b), profilés en U laminés : texte relu en 3.89)
   const fr = (v, n = 0) => (+v).toFixed(n).replace(".", ",");
 
   function geo(o) {

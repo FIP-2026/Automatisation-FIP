@@ -16,9 +16,9 @@
      pression diamétrale (Tab. 3.4) des semelles, de l'âme et des couvre-joints ; effort oblique des boulons d'âme : interaction quadratique
        des composantes (recommandations CNC2M N0175 §2.1 (5)) ;
      sections : semelle tendue trouée (NF EN 1993-1-1 §6.2.3 : 0,9·A_net·f_u/γ_M2 et A·f_y/γ_M0 ; §6.2.5 (4)), couvre-joints tendus (brut et net),
-       couvre-joints comprimés (flambement entre fixations, Tab. 3.3 note 2 : longueur 0,6·p, courbe c – à vérifier sur le texte) ;
+       couvre-joints comprimés (flambement entre fixations, Tab. 3.3 note 2, relue en 3.89 : longueur 0,6·p₁, inutile si p₁/t < 9·ε ; courbe c des sections pleines, NF EN 1993-1-1 Tab. 6.2) ;
      cisaillement de bloc (§3.10.2) : semelle et couvre-joints tendus (3.9), âme de la poutre et couvre-joints d'âme sous V (3.10, groupe excentré ;
-       âme d'une poutre non grugée : CNC2M §2.2 (1), aire cisaillée sur l'épaisseur de l'âme seule – lecture prudente : hauteur comptée sous la semelle, à vérifier) ;
+       âme d'une poutre non grugée : CNC2M N0175 §2.2 (1), relu en 3.89 : aire cisaillée sur l'épaisseur de l'âme seule, « sans tenir compte du congé et de la semelle » : hauteur comptée sous le congé) ;
      couvre-joints d'âme : cisaillement brut et net (NF EN 1993-1-1 §6.2.6), flexion élastique avec l'effort normal et réduction pour V > 0,5·V_pl (§6.2.8).
    Dispositions : Tab. 3.3 (pinces, entraxes), CNC2M §2.2 (6) (demi-longueur des couvre-joints de semelle ≥ largeur du profil, au moins 2 rangées par profil).
 
@@ -38,7 +38,7 @@
        état 2 (plats en opposition) : le plan de cisaillement et le couvre-joint les plus chargés reprennent la part p_V = min(1 ; 1/2 + e_y/(t_w + t_p)) de V
          (une note de comparaison donne 68 à 90 % de l'effort d'un boulon sur un seul plan).
      Effort normal : moment latéral N·e_y repris par les deux plats travaillant en sens opposés (bras t_w + t_p) : le plus chargé reprend p_N = 1/2 + e_y/(t_w + t_p) de N
-       (une face : flexion latérale du plat, excentrement y_s + t_p/2) – non qualifié sur une note. Âme tendue : section nette de l'âme seule (à vérifier).
+       (une face : flexion latérale du plat, excentrement y_s + t_p/2) – non qualifié sur une note. Âme tendue : section nette de l'âme seule (choix FIP prudent : NF EN 1993-1-1 §6.2.3 (5) et NF EN 1993-1-8 §3.10.3 (1) demandent de tenir compte d'une attache non symétrique sans donner de règle pour ce cas).
      Boulons : cisaillement du plan le plus chargé, pression diamétrale sur l'âme (effort entier) et sur le couvre-joint le plus chargé, traction, poinçonnement, interaction.
 
    Unités : N, mm, MPa. Dépend de commun/acier.js et commun/assemblages.js (ASM).
@@ -117,12 +117,12 @@ const ECL = (() => {
         ligne("cjT", "Couvre-joint extérieur tendu : sections brute et nette", "NF EN 1993-1-1 §6.2.3 (2)" + (I ? ` ; part de l'effort ${(ke * 100).toFixed(0)} %` : ""), ke * Ft, Math.min(NplP, NuP));
         ligne("cjBloc", "Couvre-joint extérieur tendu : cisaillement de bloc", "NF EN 1993-1-8 §3.10.2 (3.9)", ke * Ft, blocP);
       }
-      if (Fc > 0) ligne("cjC", "Couvre-joint extérieur comprimé" + (fbP.libre ? " (flambement entre fixations)" : ""), fbP.libre ? `NF EN 1993-1-8 Tab. 3.3 note 2 (à vérifier) : longueur 0,6 × ${Llib.toFixed(0)} mm, χ = ${fbP.chi.toFixed(2)}` : "NF EN 1993-1-1 §6.2.4 : A·f_y/γ_M0", ke * Fc, NbP);
+      if (Fc > 0) ligne("cjC", "Couvre-joint extérieur comprimé" + (fbP.libre ? " (flambement entre fixations)" : ""), fbP.libre ? `NF EN 1993-1-8 Tab. 3.3 note 2 : longueur 0,6 × ${Llib.toFixed(0)} mm, χ = ${fbP.chi.toFixed(2)}` : "NF EN 1993-1-1 §6.2.4 : A·f_y/γ_M0", ke * Fc, NbP);
       let int = null;
       if (I) { const Ai = 2 * I.bp * I.tp, NplI = Ai * acI.fy / gM0, NuI = 0.9 * 2 * (I.bp - d0) * I.tp * acI.fu / gM2, fbI = chiPlat(Llib, I.tp, acI.fy), NbI = fbI.chi * Ai * acI.fy / gM1;
         const blocI = 2 * ASM.bloc({ fu: acI.fu, fy: acI.fy, Ant: (e2i - d0 / 2) * I.tp, Anv: Math.max(0, LvP) * I.tp });
         if (Ft > 0) { ligne("ciT", "Couvre-joints intérieurs tendus : sections brute et nette", `NF EN 1993-1-1 §6.2.3 (2) ; part de l'effort ${(ki * 100).toFixed(0)} %`, ki * Ft, Math.min(NplI, NuI)); ligne("ciBloc", "Couvre-joints intérieurs tendus : cisaillement de bloc", "NF EN 1993-1-8 §3.10.2 (3.9)", ki * Ft, blocI); }
-        if (Fc > 0) ligne("ciC", "Couvre-joints intérieurs comprimés" + (fbI.libre ? " (flambement entre fixations)" : ""), fbI.libre ? `NF EN 1993-1-8 Tab. 3.3 note 2 (à vérifier) : longueur 0,6 × ${Llib.toFixed(0)} mm, χ = ${fbI.chi.toFixed(2)}` : "NF EN 1993-1-1 §6.2.4 : A·f_y/γ_M0", ki * Fc, NbI);
+        if (Fc > 0) ligne("ciC", "Couvre-joints intérieurs comprimés" + (fbI.libre ? " (flambement entre fixations)" : ""), fbI.libre ? `NF EN 1993-1-8 Tab. 3.3 note 2 : longueur 0,6 × ${Llib.toFixed(0)} mm, χ = ${fbI.chi.toFixed(2)}` : "NF EN 1993-1-1 §6.2.4 : A·f_y/γ_M0", ki * Fc, NbI);
         int = { Ai, NplI, NuI, NbI, blocI, e2i, chi: fbI.chi };
         const place = (b - tw) / 2 - pb.r; if (I.bp > place + 0.01) alertes.push(`Couvre-joints intérieurs de semelle : largeur ${I.bp} mm supérieure à la place entre le congé de l'âme et le bord de la semelle (${place.toFixed(0)} mm).`);
       }
@@ -175,13 +175,13 @@ const ECL = (() => {
         if (N > 0) ligne("ameNet", "Âme de la poutre tendue : section nette (âme seule)", "NF EN 1993-1-1 §6.2.3 (2) : min(A·f_y/γ_M0 ; 0,9·A_net·f_u/γ_M2) sur l'âme seule (choix FIP prudent : les ailes ne sont pas éclissées – à vérifier)", N, Math.min(tw * hw * acW.fy / gM0, 0.9 * tw * (hw - nr * d0) * acW.fu / gM2));
         uu = { ys: ysG, ey, Mx, pV, pN, mxP, lev, Tb, FtRd, BpRd, e1, tauT, tauV, sigN, sVM }; }
       /* âme de la poutre : cisaillement de bloc sous V (groupe excentré) */
-      const AntW = tw * Math.max(0, W.e1b + (nc - 1) * p1 - (nc - 0.5) * d0), AnvW = tw * Math.max(0, hw / 2 + (nr - 1) * p2 / 2 - (nr - 0.5) * d0), blocW = ASM.bloc({ excentre: true, fu: acW.fu, fy: acW.fy, Ant: AntW, Anv: AnvW });
+      const AntW = tw * Math.max(0, W.e1b + (nc - 1) * p1 - (nc - 0.5) * d0), AnvW = tw * Math.max(0, hw / 2 - (pb.r || 0) + (nr - 1) * p2 / 2 - (nr - 0.5) * d0), blocW = ASM.bloc({ excentre: true, fu: acW.fu, fy: acW.fy, Ant: AntW, Anv: AnvW });
       /* couvre-joints d'âme */
       const Ag = fP * W.tp * W.hp, VplP = Ag * acP.fy / R3 / gM0, VnetP = fP * W.tp * (W.hp - nr * d0) * acP.fu / R3 / gM2, WelP = fP * W.tp * W.hp * W.hp / 6;
       const Vp = U ? pV * V : V, MtQ = U ? MtP : Mt, NwQ = U ? pN * Math.abs(rep.Nw) : Math.abs(rep.Nw), cj = U && faces === 2 ? "Couvre-joint d'âme le plus chargé" : "Couvre-joints d'âme";   // poutre en U : un seul couvre-joint, avec sa part des efforts
       const rho = Vp > 0.5 * VplP ? Math.min(1, (2 * Vp / VplP - 1) ** 2) : 0, sig = MtQ / WelP + NwQ / Ag, fyR = (1 - rho) * acP.fy / gM0;
       const blocP = fP * ASM.bloc({ excentre: true, fu: acP.fu, fy: acP.fy, Ant: W.tp * Math.max(0, W.e1 + (nc - 1) * p1 - (nc - 0.5) * d0), Anv: W.tp * Math.max(0, W.hp - e2v - (nr - 0.5) * d0) });
-      if (V > 0) { ligne("ameBloc", "Âme de la poutre : cisaillement de bloc sous l'effort tranchant", "NF EN 1993-1-8 §3.10.2 (3.10) ; CNC2M N0175 §2.2 (1) (poutre non grugée, à vérifier)", V, blocW);
+      if (V > 0) { ligne("ameBloc", "Âme de la poutre : cisaillement de bloc sous l'effort tranchant", "NF EN 1993-1-8 §3.10.2 (3.10) ; CNC2M N0175 §2.2 (1) (poutre non grugée : âme seule, sous le congé)", V, blocW);
         ligne("cwV", cj + " : cisaillement (sections brute et nette)", "NF EN 1993-1-1 §6.2.6 : min(A·f_y/(√3·γ_M0) ; A_net·f_u/(√3·γ_M2))", Vp, Math.min(VplP, VnetP));
         ligne("cwBloc", cj + " : cisaillement de bloc sous l'effort tranchant", "NF EN 1993-1-8 §3.10.2 (3.10)", Vp, blocP); }
       if (sig > 0) ligne("cwM", cj + " : flexion et effort normal (contrainte élastique)", "NF EN 1993-1-1 §6.2.1 (5)" + (rho > 0 ? ` ; §6.2.8 : V > 0,5·V_pl, ρ = ${rho.toFixed(2)}` : ""), sig, fyR, "MPa");

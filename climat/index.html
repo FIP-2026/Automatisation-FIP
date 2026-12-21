@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.88"></script>
-<script src="../commun/suivi.js?v=3.88"></script>
-<script src="../commun/projet.js?v=3.88"></script>
+<script src="../commun/auth.js?v=3.89"></script>
+<script src="../commun/suivi.js?v=3.89"></script>
+<script src="../commun/projet.js?v=3.89"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — C1 Charges climatiques et sismiques</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
@@ -14,12 +14,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../commun/lib/leaflet/leaflet.css">
 <script src="../commun/lib/leaflet/leaflet.js"></script>
-<script src="data/zonage.js?v=3.88"></script>
-<script src="data/communes.js?v=3.88"></script>
-<script src="data/departements.js?v=3.88"></script>
-<script src="../commun/coefvent.js?v=3.88"></script>
-<script src="../commun/icpe.js?v=3.88"></script>
-<script src="../commun/charges.js?v=3.88"></script>
+<script src="data/zonage.js?v=3.89"></script>
+<script src="data/communes.js?v=3.89"></script>
+<script src="data/departements.js?v=3.89"></script>
+<script src="../commun/coefvent.js?v=3.89"></script>
+<script src="../commun/icpe.js?v=3.89"></script>
+<script src="../commun/charges.js?v=3.89"></script>
 <style>
 :root{
   --fip-bleu:#114088; --fip-bleu-fonce:#0b2d63; --fip-rouge:#e30009; --fip-ciel:#0098db;
@@ -677,6 +677,7 @@ function renderNeige(Z,N){
    +ligne(N.mono?'μ<sub>1</sub>(α)':'μ<sub>1</sub>(α<sub>1</sub>) / μ<sub>1</sub>(α<sub>2</sub>)',N.mono?f(N.m1,3):`${f(N.m1,3)} / ${f(N.m2,3)}`,'','§5.3.2-5.3.3, Tab. 5.2 : 0,8 (α ≤ 30°) ; 0,8·(60 − α)/30 ; 0 (α ≥ 60°)')
    +(N.maj?ligne('Majoration pente d\'écoulement faible ('+f(N.pe,1)+' %)','+'+f(N.maj,1),'kN/m²','AN clause 5.2(6) : +0,2 (&lt; 3 %), +0,1 (3 à 5 %), sur la zone et 2 m au-delà',1):'')+'</table>';
   h+=`<div class="msg ${N.ctrl.startsWith('OK')?'ok':'bad'}">Contrôle : ${esc(N.ctrl)}</div>`;
+  if(Math.max(N.a1,N.mono?0:N.a2)>30) h+=`<div class="msg warn small">Pente &gt; 30° : μ<sub>1</sub> &lt; 0,8 suppose que la neige glisse librement. Avec des barres à neige, un autre obstacle ou un acrotère en rive basse, prendre μ<sub>1</sub> ≥ 0,8 (NF EN 1991-1-3 §5.3.2 (2) et §5.3.3 (2)) : saisir alors une pente de 30° pour le versant concerné.</div>`;
   $('neigeRes').innerHTML=h;
   const c=(v)=>f(v,3);
   let t=N.mono?`<table><tr><th>Cas de charge</th><th class="n">Versant</th><th>Référence</th></tr>
@@ -799,7 +800,7 @@ function renderICPE(K,E){
   const solTxt=K.sol==='DE'?'sol inconnu, traité comme D ou E':'sol '+K.sol;
   if(K.exc&&K.exc.applique) h+=`<div class="msg ok"><b>Étude séisme (art. 12)</b> : l'étude locale donne des accélérations plus faibles (a<sub>g</sub>·S = ${f(I.ag*I.S,2)} m/s², a<sub>vg</sub> = ${f(I.avg,2)} m/s²) que celles de la zone la plus basse visée pour la classe de sol (zone ${K.exc.zone} : ${f(K.exc.ref.ag*K.exc.ref.S,2)} et ${f(K.exc.ref.avg,2)} m/s²) : l'art. 12 ne s'applique pas. <span class="note">— dernier alinéa de l'art. 12, comparaison à vérifier sur le texte</span></div>`;
   else h+=`<div class="msg ${K.oblig?'warn':'ok'}"><b>Étude séisme (art. 12)</b> : ${K.oblig?'obligatoire':'non exigée'} pour une installation ${LIB_SEV[K.seveso]} ${LIB_INST[K.install]} en zone ${K.zone} (${solTxt}).${K.oblig?(K.install==='nouvelle'?' Elle est remise avec la demande d\'autorisation.':K.ech?' Échéance de l\'art. 13 : '+esc(K.ech)+'.':''):' Le spectre ci-dessous reste donné pour information.'}${K.sol==='DE'&&K.zone===2?' Classe de sol à déterminer : elle conditionne l\'obligation en zone 2.':''} <span class="note">— seuil haut : existante zones 3 à 5 ou zone 2 avec sol D ou E, nouvelle toutes zones ; seuil bas : existante zones 4 et 5, nouvelle zones 3 à 5 ou zone 2 avec sol D ou E</span></div>`;
-  h+=`<div class="msg info small">Art. 11 : les équipements critiques au séisme font l'objet d'un plan de visite (contenu et périodicité à vérifier sur le texte et les guides reconnus).</div>`;
+  h+=`<div class="msg info small">Art. 11 (relu en 3.89) : plan de visite des équipements critiques au séisme, pour s'assurer de leur intégrité et de la qualité de leurs <b>ancrages et fixations</b> ; l'arrêté ne fixe pas de périodicité (guides techniques reconnus) ; les contrôles de la section I et ceux de la réglementation des équipements sous pression valent contrôles ; plan établi à la mise en service pour une installation nouvelle.</div>`;
   // comparaison avec le risque normal
   if(E){ const n=E.ag*E.S, i=I.ag*I.S;
     h+=`<table><tr><th>Comparaison (rocher × sol)</th><th class="n">a<sub>g</sub> (m/s²)</th><th class="n">S</th><th class="n">a<sub>g</sub>·S (m/s²)</th><th class="n">α·S</th><th class="n">Écart</th></tr>
@@ -1105,12 +1106,12 @@ function ecrireClimat(Z,V,N,E,K){ const c=S.commune;
 }
 $('versS1').onclick=()=>{ render(); location.href='../supports/'; };
 </script>
-<script src="../commun/cahier.js?v=3.88"></script>
+<script src="../commun/cahier.js?v=3.89"></script>
 <script>CAHIER.remplir({affaire:'affaire',auteur:'realise'});</script>
-<script src="../commun/replier.js?v=3.88"></script>
-<script src="../commun/aide.js?v=3.88"></script>
-<script src="aide-c1.js?v=3.88"></script>
-<script src="../commun/export.js?v=3.88"></script>
+<script src="../commun/replier.js?v=3.89"></script>
+<script src="../commun/aide.js?v=3.89"></script>
+<script src="aide-c1.js?v=3.89"></script>
+<script src="../commun/export.js?v=3.89"></script>
 <script>EXPORT.init({code:'C1',titre:'Charges climatiques et sismiques',
   zones:()=>[...document.querySelectorAll('#syn > .card')].concat(['ventRes','neigeRes','neigeToit','seismeRes','seismeGraph','icpeRes','seismeFa'].map(id=>document.getElementById(id).closest('.card')).filter(c=>!c.hidden)),
   donnees:()=>[document.querySelector('.panneau'),...document.querySelectorAll('main .card')],

@@ -20,7 +20,7 @@
      Traction de calcul de chaque boulon = enveloppe des deux modèles × K_MOD (1,10, coefficient de modèle FIP des assemblages de U, validé le 10/12/2026) ;
      déformation plastique des deux âmes ≤ 5 % (NF EN 1993-1-5 annexe C).
    Boulon : traction (Tab. 3.4), poinçonnement de l'âme la plus mince, interaction traction – cisaillement.
-   Barre attachée tendue : section nette de l'âme seule (les semelles ne sont pas attachées : choix FIP prudent, à vérifier), cisaillement de bloc (3.9).
+   Barre attachée tendue : section nette de l'âme seule (les semelles ne sont pas attachées : choix FIP prudent : NF EN 1993-1-1 §6.2.3 (5) et NF EN 1993-1-8 §3.10.3 (1) demandent de tenir compte d'une attache non symétrique sans donner de règle pour ce cas), cisaillement de bloc (3.9).
    Rigidité (indicative) : composantes k_11 et k_12 du Tab. 6.11 (ASM.rigAttache), recouvrement simple.
    Non vérifiés ici : la poutre porteuse et la barre attachée (flexion, cisaillement, torsion : les efforts ne passent pas par les centres de cisaillement des U),
    le voilement des âmes. Prédimensionnement – non valable pour exécution.
@@ -123,7 +123,7 @@ const AMA = (() => {
     /* ---- barre attachée tendue : section nette de l'âme, cisaillement de bloc ---- */
     if (N > 0) {
       const hw = pa.h - 2 * pa.tf, Anet = pa.tw * (hw - nc * d0), NuRd = 0.9 * Anet * acA.fu / gM2;
-      ligne("net", "Barre attachée tendue : section nette de l'âme", "NF EN 1993-1-1 §6.2.3 : 0,9·A_net·f_u/γ_M2 ; seule l'âme, attachée, est comptée (choix FIP prudent, à vérifier)", N, NuRd);
+      ligne("net", "Barre attachée tendue : section nette de l'âme", "NF EN 1993-1-1 §6.2.3 : 0,9·A_net·f_u/γ_M2 ; seule l'âme, attachée, est comptée (choix FIP prudent ; §6.2.3 (5) et NF EN 1993-1-8 §3.10.3 (1))", N, NuRd);
       if (nc > 1) { const Ant = pa.tw * (nc - 1) * (p2 - d0), Anv = 2 * pa.tw * Math.max(0, e1 + (nr - 1) * p1 - (nr - 0.5) * d0);
         ligne("bloc", "Barre attachée tendue : cisaillement de bloc de l'âme", "NF EN 1993-1-8 §3.10.2 (3.9) : f_u·A_nt/γ_M2 + f_y·A_nv/(√3·γ_M0)", N, ASM.bloc({ fu: acA.fu, fy: acA.fy, Ant, Anv })); }
     }

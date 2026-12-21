@@ -48,7 +48,7 @@ const ASM = (() => {
   const FtRd = (b, cl, k2 = 0.9) => k2 * classe(cl).fub * boulon(b).As / gM2;
   /* poinçonnement de la pièce sous la tête ou l'écrou : 0,6·π·d_m·t_p·f_u/γ_M2 */
   const BpRd = (dm, tp, fu) => 0.6 * Math.PI * dm * tp * fu / gM2;
-  /* diamètre moyen d_m de la tête ou de l'écrou : moyenne du surplat s et du surangle e (NF EN ISO 4014 / 4032 ; M16 recoupé sur une note de comparaison, autres valeurs à vérifier) */
+  /* diamètre moyen d_m de la tête ou de l'écrou : moyenne du surplat s et du surangle e (NF EN ISO 4014 / 4032, absentes du référentiel : M16 recoupé sur une note de comparaison, autres valeurs à vérifier ; côté sécurité pour la boulonnerie HR / HV, dont les surplats sont plus larges : NF EN 14399-4 Tab. 2, s = 22 / 27 / 32 / 36 / 41 mm de M12 à M24) */
   const TETES = { M8: [13, 14.38], M10: [16, 17.77], M12: [18, 20.03], M14: [21, 23.36], M16: [24, 26.75], M18: [27, 30.14], M20: [30, 33.53], M22: [34, 37.72], M24: [36, 39.98], M27: [41, 45.2], M30: [46, 50.85], M33: [50, 55.37], M36: [55, 60.79] };
   const dm = (b) => { const T = TETES[boulon(b).nom]; return (T[0] + T[1]) / 2; };
   /* interaction cisaillement + traction */
@@ -100,7 +100,7 @@ const ASM = (() => {
 
   /* ---- section en I reconstituée soudée (PRS, 3.42) : mm → propriétés au format PROFILS (cm, cm², cm³, cm⁴), mêmes formules que PORTIQUE.sectionI (A1),
      sans congé ; r = s = √2·a (a : gorge des soudures âme – semelles) : la NF EN 1993-1-8 prend s = √2·a_c pour une section soudée là où elle prend r
-     pour un laminé (§6.2.6.2 (1) b_eff,c,wc ; Tab. 6.2 : m = … − 0,8·a·√2) ; A_vz = h_w·t_w (η = 1, côté sécurité ; η = 1,2 de la NF EN 1993-1-5 : à vérifier) ---- */
+     pour un laminé (§6.2.6.2 (1) b_eff,c,wc ; Tab. 6.2 : m = … − 0,8·a·√2) ; A_vz = h_w·t_w (η = 1 : permis quelle que soit la nuance par la NF EN 1993-1-5/NA, clause 5.1 (2), et la note du §6.2.6 (3) de la NF EN 1993-1-1 ; valeur recommandée 1,2 jusqu'à S460, côté sécurité de 17 %) ---- */
   function sectionPRS(h, b, tw, tf, a, nom) {
     h = +h; b = +b; tw = +tw; tf = +tf; a = Math.max(0, +a || 0);
     if (!(h > 2 * tf && b >= tw && tw > 0 && tf > 0)) return null;

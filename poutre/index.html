@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.88"></script>
-<script src="../commun/suivi.js?v=3.88"></script>
-<script src="../commun/projet.js?v=3.88"></script>
+<script src="../commun/auth.js?v=3.89"></script>
+<script src="../commun/suivi.js?v=3.89"></script>
+<script src="../commun/projet.js?v=3.89"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — P1 Poutre sur deux appuis</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.88">
-<script src="../commun/data/profils.js?v=3.88"></script>
-<script src="../commun/acier.js?v=3.88"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.89">
+<script src="../commun/data/profils.js?v=3.89"></script>
+<script src="../commun/acier.js?v=3.89"></script>
 </head>
 <body>
 <header>
@@ -202,7 +202,7 @@ function verifier(p,D){
   if(!maintien) lignes.push({k:'LT',n:'Déversement M<sub>y,Ed</sub> ≤ M<sub>b,Rd</sub> = χ<sub>LT</sub>·W·f<sub>y</sub>/γ<sub>M1</sub>',ref:'§6.3.2.1-6.3.2.2 (cas général)',val:f(eL.A.Mmax,2)+' kNm',lim:f(eL.MbRd,2)+' kNm',r:eL.rLT,comb:eL.c.nom,e:eL});
   lignes.push({k:'W',n:'Flèche totale w<sub>max</sub> ≤ L/'+D.util.wmax,ref:'NA §7.2.1 – ELS caractéristique',val:f(eT.wtot,1)+' mm',lim:f(wlim,1)+' mm',r:eT.wtot/wlim,comb:eT.c.nom,e:eT});
   if(w3lim) lignes.push({k:'W3',n:'Flèche due aux variables w<sub>3</sub> ≤ L/'+D.util.w3,ref:'NA §7.2.1 – ELS caractéristique sans G',val:f(eW.wvar,1)+' mm',lim:f(w3lim,1)+' mm',r:eW.wvar/w3lim,comb:eW.c.nom.replace(/^1·G \+ /,''),e:eW});
-  if(D.local.f) lignes.push({k:'F',n:'Fréquence propre f<sub>1</sub> ≥ '+D.local.f+' Hz',ref:'NA §7.2.3(1)B, Tab. 3 – masse G + 0,2·Q, f = 17,75/√δ',val:f(res.QP.f,2)+' Hz',lim:'≥ '+f(D.local.f,1)+' Hz',r:D.local.f/res.QP.f,comb:res.QP.c.nom});
+  if(D.local.f) lignes.push({k:'F',n:'Fréquence propre f<sub>1</sub> ≥ '+D.local.f+' Hz',ref:'NA §7.2.3(1)B, Tab. 3 – masse G + 0,2·Q ; f = 17,75/√δ (formule approchée, hors AN)',val:f(res.QP.f,2)+' Hz',lim:'≥ '+f(D.local.f,1)+' Hz',r:D.local.f/res.QP.f,comb:res.QP.c.nom});
   const gov=lignes.reduce((a,b)=>b.r>a.r?b:a); gov.gov=true;
   return Object.assign(res,{lignes,gov,eM,eV,eL,eT,eW,wlim,w3lim,Ldev,maintien});
 }
@@ -293,12 +293,12 @@ function optimiser(){
 }
 init();
 </script>
-<script src="../commun/cahier.js?v=3.88"></script>
+<script src="../commun/cahier.js?v=3.89"></script>
 <script>CAHIER.remplir({affaire:'affaire',ndc:'doc',auteur:'realise'});</script>
-<script src="../commun/replier.js?v=3.88"></script>
-<script src="../commun/aide.js?v=3.88"></script>
-<script src="aide-poutre.js?v=3.88"></script>
-<script src="../commun/export.js?v=3.88"></script>
+<script src="../commun/replier.js?v=3.89"></script>
+<script src="../commun/aide.js?v=3.89"></script>
+<script src="aide-poutre.js?v=3.89"></script>
+<script src="../commun/export.js?v=3.89"></script>
 <script>EXPORT.init({code:'P1',titre:'Poutre acier sur deux appuis',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:()=>calc(), nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>

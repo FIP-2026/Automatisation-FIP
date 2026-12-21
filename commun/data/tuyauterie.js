@@ -1,9 +1,12 @@
 /* Base commune tuyauterie FIP Études (T1 portée, S1 supports…)
    Tubes ASME B36.10M / B36.19M, matériaux EN / ASTM, modules E, fluides.
-   Valeurs indicatives à vérifier sur les normes produit. */
+   3.89 : matériaux EN relus sur les NF EN 10216-2:2024 (Tab. 5), 10216-3:2014 (Tab. 5) et 10216-5:2021 (Tab. 9) ;
+   ASME B36.10M / B36.19M et ASTM / ASME II-D absents du référentiel : à vérifier. */
 /* =====================================================================
    BASE DE DONNÉES TUBES : ASME B36.10M (acier) / B36.19M (inox, suffixe S)
-   OD en mm ; épaisseurs en mm
+   OD en mm ; épaisseurs en mm (ASME B36.10M / B36.19M, absentes du référentiel : à vérifier).
+   Les tubes EN (NF EN 10220:2003, Tab. 1, série 1, relue en 3.89) n'ont pas tous les mêmes diamètres : DN 20 = 26,9 ; DN 25 = 33,7 ;
+   DN 32 = 42,4 ; DN 65 = 76,1 ; DN 125 = 139,7 ; DN 300 = 323,9 mm (autres DN identiques). Inox : NF EN ISO 1127.
    ===================================================================== */
 const PIPES = [
  {dn:15, nps:'1/2"', od:21.3, s:{'5S':1.65,'10S':2.11,'40':2.77,'40S':2.77,'STD':2.77,'80':3.73,'80S':3.73,'XS':3.73,'160':4.78,'XXS':7.47}},
@@ -29,9 +32,10 @@ const PIPES = [
 const SCH_ORDER=['5S','10S','10','20','30','40S','STD','40','60','80S','XS','80','100','120','140','160','XXS'];
 
 /* =====================================================================
-   BASE MATÉRIAUX (valeurs indicatives, À VÉRIFIER sur la norme produit)
+   BASE MATÉRIAUX : EN relus sur le texte en 3.89 (voir en-tête) ; ASTM : valeurs indicatives, À VÉRIFIER (ASME II-D absent)
    Températures : 20,100,150,200,250,300,350,400 °C
-   EN : Rp0.2 (ReH à 20 °C) selon EN 10216-2 / -3 / -5 (épaisseur ≤ 16 mm)
+   EN : Rp0.2 (ReH à 20 °C) selon EN 10216-2:2024 Tab. 4 et 5 / 10216-3:2014 Tab. 4 et 5 (épaisseur ≤ 16 mm, ≤ 20 mm pour P355NH)
+        / 10216-5:2021 Tab. 7 et 9 (Rp0,2 et Rp1,0 ; à 20 °C : valeurs à l'ambiante ; 3.89 : valeurs de l'édition 2021)
    ASTM : Sy selon ASME BPVC II-D Tableau Y-1 (approx.)
    ===================================================================== */
 const TT=[20,100,150,200,250,300,350,400];
@@ -40,10 +44,10 @@ const MATS=[
  {id:'P265GH',name:'P265GH — EN 10216-2 / 10217-2',fam:'F',rho:7850,Rm:410,rp:[265,226,213,192,171,154,141,134]},
  {id:'16Mo3',name:'16Mo3 — EN 10216-2',fam:'F',rho:7850,Rm:450,rp:[280,243,237,224,205,173,159,156]},
  {id:'P355NH',name:'P355NH — EN 10216-3',fam:'F',rho:7850,Rm:490,rp:[355,304,284,255,235,216,196,167]},
- {id:'1.4301',name:'1.4301 (X5CrNi18-10, « 304 ») — EN 10216-5',fam:'A',rho:7900,Rm:500,rp:[195,157,142,127,118,110,104,98],rp1:[230,191,172,157,145,135,129,125]},
- {id:'1.4307',name:'1.4307 (X2CrNi18-9, « 304L ») — EN 10216-5',fam:'A',rho:7900,Rm:470,rp:[180,147,132,118,108,100,94,89],rp1:[215,181,162,147,137,127,121,116]},
- {id:'1.4404',name:'1.4404 (X2CrNiMo17-12-2, « 316L ») — EN 10216-5',fam:'A',rho:8000,Rm:490,rp:[190,166,152,137,127,118,113,108],rp1:[225,199,181,167,157,145,139,135]},
- {id:'1.4571',name:'1.4571 (X6CrNiMoTi17-12-2, « 316Ti ») — EN 10216-5',fam:'A',rho:8000,Rm:500,rp:[210,185,177,167,157,145,140,135],rp1:[245,218,206,196,186,175,169,164]},
+ {id:'1.4301',name:'1.4301 (X5CrNi18-10, « 304 ») — EN 10216-5',fam:'A',rho:7900,Rm:500,rp:[195,155,140,127,118,110,104,98],rp1:[230,190,170,155,145,135,129,125]},
+ {id:'1.4307',name:'1.4307 (X2CrNi18-9, « 304L ») — EN 10216-5',fam:'A',rho:7900,Rm:460,rp:[180,145,130,118,108,100,94,89],rp1:[215,180,160,145,135,127,121,116]},
+ {id:'1.4404',name:'1.4404 (X2CrNiMo17-12-2, « 316L ») — EN 10216-5',fam:'A',rho:8000,Rm:490,rp:[190,165,150,137,127,119,113,108],rp1:[225,200,180,165,153,145,139,135]},
+ {id:'1.4571',name:'1.4571 (X6CrNiMoTi17-12-2, « 316Ti ») — EN 10216-5, fini à chaud',fam:'A',rho:8000,Rm:490,rp:[190,166,152,137,127,118,113,108],rp1:[225,199,181,167,157,145,139,135]},
  {id:'A106B',name:'ASTM A106 Gr. B',fam:'F',rho:7850,Rm:415,rp:[240,218,212,206,196,183,170,157]},
  {id:'A53B',name:'ASTM A53 Gr. B',fam:'F',rho:7850,Rm:415,rp:[240,218,212,206,196,183,170,157]},
  {id:'API5LB',name:'API 5L Gr. B',fam:'F',rho:7850,Rm:415,rp:[245,222,216,210,200,187,173,160]},

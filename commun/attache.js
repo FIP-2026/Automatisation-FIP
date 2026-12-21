@@ -111,8 +111,8 @@ const ATT = (() => {
         ligne("pBloc", `${nomP} : cisaillement de bloc${corn ? " (aile sur l'âme)" : ""}`, "NF EN 1993-1-8 §3.10.2 (3.10)", V, blocP);
         ligne("pM", `${nomP} : flexion sous V·e (contrainte élastique)`, "NF EN 1993-1-1 §6.2.1 (5)" + (rho > 0 ? ` ; §6.2.8 : V > 0,5·V_pl, ρ = ${fr(rho, 2)}` : ""), sig, (1 - rho) * acP.fy / gM0, "MPa"); }
       /* âme de la poutre : cisaillement de bloc (plan cisaillé le long de la colonne la plus éloignée de l'about, du bord haut de l'âme à la dernière rangée ; plan tendu de la dernière rangée à l'about) */
-      const AntW = tw * Math.max(0, ehW + (nc - 1) * p2 - (nc - 0.5) * d0), AnvW = tw * Math.max(0, zDer - zHaut - (nr - 0.5) * d0), blocW = ASM.bloc({ excentre: true, fu: acW.fu, fy: acW.fy, Ant: AntW, Anv: AnvW });
-      if (V > 0) ligne("wBloc", "Âme de la poutre : cisaillement de bloc", "NF EN 1993-1-8 §3.10.2 (3.10)" + (gr ? " ; poutre grugée" : " ; CNC2M N0175 §2.2 (1) : épaisseur de l'âme seule, hauteur comptée sous la semelle (à vérifier)"), V, blocW);
+      const AntW = tw * Math.max(0, ehW + (nc - 1) * p2 - (nc - 0.5) * d0), AnvW = tw * Math.max(0, zDer - (gr ? zHaut : zHaut + (pb.r || 0)) - (nr - 0.5) * d0), blocW = ASM.bloc({ excentre: true, fu: acW.fu, fy: acW.fy, Ant: AntW, Anv: AnvW });
+      if (V > 0) ligne("wBloc", "Âme de la poutre : cisaillement de bloc", "NF EN 1993-1-8 §3.10.2 (3.10)" + (gr ? " ; poutre grugée" : " ; CNC2M N0175 §2.2 (1) : épaisseur de l'âme seule, hauteur comptée sous le congé (3.89)"), V, blocW);
       const dp = ASM.dispositions({ e1: Math.min(eP, gr ? evH : INF, grb ? evB : INF), e2: Math.min(ehW, ehP), p1, p2, d0, t: Math.min(tw, tP), n: nr, nr: nc });
       dispo.push({ grp: "Boulons sur l'âme de la poutre", ...dp });
       if (!gr && zp < tf + (pb.r || 0) - 2) alertes.push(`${nomP} : le haut de la pièce (z = ${zp.toFixed(0)} mm) touche la semelle ou le congé de la poutre (${(tf + (pb.r || 0)).toFixed(0)} mm) ; descendre les boulons ou réduire la hauteur.`);

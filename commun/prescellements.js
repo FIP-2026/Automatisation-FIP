@@ -8,7 +8,7 @@
    rondelle soudée sur la platine, bêche, critère d'articulation de l'AN (5.2.1(2)) et recoupement
    informatif selon Y. Lescouarc'h, « Les pieds de poteaux articulés » (CTICM, règles CM66).
    Unités : N, mm, MPa. Dépend de commun/acier.js, commun/assemblages.js (ASM) et commun/chevilles.js (CHEV).
-   Les paragraphes des NF EN 1992-4, 1992-1-1 et 1993-1-8 cités sont de mémoire : « à vérifier » (voir manuel).
+   Paragraphes des NF EN 1992-4, 1992-1-1 et 1993-1-8 : état de vérification sur le texte dans le tableau du manuel (chapitre AN1) ; adhérence (§8.4.2, NA 2016, CNC2M §6 (5)) relue en 3.89.
    ===================================================================== */
 const PRESC = (() => {
   const DIAM = ["M12", "M16", "M20", "M24", "M27", "M30", "M36"], CL = ["4.6", "5.6", "6.8", "8.8"];
@@ -60,7 +60,8 @@ const PRESC = (() => {
   /* NF EN 1992-4 §7.2.1.5, éq. (7.12) et limite d_h ≤ 6·t_h + d (vérifiées sur le texte) ; plaque carrée : même limite appliquée au côté */
   const coteUtile = (p, d) => Math.min(p.cote, 6 * (p.th || 0) + d);
   function aireTete(p, d) { const c = coteUtile(p, d); return p.ext === "tete" ? Math.PI / 4 * (c * c - d * d) : p.ext === "plaque" ? c * c - Math.PI * d * d / 4 : 0; }
-  /* contrainte d'adhérence de calcul (NF EN 1992-1-1 §8.4.2) : barres HA 2,25·η1·η2·f_ctd ; ronds lisses 0,36·√f_ck/γ_c (recommandations françaises, à vérifier) */
+  /* contrainte d'adhérence de calcul : barres HA NF EN 1992-1-1 §8.4.2 (2), éq. (8.2), 2,25·η1·η2·f_ctd, η1 = 1 (bonnes conditions), f_ctd = α_ct·f_ctk,0,05/γ_c avec α_ct = 1 (NA, valeur recommandée) – relu en 3.89 ;
+     ronds lisses 0,36·√f_ck/γ_c : recommandations CNC2M N0175 §6 (5), relues en 3.89 (le §8.4.2 de la NF EN 1992-1-1 ne vise que les armatures à haute adhérence) */
   function fbd(fck, d, lisse, gc = 1.5) { const eta2 = d <= 32 ? 1 : (132 - d) / 100;
     return lisse ? 0.36 * Math.sqrt(fck) / gc * eta2 : 2.25 * eta2 * 0.7 * 0.3 * Math.pow(fck, 2 / 3) / gc; }
   /* longueur équivalente d'une tige à crosse (Lescouarc'h, formule (4) : r ≥ 3·d et 1,5·d ≤ l2 ≤ 2·d ; (4'') si 1,5·d ≤ r < 3·d) */

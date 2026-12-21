@@ -214,7 +214,7 @@ const CHEV = (() => {
       else if (bl.la > 0) {   // tige préscellée avec mortier épais, calage ou rondelle soudée : cisaillement avec bras de levier (flexion de la tige), par tige
         const M0 = C0.m0[i] * 1000, NRds = nrks / G.gMsN, aM = pc.aM || 2; let w = { u: -1 };
         A.forEach((_, k) => { const MRk = M0 * Math.max(0, 1 - T[k] / NRds), VRd = aM * MRk / bl.la / G.gMsV, u = VRd > 0 ? Vi[k] / VRd : (Vi[k] > 1e-6 ? Infinity : 0); if (u > w.u) w = { u, k, VRd, MRk }; });
-        ajout({ id: "VsM", t: "V", lib: "Rupture de l'acier avec bras de levier (flexion de la tige)", ref: "§7.2.2.3.2, éq. (7.37), (7.38) ; bras de levier §6.2.2.3, éq. (6.2) ; M⁰_Rk,s = 1,2·W_el·f_uk à vérifier (valeur d'ETE)", Ed: Vi[w.k], Rd: w.VRd, det: { M0Rk_s: M0, MRk_s: w.MRk, la: bl.la, e1: bl.e1, a3: bl.a3, aM, gMs: G.gMsV, cheville: w.k + 1 } });
+        ajout({ id: "VsM", t: "V", lib: "Rupture de l'acier avec bras de levier (flexion de la tige)", ref: "§7.2.2.3.2, éq. (7.37), (7.38) ; bras de levier §6.2.2.3, éq. (6.2) ; M⁰_Rk,s donné par l'ETE (§7.2.2.3.2, relu en 3.89) ; valeur du tableau 1,2·W_el·f_uk, forme usuelle des ETE, à recouper sur chaque ETE", Ed: Vi[w.k], Rd: w.VRd, det: { M0Rk_s: M0, MRk_s: w.MRk, la: bl.la, e1: bl.e1, a3: bl.a3, aM, gMs: G.gMsV, cheville: w.k + 1 } });
       } else
       ajout({ id: "Vs", t: "V", lib: "Rupture de l'acier sans bras de levier", ref: "§7.2.2.3.1, éq. (7.35)" + (sis ? ", §C.5" : ""), Ed: Vi[kV], Rd: P.k7 * v0eq * agap * aeq("vs") / G.gMsV * rV, det: { V0Rk_s: v0eq, k7: P.k7, gMs: G.gMsV, agap, aeq: aeq("vs"), cheville: kV + 1, rV } });
       if (pc) { const S3 = PRESC.cisaillementTige(pc, inp.diam, cl, T, Vi);
@@ -234,7 +234,7 @@ const CHEV = (() => {
       const psiEc = (e) => Math.min(1, 1 / (1 + 2 * e / scr));
       const psiRe = po.reRe || hef >= 100 ? 1 : Math.min(1, 0.5 + hef / 200);
       /* efforts de cisaillement de sens opposés (torsion : au moins une cheville chargée à contresens de la résultante, ou résultante nulle) – 3.67 : cheville vérifiée seule, aire limitée par une arête fictive à mi-entraxe de chaque voisine dont le cône recoupe le sien
-         (NF EN 1992-4 §7.2.2.4 (4), Fig. 7.11 – de mémoire, à vérifier) ; voisine en biais : arête dans la direction du plus grand écart. c : demi-côté de l'aire de référence */
+         (NF EN 1992-4 §7.2.2.4 (4), Fig. 7.11, relus en 3.89 : bord virtuel c = 0,5·s dans la direction de la fixation suivante) ; voisine en biais : arête dans la direction du plus grand écart (lecture FIP). c : demi-côté de l'aire de référence */
       const aireTrib = (k, c) => { const a = A[k], B4 = bornes(E); let x0 = Math.max(a.x - c, B4[0]), x1 = Math.min(a.x + c, B4[2]), y0 = Math.max(a.y - c, B4[1]), y1 = Math.min(a.y + c, B4[3]);
         A.forEach((b, j) => { if (j === k) return; const dx = b.x - a.x, dy = b.y - a.y; if (Math.abs(dx) >= 2 * c || Math.abs(dy) >= 2 * c) return;
           if (Math.abs(dx) >= Math.abs(dy)) { if (dx > 0) x1 = Math.min(x1, a.x + dx / 2); else x0 = Math.max(x0, a.x + dx / 2); } else if (dy > 0) y1 = Math.min(y1, a.y + dy / 2); else y0 = Math.max(y0, a.y + dy / 2); });
@@ -256,7 +256,7 @@ const CHEV = (() => {
         det: { k8, NRk_c: NRkcV, NRk_p: NRkpV, AcN, eV, VRk_cp: VRkcp, agap, aeq: aeq("cp") } });
       /* efforts de cisaillement de sens opposés (torsion) : la résultante du groupe ne représente plus l'effort des chevilles ; cheville la plus défavorable vérifiée seule */
       if (!sansBetonV && tors) { let w = { u: -1 }; A.forEach((_, k) => { const Rd = k8 * Math.min(NRk1[k], NRkp1[k]) * agap * aeq("cp") / G.gc * rV, u = Rd > 0 ? Vi[k] / Rd : (Vi[k] > 1e-6 ? Infinity : 0); if (u > w.u) w = { u, k, Rd }; });
-        ajout({ id: "Vcp1", t: "V", lib: "Rupture du béton par effet de levier – cheville la plus défavorable (torsion)", ref: "§7.2.2.4 (4), Fig. 7.11 : arêtes fictives à mi-entraxe, éq. (7.39" + (P.chimique ? "c" : "a") + ") – à vérifier sur le texte" + (sis ? " ; §C.5" : ""), Ed: Vi[w.k], Rd: w.Rd,
+        ajout({ id: "Vcp1", t: "V", lib: "Rupture du béton par effet de levier – cheville la plus défavorable (torsion)", ref: "§7.2.2.4 (4), Fig. 7.11 : bord virtuel à mi-entraxe (c = 0,5·s), éq. (7.39" + (P.chimique ? "c" : "a") + ")" + (sis ? " ; §C.5" : ""), Ed: Vi[w.k], Rd: w.Rd,
           det: { k8, NRk_c: NRk1[w.k], NRk_p: NRkp1[w.k], AcN: AcN1[w.k], VRk_cp: k8 * Math.min(NRk1[w.k], NRkp1[w.k]), agap, aeq: aeq("cp"), cheville: w.k + 1 } }); }
       // bord du béton (bords finis plus proches que max(10 h_ef ; 60 d))
       const lim = Math.max(10 * hef, 60 * d), dirs = [["+X", "xp", 1, 0], ["−X", "xm", -1, 0], ["+Y", "yp", 0, 1], ["−Y", "ym", 0, -1]];
@@ -267,7 +267,7 @@ const CHEV = (() => {
         const rang = A.filter((a) => cOf(a) <= c1 + 1), front = po.annul ? A : rang;   // espace annulaire non comblé : rangée la plus proche du bord
         const par = (a) => (ux ? a.y : a.x), lo = ux ? -E.ym : -E.xm, hi = ux ? E.yp : E.xp;
         /* résistance du bord pour un ensemble de chevilles F, un angle α_V et une excentricité e_V.
-           3.84 : élément mince et étroit (c2,max < 1,5 c1 et h < 1,5 c1) : c1 remplacé par c1' = max(c2,max/1,5 ; h/1,5 ; s2,max/3) – §7.2.2.5, éq. (7.49)/(7.50), de mémoire, à vérifier sur le texte */
+           3.84 : élément mince et étroit (c2,max < 1,5 c1 et h < 1,5 c1) : c1 remplacé par c1' = max(c2,max/1,5 ; h/1,5 ; s2,max/3) – §7.2.2.5 (14), éq. (7.49) (fixation isolée) / (7.50) (groupe), relus en 3.89 : le calcul avec c1 est prudent, celui avec c1' plus précis */
         const resBord = (F, alphaV, eV1) => { const ps = [...new Set(F.map(par))].sort((p, q) => p - q), c2a = ps[0] - lo, c2b = hi - ps[ps.length - 1], c2max = Math.max(c2a, c2b), s2max = ps.length > 1 ? Math.max(...ps.slice(1).map((p, j) => p - ps[j])) : 0;
           const mince = c2max < 1.5 * c1 && h < 1.5 * c1, c1e = mince ? Math.min(c1, Math.max(c2max / 1.5, h / 1.5, s2max / 3)) : c1;
           const lf = Math.min(hef, d <= 24 ? 12 * d : Math.max(8 * d, 300)), al = 0.1 * Math.sqrt(lf / c1e), be = 0.1 * Math.pow(d / c1e, 0.2), k9 = cr ? 1.7 : 2.4;
@@ -285,7 +285,7 @@ const CHEV = (() => {
           L = { Ed: Vperp > 1e-6 ? Math.hypot(Vperp, Vpar) : Vpar, Rd: r.Rd, det: r.det }; }
         /* 3.84 – efforts de sens opposés (torsion) : la somme algébrique du groupe annule les composantes vers le bord. Rangée la plus proche du bord vérifiée avec ses propres efforts :
            composantes perpendiculaires au bord en valeur absolue (prudent), composantes parallèles en somme algébrique, e_V = moment des efforts de la rangée par rapport à son centre / V_Ed
-           (convention recoupée en boîte noire sur deux notes de torsion seule – à vérifier sur le texte, §6.2.2.2 et §7.2.2.5). On retient la plus défavorable des deux vérifications. */
+           (convention recoupée en boîte noire sur deux notes de torsion seule ; §6.2.2.2 (1) a) 3) et note 2, Fig. 6.5, relus en 3.89 : toutes les fixations actives sous torsion, la norme ne détaille pas ce cas près d'un bord – convention FIP prudente). On retient la plus défavorable des deux vérifications. */
         if (tors) { const iR = A.map((a, j) => j).filter((j) => cOf(A[j]) <= c1 + 1), vp = (j) => V[j].x * ux + V[j].y * uy, vl = (j) => V[j].x * uy - V[j].y * ux;
           const Vp1 = iR.reduce((s2, j) => s2 + Math.abs(vp(j)), 0), Vl1 = Math.abs(iR.reduce((s2, j) => s2 + vl(j), 0)), VEd1 = Math.hypot(Vp1, Vl1);
           if (VEd1 > 1e-6) { const gxR = iR.reduce((s2, j) => s2 + A[j].x, 0) / iR.length, gyR = iR.reduce((s2, j) => s2 + A[j].y, 0) / iR.length;
@@ -293,7 +293,7 @@ const CHEV = (() => {
             const u1 = r.Rd > 0 ? VEd1 / r.Rd : Infinity, u0 = L ? (L.Rd > 0 ? L.Ed / L.Rd : Infinity) : -1;
             if (u1 > u0) L = { Ed: VEd1, Rd: r.Rd, det: { ...r.det, rangee: iR.map((j) => j + 1).join(", ") }, tors: true }; } }
         if (!L) return;
-        ajout({ id: "Vc" + k, t: "V", lib: `Rupture du bord du béton (${lab})` + (L.tors ? " – rangée de bord (torsion)" : ""), ref: "§7.2.2.5, éq. (7.40) à (7.48)" + (L.det.c1p ? ", c₁' éq. (7.50) – à vérifier sur le texte" : "") + (L.tors ? " ; efforts de la rangée de bord – à vérifier sur le texte" : "") + (sis ? ", §C.5" : ""), Ed: L.Ed, Rd: L.Rd, det: L.det });
+        ajout({ id: "Vc" + k, t: "V", lib: `Rupture du bord du béton (${lab})` + (L.tors ? " – rangée de bord (torsion)" : ""), ref: "§7.2.2.5, éq. (7.40) à (7.48)" + (L.det.c1p ? ", c₁' §7.2.2.5 (14), éq. (7.50)" : "") + (L.tors ? " ; efforts de la rangée de bord (convention FIP, §6.2.2.2)" : "") + (sis ? ", §C.5" : ""), Ed: L.Ed, Rd: L.Rd, det: L.det });
       });
     }
     // --- TIGES PRÉSCELLÉES : rondelle soudée sur la platine (tige la plus sollicitée par vérification) et bêche ---

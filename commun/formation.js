@@ -477,7 +477,7 @@ const FORM = (() => {
       return { q: `Un bac de <b>${nf(D)} m</b> de diamètre doit recevoir une solution moussante avec un taux d'application de <b>${nf(t)} L/min/m²</b> (taux donné pour l'exercice). Débit de solution en <b>L/min</b> ?`,
         type: "num", rep, unite: "L/min", tol: 0.02, indice: "Q = taux × surface ; surface d'un disque = π·D²/4.",
         expl: `S = π × ${nf(D)}² / 4 = ${nf(S, 1)} m² ; Q = ${nf(t)} × ${nf(S, 1)} = <b>${nf(rep, 0)} L/min</b> (${nf(rep * 60 / 1000, 1)} m³/h).`,
-        ref: "Le taux d'application dépend du scénario, du produit et de l'émulseur : réglementation ICPE (arrêté du 3 octobre 2010 pour les liquides inflammables) et NF EN 13565-2 – valeurs à vérifier sur les textes pour chaque projet." }; } },
+        ref: "Le taux d'application dépend du scénario, du produit et de l'émulseur : arrêté du 3 octobre 2010 (liquides inflammables, art. 43-3 et annexes 5 et 6 : taux forfaitaires, par exemple 4 L/min/m² en application douce, 5 ou 8 L/min/m² en application indirecte, 7 ou 15 L/min/m² en application directe selon que le liquide est non miscible ou miscible à l'eau, sauf prescription préfectorale) et NF EN 13565-2." }; } },
     { id: "inc1-emulseur", piste: "incendie", niv: 1, titre: "Quantité d'émulseur", fiche: "incendie", gen(r) {
       const Q = r.pas(500, 6000, 250), x = r.choix([1, 3, 6]), t = r.choix([20, 30, 45, 60]), rep = Q * x / 100 * t;
       return { q: `Débit de solution moussante <b>${nf(Q)} L/min</b>, émulseur dosé à <b>${nf(x)} %</b>, durée d'application <b>${nf(t)} min</b>. Volume d'émulseur nécessaire en <b>L</b> ?`,
@@ -549,7 +549,7 @@ const FORM = (() => {
       return { q: `Trois réservoirs de <b>${L.map((v) => nf(v)).join(" m³, ")} m³</b> sont dans la même cuvette. Selon la règle générale « 100 % du plus grand réservoir ou 50 % du volume total, la plus grande des deux », quelle capacité de rétention minimale en <b>m³</b> ?`,
         type: "num", rep, unite: "m³", tol: 0.01, indice: "Calculer les deux valeurs et garder la plus grande.",
         expl: `Plus grand : ${nf(Math.max(...L))} m³ ; 50 % du total : ${nf(tot / 2)} m³ ; capacité minimale : <b>${nf(rep)} m³</b>.`,
-        ref: "Arrêté du 2 février 1998, art. 10 (règle générale ICPE) ; règles propres aux dépôts de liquides inflammables : arrêté du 3 octobre 2010 – à vérifier selon le régime du site." }; } },
+        ref: "Arrêté du 3 octobre 2010, art. 20-1 (réservoirs aériens de liquides inflammables : 100 % du plus grand réservoir associé ou 50 % de la capacité totale, la plus grande des deux ; art. 20-2 : volume des eaux d'extinction en plus pour les réservoirs construits depuis le 16 mai 2011) ; même règle générale ICPE dans l'arrêté du 2 février 1998, art. 10." }; } },
     { id: "res2-hauteur", piste: "reservoirs", niv: 2, titre: "Hauteur d'une cuvette de rétention", fiche: "reservoirs", gen(r) {
       const a = r.pas(30, 80, 5), b = r.pas(30, 60, 5), D = r.pas(8, 20, 1), n = r.choix([1, 2]), V = r.pas(500, 3000, 100), Sn = a * b - n * PI * D * D / 4, rep = V / Sn;
       return { q: `Cuvette de <b>${nf(a)} m × ${nf(b)} m</b> contenant <b>${n} réservoir${n > 1 ? "s" : ""} de ${nf(D)} m</b> de diamètre. Capacité de rétention exigée <b>${nf(V)} m³</b>. Hauteur utile des murets en <b>m</b> (sans revanche) ?`,

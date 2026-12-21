@@ -83,7 +83,10 @@ const PASS = (() => {
   }
   /* vérification d'une section de barre : e = [N, Vy, Vz, T, My, Mz] (N > 0 traction), Lc = {y, z, lt} (m)
      résistance : N/N_Rd + My/My,Rd + Mz/Mz,Rd ≤ 1 (§6.2.1(7), prudent) ; stabilité : (6.61) et (6.62) avec les facteurs de l'Annexe B
-     (Tab. B.1, sections de classe 3 : kyy = Cmy(1 + 0,6·λ̄y·ny), kzz idem, kzy = 0,8·kyy, kyz = kzz ; Cm = 0,9) */
+     (facteurs des sections de classe 3, prudents : kyy = Cmy(1 + 0,6·λ̄y·ny), kzz idem, kyz = kzz ; Cm = 0,9).
+     kzy : NF EN 1993-1-1/NA (2013) 6.3.3 (5) : méthode 2 admise pour les sections en I doublement symétriques, « toujours considérées
+     comme sensibles à la torsion » → Tab. B.2 : kzy = 1 − 0,05·λ̄z·nz/(CmLT − 0,25) ≥ 1 − 0,05·nz/(CmLT − 0,25) (3.89 ; avant : Tab. B.1, kzy = 0,8·kyy).
+     Autres sections (tubes, cornières, U, plats) : Tab. B.1 conservé ; la méthode de référence de l'AN est la méthode 1 (Annexe A) – à vérifier. */
   function verifSection(p, fy, R, e, Lc) {
     const N = e[0], My = Math.abs(e[4]), Mz = Math.abs(e[5]), V = Math.hypot(e[1], e[2]);
     const rSec = Math.abs(N) / (R.NRk / ACIER.gM0) + My / (R.MyRk / ACIER.gM0) + Mz / (R.MzRk / ACIER.gM0), rV = V / (R.VRk / ACIER.gM0);
@@ -94,7 +97,8 @@ const PASS = (() => {
     let rStab, chy = 1, chz = 1;
     if (N < -EPS) { chy = chi(lamy, R.ay).chi; chz = chi(lamz, R.az).chi; const ny = -N / (chy * R.NRk / ACIER.gM1), nz = -N / (chz * R.NRk / ACIER.gM1), Cm = 0.9;
       const kyy = Cm * (1 + 0.6 * Math.min(lamy, 1) * ny), kzz = Cm * (1 + 0.6 * Math.min(lamz, 1) * nz);
-      rStab = Math.max(ny + kyy * my + kzz * mz, nz + 0.8 * kyy * my + kzz * mz); }
+      const kzy = R.k === "I" ? Math.max(1 - 0.05 * Math.min(lamz, 1) / (Cm - 0.25) * nz, 1 - 0.05 / (Cm - 0.25) * nz) : 0.8 * kyy;
+      rStab = Math.max(ny + kyy * my + kzz * mz, nz + kzy * my + kzz * mz); }
     else rStab = my + mz + (N > 0 ? 0 : 0);
     return { rSec, rStab, rV, lamy, lamz, lamLT, chy, chz, chiLT };
   }
