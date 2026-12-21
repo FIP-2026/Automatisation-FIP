@@ -7,27 +7,33 @@ const FICHES = [
 { id: "normes", theme: "Normes", titre: "Les textes utilisés par les calculettes",
   bref: "Les Eurocodes donnent les règles européennes ; l'Annexe nationale (AN) fixe les valeurs propres à la France. Les deux se lisent toujours ensemble.",
   corps: `<table><tr><th>Texte</th><th>Sujet</th><th>Outils</th></tr>
-  <tr><td>NF EN 1990 + AN</td><td>Bases de calcul : états limites, combinaisons d'actions, coefficients γ et ψ</td><td>P1, P2, S1, NH</td></tr>
-  <tr><td>NF EN 1991-1-1 + AN</td><td>Poids volumiques (Annexe A), poids propres, charges d'exploitation et garde-corps</td><td>G1, Q1, NH, P1</td></tr>
-  <tr><td>NF E 85-015</td><td>Éléments d'installations industrielles – moyens d'accès permanents : escaliers, échelles, garde-corps (cas général industriel)</td><td>Q1, PS1</td></tr>
-  <tr><td>NF EN ISO 14122-1 / -2 / -3</td><td>Sécurité des machines – moyens d'accès permanents : choix du moyen d'accès, plates-formes et passerelles (charges, platelage), escaliers et garde-corps (Blondel, pente, efforts)</td><td>PS1</td></tr>
+  <tr><td>NF EN 1990 (2003) + AN (2011)</td><td>Bases de calcul : états limites, combinaisons d'actions, coefficients γ et ψ</td><td>P1, P2, S1, NH</td></tr>
+  <tr><td>NF EN 1991-1-1 (2003) + AN</td><td>Poids volumiques (Annexe A), poids propres, charges d'exploitation et garde-corps</td><td>G1, Q1, NH, P1</td></tr>
+  <tr><td>NF E 85-015 (juillet 2019)</td><td>Éléments d'installations industrielles – moyens d'accès permanents : escaliers, échelles, garde-corps (cas général industriel)</td><td>Q1, PS1</td></tr>
+  <tr><td>NF EN ISO 14122-1 / -2 / -3 (2017)</td><td>Sécurité des machines – moyens d'accès permanents : choix du moyen d'accès, plates-formes et passerelles (charges, platelage), escaliers et garde-corps (Blondel, pente, efforts)</td><td>PS1</td></tr>
   <tr><td>Guide RAGE « Escaliers métalliques rapportés » (2014)</td><td>Recommandations professionnelles : charge horizontale de 10 %, vent sur garde-corps, flèches, fréquences propres (5 Hz / 2,5 Hz) ; écrit pour le bâtiment, repris ici comme critère de confort</td><td>PS1</td></tr>
   <tr><td>NF E 85-014 (juillet 2023)</td><td>Éléments d'installations industrielles – moyens d'accès permanents : passerelles et plates-formes de travail (largeurs de passage, hauteur libre, platelage, charges minimales)</td><td>PS1, Q1</td></tr>
   <tr><td>NF EN ISO 14122-2 et -3</td><td>Moyens d'accès permanents aux machines (machines spéciales) : plates-formes, passerelles, garde-corps</td><td>Q1</td></tr>
-  <tr><td>NF EN 1991-1-3 + AN</td><td>Neige (cartes, coefficients de forme)</td><td>C1, S1, P1</td></tr>
-  <tr><td>NF EN 1991-1-4 + AN</td><td>Vent (pression, coefficients de pression et de force)</td><td>C1, S1, P1, P2</td></tr>
+  <tr><td>NF EN 1991-1-3 (2004) + AN (2007)</td><td>Neige (cartes, coefficients de forme)</td><td>C1, S1, P1</td></tr>
+  <tr><td>NF EN 1991-1-4 (2005) + AN (2008)</td><td>Vent (pression, coefficients de pression et de force)</td><td>C1, S1, P1, P2</td></tr>
   <tr><td>Recommandations CNC2M N0380 (2017)</td><td>Application de l'EN 1991-1-4 aux structures métalliques</td><td>C1</td></tr>
-  <tr><td>NF EN 1993-1-1 + AN</td><td>Calcul des structures en acier : résistance, flambement, déversement, flèches</td><td>P1, P2, S1</td></tr>
-  <tr><td>NF EN 1993-1-8 + AN</td><td>Assemblages : boulons, pinces, soudures, méthode des composantes</td><td>S1, AS1, AS2, AN1, A1</td></tr>
+  <tr><td>NF EN 1993-1-1 (2005) + AN (2013)</td><td>Calcul des structures en acier : résistance, flambement, déversement, flèches</td><td>P1, P2, S1</td></tr>
+  <tr><td>NF EN 1993-1-8 (2005) + AN (2007)</td><td>Assemblages : boulons, pinces, soudures, méthode des composantes</td><td>S1, AS1, AS2, AN1, A1</td></tr>
   <tr><td>Recommandations CNC2M N0175 (avril 2015)</td><td>Dimensionnement des assemblages selon la NF EN 1993-1-8 : soudures à pleine résistance, pression diamétrale sous effort oblique, couvre-joints, attaches articulées (cornières et platine d'âme, Tab. 6), platines d'about, pieds de poteaux</td><td>AS2, AN1</td></tr>
   <tr><td>Publication CECM n°126 (attaches articulées, citée par les recommandations CNC2M §2.2 (4))</td><td>Résistance à l'effort tranchant des attaches par cornières, plat d'âme et platine partielle : réductions pour l'excentrement (valeurs reprises de mémoire, <b>à vérifier</b> sur le texte)</td><td>AS2</td></tr>
-  <tr><td>NF EN 1992-4 + AN (déc. 2022)</td><td>Fixations dans le béton : chevilles mécaniques et chimiques, modes de rupture, coefficients partiels, séisme (catégories C1 / C2)</td><td>AN1</td></tr>
-  <tr><td>NF EN 1993-1-5 annexe C</td><td>Calcul des plaques par éléments finis : loi de l'acier, limite de déformation plastique de 5 % (C.8)</td><td>AN1 (CBFEM)</td></tr>
+  <tr><td>NF EN 1993-1-3 (2007) + AN (2007)</td><td>Profilés et plaques formés à froid (pannes et lisses minces)</td><td>A1, G1</td></tr>
+  <tr><td>NF EN 1090-2+A1 (mai 2024), NF EN 1090-2/CN (nov. 2020), NF EN 1090-1+A1 (2012)</td><td>Exécution des structures en acier : classes d'exécution EXC1 à EXC4, niveau de qualité des soudures (§7.6.1), tolérances ; marquage CE</td><td>CS, S1, AS2</td></tr>
+  <tr><td>NF EN ISO 5817 (mars 2023), NF EN ISO 9606-1 (2017)</td><td>Niveaux de qualité B, C, D des défauts de soudure ; qualification des soudeurs</td><td>CS, S1</td></tr>
+  <tr><td>NF EN ISO 1461 (sept. 2022), NF EN ISO 14713-2</td><td>Galvanisation à chaud après fabrication : épaisseurs minimales de zinc (Tab. 3) ; conception des pièces à galvaniser</td><td>CS, S1</td></tr>
+  <tr><td>NF EN ISO 12944-2 (2017) et -5 (2019)</td><td>Peinture anticorrosion : catégories de corrosivité C1 à CX ; systèmes de peinture</td><td>CS, S1</td></tr>
+  <tr><td>NF EN 10216-2 (2024), -3 (2014), -5 (2021), NF EN 10220 (2003)</td><td>Tubes sans soudure pour service sous pression : caractéristiques à chaud (R<sub>p0,2</sub>, R<sub>p1,0</sub>) ; dimensions et masses des tubes EN</td><td>T1, S1, G1</td></tr>
+  <tr><td>NF EN 1992-4 (2018) + AN (déc. 2022)</td><td>Fixations dans le béton : chevilles mécaniques et chimiques, modes de rupture, coefficients partiels, séisme (catégories C1 / C2)</td><td>AN1</td></tr>
+  <tr><td>NF EN 1993-1-5 (2007) + A1 (2017) + AN (2007)</td><td>Plaques planes : coefficient η (AN 5.1 (2)) ; calcul des plaques par éléments finis, loi de l'acier, limite de déformation plastique de 5 % (annexe C.8)</td><td>AN1 (CBFEM)</td></tr>
   <tr><td>ETE (évaluations techniques européennes) des chevilles</td><td>Valeurs caractéristiques par produit : N<sub>Rk,s</sub>, k₁, adhérence τ<sub>Rk</sub>, γ<sub>inst</sub>, h<sub>ef</sub>, s<sub>min</sub>, c<sub>min</sub> (ex. ETA-19/0601 HIT-HY 200-A V3, ETA-21/0878 HST4)</td><td>AN1</td></tr>
   <tr><td>Arrêté du 4 octobre 2010 modifié (arrêté du 15/02/2018), section II</td><td>Séisme des équipements critiques des installations Seveso (ICPE) : accélérations à 5 000 ou 3 000 ans, coefficients de sol, spectre, étude séisme</td><td>C1</td></tr>
-  <tr><td>NF EN 1998-1 + AN, arrêté du 22/10/2010</td><td>Séisme : zonage, spectre, éléments non structuraux, méthode des forces latérales</td><td>C1, S1, A1, PS1</td></tr>
-  <tr><td>CODETI, NF EN 13480-3, ASME B31.3</td><td>Tuyauteries : contraintes admissibles, flexibilité</td><td>T1, S1</td></tr>
-  <tr><td>NF EN 60529</td><td>Degrés de protection des enveloppes (code IP)</td><td>F1</td></tr>
+  <tr><td>NF EN 1998-1 (2005) + AN (2013), arrêté du 22/10/2010</td><td>Séisme : zonage, spectre, éléments non structuraux, méthode des forces latérales</td><td>C1, S1, A1, PS1</td></tr>
+  <tr><td>CODETI, NF EN 13480-3 (2024), ASME B31.3</td><td>Tuyauteries : contraintes admissibles, flexibilité</td><td>T1, S1</td></tr>
+  <tr><td>NF EN 60529 (1992) + A2 (2014)</td><td>Degrés de protection des enveloppes (code IP)</td><td>F1</td></tr>
   <tr><td>Directive 1999/92/CE (annexe I), directive 2014/34/UE, NF EN IEC 60079-10-1 / -10-2</td><td>Atmosphères explosives (ATEX) : classement des zones 0/1/2 (gaz) et 20/21/22 (poussières), catégories de matériel</td><td>F1</td></tr>
   <tr><td>NF EN 60381-1, recommandation NAMUR NE 43</td><td>Signaux analogiques 4–20 mA ; niveaux de signal de défaut des transmetteurs</td><td>F1</td></tr>
   <tr><td>NF C 15-100 §525, guide UTE C 15-105</td><td>Installations électriques basse tension : chutes de tension (méthode de calcul) – valeurs utilisées dans F1 à vérifier sur le texte</td><td>F1</td></tr>
