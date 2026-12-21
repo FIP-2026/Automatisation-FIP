@@ -22,7 +22,7 @@
    Aile saillante de la cornière et aile de la barre sous la traction du boulon : flexion en console depuis le congé, sans effet de levier
      (transposition du tronçon en T, Tab. 6.2, mode 1 sans effet de levier : F = M_pl/m par côté ; longueur efficace d'une rangée d'extrémité prise seule, Tab. 6.4).
    Aile saillante de la cornière : cisaillement (sections brute et nette), cisaillement de bloc (3.10) ; aile de la barre : cisaillement de bloc ;
-     barre tendue : section nette des deux ailes seules (choix FIP prudent, à vérifier).
+     barre tendue : section nette des deux ailes seules (choix FIP prudent : NF EN 1993-1-1 §6.2.3 (5) et NF EN 1993-1-8 §3.10.3 (1) demandent de tenir compte d'une attache non symétrique sans donner de règle pour ce cas).
    Cordons des cornières (§4.5.3.2, méthode directionnelle) : seul le cordon du talon (le long de l'aile saillante) est compté (valeur prudente :
      l'aile soudée, mince, ne mobilise guère le cordon opposé) : cisaillement longitudinal F_x/(a·L), contrainte normale du moment F_x·y_b
      (répartition élastique sur la longueur) et de V_y/2, cisaillement transversal de la traction du boulon (pointe élastique d'une plaque en
@@ -115,7 +115,7 @@ const ACO = (() => {
     if (FxBout > 1) { const Anv = pa.tf * pos(e1 + (n - 1) * p1 - (n - 0.5) * d0), Ant = pa.tf * pos(e2f - d0 / 2);
       ligne("blF", "Aile de la barre attachée : cisaillement de bloc vers le bout de la barre", "NF EN 1993-1-8 §3.10.2 (3.10), file excentrée", FxBout, ASM.bloc({ fu: acF.fu, fy: acF.fy, Ant, Anv, excentre: true })); }
     if (N > 0) { const Anet = 2 * pa.tf * (pa.b - d0), NuRd = 0.9 * Anet * acF.fu / gM2;
-      ligne("net", "Barre attachée tendue : section nette des deux ailes", "NF EN 1993-1-1 §6.2.3 : 0,9·A_net·f_u/γ_M2 ; seules les ailes, attachées, sont comptées (choix FIP prudent, à vérifier)", N, NuRd); }
+      ligne("net", "Barre attachée tendue : section nette des deux ailes", "NF EN 1993-1-1 §6.2.3 : 0,9·A_net·f_u/γ_M2 ; seules les ailes, attachées, sont comptées (choix FIP prudent ; §6.2.3 (5) et NF EN 1993-1-8 §3.10.3 (1))", N, NuRd); }
 
     /* ---- cordons des cornières : cordon du talon seul (méthode directionnelle, §4.5.3.2) ---- */
     const acW = acC.fu <= acS.fu ? acC : acS, fw = acW.fu / (acW.betaW * gM2), fPerp = 0.9 * acW.fu / gM2;

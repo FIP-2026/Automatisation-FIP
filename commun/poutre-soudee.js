@@ -44,7 +44,7 @@ const PSO = (() => {
   const R3 = Math.sqrt(3), R2 = Math.SQRT2;
   /* distance du dos de l'âme au centre de gravité d'un U (ailes d'épaisseur constante, congés négligés ; comme l'éclissage, 3.72) */
   const ysU = (p) => (p.ys > 0 ? p.ys * 10 : (p.b * p.b * p.tf + (p.h - 2 * p.tf) * p.tw * p.tw / 2) / (2 * p.b * p.tf + (p.h - 2 * p.tf) * p.tw));
-  /* aire de cisaillement d'un U chargé parallèlement à l'âme : catalogue, ou NF EN 1993-1-1 §6.2.6 (3) (à vérifier) */
+  /* aire de cisaillement d'un U chargé parallèlement à l'âme : catalogue, ou NF EN 1993-1-1 §6.2.6 (3) b), texte relu en 3.89 */
   const AvU = (p) => (p.Avz > 0 ? p.Avz * 100 : p.A * 100 - 2 * p.b * p.tf + (p.tw + (p.r || 0)) * p.tf);
 
   /* o : { poutre (U), poteau (U, ou I / H depuis la 3.76 avec pos : 'g' | 'a' | 'c'), nuB (poutre), nuC (poteau, défaut nuB), nuR (raidisseurs, défaut nuB), alpha (pente, degrés),
@@ -149,7 +149,7 @@ const PSO = (() => {
     raid.forEach((r) => { gorge(r.a, Math.min(r.ts, pc.tf), `${labR(r)}, cordons sur les ailes du poteau`); gorge(r.aa, Math.min(r.ts, pc.tw), `${labR(r)}, cordon sur l'âme du poteau`);
       if (r.ts < pb.tf - 0.01) alertes.push(`${labR(r)} (${vg(r.ts)} mm) plus mince${plR} que l'aile de la poutre (${vg(pb.tf)} mm) : prendre au moins la même épaisseur.`);
       if (r.elanc > r.elLim + 0.01) alertes.push(`${labR(r)} élancé${plR} : b/t = ${vg(r.elanc)} > 14·ε = ${vg(r.elLim)} ; voilement du plat non vérifié.`);
-      if (r.k === 1 && ailes[r.i].F > 1) alertes.push(`${labR(r)} : cordon d'un seul côté au droit d'une aile tendue : excentrement local du cordon (NF EN 1993-1-8 §4.12, à vérifier) ; préférer des cordons des deux côtés.`);
+      if (r.k === 1 && ailes[r.i].F > 1) alertes.push(`${labR(r)} : cordon d'un seul côté au droit d'une aile tendue : excentrement local du cordon, traction au talon (NF EN 1993-1-8 §4.12 (1) et (2), Fig. 4.9 b) ; préférer des cordons des deux côtés.`);
       if (G.colH && (!(r.li > 0) || raid.some((q) => q.i === r.i && (q.cE.u > r.cE.u || (q.cE.u === r.cE.u && raid.indexOf(q) < raid.indexOf(r)))))) return;   // poteau en I ou H : pleine résistance signalée pour le raidisseur le plus chargé du niveau
       if (r.a < r.aPR - 0.05) { const m = `Raidisseur ${r.nomR} : son cordon sur l'aile chargée du poteau (a = ${g1(r.a)} mm) ne transmet pas la résistance plastique de l'aile de la poutre (il faudrait a ≥ ${vg(r.aPR)} mm)`;
         if (r.cE.u > 0.7) alertes.push(`${m} et il est chargé à ${vg(r.cE.u * 100, 0)} % : s'il plastifie, l'effort se reporte vers l'âme du poteau et charge en pointe les cordons de la poutre (écart relevé à la qualification : manuel technique, ${G.colH ? "N-TM 1 et N-TM 2" : "N-TM 1"}) ; augmenter la gorge.`);

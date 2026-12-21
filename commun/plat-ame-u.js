@@ -17,7 +17,7 @@
          traction de calcul = enveloppe des deux modèles × K_MOD (1,10, coefficient de modèle FIP des assemblages de U) ;
          déformation plastique de l'âme et du plat ≤ 5 % (NF EN 1993-1-5 annexe C) ;
        couple V·e_p dans le plat (torsion) : interaction plastique d'une section rectangulaire, borne inférieure
-         M/M_pl + (V/V_pl + T/T_pl)² ≤ 1, T_pl = f_y/√3·t_p²/2·(h_p − t_p/3) (NF EN 1993-1-1 §6.2.7 : à vérifier sur le texte) ;
+         M/M_pl + (V/V_pl + T/T_pl)² ≤ 1, T_pl = f_y/√3·t_p²/2·(h_p − t_p/3) (torsion plastique d'une section rectangulaire, mécanique des matériaux : la NF EN 1993-1-1 §6.2.7 (1) et (6), relue en 3.89, pose T_Ed ≤ T_Rd sans donner T_Rd d'un plat ; méthode FIP) ;
        cordons du plat : le couple V·e_p s'ajoute en cisaillement longitudinal de sens opposé dans les deux cordons,
          bras de levier z_w = t_p + 2·√2·a/3 ; méthode directionnelle (NF EN 1993-1-8 §4.5.3.2), sans coefficient de modèle ;
          alerte si la gorge n'a pas la pleine résistance et travaille à plus de 70 % (règle des cordons des assemblages de U, validée par l'utilisateur en 3.73).
@@ -104,7 +104,7 @@ const PAU = (() => {
     /* ---- plat : flexion, cisaillement et torsion (borne inférieure plastique d'une section rectangulaire) ---- */
     const MplRd = tp * hp * hp / 4 * acP.fy / gM0, VplRd = tp * hp * acP.fy / (R3 * gM0), TplRd = acP.fy / (R3 * gM0) * tp * tp / 2 * (hp - tp / 3), Mp = W ? W.Mt : 0;
     const uPT = Mp / MplRd + (V / VplRd + Tp / TplRd) ** 2;
-    if (V > 0) { T.pT = uPT; lignes.push({ cle: "pT", n: "Plat d'âme : flexion, cisaillement et torsion (interaction plastique)", ref: `M/M_pl + (V/V_pl + T/T_pl)² ≤ 1 ; couple V·e_p, e_p = ${fr(Math.abs(ep), 1)} mm ; T_pl = f_y/√3·t_p²/2·(h_p − t_p/3) : méthode FIP, NF EN 1993-1-1 §6.2.7 à vérifier sur le texte`, Ed: uPT, Rd: 1, u: uPT, un: "" }); }
+    if (V > 0) { T.pT = uPT; lignes.push({ cle: "pT", n: "Plat d'âme : flexion, cisaillement et torsion (interaction plastique)", ref: `M/M_pl + (V/V_pl + T/T_pl)² ≤ 1 ; couple V·e_p, e_p = ${fr(Math.abs(ep), 1)} mm ; T_pl = f_y/√3·t_p²/2·(h_p − t_p/3) : méthode FIP (torsion plastique d'un rectangle ; NF EN 1993-1-1 §6.2.7 (1) : T_Ed ≤ T_Rd, sans formule pour un plat)`, Ed: uPT, Rd: 1, u: uPT, un: "" }); }
 
     /* ---- cordons du plat : V, M = V·e (rotule sur les boulons) et couple de torsion V·e_p ---- */
     let soud = null;
