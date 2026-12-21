@@ -338,11 +338,11 @@ const FORM = (() => {
         ref: "Signal analogique 4–20 mA (NF EN 60381-1) ; zéro décalé à 4 mA pour détecter la coupure de boucle." }; } },
     /* ------------------------- EIA · 2 Applications ------------------------- */
     { id: "e2-chute", piste: "eia", niv: 2, titre: "Chute de tension d'un câble", fiche: "eia", gen(r) {
-      const L = r.pas(20, 100, 10), S = r.choix([1.5, 2.5, 4, 6]), I = r.choix([6, 10, 16, 20]), rho = 0.0225, rep = 2 * rho * L * I / S;
-      return { q: `Circuit monophasé 230 V, câble cuivre de <b>${nf(L)} m</b> (longueur simple), section <b>${nf(S, 1)} mm²</b>, courant <b>${nf(I)} A</b>, charge résistive. Chute de tension ΔU en <b>V</b> ? (ρ = 0,0225 Ω·mm²/m ; réactance négligée)`,
+      const L = r.pas(20, 100, 10), S = r.choix([1.5, 2.5, 4, 6]), I = r.choix([6, 10, 16, 20]), rho = 0.0237, rep = 2 * rho * L * I / S;
+      return { q: `Circuit monophasé 230 V, câble cuivre isolé PR (U1000 R2V) de <b>${nf(L)} m</b> (longueur simple), section <b>${nf(S, 1)} mm²</b>, courant <b>${nf(I)} A</b>, charge résistive. Chute de tension ΔU en <b>V</b> ? (ρ<sub>1</sub> = 0,0237 Ω·mm²/m ; cos φ = 1, réactance négligée)`,
         type: "num", rep, unite: "V", tol: 0.02, indice: "Monophasé : le courant fait l'aller ET le retour : ΔU = 2·ρ·L·I/S.",
-        expl: `ΔU = 2 × 0,0225 × ${nf(L)} × ${nf(I)} / ${nf(S, 1)} = <b>${nf(rep, 2)} V</b>, soit ${nf(rep / 230 * 100, 1)} % de 230 V (limites usuelles : 3 % éclairage, 5 % autres usages – à vérifier sur la NF C 15-100 §525 selon l'alimentation).`,
-        ref: "NF C 15-100 §525 et guide UTE C 15-105 (méthode de calcul des chutes de tension, ρ du cuivre en service = 0,0225 Ω·mm²/m) – valeurs à vérifier sur le texte." }; } },
+        expl: `ΔU = 2 × 0,0237 × ${nf(L)} × ${nf(I)} / ${nf(S, 1)} = <b>${nf(rep, 2)} V</b>, soit ${nf(rep / 230 * 100, 1)} % de 230 V (limites de la NF C 15-100-1:2024 §525 Tab. 52.23 : 3 % éclairage et 5 % autres usages pour une installation alimentée par le réseau public BT (type A) ; 6 % et 8 % par un poste de livraison ou de transformation (type B)).`,
+        ref: "NF C 15-100-1:2024 §525 : u = b·(ρ₁·L/S·cos φ + λ·L·sin φ)·I<sub>B</sub>, b = 2 en monophasé ; Tab. 52.24 : ρ₁ cuivre = 0,0237 Ω·mm²/m (PR 90 °C), 0,0222 (PVC 70 °C) ; λ = 0,08 mΩ/m par défaut." }; } },
     { id: "e2-ip", piste: "eia", niv: 2, titre: "Indice de protection IP", fiche: "eia", gen(r) {
       const C = r.choix([["IP<b>6</b>x : que signifie le premier chiffre 6 ?", "Étanche à la poussière", ["Protégé contre les jets d'eau", "Protégé contre les chocs mécaniques", "Résiste à 6 bar"]],
         ["IP<b>5</b>x : que signifie le premier chiffre 5 ?", "Protégé contre la poussière (pénétration limitée, sans gêne de fonctionnement)", ["Totalement étanche à la poussière", "Protégé contre l'immersion", "Utilisable en zone ATEX 2"]],
@@ -387,12 +387,12 @@ const FORM = (() => {
       return { ...ia(r, V, `Question : « transmetteur 0 – ${nf(E[1])} ${E[2]} en 4–20 mA : que vaut la mesure à <b>${nf(I)} mA</b> ? »`),
         indice: "4 mA → 0 ; 12 mA → 50 % ; 20 mA → 100 %.", expl: `Valeur juste : <b>${nf(ok, 2)} ${E[2]}</b> (${nf((I - 4) / 16 * 100, 1)} % de l'échelle).`, ref: "Signal 4–20 mA (NF EN 60381-1)." }; } },
     { id: "e3-ia-chute", piste: "eia", niv: 3, titre: "Vérifier : chute de tension", fiche: "verifier", gen(r) {
-      const L = r.pas(30, 100, 10), S = r.choix([2.5, 4, 6]), I = r.choix([10, 16, 20]), ok = 2 * 0.0225 * L * I / S;
-      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 2)} V`, calc: `ΔU = 2 × 0,0225 × ${nf(L)} × ${nf(I)} / ${nf(S, 1)}` },
-        { cle: "aller", lib: "✘ Faux : aller-retour oublié (L au lieu de 2L)", val: `${nf(ok / 2, 2)} V`, calc: `ΔU = 0,0225 × ${nf(L)} × ${nf(I)} / ${nf(S, 1)}` },
-        { cle: "m2", lib: "✘ Faux : section en m² au lieu de mm² (résultat absurde)", val: `${nf(ok * 1e6, 0)} V`, calc: `ΔU = 2 × 0,0225 × ${nf(L)} × ${nf(I)} / ${nf(S / 1e6, 7)}` }];
-      return { ...ia(r, V, `Question : « chute de tension en monophasé, cuivre, <b>${nf(L)} m</b>, <b>${nf(S, 1)} mm²</b>, <b>${nf(I)} A</b> ? » (ρ = 0,0225 Ω·mm²/m)`),
-        indice: "Le courant fait l'aller et le retour.", expl: `Valeur juste : <b>${nf(ok, 2)} V</b> (${nf(ok / 230 * 100, 1)} % de 230 V).`, ref: "Guide UTE C 15-105 (à vérifier sur le texte)." }; } },
+      const L = r.pas(30, 100, 10), S = r.choix([2.5, 4, 6]), I = r.choix([10, 16, 20]), ok = 2 * 0.0237 * L * I / S;
+      const V = [{ cle: "ok", lib: OK, val: `${nf(ok, 2)} V`, calc: `ΔU = 2 × 0,0237 × ${nf(L)} × ${nf(I)} / ${nf(S, 1)}` },
+        { cle: "aller", lib: "✘ Faux : aller-retour oublié (L au lieu de 2L)", val: `${nf(ok / 2, 2)} V`, calc: `ΔU = 0,0237 × ${nf(L)} × ${nf(I)} / ${nf(S, 1)}` },
+        { cle: "m2", lib: "✘ Faux : section en m² au lieu de mm² (résultat absurde)", val: `${nf(ok * 1e6, 0)} V`, calc: `ΔU = 2 × 0,0237 × ${nf(L)} × ${nf(I)} / ${nf(S / 1e6, 7)}` }];
+      return { ...ia(r, V, `Question : « chute de tension en monophasé, cuivre, <b>${nf(L)} m</b>, <b>${nf(S, 1)} mm²</b>, <b>${nf(I)} A</b> ? » (câble PR, ρ<sub>1</sub> = 0,0237 Ω·mm²/m)`),
+        indice: "Le courant fait l'aller et le retour.", expl: `Valeur juste : <b>${nf(ok, 2)} V</b> (${nf(ok / 230 * 100, 1)} % de 230 V).`, ref: "NF C 15-100-1:2024 §525, Tab. 52.24 (ρ₁ cuivre, PR 90 °C)." }; } },
 
     /* ------------------------- TUYAUTERIE / PROCÉDÉS (études procédés liquides & gaz) ------------------------- */
     { id: "f2-pompe", piste: "fluides", niv: 2, titre: "Puissance d'une pompe", fiche: "fluides", gen(r) {

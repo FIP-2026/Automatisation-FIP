@@ -21,6 +21,7 @@ const FICHES = [
   <tr><td>NF EN 1993-1-8 (2005) + AN (2007)</td><td>Assemblages : boulons, pinces, soudures, méthode des composantes</td><td>S1, AS1, AS2, AN1, A1</td></tr>
   <tr><td>Recommandations CNC2M N0175 (avril 2015)</td><td>Dimensionnement des assemblages selon la NF EN 1993-1-8 : soudures à pleine résistance, pression diamétrale sous effort oblique, couvre-joints, attaches articulées (cornières et platine d'âme, Tab. 6), platines d'about, pieds de poteaux</td><td>AS2, AN1</td></tr>
   <tr><td>Publication CECM n°126 (attaches articulées, citée par les recommandations CNC2M §2.2 (4))</td><td>Résistance à l'effort tranchant des attaches par cornières, plat d'âme et platine partielle : réductions pour l'excentrement (valeurs reprises de mémoire, <b>à vérifier</b> sur le texte)</td><td>AS2</td></tr>
+  <tr><td>NF DTU 40.35 P1-1 (mai 1997) + A1 (2006), NF DTU 43.3 (2008)</td><td>Couvertures en plaques nervurées en acier : pente minimale (Tab. 1 : 5 à 15 % selon les nervures, la configuration et la zone climatique), longueur de rampant ; bacs avec étanchéité (terrasses plates 3 à 5 %)</td><td>A1</td></tr>
   <tr><td>NF EN 1993-1-3 (2007) + AN (2007)</td><td>Profilés et plaques formés à froid (pannes et lisses minces)</td><td>A1, G1</td></tr>
   <tr><td>NF EN 1090-2+A1 (mai 2024), NF EN 1090-2/CN (nov. 2020), NF EN 1090-1+A1 (2012)</td><td>Exécution des structures en acier : classes d'exécution EXC1 à EXC4, niveau de qualité des soudures (§7.6.1), tolérances ; marquage CE</td><td>CS, S1, AS2</td></tr>
   <tr><td>NF EN ISO 5817 (mars 2023), NF EN ISO 9606-1 (2017)</td><td>Niveaux de qualité B, C, D des défauts de soudure ; qualification des soudeurs</td><td>CS, S1</td></tr>
@@ -36,7 +37,7 @@ const FICHES = [
   <tr><td>NF EN 60529 (1992) + A2 (2014)</td><td>Degrés de protection des enveloppes (code IP)</td><td>F1</td></tr>
   <tr><td>Directive 1999/92/CE (annexe I), directive 2014/34/UE, NF EN IEC 60079-10-1 / -10-2</td><td>Atmosphères explosives (ATEX) : classement des zones 0/1/2 (gaz) et 20/21/22 (poussières), catégories de matériel</td><td>F1</td></tr>
   <tr><td>NF EN 60381-1, recommandation NAMUR NE 43</td><td>Signaux analogiques 4–20 mA ; niveaux de signal de défaut des transmetteurs</td><td>F1</td></tr>
-  <tr><td>NF C 15-100 §525, guide UTE C 15-105</td><td>Installations électriques basse tension : chutes de tension (méthode de calcul) – valeurs utilisées dans F1 à vérifier sur le texte</td><td>F1</td></tr>
+  <tr><td>NF C 15-100-1 (août 2024) §525</td><td>Installations électriques basse tension : chutes de tension (Tab. 52.23 : 3 % / 5 % en type A, 6 % / 8 % en type B ; formule et résistivités ρ₁ du Tab. 52.24)</td><td>F1</td></tr>
   <tr><td>NF EN 60204-1 §9.4, NF EN 61511</td><td>Équipement électrique des machines (comportement en cas de défaillance) ; systèmes instrumentés de sécurité</td><td>F1</td></tr>
   <tr><td>NF EN ISO 5455, NF EN ISO 10628-1, ISO 6412-2</td><td>Dessins techniques : échelles ; schémas de procédé (PFD, P&ID) ; représentation isométrique des tuyauteries</td><td>F1</td></tr>
   <tr><td>NF EN 12845, NF EN 13565-2, NF EN 1568-1 à -4, arrêté du 3 octobre 2010</td><td>Protection incendie : sprinkleurs (Q = K·√P), systèmes à mousse, émulseurs, dépôts de liquides inflammables (arrêté du 3 octobre 2010 relu le 21/12/2026 : art. 20, 43, annexes 5 et 6)</td><td>F1</td></tr>
@@ -491,13 +492,13 @@ const FICHES = [
 { id: "eia", theme: "Électricité, instrumentation, automatisme", titre: "Bases EIA : Ohm, puissances, 4–20 mA, IP, ATEX",
   bref: "Les quelques lois et codes que tout projet process utilise : courant d'un récepteur, chute de tension, signal 4–20 mA, protection des enveloppes et zones explosives.",
   corps: `<div class="form">U = R·I &nbsp; · &nbsp; monophasé : P = U·I·cos φ &nbsp; · &nbsp; triphasé équilibré : P = √3·U·I·cos φ (U entre phases, 400 V)<br>
-  Chute de tension (monophasé, réactance négligée) : ΔU = 2·ρ·L·I/S (aller et retour ; ρ cuivre en service ≈ 0,0225 Ω·mm²/m, à vérifier sur le guide UTE C 15-105)<br>
+  Chute de tension (monophasé, réactance négligée) : ΔU = 2·ρ·L·I/S (aller et retour ; ρ₁ cuivre = 0,0237 Ω·mm²/m pour un câble PR à 90 °C, 0,0222 pour du PVC à 70 °C : NF C 15-100-1:2024 Tab. 52.24 ; formule complète §525 : u = b·(ρ₁·L/S·cos φ + λ·L·sin φ)·I<sub>B</sub>)<br>
   Signal 4–20 mA : x = x<sub>min</sub> + (I − 4)/16 · (x<sub>max</sub> − x<sub>min</sub>)</div>
   <ul><li><b>4–20 mA</b> : le zéro à 4 mA permet de distinguer « mesure nulle » et « boucle coupée ». Selon NAMUR NE 43, un courant ≤ 3,6 mA ou ≥ 21 mA signale un défaut et ne doit pas être lu comme une mesure.</li>
   <li><b>Code IP</b> (NF EN 60529) : 1er chiffre = solides et poussières (5 protégé, 6 étanche) ; 2e chiffre = eau (4 projections, 5 jets, 6 jets puissants, 7 immersion temporaire, 8 immersion prolongée). Les chocs relèvent du code IK.</li>
   <li><b>Zones ATEX</b> (directive 1999/92/CE, annexe I) : gaz et vapeurs zones 0 (permanent ou fréquent), 1 (occasionnel en fonctionnement normal), 2 (rare et bref) ; poussières zones 20, 21, 22. Le matériel est choisi par catégorie (1, 2, 3 ; directive 2014/34/UE).</li>
   <li><b>Sécurité positive</b> : l'état sûr est l'absence de courant (contact fermé en marche normale) ; une coupure de câble ou d'alimentation déclenche alors l'alarme ou l'arrêt (NF EN 60204-1 §9.4).</li>
   <li><b>Puissance d'un moteur</b> : la plaque donne la puissance mécanique utile ; la puissance électrique absorbée l'est divisée par le rendement.</li></ul>
-  <p class="note">Limites de chute de tension (NF C 15-100 §525 : 3 % éclairage, 5 % autres usages pour une alimentation par le réseau public BT) : à vérifier sur le texte selon le mode d'alimentation.</p>`,
-  refs: "NF EN 60529 ; directive 1999/92/CE ; directive 2014/34/UE ; NF EN 60381-1 ; NAMUR NE 43 ; NF C 15-100 §525 et UTE C 15-105 (à vérifier) ; NF EN 60204-1 §9.4.", calc: "F1" },
+  <p class="note">Limites de chute de tension (NF C 15-100-1:2024 §525, Tab. 52.23) : 3 % éclairage, 5 % autres usages pour une installation alimentée par le réseau public BT (type A) ; 6 % et 8 % pour une installation alimentée par un poste de livraison ou de transformation HTA/BT (type B), cas courant des sites industriels. Au-delà de 100 m de canalisations principales : + 0,005 % par mètre, plafonné à + 0,5 %.</p>`,
+  refs: "NF EN 60529 ; directive 1999/92/CE ; directive 2014/34/UE ; NF EN 60381-1 ; NAMUR NE 43 ; NF C 15-100-1:2024 §525 ; NF EN 60204-1 §9.4.", calc: "F1" },
 ];
