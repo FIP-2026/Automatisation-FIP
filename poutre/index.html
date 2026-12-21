@@ -202,7 +202,7 @@ function verifier(p,D){
   if(!maintien) lignes.push({k:'LT',n:'Déversement M<sub>y,Ed</sub> ≤ M<sub>b,Rd</sub> = χ<sub>LT</sub>·W·f<sub>y</sub>/γ<sub>M1</sub>',ref:'§6.3.2.1-6.3.2.2 (cas général)',val:f(eL.A.Mmax,2)+' kNm',lim:f(eL.MbRd,2)+' kNm',r:eL.rLT,comb:eL.c.nom,e:eL});
   lignes.push({k:'W',n:'Flèche totale w<sub>max</sub> ≤ L/'+D.util.wmax,ref:'NA §7.2.1 – ELS caractéristique',val:f(eT.wtot,1)+' mm',lim:f(wlim,1)+' mm',r:eT.wtot/wlim,comb:eT.c.nom,e:eT});
   if(w3lim) lignes.push({k:'W3',n:'Flèche due aux variables w<sub>3</sub> ≤ L/'+D.util.w3,ref:'NA §7.2.1 – ELS caractéristique sans G',val:f(eW.wvar,1)+' mm',lim:f(w3lim,1)+' mm',r:eW.wvar/w3lim,comb:eW.c.nom.replace(/^1·G \+ /,''),e:eW});
-  if(D.local.f) lignes.push({k:'F',n:'Fréquence propre f<sub>1</sub> ≥ '+D.local.f+' Hz',ref:'NA §7.2.3(1)B, Tab. 3 – masse G + 0,2·Q, f = 17,75/√δ',val:f(res.QP.f,2)+' Hz',lim:'≥ '+f(D.local.f,1)+' Hz',r:D.local.f/res.QP.f,comb:res.QP.c.nom});
+  if(D.local.f) lignes.push({k:'F',n:'Fréquence propre f<sub>1</sub> ≥ '+D.local.f+' Hz',ref:'NA §7.2.3(1)B, Tab. 3 – masse G + 0,2·Q ; f = 17,75/√δ (formule approchée, hors AN)',val:f(res.QP.f,2)+' Hz',lim:'≥ '+f(D.local.f,1)+' Hz',r:D.local.f/res.QP.f,comb:res.QP.c.nom});
   const gov=lignes.reduce((a,b)=>b.r>a.r?b:a); gov.gov=true;
   return Object.assign(res,{lignes,gov,eM,eV,eL,eT,eW,wlim,w3lim,Ldev,maintien});
 }
