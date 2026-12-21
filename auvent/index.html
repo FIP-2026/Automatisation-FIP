@@ -79,7 +79,7 @@
     <div id="pSad" hidden><div class="row"><div><label>Profil SADEF</label><select id="sProf"></select></div><div><label>Caractéristiques brutes</label><input id="sCar" disabled></div></div>
       <div class="row3"><div><label>W<sub>eff,y</sub> (cm³)</label><input id="sWeff" type="number" step="0.1" placeholder="sur demande SADEF"></div><div><label>χ<sub>LT</sub> soulèvement</label><input id="sChi" type="number" step="0.05" placeholder="§10.1.4"></div><div></div></div>
       <div class="row3"><div><label>ou q<sub>adm</sub> descendante ELU (kN/m)</label><input id="sqD" type="number" step="0.05"></div><div><label>q<sub>adm</sub> ascendante ELU (kN/m)</label><input id="sqU" type="number" step="0.05"></div><div><label>q<sub>adm</sub> flèche ELS (kN/m)</label><input id="sqS" type="number" step="0.05"></div></div>
-      <div class="note">Base SADEF (ZED, SIGMA) : masse et inertie brute (flèche) du catalogue 2023, acier S390GD. La résistance des profils minces (NF EN 1993-1-3) repose sur les caractéristiques efficaces, fournies sur demande par SADEF : saisir W<sub>eff</sub> (et χ<sub>LT</sub> au soulèvement) ou les charges admissibles de leur note.</div></div>
+      <div class="note">Base SADEF (ZED, SIGMA) : masse et inertie brute (flèche) du catalogue 2023, acier S390GD. La résistance des profils minces (NF EN 1993-1-3) repose sur les caractéristiques efficaces, fournies sur demande par SADEF : saisir W<sub>eff</sub> (et χ<sub>LT</sub> au soulèvement) ou les charges admissibles de leur note. γ<sub>M0</sub> = γ<sub>M1</sub> = 1,0 (NF EN 1993-1-3 §2 (3), valeurs recommandées retenues par l'AN) ; épaisseur de calcul 0,45 ≤ t<sub>cor</sub> ≤ 15 mm (AN 3.2.4 (1)).</div></div>
     <div class="row"><div><label>Liernes</label><select id="liernes"><option value="0">aucune</option><option value="1" selected>à mi-portée</option><option value="2">aux tiers</option></select></div><div><label>Continuité</label><input id="cont" disabled></div></div></div>
 
   <div class="card" id="cCh"><h2>Charges</h2>
@@ -116,7 +116,7 @@
 
   <div class="card" id="cEls"><h2>Limites de service (à adapter au projet)</h2>
     <div class="row3"><div><label>Traverse : L / …</label><input id="wL" type="number" value="200"></div><div><label>Tête de poteau : H / …</label><input id="hH" type="number" value="150"></div><div><label>Pannes : L / …</label><input id="wPanne" type="number" value="200"></div></div>
-    <div class="note">NF EN 1993-1-1/NA §7.2 : valeurs recommandées « toitures en général » L/200 et déplacement horizontal H/150 ; à fixer avec le maître d'ouvrage.</div></div>
+    <div class="note">NF EN 1993-1-1/NA 7.2.1 (1)B Tab. 1 : « toitures en général » w<sub>max</sub> ≤ L/200 (w<sub>3</sub> ≤ L/250) ; 7.2.2 (1)B Tab. 2 : déplacement en tête de poteaux H/150 (bâtiment industriel à niveau unique, parois non fragiles) ; valeurs recommandées, à fixer avec le maître d'ouvrage.</div></div>
 </section>
 
 <section id="res">
@@ -343,7 +343,7 @@ function regles(D,A,V,CV,PP){ const Gm=A.Gm, R=[], ok=(c,t)=>R.push({c,t});
   const st=V.stab.tra||{}; ok(!(st.comprime==='inférieure'&&!(D.bracX||[]).length), (D.bracX||[]).length?`Bracons anti-déversement à x = ${D.bracX.map(x=>f(x,2)).join(' ; ')} m, reliés à des pannes elles-mêmes tenues.`:'Aucun bracon : semelle inférieure comprimée libre près des nœuds et sous soulèvement.');
   ok(D.maintEff!==false?'i':'i', D.maintEff!==false?'Maintiens par les pannes : lignes de pannes continues jusqu\'à la poutre au vent (attaches à vérifier pour l\'effort de maintien).':'Pannes non reliées au contreventement : maintiens aux seuls nœuds de la poutre au vent.');
   if(D.jarret) ok('i', `Jarrets de ${f(0.1*D.L,2)} m (10 % de la portée), hauteur ajoutée ${f(D.hj,0)} mm.`);
-  ok(D.p>=3, `Pente ${f(D.p,1)} %${D.p<3?' &lt; 3 % : risque de stagnation, majoration de neige (AN)':''}.`);
+  ok(D.p<3?false:D.p<5?'i':true, `Pente ${f(D.p,1)} %${D.p<3?' &lt; 3 % : risque d\'accumulation d\'eau (et de neige) à vérifier sous le poids des eaux retenues (NF EN 1993-1-1/NA 7.2.1 note a) c)), majoration de neige (AN)':D.p<5?' &lt; 5 % : prévoir l\'évacuation des eaux en tenant compte des flèches et des tolérances (NF EN 1993-1-1/NA 7.2.1 note a) a))':''} ; couverture sèche en bacs nervurés : pente minimale selon le NF DTU 40.35 et la fiche du fabricant (à vérifier, de l\'ordre de 5 à 7 %) ; bacs avec étanchéité : NF DTU 43.3 (toiture-terrasse plate de 3 à 5 %).`);
   const hL=D.L*1000/D.tra.h; ok(hL<=50, `Élancement de la traverse L/h = ${f(hL,0)} (repère de prédimensionnement ≈ 30 à 45).`);
   if(D.colVar) ok(D.colVar.h0<=300, `Pied de poteau PRS : h = ${D.colVar.h0} mm (≤ 300 mm pour rester articulé, critère de Lescouarch).`);
   const cm=V.global.cMin; if(cm) ok(cm.acr>=3, `α<sub>cr</sub> = ${f(cm.acr,1)} ${cm.acr>=10?'≥ 10 : premier ordre':cm.acr>=3?': effets du second ordre amplifiés':'&lt; 3 : hors domaine'}.`);
@@ -593,6 +593,7 @@ calc();
     {q:"Pourquoi un coefficient de continuité sur le portique ?",r:"Avec des pannes continues (≥ 4 portiques), le portique courant le plus chargé reçoit plus que q·e : la réaction d'appui intermédiaire maximale (≈ 1,10 à 1,14·q·e) est calculée sur la poutre continue et appliquée au portique."},
     {q:"Comment sont traités les effets du second ordre ?",r:"α<sub>cr</sub> = K·h/V<sub>Ed</sub> (§5.2.1(4)B, K raideur latérale du portique) par combinaison ; α<sub>cr</sub> ≥ 10 : 1<sup>er</sup> ordre ; 3 ≤ α<sub>cr</sub> &lt; 10 : charges horizontales et imperfections amplifiées par 1/(1 − 1/α<sub>cr</sub>) (§5.2.2(5)B) ; α<sub>cr</sub> &lt; 3 : hors domaine. Imperfection φ (§5.3.2) appliquée dans les deux sens."},
     {q:"Pourquoi la traverse déverse-t-elle sous le vent ?",r:"Sous soulèvement, c'est la semelle inférieure, libre, qui est comprimée au milieu de la traverse ; près des nœuds, sous charges descendantes, également. Des bracons (pannes → semelle inférieure) réduisent la longueur de déversement."},
+    {q:"Pente minimale de la couverture ?",r:"A1 signale une pente < 5 % (évacuation des eaux à prévoir, NF EN 1993-1-1/NA 7.2.1) et alerte sous 3 % (risque d'accumulation d'eau à vérifier). La pente minimale propre à la couverture relève de son DTU : bacs secs NF DTU 40.35 (valeur à lire sur le DTU et la fiche du fabricant selon la région et le recouvrement), bacs avec étanchéité NF DTU 43.3 (toitures-terrasses plates de 3 à 5 %)."},
     {q:"Pannes SADEF ?",r:"Les profils minces relèvent de la NF EN 1993-1-3 : l'outil compare les charges de calcul aux charges admissibles lues dans le catalogue SADEF pour la portée, la continuité et les liernes retenues."},
     {q:"Que manque-t-il pour l'exécution ?",r:"Les assemblages se vérifient dans AS2, AS1 et AN1 (carte « Assemblages »), en prédimensionnement. Restent à traiter en exécution : accumulations de neige, vérifications locales (panneau d'âme du nœud d'angle, âme au droit des nœuds), attaches des pannes, lisses, bracons et palées, plans."}]});</script>
 </body>
