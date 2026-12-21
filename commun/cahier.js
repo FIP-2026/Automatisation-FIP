@@ -64,8 +64,11 @@ const CAHIER = (() => {
     L.push(`Soudures, sauf indication contraire : cordons d'angle de gorge a ≥ ${fr(r.sdK)} × min(e1 ; e2) et a ≥ ${fr(r.sdAmin)} mm (e1, e2 : épaisseurs des pièces assemblées ; NF EN 1993-1-8 §4.5.2).`);
     const disc = r.sdDisc === "oui" || (r.sdDisc === "auto" && trait === "peinture");
     if (disc) L.push(`Longueur des cordons : L ≤ ${fr(r.sdLc)} mm : continu ; ${fr(r.sdLc)} < L ≤ ${fr(r.sdLmax)} mm : discontinu alterné (quinconce), cordons de ${fr(r.sdLw)} mm au pas de ${fr(r.sdPas)} mm, avec un cordon à chaque extrémité de la pièce attachée, Lwe ≥ min(0,75·b ; 0,75·b1) ; espacement entre extrémités de cordons (même côté ou côtés opposés) L1 ≤ min(16·t ; 16·t1 ; 200 mm) en traction, L2 ≤ min(12·t ; 12·t1 ; 0,25·b ; 200 mm) en compression ou cisaillement (NF EN 1993-1-8 §4.3.2.2 et Fig. 4.1) ; L > ${fr(r.sdLmax)} mm : selon plan. Pas de soudure discontinue en ambiance corrosive.`);
-    else L.push(`Cordons continus sur toute la longueur des assemblages${trait === "galva" ? " (pièces galvanisées : cordons étanches, pas de soudure discontinue ni de recouvrement non soudé – NF EN ISO 14713-2 ; profils creux : trous d'évent et de vidange)" : ""}.`);
-    if (String(r.sdExc || "").trim()) L.push(`Exécution selon NF EN 1090-2, classe ${String(r.sdExc).trim()} ; soudeurs qualifiés selon NF EN ISO 9606-1 ; laitier et projections éliminés avant traitement de surface.`);
+    else L.push(`Cordons continus sur toute la longueur des assemblages${trait === "galva" ? " (pièces galvanisées : cordons étanches, pas de soudure discontinue ni de recouvrement non soudé – NF EN ISO 14713-2, à laquelle renvoie la NF EN 1090-2 ; profils creux : trous d'évent et de vidange)" : ""}.`);
+    if (String(r.sdExc || "").trim()) { const exc = String(r.sdExc).trim(), k = (exc.match(/[1-4]/) || [""])[0];
+      /* NF EN 1090-2+A1:2024 §7.6.1 (relu en 3.89) : niveau de qualité des soudures selon NF EN ISO 5817 en fonction de la classe d'exécution */
+      const niv = k === "1" ? "D" : k === "2" ? "C, sauf D pour les défauts 506, 601 et 2025" : k ? "B" : "";
+      L.push(`Exécution selon NF EN 1090-2+A1 et son complément national NF EN 1090-2/CN, classe ${exc} ; soudeurs qualifiés selon NF EN ISO 9606-1${niv ? ` ; niveau de qualité des soudures ${niv} (NF EN ISO 5817, NF EN 1090-2 §7.6.1)` : ""} ; laitier et projections éliminés avant traitement de surface.`); }
     return L;
   }
   return { CLE, PARAMS, REGLAGES, vide, migrer, repere, lire, ecrire, existe, affaire, uid, libAffaire, remplir, notesSoudure };

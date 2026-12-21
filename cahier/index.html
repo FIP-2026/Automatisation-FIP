@@ -215,7 +215,7 @@ document.querySelectorAll('[data-g]').forEach(el=>el.addEventListener('change',(
   enr(); tout(); }));
 /* aperçu des notes de soudure (galvanisé / peint) */
 function sdApercu(){ const el=$('sdApercu'); if(!el) return; const tr=[...new Set(K.types.map(T=>traitementT(T)))]; const L=(tr.length?tr:[K.reglages.trait||'galva']).map(t=>`<b>${t==='galva'?'Supports galvanisés':'Supports peints'}</b> : ${CAHIER.notesSoudure(K.reglages,t).map(h).join(' ')}`);
-  el.innerHTML='Notes portées sur la page de garde et sur chaque plan (règles d\'atelier à valider ; rappels normatifs à vérifier sur le texte) :<br>'+L.join('<br>'); }
+  el.innerHTML='Notes portées sur la page de garde et sur chaque plan (règles d\'atelier à valider ; rappels normatifs relus en 3.89 : NF EN 1993-1-8 §4.3.2.2 et §4.5.2, NF EN 1090-2+A1 §7.6.1) :<br>'+L.join('<br>'); }
 $('logoFic').onchange=e=>{ const fi=e.target.files[0]; if(!fi) return; const r=new FileReader();
   r.onload=()=>{ const img=new Image(); img.onload=()=>{ const k=Math.min(1,300/img.width,120/img.height), c=document.createElement('canvas');
       c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
