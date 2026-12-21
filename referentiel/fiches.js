@@ -33,8 +33,8 @@ const FICHES = [
   <tr><td>NF C 15-100 §525, guide UTE C 15-105</td><td>Installations électriques basse tension : chutes de tension (méthode de calcul) – valeurs utilisées dans F1 à vérifier sur le texte</td><td>F1</td></tr>
   <tr><td>NF EN 60204-1 §9.4, NF EN 61511</td><td>Équipement électrique des machines (comportement en cas de défaillance) ; systèmes instrumentés de sécurité</td><td>F1</td></tr>
   <tr><td>NF EN ISO 5455, NF EN ISO 10628-1, ISO 6412-2</td><td>Dessins techniques : échelles ; schémas de procédé (PFD, P&ID) ; représentation isométrique des tuyauteries</td><td>F1</td></tr>
-  <tr><td>NF EN 12845, NF EN 13565-2, NF EN 1568-1 à -4, arrêté du 3 octobre 2010</td><td>Protection incendie : sprinkleurs (Q = K·√P), systèmes à mousse, émulseurs, dépôts de liquides inflammables – valeurs à vérifier sur les textes</td><td>F1</td></tr>
-  <tr><td>NF EN 14015, API 650, API 653, EEMUA 159, arrêté du 2 février 1998 (art. 10)</td><td>Réservoirs de stockage : construction ; inspection et réparation ; rétentions (règle générale ICPE)</td><td>F1</td></tr>
+  <tr><td>NF EN 12845, NF EN 13565-2, NF EN 1568-1 à -4, arrêté du 3 octobre 2010</td><td>Protection incendie : sprinkleurs (Q = K·√P), systèmes à mousse, émulseurs, dépôts de liquides inflammables (arrêté du 3 octobre 2010 relu le 21/12/2026 : art. 20, 43, annexes 5 et 6)</td><td>F1</td></tr>
+  <tr><td>NF EN 14015, API 650, API 653, EEMUA 159, arrêté du 2 février 1998 (art. 10)</td><td>Réservoirs de stockage : construction ; inspection et réparation ; rétentions (règle générale ICPE ; liquides inflammables : arrêté du 3 octobre 2010, art. 20)</td><td>F1</td></tr>
   <tr><td>NF EN 61882, NF EN 61511-1 / -3, API 570</td><td>HAZOP ; SIL et LOPA ; inspection des tuyauteries en service</td><td>F1</td></tr>
   <tr><td>Directive 2014/32/UE (MID, annexe MI-005, module G), OIML R 117-1, API MPMS 11.1</td><td>Métrologie légale : ensembles de mesurage de liquides autres que l'eau, correction en température</td><td>F1</td></tr>
   <tr><td>NF EN 13414-1, NF EN 818-4</td><td>Élingues en câbles et en chaînes (levage des skids) – facteurs de mode d'élingage à vérifier</td><td>F1</td></tr></table>
@@ -443,16 +443,16 @@ const FICHES = [
   <li><b>Besoins en eau</b> : refroidissement des bacs voisins et des structures + extinction, chacun avec son débit et sa durée ; la réserve est la somme des volumes.</li>
   <li><b>Émulseurs non fluorés</b> : plus visqueux et pseudo-plastiques (non newtoniens) ; pertes de charge, aspiration, pompes et doseurs sont à revérifier : c'est un travail d'ingénierie hydraulique (H1 donne la viscosité apparente).</li>
   <li><b>Réseau</b> : mesure des performances (débitmètres, essais), équilibrage par orifices.</li></ul>
-  <p class="note">Les taux d'application, débits et durées réglementaires dépendent du produit, de l'installation et du scénario (ICPE, arrêté du 3 octobre 2010 pour les dépôts de liquides inflammables) : ils ne sont pas repris ici et sont à vérifier sur les textes pour chaque projet.</p>`,
-  refs: "NF EN 12845 ; NF EN 13565-2 ; NF EN 1568-1 à -4 ; arrêté du 3 octobre 2010 (à vérifier).", calc: "F1, H1" },
+  <p class="note">Les taux d'application, débits et durées réglementaires dépendent du produit, de l'installation et du scénario (ICPE, arrêté du 3 octobre 2010 pour les dépôts de liquides inflammables : art. 43-3, annexes 5 et 6 pour les taux forfaitaires, sauf prescription préfectorale) : vérifier pour chaque projet l'arrêté préfectoral et l'étude de dangers du site.</p>`,
+  refs: "NF EN 12845 ; NF EN 13565-2 ; NF EN 1568-1 à -4 ; arrêté du 3 octobre 2010 (art. 43, annexes 5 et 6).", calc: "F1, H1" },
 { id: "reservoirs", theme: "Expertises FIP", titre: "Réservoirs de stockage : volumes, rétentions, normes",
   bref: "Un réservoir se construit selon une norme de construction (NF EN 14015, API 650) et s'inspecte selon une norme d'inspection (EEMUA 159, API 653) ; sa cuvette retient une fuite.",
   corps: `<div class="form">V = π·D²/4 × H &nbsp; · &nbsp; m = ρ·V &nbsp; · &nbsp; pression au fond P = ρ·g·H &nbsp; · &nbsp; rétention ≥ max(100 % du plus grand ; 50 % du total) &nbsp; · &nbsp; h<sub>muret</sub> = V<sub>rét</sub> / (S<sub>cuvette</sub> − emprise des réservoirs)</div>
   <ul><li><b>Construction</b> : NF EN 14015 ou API 650 (viroles dimensionnées par la pression hydrostatique, toits fixes ou flottants).</li>
   <li><b>Inspection</b> : EEMUA 159 ou API 653 (inspecteurs FIP certifiés EEMUA 159 TankAssessor®) ; inspections décennales, quinquennales ou en exploitation.</li>
   <li><b>Toit flottant</b> : réduit l'espace vapeur, donc l'évaporation et les émissions de COV des produits volatils.</li>
-  <li><b>Rétention</b> : la règle « 100 % / 50 % » est la règle générale ICPE (arrêté du 2 février 1998, art. 10) ; les dépôts de liquides inflammables ont leurs propres prescriptions – à vérifier selon le régime du site.</li></ul>`,
-  refs: "NF EN 14015 ; API 650 ; API 653 ; EEMUA 159 ; arrêté du 2 février 1998 art. 10 ; arrêté du 3 octobre 2010 (à vérifier).", calc: "F1, H1" },
+  <li><b>Rétention</b> : la règle « 100 % / 50 % » est la règle générale ICPE (arrêté du 2 février 1998, art. 10) ; pour les réservoirs aériens de liquides inflammables, l'arrêté du 3 octobre 2010 (art. 20-1) reprend la même règle et y ajoute, pour les réservoirs construits depuis le 16 mai 2011, le volume des eaux d'extinction (art. 20-2).</li></ul>`,
+  refs: "NF EN 14015 ; API 650 ; API 653 ; EEMUA 159 ; arrêté du 2 février 1998 art. 10 ; arrêté du 3 octobre 2010 art. 20.", calc: "F1, H1" },
 { id: "surete", theme: "Expertises FIP", titre: "Inspection et sûreté : HAZOP, LOPA, SIL, durée de vie",
   bref: "Analyser les dérives (HAZOP), compter les barrières (LOPA), exiger un niveau de fiabilité aux fonctions de sécurité (SIL) et suivre l'usure des équipements.",
   corps: `<table><tr><th>SIL (faible sollicitation)</th><th>PFD<sub>moy</sub></th><th>Facteur de réduction du risque</th></tr>
