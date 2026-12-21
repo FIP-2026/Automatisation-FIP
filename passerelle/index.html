@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.89"></script>
-<script src="../commun/suivi.js?v=3.89"></script>
-<script src="../commun/projet.js?v=3.89"></script>
+<script src="../commun/auth.js?v=3.90"></script>
+<script src="../commun/suivi.js?v=3.90"></script>
+<script src="../commun/projet.js?v=3.90"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — PS1 Passerelle droite et escaliers industriels</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.89">
-<script src="../commun/apps.js?v=3.89"></script>
-<script src="../commun/cahier.js?v=3.89"></script>
-<script src="../commun/data/profils.js?v=3.89"></script>
-<script src="../commun/acier.js?v=3.89"></script>
-<script src="../commun/assemblages.js?v=3.89"></script>
-<script src="../commun/barres3d.js?v=3.89"></script>
-<script src="../commun/charges.js?v=3.89"></script>
-<script src="../commun/notes.js?v=3.89"></script>
-<script src="../commun/ident.js?v=3.89"></script>
-<script src="../commun/topo.js?v=3.89"></script>
-<script src="../commun/passerelle.js?v=3.89"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.89"></script>
-<script src="../commun/dessin.js?v=3.89"></script>
-<script src="../commun/zip.js?v=3.89"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.90">
+<script src="../commun/apps.js?v=3.90"></script>
+<script src="../commun/cahier.js?v=3.90"></script>
+<script src="../commun/data/profils.js?v=3.90"></script>
+<script src="../commun/acier.js?v=3.90"></script>
+<script src="../commun/assemblages.js?v=3.90"></script>
+<script src="../commun/barres3d.js?v=3.90"></script>
+<script src="../commun/charges.js?v=3.90"></script>
+<script src="../commun/notes.js?v=3.90"></script>
+<script src="../commun/ident.js?v=3.90"></script>
+<script src="../commun/topo.js?v=3.90"></script>
+<script src="../commun/passerelle.js?v=3.90"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.90"></script>
+<script src="../commun/dessin.js?v=3.90"></script>
+<script src="../commun/zip.js?v=3.90"></script>
 <style>
   .fig svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0}
@@ -420,7 +420,7 @@ function calc(){
       <li><b>Exploitation</b> : q<sub>k</sub> = ${f(D.ch.q,2)} kN/m² sur le palier et ${f(D.ch.qEsc,2)} kN/m² sur la projection horizontale des volées (${PASS.REFS[D.norme].rCh}) ; charge concentrée Q<sub>k</sub> = ${f(D.ch.Qc,1)} kN sur 200 × 200 mm pour le platelage ; charge horizontale forfaitaire de 10 % de Q (guide RAGE §4.2.2).</li>
       <li><b>Vent</b> (NF EN 1991-1-4 + AN ; guide RAGE §4.2.4) : q<sub>p</sub> = ${f(D.ch.qp,3)} kN/m² ; c<sub>f</sub> = 2,0 sur la hauteur des longerons, limons et poteaux (§7.7, éléments à arêtes vives, sans effet d'élancement) ; garde-corps : c<sub>p</sub> = 2,0 sur l'aire pleine (taux ${f(D.gc.phi,2)}), les deux rives chargées, avec le couple dû à leur hauteur ; vent longitudinal sur les volées : aire pleine prise à 40 % de B × H.</li>
       <li><b>Combinaisons</b> NF EN 1990 + AN (6.10) : γ<sub>G</sub> = 1,35 / 1,00, γ<sub>Q</sub> = 1,5, ψ<sub>0</sub> = 0,7 (exploitation) et 0,6 (vent)${D.ch.cumul?'':' ; exploitation et vent non cumulés (guide RAGE §4.2.7)'}. Neige non prise en compte (platelage ajouré ; voir les règles).</li>
-      <li><b>Acier</b> ${D.nuance}, γ<sub>M0</sub> = γ<sub>M1</sub> = 1,0 (AN) : résistance N/N<sub>Rd</sub> + M<sub>y</sub>/M<sub>y,Rd</sub> + M<sub>z</sub>/M<sub>z,Rd</sub> ≤ 1 (§6.2.1(7)) ; stabilité (6.61) et (6.62) avec les facteurs de l'Annexe B (C<sub>m</sub> = 0,9 ; sections en I : Tab. B.2, toujours sensibles à la torsion selon l'AN 6.3.3 (5) ; autres sections : Tab. B.1, la méthode de référence de l'AN étant la méthode 1 – à vérifier) ; flambement Tab. 6.2 (laminés), courbe c pour les tubes et les plats, b pour les cornières ; déversement §6.3.2.2 (M<sub>cr</sub> NCCI SN003, C<sub>1</sub> = 1 ; plats : courbe d) ; plats calculés en élastique. Longueurs de flambement : entre nœuds de contreventement, sinon ${D.pied==='enc'?'1,2':'2,0'}·H pour les poteaux (nœuds déplaçables).</li>
+      <li><b>Acier</b> ${D.nuance}, γ<sub>M0</sub> = γ<sub>M1</sub> = 1,0 (AN) : résistance N/N<sub>Rd</sub> + M<sub>y</sub>/M<sub>y,Rd</sub> + M<sub>z</sub>/M<sub>z,Rd</sub> ≤ 1 (§6.2.1(7)) ; stabilité (6.61) et (6.62) selon l'AN 6.3.3 (5) : sections en I, Annexe B, Tab. B.2 (toujours sensibles à la torsion ; C<sub>my</sub>, C<sub>mz</sub>, C<sub>mLT</sub> du Tab. B.3 sur le diagramme de la barre, 0,9 à nœuds déplaçables, 1,0 si la longueur de flambement n'est pas celle de la barre) ; tubes, U, cornières, plats (et sections en I si N<sub>cr,T</sub> &lt; N<sub>cr,y</sub>, N<sub>cr,z</sub>) : Annexe A, méthode de référence (Tab. A.1, C<sub>mi,0</sub> du Tab. A.2 pour ψ = 1, vérification supplémentaire avec χ<sub>T</sub> si la torsion est déterminante ; U et cornières : extension à vérifier) ; flambement Tab. 6.2 (laminés), courbe c pour les tubes et les plats, b pour les cornières ; déversement §6.3.2.2 (M<sub>cr</sub> NCCI SN003, C<sub>1</sub> = 1 ; plats : courbe d) ; plats calculés en élastique. Longueurs de flambement : entre nœuds de contreventement, sinon ${D.pied==='enc'?'1,2':'2,0'}·H pour les poteaux (nœuds déplaçables).</li>
       <li><b>Fréquences</b> : méthode de Rayleigh, f = (1/2π)·√(g·ΣF·u / ΣF·u²), F = poids des masses G + 0,2·Q appliqué dans la direction étudiée, u = déformée correspondante ; valeurs par zone (palier, volées) indicatives.</li>
       <li><b>Platelage, marches, garde-corps</b> : platelage vérifié sur ses barreaux porteurs seuls (charge concentrée sur 200 mm, sans répartition par les traverses) ; marches standard justifiées par le fabricant ; garde-corps : montant en console sous 300 N/m × entraxe, résistance élastique sous ${f(D.gc.kU,2)}·F et flèche ≤ 30 mm sous ${f(PASS.REFS[D.norme].kS,1)}·F (${PASS.REFS[D.norme].rGc}).</li>
       <li><b>Normes d'accès</b> : référentiel retenu <b>${D.norme==='iso'?'NF EN ISO 14122-2 / -3 (mars 2017), accès faisant partie intégrante d\'une machine':'NF E 85-014 (juillet 2023, passerelles et plates-formes) et NF E 85-015 (juillet 2019, escaliers et garde-corps), lieux de travail et installations industrielles'}</b> ; valeurs contrôlées sur le texte des NF EN ISO 14122-1 / -2 / -3, NF E 85-014 et NF E 85-015 (charges de plate-forme identiques dans la NF E 85-014 §4.5 et la NF EN ISO 14122-2 §4.2.5). Le guide RAGE vise les escaliers rapportés des bâtiments : charge horizontale de 10 %, vent sur garde-corps, flèches d'ossature et fréquences en sont repris à titre de recommandation (seuils modifiables).</li>
@@ -441,10 +441,10 @@ const ok=charger(); srcSis(!ok); if(!ok) repC1(); else { const C=CH.lire('C'); S
 document.querySelectorAll('#form input, #form select').forEach(el=>el.addEventListener('change',()=>{ if(['loFam','trFam','poFam','liFam','cvEt','cvPt'].includes(el.id)) return; calc(); }));
 calc();
 </script>
-<script src="../commun/replier.js?v=3.89"></script>
-<script src="../commun/export.js?v=3.89"></script>
+<script src="../commun/replier.js?v=3.90"></script>
+<script src="../commun/export.js?v=3.90"></script>
 <script>EXPORT.init({code:'PS1',titre:'Passerelle droite et escaliers industriels – prédimensionnement',zones:()=>[...document.querySelectorAll('#res > .card')],donnees:()=>[document.getElementById('form')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.num||'passerelle'; }});</script>
-<script src="../commun/aide.js?v=3.89"></script>
-<script src="aide-ps1.js?v=3.89"></script>
+<script src="../commun/aide.js?v=3.90"></script>
+<script src="aide-ps1.js?v=3.90"></script>
 </body>
 </html>
