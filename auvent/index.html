@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.90"></script>
-<script src="../commun/suivi.js?v=3.90"></script>
-<script src="../commun/projet.js?v=3.90"></script>
+<script src="../commun/auth.js?v=3.91"></script>
+<script src="../commun/suivi.js?v=3.91"></script>
+<script src="../commun/projet.js?v=3.91"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — A1 Toiture isolée (auvent)</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.90">
-<script src="../commun/apps.js?v=3.90"></script>
-<script src="../commun/cahier.js?v=3.90"></script>
-<script src="../commun/data/profils.js?v=3.90"></script>
-<script src="../commun/data/tuyauterie.js?v=3.90"></script>
-<script src="../commun/data/sadef.js?v=3.90"></script>
-<script src="../commun/acier.js?v=3.90"></script>
-<script src="../commun/coefvent.js?v=3.90"></script>
-<script src="../commun/barres3d.js?v=3.90"></script>
-<script src="../commun/charges.js?v=3.90"></script>
-<script src="../commun/notes.js?v=3.90"></script>
-<script src="../commun/ident.js?v=3.90"></script>
-<script src="../commun/assemblages.js?v=3.90"></script>
-<script src="../commun/tendues.js?v=3.90"></script>
-<script src="../commun/portique.js?v=3.90"></script>
-<script src="../commun/topo.js?v=3.90"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.91">
+<script src="../commun/apps.js?v=3.91"></script>
+<script src="../commun/cahier.js?v=3.91"></script>
+<script src="../commun/data/profils.js?v=3.91"></script>
+<script src="../commun/data/tuyauterie.js?v=3.91"></script>
+<script src="../commun/data/sadef.js?v=3.91"></script>
+<script src="../commun/acier.js?v=3.91"></script>
+<script src="../commun/coefvent.js?v=3.91"></script>
+<script src="../commun/barres3d.js?v=3.91"></script>
+<script src="../commun/charges.js?v=3.91"></script>
+<script src="../commun/notes.js?v=3.91"></script>
+<script src="../commun/ident.js?v=3.91"></script>
+<script src="../commun/assemblages.js?v=3.91"></script>
+<script src="../commun/tendues.js?v=3.91"></script>
+<script src="../commun/portique.js?v=3.91"></script>
+<script src="../commun/topo.js?v=3.91"></script>
 <style>
   .prs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   .fig svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
@@ -343,7 +343,7 @@ function regles(D,A,V,CV,PP){ const Gm=A.Gm, R=[], ok=(c,t)=>R.push({c,t});
   const st=V.stab.tra||{}; ok(!(st.comprime==='inférieure'&&!(D.bracX||[]).length), (D.bracX||[]).length?`Bracons anti-déversement à x = ${D.bracX.map(x=>f(x,2)).join(' ; ')} m, reliés à des pannes elles-mêmes tenues.`:'Aucun bracon : semelle inférieure comprimée libre près des nœuds et sous soulèvement.');
   ok(D.maintEff!==false?'i':'i', D.maintEff!==false?'Maintiens par les pannes : lignes de pannes continues jusqu\'à la poutre au vent (attaches à vérifier pour l\'effort de maintien).':'Pannes non reliées au contreventement : maintiens aux seuls nœuds de la poutre au vent.');
   if(D.jarret) ok('i', `Jarrets de ${f(0.1*D.L,2)} m (10 % de la portée), hauteur ajoutée ${f(D.hj,0)} mm.`);
-  ok(D.p<3?false:D.p<5?'i':true, `Pente ${f(D.p,1)} %${D.p<3?' &lt; 3 % : risque d\'accumulation d\'eau (et de neige) à vérifier sous le poids des eaux retenues (NF EN 1993-1-1/NA 7.2.1 note a) c)), majoration de neige (AN)':D.p<5?' &lt; 5 % : prévoir l\'évacuation des eaux en tenant compte des flèches et des tolérances (NF EN 1993-1-1/NA 7.2.1 note a) a))':''} ; couverture sèche en bacs nervurés : pente minimale selon le NF DTU 40.35 et la fiche du fabricant (à vérifier, de l\'ordre de 5 à 7 %) ; bacs avec étanchéité : NF DTU 43.3 (toiture-terrasse plate de 3 à 5 %).`);
+  ok(D.p<3?false:D.p<5?'i':true, `Pente ${f(D.p,1)} %${D.p<3?' &lt; 3 % : risque d\'accumulation d\'eau (et de neige) à vérifier sous le poids des eaux retenues (NF EN 1993-1-1/NA 7.2.1 note a) c)), majoration de neige (AN)':D.p<5?' &lt; 5 % : prévoir l\'évacuation des eaux en tenant compte des flèches et des tolérances (NF EN 1993-1-1/NA 7.2.1 note a) a))':''} ; couverture sèche en bacs nervurés (NF DTU 40.35 P1-1 §4.4.2 Tab. 1) : 5 % au moins si les nervures font h ≥ 35 mm, les plaques sont d\'un seul tenant sur le rampant, sans pénétration ni plaque translucide (7 % si h < 35 mm, 15 % en zone III) ; sinon 7 à 15 % selon la zone et la situation climatiques ; rampant ≤ 40 m (30 m si h < 35 mm, §4.4.3) ; bacs avec étanchéité : NF DTU 43.3 (toiture-terrasse plate de 3 à 5 %).`);
   const hL=D.L*1000/D.tra.h; ok(hL<=50, `Élancement de la traverse L/h = ${f(hL,0)} (repère de prédimensionnement ≈ 30 à 45).`);
   if(D.colVar) ok(D.colVar.h0<=300, `Pied de poteau PRS : h = ${D.colVar.h0} mm (≤ 300 mm pour rester articulé, critère de Lescouarch).`);
   const cm=V.global.cMin; if(cm) ok(cm.acr>=3, `α<sub>cr</sub> = ${f(cm.acr,1)} ${cm.acr>=10?'≥ 10 : premier ordre':cm.acr>=3?': effets du second ordre amplifiés':'&lt; 3 : hors domaine'}.`);
@@ -564,10 +564,10 @@ const ok=charger(); if(!ok){ repC1(); } else { $('srcC').innerHTML='Valeurs enre
 document.querySelectorAll('#form input, #form select').forEach(el=>el.addEventListener('change',()=>{ if(el.id==='casAff') return; calc(); }));
 calc();
 </script>
-<script src="../commun/replier.js?v=3.90"></script>
-<script src="../commun/export.js?v=3.90"></script>
+<script src="../commun/replier.js?v=3.91"></script>
+<script src="../commun/export.js?v=3.91"></script>
 <script>EXPORT.init({code:'A1',titre:'Toiture isolée (auvent) – prédimensionnement',zones:()=>[...document.querySelectorAll('#res > .card')],donnees:()=>[document.getElementById('form')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.num||'auvent'; }});</script>
-<script src="../commun/aide.js?v=3.90"></script>
+<script src="../commun/aide.js?v=3.91"></script>
 <script>AIDE.init({titre:"Aide – A1 Toiture isolée (auvent)",manuel:"a1",intro:"A1 prédimensionne le portique courant d'une toiture isolée (auvent, préau, abri) à une travée, mono ou bi-pente, à pieds articulés, avec jarrets : charges de G1 et C1, combinaisons NF EN 1990, analyse élastique avec α<sub>cr</sub>, imperfections et amplification (§5.2, §5.3), vérifications NF EN 1993-1-1, pannes, flèches et descente de charges (phase APS/APD).",
   etapes:[{t:"Identification",html:"Champs de la trame (affaire, client, repère, n° de note, indice, phase, réalisé / contrôlé / approuvé), saisis dans le module et repris dans le cartouche de la note ; bouton de reprise de l'affaire enregistrée.",cible:"#cIdent"},
     {t:"Géométrie",html:"Mono ou bi-pente, portée (≤ 20 m), hauteur des poteaux, pente (≤ 15 %), entraxe (≤ 12 m) et nombre de portiques (≥ 4 : pannes continues).",cible:"#cGeo"},
@@ -593,7 +593,7 @@ calc();
     {q:"Pourquoi un coefficient de continuité sur le portique ?",r:"Avec des pannes continues (≥ 4 portiques), le portique courant le plus chargé reçoit plus que q·e : la réaction d'appui intermédiaire maximale (≈ 1,10 à 1,14·q·e) est calculée sur la poutre continue et appliquée au portique."},
     {q:"Comment sont traités les effets du second ordre ?",r:"α<sub>cr</sub> = K·h/V<sub>Ed</sub> (§5.2.1(4)B, K raideur latérale du portique) par combinaison ; α<sub>cr</sub> ≥ 10 : 1<sup>er</sup> ordre ; 3 ≤ α<sub>cr</sub> &lt; 10 : charges horizontales et imperfections amplifiées par 1/(1 − 1/α<sub>cr</sub>) (§5.2.2(5)B) ; α<sub>cr</sub> &lt; 3 : hors domaine. Imperfection φ (§5.3.2) appliquée dans les deux sens."},
     {q:"Pourquoi la traverse déverse-t-elle sous le vent ?",r:"Sous soulèvement, c'est la semelle inférieure, libre, qui est comprimée au milieu de la traverse ; près des nœuds, sous charges descendantes, également. Des bracons (pannes → semelle inférieure) réduisent la longueur de déversement."},
-    {q:"Pente minimale de la couverture ?",r:"A1 signale une pente < 5 % (évacuation des eaux à prévoir, NF EN 1993-1-1/NA 7.2.1) et alerte sous 3 % (risque d'accumulation d'eau à vérifier). La pente minimale propre à la couverture relève de son DTU : bacs secs NF DTU 40.35 (valeur à lire sur le DTU et la fiche du fabricant selon la région et le recouvrement), bacs avec étanchéité NF DTU 43.3 (toitures-terrasses plates de 3 à 5 %)."},
+    {q:"Pente minimale de la couverture ?",r:"A1 signale une pente < 5 % (évacuation des eaux à prévoir, NF EN 1993-1-1/NA 7.2.1) et alerte sous 3 % (risque d'accumulation d'eau à vérifier). La pente minimale propre à la couverture relève de son DTU : bacs secs NF DTU 40.35 P1-1 §4.4.2 Tab. 1 (5 % au moins avec des nervures de 35 mm et plus, des plaques d\'un seul tenant sur le rampant, sans pénétration ni plaque translucide ; 7 à 15 % dans les autres cas selon la zone et la situation climatiques de l\'annexe E), bacs avec étanchéité NF DTU 43.3 (toitures-terrasses plates de 3 à 5 %)."},
     {q:"Pannes SADEF ?",r:"Les profils minces relèvent de la NF EN 1993-1-3 : l'outil compare les charges de calcul aux charges admissibles lues dans le catalogue SADEF pour la portée, la continuité et les liernes retenues."},
     {q:"Que manque-t-il pour l'exécution ?",r:"Les assemblages se vérifient dans AS2, AS1 et AN1 (carte « Assemblages »), en prédimensionnement. Restent à traiter en exécution : accumulations de neige, vérifications locales (panneau d'âme du nœud d'angle, âme au droit des nœuds), attaches des pannes, lisses, bracons et palées, plans."}]});</script>
 </body>
