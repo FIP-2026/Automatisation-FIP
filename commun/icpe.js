@@ -79,7 +79,8 @@ const ICPE = (() => {
     return { ok: rH >= 0.999 && rV >= 0.999, zoneInf: E.zone - 1, rH, rV, plancher: P };
   }
   /* art. 12, dernier alinéa : l'article ne s'applique pas si une étude locale donne des accélérations plus faibles que celles
-     de la zone la plus basse visée pour la classe de sol (comparaison a_g·S et a_vg : lecture à vérifier sur le texte) */
+     de la zone la plus basse visée pour la classe de sol (texte relu en 3.89, version Légifrance du 21/12/2026 : « accélérations inférieures à celles correspondant, pour une classe de sol donnée, aux zones les plus faibles » ;
+     le texte ne précise pas lesquelles : FIP exige a_g·S ET a_vg inférieures, lecture prudente). Tableaux de l'art. 14-1 (I-a, I-b, II, III) relus en 3.89 : conformes. */
   function exceptionEtude(E, seveso) {
     if (!E || E.source !== "etude") return null;
     const z = zoneMinVisee({ seveso, install: E.install, sol: E.sol }); if (!z) return null;
