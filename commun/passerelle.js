@@ -132,14 +132,36 @@ const PASS = (() => {
       rT = NEd / (chT * NRd) + kzy * muT / muz * my + kzz * muT / muz * mz; r = Math.max(r, rT); }
     return { r, pl: !!pl, Ncry, Ncrz, NcrT, NcrTF, lam0, chiLT, Cmy, Cmz, CmLT, kyy, kyz, kzy, kzz, C, chT, rT };
   }
+  /* facteur de moment uniforme équivalent Cm du Tab. B.3 (NF EN 1993-1-1 Annexe B, corrigendum AC:2009 sur la dernière ligne)
+     M : moments le long de la barre entre points maintenus (extrémités M[0] et M[n−1], intérieur : M_s = moment intérieur de plus
+     grande valeur absolue ; stations supposées équidistantes pour reconnaître un diagramme linéaire). Type de charge inconnu : maximum des colonnes « charge répartie » et « charge concentrée ».
+     Ossature à nœuds déplaçables dans le plan de flexion : Cm = 0,9 (note du Tab. B.3). */
+  function cmB3(M, sway) {
+    if (sway) return 0.9;
+    const a = M[0], b = M[M.length - 1], Mh = Math.abs(a) >= Math.abs(b) ? a : b, Mo = Mh === a ? b : a;
+    let Ms = 0; M.slice(1, -1).forEach((m) => { if (Math.abs(m) > Math.abs(Ms)) Ms = m; });
+    if (Math.abs(Mh) < 1e-9 && Math.abs(Ms) < 1e-9) return 1;
+    const psi = Math.abs(Mh) > 1e-9 ? Math.max(-1, Math.min(1, Mo / Mh)) : 1, n = M.length - 1, tol = 0.02 * Math.max(Math.abs(Mh), Math.abs(Ms));
+    if (M.every((m, i) => Math.abs(m - (a + (b - a) * i / n)) <= tol)) return Math.max(0.4, 0.6 + 0.4 * psi);   // ligne 1 : diagramme linéaire
+    if (Math.abs(Mh) >= Math.abs(Ms)) {                                                          // lignes 2 et 3 : αs = Ms/Mh
+      const as = Ms / Mh; let cm;
+      if (as >= 0) cm = 0.2 + 0.8 * as;
+      else cm = psi >= 0 ? 0.1 - 0.8 * as : Math.max(0.1 * (1 - psi) - 0.8 * as, 0.2 * -psi - 0.8 * as);
+      return Math.min(1, Math.max(0.4, cm));
+    }
+    const ah = Mh / Ms;                                                                         // lignes 4 et 5 : αh = Mh/Ms
+    if (ah >= 0 || psi >= 0) return Math.min(1, Math.max(0.95 + 0.05 * ah, 0.90 + 0.10 * ah));
+    return Math.min(1, Math.max(0.95 + 0.05 * ah * (1 + 2 * psi), 0.90 + 0.10 * ah * (1 + 2 * psi)));
+  }
   /* vérification d'une section de barre : e = [N, Vy, Vz, T, My, Mz] (N > 0 traction), Lc = {y, z, lt} (m)
      résistance : N/N_Rd + My/My,Rd + Mz/Mz,Rd ≤ 1 (§6.2.1(7), prudent) ; stabilité : (6.61) et (6.62).
      Facteurs d'interaction selon NF EN 1993-1-1/NA (2013) 6.3.3 (5) : méthode de référence = méthode 1 (Annexe A) ;
      méthode 2 (Annexe B) admise pour les sections en I doublement symétriques, « toujours considérées comme sensibles à la
      torsion », sauf si Ncr,T est inférieur aux deux Ncr de flexion. Sections en I : Tab. B.2 (classe 3, prudent) :
-     kyy = Cmy(1 + 0,6·λ̄y·ny), kzz idem, kyz = kzz, kzy = 1 − 0,05·λ̄z·nz/(CmLT − 0,25) ≥ 1 − 0,05·nz/(CmLT − 0,25), Cm = 0,9 (3.89).
+     kyy = Cmy(1 + 0,6·λ̄y·ny), kzz idem, kyz = kzz, kzy = 1 − 0,05·λ̄z·nz/(CmLT − 0,25) ≥ 1 − 0,05·nz/(CmLT − 0,25) (3.89),
+     Cmy, Cmz, CmLT du Tab. B.3 (cm = {y, z, lt}, calculés par verifier sur le diagramme de la barre ; à défaut 1,0, enveloppe – 3.90 ; avant : 0,9).
      Autres sections (tubes, U, cornières, plats) : Annexe A (3.90 ; avant : Tab. B.1, kzy = 0,8·kyy). */
-  function verifSection(p, fy, R, e, Lc) {
+  function verifSection(p, fy, R, e, Lc, cm) {
     const N = e[0], My = Math.abs(e[4]), Mz = Math.abs(e[5]), V = Math.hypot(e[1], e[2]);
     const rSec = Math.abs(N) / (R.NRk / ACIER.gM0) + My / (R.MyRk / ACIER.gM0) + Mz / (R.MzRk / ACIER.gM0), rV = V / (R.VRk / ACIER.gM0);
     const l1 = 93.9 * epsilon(fy), lamy = Lc.y / (p.iy / 100) / l1, lamz = Lc.z / ((p.iz || p.iy) / 100) / l1;
@@ -151,13 +173,13 @@ const PASS = (() => {
       const Ncry = Math.PI ** 2 * ACIER.E * p.Iy * 1e4 / (Lc.y * 1e3) ** 2 / 1e3, Ncrz = Math.PI ** 2 * ACIER.E * (p.Iz || p.Iy) * 1e4 / (Lc.z * 1e3) ** 2 / 1e3;
       const tor = torsion(p, Lc.lt || Lc.z, Ncry);
       if (R.k === "I" && tor.NcrT >= Math.min(Ncry, Ncrz)) { methode = "B";
-        const ny = -N / (chy * R.NRk / ACIER.gM1), nz = -N / (chz * R.NRk / ACIER.gM1), Cm = 0.9;
-        const kyy = Cm * (1 + 0.6 * Math.min(lamy, 1) * ny), kzz = Cm * (1 + 0.6 * Math.min(lamz, 1) * nz);
-        const kzy = Math.max(1 - 0.05 * Math.min(lamz, 1) / (Cm - 0.25) * nz, 1 - 0.05 / (Cm - 0.25) * nz);
+        const ny = -N / (chy * R.NRk / ACIER.gM1), nz = -N / (chz * R.NRk / ACIER.gM1), Cmy = cm ? cm.y : 1, Cmz = cm ? cm.z : 1, CmLT = cm ? cm.lt : 1;
+        const kyy = Cmy * (1 + 0.6 * Math.min(lamy, 1) * ny), kzz = Cmz * (1 + 0.6 * Math.min(lamz, 1) * nz);
+        const kzy = Math.max(1 - 0.05 * Math.min(lamz, 1) / (CmLT - 0.25) * nz, 1 - 0.05 / (CmLT - 0.25) * nz);
         rStab = Math.max(ny + kyy * my + kzz * mz, nz + kzy * my + kzz * mz); }
       else { methode = "A"; A = annexeA(p, fy, R, -N, My, Mz, Lc, lamy, lamz, chy, chz, tor); rStab = A.r; } }
     else rStab = my + mz;
-    return { rSec, rStab, rV, lamy, lamz, lamLT, chy, chz, chiLT, methode, A };
+    return { rSec, rStab, rV, lamy, lamz, lamLT, chy, chz, chiLT, methode, A, cm: methode === "B" ? { y: cm ? cm.y : 1, z: cm ? cm.z : 1, lt: cm ? cm.lt : 1 } : null };
   }
   /* barre de contreventement bi-articulée : traction (N_pl,Rd) ou compression avec flambement sur i_min (cornière : i_v) */
   function verifBielle(p, fy, N, L, tendue) {
@@ -231,7 +253,8 @@ const PASS = (() => {
     // poteaux
     xs.forEach((x, k) => FILES.forEach(([f, y]) => {
       const LT = cvT ? H / C.nT : brT ? kB * H : kSway * H, LL = cvL && ((baieCv(k - 1) && k > 0) || (baieCv(k) && k < xs.length - 1)) ? H / C.nL : tenuLong ? H : brL ? kB * H : kSway * H;
-      const fort = D.orient === "long" ? { y: LL, z: LT } : { y: LT, z: LL };        // axe fort : résiste au balancement transversal (défaut) ou longitudinal
+      const swT = !cvT, swL = !(cvL && ((baieCv(k - 1) && k > 0) || (baieCv(k) && k < xs.length - 1))) && !tenuLong;   // nœuds déplaçables (Tab. B.3 : Cm = 0,9)
+      const fort = D.orient === "long" ? { y: LL, z: LT, sw: { y: swL, z: swT } } : { y: LT, z: LL, sw: { y: swT, z: swL } };        // axe fort : résiste au balancement transversal (défaut) ou longitudinal
       for (let j = 0; j < zs.length - 1; j++) bar([x, y, zs[j]], [x, y, zs[j + 1]], S.pot, "pot", { file: f, ligne: k, Lm: H, mb: `P-${f}${k + 1}`, beta: D.orient === "long" ? 0 : 90, Lc: { ...fort, lt: H },
         rel: D.tete === "art" && j === zs.length - 2 ? [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1] : null });
       const n0 = nd(x, y, 0); appuis[n0] = D.pied === "enc" ? [1, 1, 1, 1, 1, 1] : [1, 1, 1, 0, 0, 0]; pieds.push({ n: n0, rep: `${f}${k + 1}`, type: "poteau", x, y });
@@ -408,15 +431,24 @@ const PASS = (() => {
   function verifier(A) {
     const { D, M, Gm, comb } = A, nu = D.nuance, lim = D.lim, L = [], Rc = new Map(), G = {};
     const res = (p, mode) => { const k = p.n + "|" + mode; if (!Rc.has(k)) Rc.set(k, resist(p, fyDe(nu, p), mode)); return Rc.get(k); };
+    /* Cm du Tab. B.3 : diagramme des moments sur la barre entière (segments d'un même repère), si la longueur de flambement de l'axe
+       est celle de la barre ; sinon 1,0 (enveloppe du tableau) ; nœuds déplaçables : 0,9 */
+    const memb = new Map(); M.B.forEach((b, k) => { if (b.grp === "marche" || b.rel === BIELLE || !b.mb) return; const key = b.mb + "|" + (b.baie ?? ""); if (!memb.has(key)) memb.set(key, []); memb.get(key).push(k); });
+    const cmCache = new Map();
+    const cmDe = (k, c) => { const b = M.B[k], key = b.mb + "|" + (b.baie ?? ""), ks = memb.get(key); if (!ks) return null; const ck = key + "|" + c.nom; if (cmCache.has(ck)) return cmCache.get(ck);
+      const Lm = b.Lm || ks.reduce((s, i) => s + M.B[i].L, 0), dia = (j) => { const m = []; ks.forEach((i, n) => [0, 1, 2].forEach((st) => { if (n > 0 && st === 0) return; m.push(efforts(A, c, i, st)[j]); })); return m; };
+      const sw = (b.Lc && b.Lc.sw) || {}, plein = (L) => L != null && Math.abs(L - Lm) <= 0.01 * Lm;
+      const r = { y: sw.y ? 0.9 : plein(b.Lc.y) ? cmB3(dia(4)) : 1, z: sw.z ? 0.9 : plein(b.Lc.z) ? cmB3(dia(5)) : 1, lt: plein(b.Lc.lt) ? cmB3(dia(4)) : 1 };
+      cmCache.set(ck, r); return r; };
     M.B.forEach((b, k) => { if (b.grp === "marche") return; const g = G[b.grp] = G[b.grp] || { sec: { r: -1 }, stab: { r: -1 }, v: { r: -1 }, cv: { r: -1 }, p: b.p }, fy = fyDe(nu, b.p);
       if (b.rel === BIELLE) { comb.ELU.forEach((c) => { const N = efforts(A, c, k, 0)[0], v = verifBielle(b.p, fy, N, b.L, b.tendue); if (v.r > g.cv.r) g.cv = { ...v, N, c, b, k }; }); return; }
       const R = res(b.p, b.grp === "pot" ? "compression" : "flexion"); g.cl = R.cl;
-      comb.ELU.forEach((c) => [0, 1, 2].forEach((st) => { const e = efforts(A, c, k, st), v = verifSection(b.p, fy, R, e, b.Lc);
+      comb.ELU.forEach((c) => [0, 1, 2].forEach((st) => { const e = efforts(A, c, k, st), v = verifSection(b.p, fy, R, e, b.Lc, R.k === "I" ? cmDe(k, c) : null);
         if (v.rSec > g.sec.r) g.sec = { r: v.rSec, e, c, b, v }; if (v.rStab > g.stab.r) g.stab = { r: v.rStab, e, c, b, v }; if (v.rV > g.v.r) g.v = { r: v.rV, e, c, b, v }; })); });
     const ef = (e) => `N = ${fmtN(e[0], 1)} kN · M<sub>y</sub> = ${fmtN(e[4], 2)} · M<sub>z</sub> = ${fmtN(e[5], 2)} kN·m`;
     ["long", "trav", "pot", "limon"].forEach((k) => { const g = G[k]; if (!g) return; const p = g.p, fy = fyDe(nu, p), s = g.stab, Lc = s.b.Lc;
       L.push({ n: `${LIB[k]} ${escH(p.n)} : résistance de section`, ref: `NF EN 1993-1-1 §6.2.1(7) · classe ${g.cl}${g.cl === 4 ? " (classe 4 : hors domaine)" : ""} · f<sub>y</sub> = ${fy} MPa`, val: ef(g.sec.e), lim: "1,00", r: g.sec.r, comb: g.sec.c.nom, grp: k });
-      L.push({ n: `${LIB[k]} : stabilité (flambement, déversement)`, ref: `§6.3.1, §6.3.2.2, §6.3.3 + ${s.v.methode === "A" ? `Annexe A (méthode 1, AN 6.3.3 (5) ; C<sub>mi,0</sub> pour ψ = 1, ${s.v.A && s.v.A.pl ? "classe 1-2 : C<sub>ij</sub> plastiques" : "propriétés élastiques"}${s.v.A && s.v.A.chT != null ? `, torsion déterminante : χ<sub>T</sub> = ${fmtN(s.v.A.chT, 2)}` : ""}${s.v.A && s.v.A.instable ? " – N<sub>Ed</sub> ≥ N<sub>cr</sub> : barre instable" : ""})` : s.v.methode === "B" ? "Annexe B (Tab. B.2, section en I, AN 6.3.3 (5))" : "flexion seule"} · L<sub>cr,y</sub> = ${fmtN(Lc.y, 2)} m (λ̄<sub>y</sub> = ${fmtN(s.v.lamy, 2)}, χ<sub>y</sub> = ${fmtN(s.v.chy, 2)}) · L<sub>cr,z</sub> = ${fmtN(Lc.z, 2)} m (λ̄<sub>z</sub> = ${fmtN(s.v.lamz, 2)}, χ<sub>z</sub> = ${fmtN(s.v.chz, 2)}) · λ̄<sub>LT</sub> = ${fmtN(s.v.lamLT, 2)}, χ<sub>LT</sub> = ${fmtN(s.v.chiLT, 2)}`, val: ef(s.e), lim: "1,00", r: s.r, comb: s.c.nom, grp: k });
+      L.push({ n: `${LIB[k]} : stabilité (flambement, déversement)`, ref: `§6.3.1, §6.3.2.2, §6.3.3 + ${s.v.methode === "A" ? `Annexe A (méthode 1, AN 6.3.3 (5) ; C<sub>mi,0</sub> pour ψ = 1, ${s.v.A && s.v.A.pl ? "classe 1-2 : C<sub>ij</sub> plastiques" : "propriétés élastiques"}${s.v.A && s.v.A.chT != null ? `, torsion déterminante : χ<sub>T</sub> = ${fmtN(s.v.A.chT, 2)}` : ""}${s.v.A && s.v.A.instable ? " – N<sub>Ed</sub> ≥ N<sub>cr</sub> : barre instable" : ""})` : s.v.methode === "B" ? `Annexe B (Tab. B.2, section en I, AN 6.3.3 (5) ; Tab. B.3 : C<sub>my</sub> = ${fmtN(s.v.cm.y, 2)}, C<sub>mz</sub> = ${fmtN(s.v.cm.z, 2)}, C<sub>mLT</sub> = ${fmtN(s.v.cm.lt, 2)})` : "flexion seule"} · L<sub>cr,y</sub> = ${fmtN(Lc.y, 2)} m (λ̄<sub>y</sub> = ${fmtN(s.v.lamy, 2)}, χ<sub>y</sub> = ${fmtN(s.v.chy, 2)}) · L<sub>cr,z</sub> = ${fmtN(Lc.z, 2)} m (λ̄<sub>z</sub> = ${fmtN(s.v.lamz, 2)}, χ<sub>z</sub> = ${fmtN(s.v.chz, 2)}) · λ̄<sub>LT</sub> = ${fmtN(s.v.lamLT, 2)}, χ<sub>LT</sub> = ${fmtN(s.v.chiLT, 2)}`, val: ef(s.e), lim: "1,00", r: s.r, comb: s.c.nom, grp: k });
       if (g.v.r > 0.5) L.push({ n: `${LIB[k]} : cisaillement`, ref: "§6.2.6 (V > 0,5·V<sub>pl,Rd</sub> : interaction M–V non traitée)", val: fmtN(Math.hypot(g.v.e[1], g.v.e[2]), 1) + " kN", lim: "V<sub>pl,Rd</sub>", r: g.v.r, comb: g.v.c.nom, grp: k }); });
     ["cvE", "cvT", "cvL", "buton"].forEach((k) => { const g = G[k]; if (!g || g.cv.r < 0) return; const v = g.cv;
       L.push({ n: `${LIB[k]} ${escH(g.p.n)}${v.b.motif ? ` (${v.b.motif === "1" ? "barre unique" : v.b.motif === "B" ? "bracons" : "motif en " + v.b.motif})` : ""} : ${v.mode}`, ref: `${v.mode === "traction" ? "§6.2.3 · N<sub>pl,Rd</sub>" + (v.b.tendue ? " · croix : seule la diagonale tendue est comptée" : "") : "§6.3.1 · χ = " + fmtN(v.chi, 2)} · longueur ${fmtN(v.b.L, 2)} m · élancement L/i<sub>min</sub> = ${fmtN(v.el, 0)}`, val: fmtN(v.b.tendue ? Math.abs(v.N) : v.N, 1) + " kN", lim: fmtN(v.NRd, 1) + " kN", r: v.r, comb: v.c.nom, grp: k, el: v.el, tendue: v.b.tendue }); });
@@ -603,5 +635,5 @@ const PASS = (() => {
     return { lignes: L, acier, total: L.reduce((s, l) => s + l.m, 0), lgGC, nMont };
   }
 
-  return { REFS, HJ, limonMin, limonUtile, CAS, NOMS, MAILLES, PORTEURS, MARCHES, PAS, porteur, masseCaille, choisirMarche, percage, plat, genre, resist, torsion, annexeA, verifSection, verifBielle, blondel, geometrie, modele, charges, combinaisons, spectreSd, locaux, analyser, verifier, etudier, regles, nomenclature, assemblages, envoiAS1, efforts, depl, reaction, LIB, BIELLE };
+  return { REFS, HJ, limonMin, limonUtile, CAS, NOMS, MAILLES, PORTEURS, MARCHES, PAS, porteur, masseCaille, choisirMarche, percage, plat, genre, resist, torsion, annexeA, cmB3, verifSection, verifBielle, blondel, geometrie, modele, charges, combinaisons, spectreSd, locaux, analyser, verifier, etudier, regles, nomenclature, assemblages, envoiAS1, efforts, depl, reaction, LIB, BIELLE };
 })();
