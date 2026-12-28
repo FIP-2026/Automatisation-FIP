@@ -266,7 +266,8 @@ let api=null;
 let moteurOccupe=false, schemaEnCours=false; const SCH_ESSAI=new Set(); const SCH_OUVERT=new Set(); try{ JSON.parse(localStorage.getItem('fip.replie.cs.schemas')||'[]').forEach(x=>SCH_OUVERT.add(x)); }catch(e){}
 /* vues à jour (4.00) : empreinte du support dessiné (état S1 + cotes de la 1re configuration) gardée avec les vues ; un support réenregistré
    depuis S1, ou une cote modifiée, change l'empreinte et les vues sont redessinées (avant : dessin du premier enregistrement conservé) */
-const empreinte=T=>{ const x=JSON.stringify([T.etat,T.cotes0||{},T.configs[0].cotes||{}]); let a=5381,b=52711; for(let i=0;i<x.length;i++){ const k=x.charCodeAt(i); a=(a*33^k)>>>0; b=(b*31+k)>>>0; } return a.toString(36)+b.toString(36); };
+const DESSIN_V=2;                                              // à augmenter quand le dessin des vues de S1 change : les vues enregistrées sont refaites (2 : 4.01)
+const empreinte=T=>{ const x=JSON.stringify([DESSIN_V,T.etat,T.cotes0||{},T.configs[0].cotes||{}]); let a=5381,b=52711; for(let i=0;i<x.length;i++){ const k=x.charCodeAt(i); a=(a*33^k)>>>0; b=(b*31+k)>>>0; } return a.toString(36)+b.toString(36); };
 const vuesAJour=T=>!!(T.vues&&T.vues.face&&T.vues.emp===empreinte(T));
 const aDessiner=()=>K.types.filter(T=>T.kind==='s1'&&T.etat&&!vuesAJour(T)&&!SCH_ESSAI.has(T.id+empreinte(T)));
 async function schemasManquants(){

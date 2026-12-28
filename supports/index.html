@@ -899,7 +899,7 @@ function svgApp(X,Y,ih,quoi){ const Gm=Gm_courant(); if(!Gm||!Gm.appuis.some(a=>
     s+=`<polygon points="${poly(enveloppe2D(G.ends.flat().map(pr)))}" fill="#c7cdd6" stroke="#171a1e" stroke-width="1.2"/>`;
     if(ih===0) (G.rot?[G.xc-G.tw/2,G.xc+G.tw/2]:[G.xf+G.tf,G.xf+G.h-G.tf]).forEach(x=>{ s+=ligne(x,G.rot); });          // vue de côté : semelles (ou âme en traits interrompus si tourné)
     else (G.rot?[-(G.h/2-G.tf),G.h/2-G.tf]:[-G.tw/2,G.tw/2]).forEach(y=>{ s+=ligne(y,!G.rot); });
-    return s+`<text x="${X(ih===0?G.xf+G.dp:G.wF/2)+4}" y="${ih===0?Y(G.z1)+12:Y(G.z0)-4}" font-size="10" fill="#5f6670">${escH(G.p.n)} existant${G.rot?' (tourné 90°)':''}</text>`; }
+    return s+`<text x="${X(ih===0?G.xf+G.dp:G.wF/2)+4}" y="${Y(G.z0)-4}" font-size="10" fill="#5f6670">${escH(G.p.n)} existant${G.rot?' (tourné 90°)':''}</text>`; }
   if(G.sand){ if(ih===0) s+=`<polygon points="${poly(enveloppe2D(G.cpq.map(pr)))}" fill="#171a1e" opacity=".85"/>`;
     G.rods.forEach(r=>{ const a=pr(r.a), q=pr(r.b); s+=ih===0?`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="#e30009" stroke-width="3"/>`:`<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="3.5" fill="#e30009" stroke="#fff"/>`; }); }
   else G.crap.forEach(c=>{ const [x,y]=pr(c); s+=`<rect x="${X(x)-4}" y="${Y(y)-4}" width="8" height="8" fill="#e30009" stroke="#171a1e" stroke-width=".6"/>`; });
@@ -1371,6 +1371,19 @@ async function exportRobotS1(fmt){ if(!dernier) return; const {D,V}=dernier, Gm=
   try{ if(fmt==='str') TOPO.exportSTR(t,dd); else await TOPO.exportRobot(t,dd); }
   catch(e){ alert('Export impossible : '+e.message); } }
 function majNum(){ $('bNum').classList.toggle('on',NUM); $('vTopo').hidden=!NUM; if(NUM&&dernier) $('vTopo').innerHTML=tableauTopoS1(dernier.V,'h3'); }
+/* mise en page des vues 2D (4.01) : le cadre s'agrandit pour contenir toutes les cotes et étiquettes ; titre au-dessus, légende et repère SCU en dessous */
+const largTexte=(t,fs)=>String(t).length*fs*0.56;                                                    // largeur estimée (px)
+function cadreVue(corps,W,H,defs,titre,scu,pied){
+  const vus=new Set(); corps=corps.replace(/<text\b[^>]*>.*?<\/text>/gs,m=>vus.has(m)?'':(vus.add(m),m));      // étiquette identique au même endroit : une seule fois
+  let x0=0,x1=W,haut=26,bas=H-78;
+  for(const m of corps.matchAll(/<text\b([^>]*)>(.*?)<\/text>/gs)){ const at=k=>(m[1].match(new RegExp('(?:^|\\s)'+k+'="([^"]*)"'))||[])[1], fs=+at('font-size')||11, x=+at('x'), y=+at('y'), w=largTexte(m[2].replace(/<[^>]+>/g,'').replace(/&[^;]+;/g,'x'),fs), an=at('text-anchor');
+    if(!isFinite(x)||!isFinite(y)) continue;
+    if(/rotate\(-90/.test(at('transform')||'')){ x0=Math.min(x0,x-fs-4); x1=Math.max(x1,x+8); haut=Math.min(haut,y-w/2-4); bas=Math.max(bas,y+w/2+4); continue; }
+    const a=an==='end'?x-w:an==='middle'?x-w/2:x; x0=Math.min(x0,a-4); x1=Math.max(x1,a+w+4); haut=Math.min(haut,y-fs-2); bas=Math.max(bas,y+4); }
+  const y0=Math.min(0,haut-26), y1=Math.max(H,bas+78), n=v=>+v.toFixed(1);
+  return `<svg viewBox="${n(x0)} ${n(y0)} ${n(x1-x0)} ${n(y1-y0)}" style="width:100%"><defs>${defs}</defs><text x="${n(x0+6)}" y="${n(y0+16)}" font-size="12" font-weight="700" fill="#114088">${titre}</text>${corps}${scu(x1-44,y1-34)}<text x="${n(x0+6)}" y="${n(y1-6)}" font-size="10" fill="#5f6670">${pied}</text></svg>`; }
+/* étiquettes empilées : ordonnées voulues → ordonnées espacées d'au moins « pas », groupées autour de leur position (ordre de la liste conservé, y croissant) */
+function espacer(ys,pas){ const G=[]; ys.forEach(y=>{ G.push({s:y,n:1}); while(G.length>1){ const b=G[G.length-1], a=G[G.length-2]; if(b.s/b.n-a.s/a.n>=pas*(a.n+b.n)/2) break; G.pop(); a.s+=b.s; a.n+=b.n; } }); return G.flatMap(g=>Array.from({length:g.n},(_,i)=>g.s/g.n+(i-(g.n-1)/2)*pas)); }
 function vueFace(D,V,opt={}){                               // plan Y–Z (regard le long des tuyaux)
   const W=480,H=opt.plan?420:430,Gm=V.Gm,T=Gm.T, plan=!!opt.plan; GM_COUR=Gm;
   const lc=(l,v)=>plan?l:`${l} = ${f(v*1000,0)}`;          // libellé de cote (mm)
@@ -1381,7 +1394,7 @@ function vueFace(D,V,opt={}){                               // plan Y–Z (regar
   if(tige) pts.push([-eM-0.06,-Math.max(num('fa2',120),20)/2000-0.22],[-eM-0.06,Math.max(num('fa2',120),20)/2000+0.12]); if(crap) projeter(crapPoints().ends.flat(),1).forEach(p=>pts.push(p)); Gm.appuis.filter(a=>surExist(a.k)).forEach(a=>projeter(fixPts(fixGeo(a,0.012)).ends.flat(),1).forEach(p=>pts.push(p))); projeter(ptsApp(Gm),1).forEach(p=>pts.push(p));
   const ys=pts.map(p=>p[0]),zs=pts.map(p=>p[1]); pts.push([Math.min(...ys)-0.12,Math.min(...zs)-0.04],[Math.max(...ys)+0.06,Math.max(...zs)+0.04]);
   const c=cadre(pts,W,H,46),X=c.X,Y=c.Y,k=c.k;
-  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%"><defs>${fl('fg','#e30009')}${fl('fw','#0098db')}${flc}</defs><text x="6" y="16" font-size="12" font-weight="700" fill="#114088">Vue de face (regard le long des tuyaux)</text>`;
+  let s='';
   // ouvrage
   Gm.appuis.forEach(a=>{const x=X(a.pt[1]),y=Y(a.pt[2]);
     if(a===Gm.appuis[0]) s+=svgFix(X,Y,1,0.012)+svgApp(X,Y,1,'poteau'); if(a.k==='sol'&&!surExist('sol')) s+=hachures(x-60,y,x+60,y,-8,8);
@@ -1408,36 +1421,44 @@ function vueFace(D,V,opt={}){                               // plan Y–Z (regar
   Gm.appuis.filter(a=>a.c[3]).forEach(a=>{const b=Gm.B.find(b=>Math.hypot(...b.A.map((v,i)=>v-a.pt[i]))<1e-6)||Gm.B[0], e=(b.vert?b.ext([0,1,0]):b.ext([0,0,1]))*k;
     if(a.k==='mur') s+=`<rect x="${X(0)}" y="${Y(0)-e*1.4}" width="5" height="${e*2.8}" fill="#171a1e"/>`;
     else s+=`<rect x="${X(a.pt[1])-e*1.3}" y="${Y(a.pt[2])-(a.k==='sol'?5:0)}" width="${e*2.6}" height="5" fill="#171a1e"/>`;});
+  // valeurs des charges G décalées en hauteur quand les tuyaux d'une même barre sont proches
+  const nivG=T.map(()=>0), pris=[]; [...T.keys()].sort((a,b)=>T[a].c[1]-T[b].c[1]).forEach(i=>{ const t=T[i], x=X(t.c[1])+5, w=largTexte(f(V.CC.detail[i].G,2)+' kN',10)+4; let n=0; while(!Gm.B[t.bi].vert&&pris.some(q=>q.bi===t.bi&&q.n===n&&q.x+q.w>x)) n++; nivG[i]=n; pris.push({bi:t.bi,n,x,w}); });
   // tuyaux
   T.forEach((t,i)=>{const cx=X(t.c[1]),cy=Y(t.c[2]),r=t.P.De/2000*k,rc=t.P.Dc/2000*k, d=V.CC.detail[i];
     if(t.P.ecal) s+=`<circle cx="${cx}" cy="${cy}" r="${rc}" fill="#fdf2dc" stroke="#b26a00" stroke-dasharray="3 2"/>`;
     s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#0b5d73" opacity=".85" stroke="#171a1e"/>`+(t.nom.length*6.4<=2*r?`<text x="${cx}" y="${cy+4}" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">${escH(t.nom)}</text>`
       :`<text x="${cx+rc+3}" y="${cy+4}" font-size="10" fill="#0b5d73" stroke="#fff" stroke-width="2.5" paint-order="stroke" font-weight="700">${escH(t.nom)}</text>`);   // petit tuyau : repère à côté du cercle
-    if(!plan){ s+=`<line x1="${cx}" y1="${cy-rc-38}" x2="${cx}" y2="${cy-rc-4}" stroke="#e30009" stroke-width="2" marker-end="url(#fg)"/><text x="${cx+5}" y="${cy-rc-26}" font-size="10" fill="#e30009">${f(d.G,2)} kN</text>`;
-      if(D.cW) s+=`<line x1="${cx-rc-30}" y1="${cy}" x2="${cx-rc-6}" y2="${cy}" stroke="#0098db" stroke-width="2" marker-end="url(#fw)"/>`; }});
+    if(!plan){ s+=`<line x1="${cx}" y1="${cy-rc-38-12*nivG[i]}" x2="${cx}" y2="${cy-rc-4}" stroke="#e30009" stroke-width="2" marker-end="url(#fg)"/><text x="${cx+5}" y="${cy-rc-26-12*nivG[i]}" font-size="10" fill="#e30009" stroke="#fff" stroke-width="2.5" paint-order="stroke">${f(d.G,2)} kN</text>`;
+      const gauche=Gm.B[t.bi].vert?-1e9:Math.max(-1e9,...T.flatMap(o=>o.bi===t.bi&&o.c[1]<t.c[1]-1e-6?[X(o.c[1])+o.P.Dc/2000*k+(o.nom.length*6.4<=o.P.De/1000*k?0:o.nom.length*6.4+3)]:[]));   // flèche de vent raccourcie si le tuyau voisin est proche
+      if(D.cW) s+=`<line x1="${Math.min(Math.max(cx-rc-30,gauche+2),cx-rc-12)}" y1="${cy}" x2="${cx-rc-6}" y2="${cy}" stroke="#0098db" stroke-width="2" marker-end="url(#fw)"/>`; }});
   // cotes principales (H, L, h, a_i)
   const FS=plan?16:11, CT='#114088', rap=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8a929c" stroke-width=".6" stroke-dasharray="2 2"/>`;
   const cV=(x,ya,yb,lib)=>`<line x1="${x}" y1="${ya}" x2="${x}" y2="${yb}" stroke="${CT}" marker-start="url(#fk2)" marker-end="url(#fk2)"/><text x="${x-4}" y="${(ya+yb)/2+4}" font-size="${FS}" text-anchor="end" font-weight="700" fill="${CT}">${lib}</text>`;
   const cVd=(x,ya,yb,lib)=>`<line x1="${x}" y1="${ya}" x2="${x}" y2="${yb}" stroke="${CT}" marker-start="url(#fk2)" marker-end="url(#fk2)"/><text x="${x+4}" y="${(ya+yb)/2+4}" font-size="${FS}" font-weight="700" fill="${CT}">${lib}</text>`;
-  const cH=(xa,xb,y,lib,dessus)=>`<line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}" stroke="${CT}" marker-start="url(#fk2)" marker-end="url(#fk2)"/><text x="${(xa+xb)/2}" y="${dessus?y-4:y+13}" font-size="${FS}" text-anchor="middle" font-weight="700" fill="${CT}">${lib}</text>`;
+  const cH=(xa,xb,y,lib,dessus)=>`<line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}" stroke="${CT}" marker-start="url(#fk2)" marker-end="url(#fk2)"/><text x="${(xa+xb)/2}" y="${dessus?y-4:y+13}" font-size="${FS}" text-anchor="middle" font-weight="700" fill="${CT}" stroke="#fff" stroke-width="3" paint-order="stroke">${lib}</text>`;
+  const cVr=(x,ya,yb,lib)=>`<line x1="${x}" y1="${ya}" x2="${x}" y2="${yb}" stroke="${CT}" marker-start="url(#fk2)" marker-end="url(#fk2)"/><text x="${x-4}" y="${(ya+yb)/2}" transform="rotate(-90 ${x-4} ${(ya+yb)/2})" font-size="${FS}" text-anchor="middle" font-weight="700" fill="${CT}" stroke="#fff" stroke-width="3" paint-order="stroke">${lib}</text>`;   // texte le long de la ligne de cote
   const yMin=Math.min(...Gm.B.map(b=>Math.min(b.A[1],b.B[1]))), yMax=Math.max(...Gm.B.map(b=>Math.max(b.A[1],b.B[1])),...T.map(t=>t.c[1]+t.P.Dc/2000));
+  /* positions a_i : la plus courte au plus près de la barre ; deux cotes sans recouvrement partagent un niveau ; barre située sous une autre : cotes dessous */
+  let iv=0, yBas=-1e9; const pasC=plan?20:16, ordre=[...T.keys()].sort((a,b)=>Math.abs(+T[a].pos||0)-Math.abs(+T[b].pos||0)), etend=b=>[Math.min(b.A[1],b.B[1]),Math.max(b.A[1],b.B[1])];
+  const dessous=b=>Gm.B.some(o=>o!==b&&!o.vert&&Math.abs(o.dir[2])<=0.05&&o.A[2]>b.A[2]+0.05&&etend(o)[0]<etend(b)[1]-0.02&&etend(b)[0]<etend(o)[1]-0.02), niv={};
+  ordre.forEach(i=>{ const t=T[i], b=Gm.B[t.bi], lib=lc('a'+(i+1),Math.abs(+t.pos||0)), cx=X(t.c[1]), cy=Y(t.c[2]);
+    if(b.vert){ const z0=D.typ==='plafond'?0:b.A[2], xx=X(yMax)+(plan?14:42)+(plan?26:18)*iv++; s+=rap(cx,cy,xx+4,cy)+rap(X(b.A[1]),Y(z0),xx+4,Y(z0))+(plan?cVd:cVr)(xx,Y(z0),cy,lib); return; }
+    const xa=X(D.typ==='T'||D.typ==='murA'?0:b.A[1]), sous=dessous(b), w=largTexte(lib,FS)/2+3, m=(xa+cx)/2, g=Math.min(xa,cx,m-w), d=Math.max(xa,cx,m+w), N=niv[t.bi]=niv[t.bi]||[];
+    let n=0; while(N[n]&&N[n].some(q=>q[0]<d-0.5&&g<q[1]-0.5)) n++; (N[n]=N[n]||[]).push([g,d]);
+    if(sous){ const y0=Y(b.A[2]+b.bord([0,0,1]).lo), yy=y0+(D.typ==='UUd'?66:plan?26:22)+pasC*n; yBas=Math.max(yBas,yy); s+=rap(cx,cy,cx,yy+4)+rap(xa,Y(b.A[2]),xa,yy+4)+cH(xa,cx,yy,lib,true); }
+    else { const top=Math.min(...T.flatMap((o,j)=>o.bi===t.bi?[Y(o.c[2])-o.P.Dc/2000*k-(plan?0:12*nivG[j])]:[])), yy=top-(plan?14:46)-pasC*n; s+=rap(cx,cy,cx,yy-4)+rap(xa,Y(b.A[2]),xa,yy-4)+cH(xa,cx,yy,lib,true); } });
   const v=Gm.B.find(b=>b.vert), hz=D.typ==='UUd'?Gm.B[3]:Gm.B.find(b=>!b.vert);
   if(v){const z0=Math.min(v.A[2],v.B[2]),z1=['UU','UUd'].includes(D.typ)?D.Lm:Math.max(v.A[2],v.B[2]),xx=X(yMin)-26;s+=cV(xx,Y(z0),Y(z1),lc('H',z1-z0));}
   if(hz&&D.typ==='murA'){ const y1=Math.max(hz.A[1],hz.B[1]), yy=Math.min(Y(hz.A[2]+hz.bord([0,0,1]).lo)+18,H-40); s+=rap(X(0),Y(hz.A[2]),X(0),yy+20)+cH(X(0),X(y1),yy,lc('L',y1),false)+cH(X(-D.app.a1/2),X(D.app.a1/2),yy+18,lc('p1',D.app.a1),false); }
-  else if(hz){const y0=Math.min(hz.A[1],hz.B[1]),y1=Math.max(hz.A[1],hz.B[1]),yy=Math.min(Y(Math.min(...Gm.B.map(b=>Math.min(b.A[2],b.B[2])+(b.vert?0:b.bord([0,0,1]).lo))))+18+(D.typ==='murJ'?20:0),H-24);s+=cH(X(y0),X(y1),yy,lc('L',y1-y0));}
+  else if(hz){const y0=Math.min(hz.A[1],hz.B[1]),y1=Math.max(hz.A[1],hz.B[1]);let yy=Math.min(Y(Math.min(...Gm.B.map(b=>Math.min(b.A[2],b.B[2])+(b.vert?0:b.bord([0,0,1]).lo))))+18+(D.typ==='murJ'?20:0),H-24);if(yBas>yy-pasC) yy=yBas+18;s+=cH(X(y0),X(y1),yy,lc('L',y1-y0));}
   if(D.typ==='murJ'){ const j=Gm.B[1], xx=X(0)-30, yb=Y(j.A[2]); s+=rap(X(0),yb,xx-4,yb)+rap(X(0),Y(0),xx-4,Y(0))+cV(xx,Y(0),yb,lc('h',-j.A[2]));
     const yy=Y(0)-(plan?18:22)-16*0; s+=rap(X(j.B[1]),Y(0),X(j.B[1]),yy-4)+cH(X(0),X(j.B[1]),Y(j.A[2])+18,lc('b',j.B[1]),false)+rap(X(j.B[1]),Y(0),X(j.B[1]),Y(j.A[2])+22); }
   if((D.typ==='L'||D.typ==='Lplaf')&&D.off>0){const b1=Gm.B[1],m=Gm.B[0],xx=X(m.A[1])-14;s+=rap(X(m.A[1]),Y(m.B[2]),xx-4,Y(m.B[2]))+cV(xx,Y(m.B[2]),Y(b1.A[2]),lc('o',D.off));}
   if((D.typ==='L'||D.typ==='Lplaf')&&D.nc>1){const b1=Gm.B[1],b2=Gm.B[2],xx=X(b1.B[1])+14;s+=rap(X(b1.B[1]),Y(b1.A[2]),xx+4,Y(b1.A[2]))+rap(X(b2.B[1]),Y(b2.A[2]),xx+4,Y(b2.A[2]))+cVd(xx,Y(b1.A[2]),Y(b2.A[2]),lc('h',Math.abs(b1.A[2]-b2.A[2])));}
   if(['UU','UUd'].includes(D.typ)){const b1=Gm.B[2],b2=Gm.B[3],yR=Math.max(b1.B[1],b2.B[1],D.Lt),xx=X(yR)+18;s+=rap(X(b1.B[1]),Y(b1.A[2]),xx+4,Y(b1.A[2]))+rap(X(b2.B[1]),Y(b2.A[2]),xx+4,Y(b2.A[2]))+cVd(xx,Y(b1.A[2]),Y(b2.A[2]),lc('h',b1.A[2]-b2.A[2]));}
-  if(D.typ==='UUd'){const zb=Gm.B[3].A[2]+Gm.B[3].bord([0,0,1]).lo, yy=Y(zb)+16, e=D.eUU, W2=D.W2; s+=rap(X(e),Y(zb+0.02),X(e),yy+4)+rap(X(e+W2),Y(zb+0.02),X(e+W2),yy+4)+(e>0.005?cH(X(0),X(e),yy,lc('e',e)):'')+cH(X(e),X(e+W2),yy,lc('W2',W2));}
-  let iv=0, ih={};
-  T.forEach((t,i)=>{ const b=Gm.B[t.bi], lib=lc('a'+(i+1),Math.abs(+t.pos||0)), cx=X(t.c[1]), cy=Y(t.c[2]);
-    if(b.vert){ const z0=D.typ==='plafond'?0:b.A[2], xx=X(yMax)+14+16*iv++; s+=rap(cx,cy,xx+4,cy)+rap(X(b.A[1]),Y(z0),xx+4,Y(z0))+cVd(xx,Y(z0),cy,lib); }
-    else { const y0=D.typ==='T'||D.typ==='murA'?0:b.A[1], n=ih[t.bi]=(ih[t.bi]||0)+1, top=Math.min(...T.filter(o=>o.bi===t.bi).map(o=>Y(o.c[2])-o.P.Dc/2000*k)), yy=top-(plan?14:46)-16*(n-1);
-      s+=rap(cx,cy,cx,yy-4)+rap(X(y0),Y(b.A[2]),X(y0),yy-4)+cH(X(y0),cx,yy,lib,true); } });
+  if(D.typ==='UUd'){const zb=Gm.B[3].A[2]+Gm.B[3].bord([0,0,1]).lo, yy=Y(zb)+16, e=D.eUU, W2=D.W2; s+=rap(X(e),Y(zb+0.02),X(e),yy+4)+rap(X(e+W2),Y(zb+0.02),X(e+W2),yy+4)+(e>0.005?cH(X(0),X(e),yy,lc('e',e)):'')+cH(X(e),X(e+W2),yy+(plan?0:15),lc('W2',W2));}
   if(opt.num??(NUM&&!plan)) s+=TOPO.etiquettes(topoS1(V),P=>[X(P[1]),Y(P[2])]);
-  return s+scu2D(W-44,H-34,'Y','Z','X',false)+`<text x="6" y="${H-6}" font-size="10" fill="#5f6670">${plan?'Cotes : voir tableau des configurations · X = axe des tuyaux':`X = axe des tuyaux · G (rouge) · vent W<tspan font-size="7" dy="2">y</tspan><tspan dy="-2"> (bleu) · cotes en mm</tspan>`}</text></svg>`;
+  return cadreVue(s,W,H,fl('fg','#e30009')+fl('fw','#0098db')+flc,'Vue de face (regard le long des tuyaux)',(x,y)=>scu2D(x,y,'Y','Z','X',false),plan?'Cotes : voir tableau des configurations · X = axe des tuyaux':'X = axe des tuyaux · G (rouge) · vent W<tspan font-size="7" dy="2">y</tspan><tspan dy="-2"> (bleu) · cotes en mm</tspan>');
 }
 function vueCote(D,V,opt={}){                             // plan X–Z
   const W=320,H=390,Gm=V.Gm,T=Gm.T; GM_COUR=Gm;
@@ -1445,7 +1466,7 @@ function vueCote(D,V,opt={}){                             // plan X–Z
   const fixM=$('fix').value, crap=fixM==='crap'&&Gm.appuis.some(a=>a.k==='plafond'), tige=fixM==='tige'&&Gm.appuis.some(a=>a.k==='mur');
   const cp=[[-0.6,Math.min(...zs)],[0.6,Math.max(...zs)+0.05]]; if(crap) projeter(crapPoints().ends.flat(),0).forEach(p=>cp.push(p)); Gm.appuis.filter(a=>surExist(a.k)).forEach(a=>projeter(fixPts(fixGeo(a,0.012)).ends.flat(),0).forEach(p=>cp.push(p))); projeter(ptsApp(Gm),0).forEach(p=>cp.push(p));
   const c=cadre(cp,W,H,40),X=c.X,Y=c.Y,k=c.k;
-  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%"><defs>${fl('fo','#d9822b')}<pattern id="pbet2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#d8d4cb"/></pattern></defs><text x="6" y="16" font-size="12" font-weight="700" fill="#114088">Vue de côté (axe X des tuyaux)</text>`;
+  const defs=`${fl('fo','#d9822b')}<pattern id="pbet2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#d8d4cb"/></pattern>`; let s='';
   Gm.appuis.forEach(a=>{ if(a===Gm.appuis[0]) s+=svgFix(X,Y,0,0.012)+svgApp(X,Y,0,'poteau'); if(a.k==='sol'&&!surExist('sol')) s+=hachures(X(-0.6),Y(a.pt[2]),X(0.6),Y(a.pt[2]),-8,8); if(a.k==='plafond'&&!crap&&!SANDW()) s+=hachures(X(-0.6),Y(0),X(0.6),Y(0),-8,-8); if(a.k==='plafond'&&crap) s+=svgCrap(X,Y,0);
     if(a.k==='mur'&&tige){ const a1=Math.max(num('fa1',120),20)/1000,a2=Math.max(num('fa2',120),20)/1000; s+=`<rect x="${X(-0.6)}" y="${Y(Math.max(...zs)+0.05)}" width="${1.2*k}" height="${(Math.max(...zs)-Math.min(...zs)+0.1)*k}" fill="url(#pbet2)" opacity=".8"/><rect x="${X(-a1/2-0.04)}" y="${Y(a2/2+0.04)}" width="${(a1+0.08)*k}" height="${(a2+0.08)*k}" fill="#171a1e" opacity=".85"/>`;
       [-1,1].forEach(sx=>[-1,1].forEach(sz=>{ s+=`<circle cx="${X(sx*a1/2)}" cy="${Y(sz*a2/2)}" r="4" fill="#e30009" stroke="#fff"/>`; })); s+=`<text x="${X(0)}" y="${Y(-a2/2-0.04)+12}" font-size="9" text-anchor="middle" fill="#5f6670">platine et 4 tiges sur le mur (vue de face du mur)</text>`; }
@@ -1455,12 +1476,14 @@ function vueCote(D,V,opt={}){                             // plan X–Z
     if(b.vert||Math.abs(b.dir[2])>0.05){const z0=Math.min(b.A[2],b.B[2]),z1=Math.max(b.A[2],b.B[2]);s+=`<rect x="${X(o.lo)}" y="${Y(z1)}" width="${Math.max(e*k,4)}" height="${(z1-z0)*k}" fill="#cfd8e3" stroke="#171a1e" opacity=".9"/>`;}
     else{const v=b.bord([0,0,1]);s+=`<rect x="${X(o.lo)}" y="${Y(b.A[2]+v.hi)}" width="${Math.max(e*k,4)}" height="${Math.max((v.hi-v.lo)*k,3)}" fill="#cfd8e3" stroke="#171a1e"/>`;}});
   s+=svgApp(X,Y,0,'fix');
-  const vus={};
-  T.forEach((t,i)=>{const y=Y(t.c[2]),r=t.P.Dc/2000*k,key=t.bi,dy=-(vus[key]=(vus[key]??-1)+1)*14;
-    s+=`<rect x="${X(-0.6)}" y="${y-r}" width="${1.2*k}" height="${2*r}" fill="#0b5d73" opacity=".18" stroke="#0b5d73"/><text x="${X(-0.56)}" y="${y+4+dy}" font-size="10" fill="#0b5d73" font-weight="700">${escH(t.nom)}</text>`;
-    if(D.cT&&!opt.plan) s+=`<line x1="${X(0)+10}" y1="${y+dy}" x2="${X(0)+46}" y2="${y+dy}" stroke="#d9822b" stroke-width="2" marker-end="url(#fo)"/><text x="${X(0)+50}" y="${y+4+dy}" font-size="9.5" fill="#d9822b">${escH(t.nom)} : F<tspan font-size="7" dy="2">x</tspan><tspan dy="-2"> = ${f(Math.abs(V.CC.detail[i].T[0]),2)} kN</tspan></text>`;});
+  /* tuyaux superposés dans cette vue : une seule bande ; repères et efforts F_x empilés à hauteur de leur tuyau (4.01) */
+  const bandes=new Set(); T.forEach(t=>{ const y=Y(t.c[2]), r=t.P.Dc/2000*k, cle=Math.round(y)+'|'+Math.round(r); if(bandes.has(cle)) return; bandes.add(cle); s+=`<rect x="${X(-0.6)}" y="${y-r}" width="${1.2*k}" height="${2*r}" fill="#0b5d73" opacity=".18" stroke="#0b5d73"/>`; });
+  const rang=[...T.keys()].sort((a,b)=>{ const d=Y(T[a].c[2])-Y(T[b].c[2]); return T[a].bi===T[b].bi&&Math.abs(d)<14?a-b:d; }), yE=espacer(rang.map(i=>Y(T[i].c[2])),14), HL='stroke="#fff" stroke-width="2.5" paint-order="stroke"';
+  rang.forEach((i,j)=>{ const t=T[i], y=yE[j];
+    s+=`<text x="${X(-0.56)}" y="${y+4}" font-size="10" fill="#0b5d73" font-weight="700" ${HL}>${escH(t.nom)}</text>`;
+    if(D.cT&&!opt.plan) s+=`<line x1="${X(0)+10}" y1="${y}" x2="${X(0)+46}" y2="${y}" stroke="#d9822b" stroke-width="2" marker-end="url(#fo)"/><text x="${X(0)+50}" y="${y+4}" font-size="9.5" fill="#d9822b" ${HL}>${escH(t.nom)} : F<tspan font-size="7" dy="2">x</tspan><tspan dy="-2"> = ${f(Math.abs(V.CC.detail[i].T[0]),2)} kN</tspan></text>`; });
   if(opt.num??(NUM&&!opt.plan)) s+=TOPO.etiquettes(topoS1(V),P=>[X(P[0]),Y(P[2])],{sections:false});
-  return s+scu2D(W-44,H-34,'X','Z','Y',true)+`<text x="6" y="${H-6}" font-size="10" fill="#5f6670">X = axe des tuyaux · F<tspan font-size="7" dy="2">x</tspan><tspan dy="-2"> : frottement / dilatation (±)</tspan></text></svg>`;
+  return cadreVue(s,W,H,defs,'Vue de côté (axe X des tuyaux)',(x,y)=>scu2D(x,y,'X','Z','Y',true),'X = axe des tuyaux · F<tspan font-size="7" dy="2">x</tspan><tspan dy="-2"> : frottement / dilatation (±)</tspan>');
 }
 
 /* =====================================================================
