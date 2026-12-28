@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.99"></script>
-<script src="../commun/suivi.js?v=3.99"></script>
-<script src="../commun/projet.js?v=3.99"></script>
+<script src="../commun/auth.js?v=4.00"></script>
+<script src="../commun/suivi.js?v=4.00"></script>
+<script src="../commun/projet.js?v=4.00"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — CS Cahier de supportage</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.99">
-<script src="../commun/acier.js?v=3.99"></script>
-<script src="../commun/cahier.js?v=3.99"></script>
-<script src="../commun/libertes.js?v=3.99"></script>
-<script src="../commun/fipsup.js?v=3.99"></script>
-<script src="../commun/pictos-s1.js?v=3.99"></script>
-<script src="../commun/notes.js?v=3.99"></script>
-<script src="../commun/ident.js?v=3.99"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.99"></script>
-<script src="../commun/data/gabarit-a2.js?v=3.99"></script>
-<script src="../commun/dessin.js?v=3.99"></script>
-<script src="../commun/topo.js?v=3.99"></script>
-<script src="../commun/zip.js?v=3.99"></script>
-<script src="../commun/laser.js?v=3.99"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=4.00">
+<script src="../commun/acier.js?v=4.00"></script>
+<script src="../commun/cahier.js?v=4.00"></script>
+<script src="../commun/libertes.js?v=4.00"></script>
+<script src="../commun/fipsup.js?v=4.00"></script>
+<script src="../commun/pictos-s1.js?v=4.00"></script>
+<script src="../commun/notes.js?v=4.00"></script>
+<script src="../commun/ident.js?v=4.00"></script>
+<script src="../commun/data/gabarit-a3.js?v=4.00"></script>
+<script src="../commun/data/gabarit-a2.js?v=4.00"></script>
+<script src="../commun/dessin.js?v=4.00"></script>
+<script src="../commun/topo.js?v=4.00"></script>
+<script src="../commun/zip.js?v=4.00"></script>
+<script src="../commun/laser.js?v=4.00"></script>
 <script src="../commun/lib/xlsx/xlsx.mini.min.js"></script>
-<script src="exec.js?v=3.99"></script>
+<script src="exec.js?v=4.00"></script>
 <style>
   .picto{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;border:1px solid var(--line);border-radius:6px;padding:2px 8px 2px 2px;background:#fff;font-size:12.5px;cursor:default}
   .picto.choix{cursor:pointer;border-color:#1f6fd1}.picto svg{width:44px;height:35px}.picto.mini{padding:0;border:0;background:none}.picto.mini svg{width:30px;height:24px}
@@ -126,7 +126,7 @@
   <div class="card" id="secCart"><h2>Identification</h2><div id="rCartouche"></div></div>
   <div class="card noprint" id="cGestion"><h2>Supports du cahier</h2>
     <div class="actions" style="margin-top:0">
-      <a href="../supports/?v=3.99"><button type="button" title="Créer et calculer un support type dans S1, puis « Ajouter au cahier »">➕ Type calculé (S1)</button></a>
+      <a href="../supports/?v=4.00"><button type="button" title="Créer et calculer un support type dans S1, puis « Ajouter au cahier »">➕ Type calculé (S1)</button></a>
       <button class="sec" id="addNC" type="button" title="Réserver un type (quantités, repères) à calculer plus tard dans S1">➕ Type à calculer</button>
       <button class="sec" id="addSPE" type="button" title="Support spécial dessiné à part (AutoCAD, Plant 3D, Advance Steel)">➕ Support spécial</button>
       <button class="sec" id="recalc" type="button">⟳ Recalculer tout</button>
@@ -264,16 +264,23 @@ function invalider(T){ (T?[T]:K.types).forEach(t=>{ if(t.kind==='s1'&&t.etat) t.
 let api=null;
 /* ---------- schéma coté (lettres) de chaque type, pour remplir les configurations sans ouvrir S1 ---------- */
 let moteurOccupe=false, schemaEnCours=false; const SCH_ESSAI=new Set(); const SCH_OUVERT=new Set(); try{ JSON.parse(localStorage.getItem('fip.replie.cs.schemas')||'[]').forEach(x=>SCH_OUVERT.add(x)); }catch(e){}
+/* vues à jour (4.00) : empreinte du support dessiné (état S1 + cotes de la 1re configuration) gardée avec les vues ; un support réenregistré
+   depuis S1, ou une cote modifiée, change l'empreinte et les vues sont redessinées (avant : dessin du premier enregistrement conservé) */
+const empreinte=T=>{ const x=JSON.stringify([T.etat,T.cotes0||{},T.configs[0].cotes||{}]); let a=5381,b=52711; for(let i=0;i<x.length;i++){ const k=x.charCodeAt(i); a=(a*33^k)>>>0; b=(b*31+k)>>>0; } return a.toString(36)+b.toString(36); };
+const vuesAJour=T=>!!(T.vues&&T.vues.face&&T.vues.emp===empreinte(T));
+const aDessiner=()=>K.types.filter(T=>T.kind==='s1'&&T.etat&&!vuesAJour(T)&&!SCH_ESSAI.has(T.id+empreinte(T)));
 async function schemasManquants(){
-  if(schemaEnCours) return; const L=K.types.filter(T=>T.kind==='s1'&&T.etat&&!(T.vues&&T.vues.face)&&!SCH_ESSAI.has(T.id)); if(!L.length) return;
+  if(schemaEnCours||!aDessiner().length) return;
   if(moteurOccupe){ setTimeout(schemasManquants,1000); return; }
   schemaEnCours=true;
-  try{ const A=await moteur();
-    for(const T of L){ if(moteurOccupe) break; SCH_ESSAI.add(T.id);
+  try{ const A=await moteur(), faits=[]; let defs=false;
+    for(const T of aDessiner()){ if(moteurOccupe) break; SCH_ESSAI.add(T.id+empreinte(T));
       A.charger(T.etat); A.appliquerCotes({...(T.cotes0||{}),...(T.configs[0].cotes||{})});
-      if(!T.cotesDef) T.cotesDef=A.cotes(); if(!T.cotes0) T.cotes0=A.cotesValeurs();
-      const v=A.vues(); T.vues={...(T.vues||{}),face:v.face,cote:v.cote}; }
-    enr(); gestion(); }
+      if(!T.cotesDef){ T.cotesDef=A.cotes(); defs=true; } if(!T.cotes0){ T.cotes0=A.cotesValeurs(); defs=true; }
+      const v=A.vues(); T.vues={face:v.face,cote:v.cote,planche:null,emp:empreinte(T)}; delete IMG[T.id]; faits.push(T); }
+    if(faits.length){ enr(); if(defs) gestion();
+      else faits.forEach(T=>{ const el=document.querySelector(`details[data-sch="${T.id}"]`); if(el) el.outerHTML=blocSchema(T,K.types.indexOf(T),T.cotesDef||[]); });   // schéma seul : ne pas interrompre une saisie dans le tableau
+      fiches(); } }
   catch(e){ console.warn('schémas cotés',e); }
   finally{ schemaEnCours=false; } }
 function blocSchema(T,ti,defs){
@@ -281,7 +288,7 @@ function blocSchema(T,ti,defs){
   const v=T.vues||{}, ouvert=!SCH_OUVERT.has('x'+T.id);
   const leg=defs.map(d=>`<span data-leg="${h(d.l)}"><b>${h(d.l)}</b> : ${h(d.lib||'')}</span>`).join('');
   return `<details class="schema" data-sch="${T.id}" ${ouvert?'open':''}><summary>📐 Schéma coté du type ${h(T.nom)} – les lettres correspondent aux colonnes du tableau</summary>
-    <div class="schVues">${v.face?`<div>${v.face}</div><div>${v.cote||''}</div>`:`<div class="note">${T.etat?'⏳ Schéma en cours de génération (moteur S1)…':'Type à calculer : le schéma apparaîtra une fois le type créé dans S1.'}</div>`}<div class="schLeg">${leg}<div class="note">Valeurs de cotes en mm. Cliquer dans une case du tableau met la lettre correspondante en évidence sur le schéma.</div></div></div></details>`; }
+    <div class="schVues">${v.face&&(vuesAJour(T)||SCH_ESSAI.has(T.id+empreinte(T)))?`<div>${v.face}</div><div>${v.cote||''}</div>`:`<div class="note">${T.etat?'⏳ Schéma en cours de génération (moteur S1)…':'Type à calculer : le schéma apparaîtra une fois le type créé dans S1.'}</div>`}<div class="schLeg">${leg}<div class="note">Valeurs de cotes en mm. Cliquer dans une case du tableau met la lettre correspondante en évidence sur le schéma.</div></div></div></details>`; }
 /* aperçu du plan du type (cartouche, vues, nomenclature) : même rendu que la planche imprimée / exportée en DXF */
 function blocPlan(T){ const md=modePlans(); if(T.kind==='spe'||md==='schema') return '';
   const ouvert=PLAN_OUVERT.has(T.id), corps=!T.etat?'<div class="note">Type à calculer : le plan apparaîtra une fois le type créé dans S1.</div>':(exec()?T.configs[0].planche:T.vues?.planche)?`<div class="planche ${md}" style="border:1px solid var(--line);background:#fff">${exec()?T.configs[0].planche:T.vues.planche}</div><div class="note">Planche ${md} du type ${h(T.nom)} (${exec()?'configuration '+repere(T,T.configs[0]):'1re configuration'}) : vérifier le cartouche, les vues, les échelles et la nomenclature avant l'export DXF.</div>`:'<div class="note">Plan non généré : « ⟳ Recalculer tout » ou « 🖼 Générer plans et perspectives ».</div>';
@@ -302,8 +309,8 @@ async function recalculer0(avecImages){
   for(const T of L){
     A.charger(T.etat); A.appliquerCotes(T.cotes0||{}); T.etat=A.etat(); T.cotesDef=A.cotes(); T.cotes0={...A.cotesValeurs(),...(T.cotes0||{})};
     const md=modePlans();
-    if(md==='schema') T.vues=A.vues();
-    if(avecImages&&md==='schema') IMG[T.id]=await A.perspective();
+    if(md==='schema'){ A.appliquerCotes({...T.cotes0,...(T.configs[0].cotes||{})}); T.vues=A.vues();       // 1re configuration
+      delete IMG[T.id]; if(avecImages) IMG[T.id]=await A.perspective(); }
     for(const c of T.configs){ $('etat').innerHTML=`<div class="msg info">⏳ Calcul ${++i} / ${nTot} : ${h(repere(T,c))}…</div>`;
       A.appliquerCotes({...T.cotes0,...(c.cotes||{})}); c.resume=A.resume(); }
     T.resume=T.configs[0].resume;
@@ -311,6 +318,7 @@ async function recalculer0(avecImages){
     if(md!=='schema'){ A.appliquerCotes({...T.cotes0,...(T.configs[0].cotes||{})});                     // planche dessinée sur la 1re configuration
     T.vues=A.vues(md==='schema'?{}:argsPlanche(T,A,md));
     }
+    T.vues.emp=empreinte(T);
   }
   if(exec()){ EXD=EXEC.collecter(); const md=modePlans();      // un plan coté par configuration, avec platines et chevilles d'AN1
     for(const T of L) for(const c of T.configs){ $('etat').innerHTML=`<div class="msg info">⏳ Plan d'exécution ${h(repere(T,c))}…</div>`; A.charger(T.etat); A.appliquerCotes({...T.cotes0,...(c.cotes||{})}); T.decal=A.decalCotes(retourT(T)); c.planche=A.vues(argsPlanche(T,A,md,c)).planche; } }
@@ -346,7 +354,7 @@ $('dxfCS').onclick=()=>occupe($('dxfCS'),async()=>{ const L=typesS1(); if(!L.len
 const occupe=async(b,fn)=>{ b.disabled=true; try{ await fn(); }catch(e){ alert('Calcul impossible : '+e.message); } finally{ b.disabled=false; } };
 $('recalc').onclick=()=>occupe($('recalc'),()=>recalculer(false));
 $('genFiches').onclick=()=>occupe($('genFiches'),()=>recalculer(true));
-const besoinImages=()=>sec('plans')&&(modePlans()!=='schema'&&detList().some(d=>!DET[d.lia])||false)||sec('plans')&&K.types.some(T=>T.kind==='s1'&&T.etat&&(exec()?T.configs.some(c=>!c.planche):modePlans()==='schema'?!IMG[T.id]:!T.vues?.planche));
+const besoinImages=()=>sec('plans')&&(modePlans()!=='schema'&&detList().some(d=>!DET[d.lia])||false)||sec('plans')&&K.types.some(T=>T.kind==='s1'&&T.etat&&(exec()?T.configs.some(c=>!c.planche):modePlans()==='schema'?!IMG[T.id]||!vuesAJour(T):!T.vues?.planche));
 async function preparer(){ if(K.aRecalc||besoinImages()||K.types.some(T=>T.kind==='s1'&&T.etat&&T.configs.some(c=>!c.resume))) await recalculer(sec('plans')); }
 async function imprimer(){ try{ await preparer(); }catch(e){} setTimeout(()=>window.print(),120); }
 
@@ -645,14 +653,14 @@ function tout(){
 /* ---------------- fichier ---------------- */
 const CFG={code:'CS',titre:'Cahier de supportage',zones:()=>[...document.querySelectorAll('#res > .card:not(.noprint):not([hidden]), #rTypes > .card')],donnees:()=>[],avant:async()=>{ await preparer(); },nom:()=>K.affaire.num||K.affaire.intitule};
 function demarrer(){ syncC1(); afficherAffaire(); majRevs(); afficherOpts(); afficherParams(); tout(); }
-window.addEventListener('storage',e=>{ if(e.key===CAHIER.CLE||e.key==='fip.climat'){ K=CAHIER.lire(); demarrer(); } });
+window.addEventListener('storage',e=>{ if(e.key===CAHIER.CLE||e.key==='fip.climat'){ if(e.key===CAHIER.CLE){ IMG={}; DET={}; } K=CAHIER.lire(); demarrer(); } });   // cahier modifié dans un autre onglet (S1) : perspectives et détails à refaire
 if(!CAHIER.existe()) enr(); else enr();               // enregistre la migration éventuelle (v1 → v2)
 initRevs(); demarrer();
 </script>
-<script src="../commun/replier.js?v=3.99"></script>
-<script src="../commun/aide.js?v=3.99"></script>
-<script src="aide-cs.js?v=3.99"></script>
-<script src="../commun/export.js?v=3.99"></script>
+<script src="../commun/replier.js?v=4.00"></script>
+<script src="../commun/aide.js?v=4.00"></script>
+<script src="aide-cs.js?v=4.00"></script>
+<script src="../commun/export.js?v=4.00"></script>
 <script>EXPORT.init(CFG);</script>
 </body>
 </html>
