@@ -101,10 +101,10 @@ const CH = (() => {
     ["I-pays", "I – toiture accessible avec aménagement paysager", 3.0, null, "projet", 0.7, 0.7, 0.6, "AN §6.3.4.1 : minimum recommandé 3 kN/m² (Qk selon l'usage)"],
     ["perso", "Valeur du projet (cahier des charges)", null, null, "projet", 0.7, 0.7, 0.6, "Cahier des charges du maître d'ouvrage"],
   ].map(([c, n, qk, Qk, aire, p0, p1, p2, ref, verif]) => ({ c, n, qk, Qk, aire, psi: [p0, p1, p2], ref, verif: !!verif }));
-  /* charges horizontales sur garde-corps et parois : Tab. 6.12(NF) ; industrie NF E 85-015 §7.3.2 (vérifié) ; machines spéciales NF EN ISO 14122-3 §8.2.2 (vérifié) */
+  /* charges horizontales sur garde-corps et parois : Tab. 6.12(NF) ; industrie NF E 85-015 §7.3.2 (vérifié) ; machines spéciales NF EN ISO 14122-3 §8.2.2 (vérifié) ; bâtiment NF P 01-012:2024 §7.1 (vérifié en 3.93) */
   const GARDE_CORPS = [
     ["A", "Catégorie A (habitation)", 0.6, "Tab. 6.12(NF)"], ["B", "Catégories B et C1", 0.6, "Tab. 6.12(NF)"], ["C", "Catégories C2 à C4 et D", 1.0, "Tab. 6.12(NF)"], ["C5", "Catégorie C5 (foules)", 3.0, "Tab. 6.12(NF)"], ["E", "Catégorie E (stockage) – minimum", 2.0, "Tab. 6.12(NF) NOTE 1 : valeur minimale selon la destination"],
-    ["P01", "Garde-corps de bâtiment – NF P 01-012 (valeur de la norme à saisir)", null, "NF P 01-012", true],
+    ["P01", "Garde-corps de bâtiment – NF P 01-012 (2024) : qk selon la catégorie d'usage (0,6 / 1,0 / 3,0, à saisir)", null, "NF P 01-012 (nov. 2024) §7.1.1 Tab. 2 : q_k = 0,6 kN/m (A, B), 1,0 (C1 à C4, D), 3,0 (C5), identiques au Tab. 6.12(NF), appliqués à 1,0 m au-dessus de la zone d'activité ; §7.1.2 : 0,27 kN ponctuel vers l'intérieur au milieu de la travée ; §7.1.3 : 0,67 kN vertical sur la lisse haute ; §7.1 : vérification élastique sous γq = 1,5 et γm du matériau, ancrages compris ; chocs : NF P 01-013"],
     ["E85", "Garde-corps industriel – NF E 85-015 (30 daN/m)", 0.3, "NF E 85-015 §7.3.2.1 : Fmin,ser = 300·L N (flèche < 30 mm, résiduelle ≤ 3 mm) ; §7.3.2.2 : Fult = γM1 × 1,5 × Fmin,ser = 1,725 Fmin,ser (γM1 = 1,15 à défaut) ; §7.3.4 (calcul) : flèche ≤ 30 mm sous 1,2 Fmin,ser, comportement élastique sous 1,2 Fult"],
     ["ISO", "Accès aux machines (machine spéciale) – NF EN ISO 14122-3 (30 daN/m)", 0.3, "NF EN ISO 14122-3 §8.2.2 : FU = 300 N/m × L (flèche ≤ 30 mm) ; FS = 1,75 FU = 525 N/m × L"],
     ["perso", "Valeur du projet", null, "Cahier des charges"],
