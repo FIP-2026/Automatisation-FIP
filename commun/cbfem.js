@@ -7,8 +7,9 @@
    - béton : appui de Winkler unilatéral (compression seule), raideur k_c = E_cm / h_c ; k_c peut être une fonction k_c(x, y) (3.36, AS2 : appui
      sur la semelle d'acier en vis-à-vis, nul au-delà de sa largeur) ;
    - chevilles : ressorts en traction seule de raideur k_a (déplacement de l'ETE ou tige E_s·A_s/L) ;
-   - profilé : parois indéformables dans leur plan (section plane w = w0 + θ1·y − θ2·x imposée par pénalité le long
+   - profilé : par défaut, parois indéformables dans leur plan (section plane w = w0 + θ1·y − θ2·x imposée par pénalité le long
      des lignes moyennes des parois) ; N, Mx, My appliqués à ce corps rigide (au centre de la platine) ;
+     avec o.tronc (3.96, tiges préscellées d'AN1) : parois déformables sur un tronçon de hauteur H, section plane en tête (voir troncon()) ;
    - raidisseurs (3.06) : plats verticaux soudés au profilé et à la platine, modélisés en poutres de Timoshenko de hauteur
      variable h(s) (triangulaire, chanfreinée ou rectangulaire) le long de leur pied, section en T avec une bande de platine
      pour semelle (3.08), acier élastique – parfaitement plastique (rigidité sécante, critère de von Mises sur σ = M·z_s/I au
@@ -148,14 +149,15 @@ const CBFEM = (() => {
     return { n, haut, pos, v: new Float64Array(pos[n]) };
   }
   const idx = (S, i, j) => S.pos[j] + (i - S.haut[j]);          // i ≤ j, i ≥ haut[j]
-  function factoriser(S) {
-    const { n, haut, pos, v } = S;
+  /* nI (facultatif) : seules les nI premières inconnues sont éliminées ; le bloc restant contient alors le complément de Schur (condensation statique) */
+  function factoriser(S, nI) {
+    const { n, haut, pos, v } = S; if (nI == null) nI = n;
     for (let j = 0; j < n; j++) {
       const hj = haut[j], pj = pos[j] - hj;
-      for (let i = hj + 1; i < j; i++) { const hi = haut[i], pi = pos[i] - hi; let s = v[pj + i]; for (let k = Math.max(hi, hj); k < i; k++) s -= v[pi + k] * v[pj + k]; v[pj + i] = s; }
+      for (let i = hj + 1; i < j; i++) { const hi = haut[i], pi = pos[i] - hi; let s = v[pj + i]; const kf = Math.min(i, nI); for (let k = Math.max(hi, hj); k < kf; k++) s -= v[pi + k] * v[pj + k]; v[pj + i] = s; }
       let d = v[pj + j];
-      for (let i = hj; i < j; i++) { const l = v[pj + i] / v[pos[i] + i - haut[i]]; d -= l * v[pj + i]; v[pj + i] = l; }
-      if (!(Math.abs(d) > 1e-12)) throw new Error("Modèle CBFEM instable (aucune cheville tendue ni appui actif).");
+      for (let i = hj, im = Math.min(j, nI); i < im; i++) { const l = v[pj + i] / v[pos[i] + i - haut[i]]; d -= l * v[pj + i]; v[pj + i] = l; }
+      if (j < nI && !(Math.abs(d) > 1e-12)) throw new Error("Modèle CBFEM instable (aucune cheville tendue ni appui actif).");
       v[pj + j] = d;
     }
   }
@@ -180,8 +182,66 @@ const CBFEM = (() => {
     return { k, L: ES * As / k, As, src: chimique ? "tige E_s·A_s/L, L = 80 mm (calée sur 7 notes de comparaison, contrôlée sur 8, M10 à M30)" : `${fiss ? 125 : 160} kN/mm en béton ${fiss ? "" : "non "}fissuré (calée sur 4 notes de comparaison, contrôlée sur 4, HST4 M8 à M20)` };
   }
 
+  /* ---------- tronçon de profilé à parois déformables (3.96, o.tronc = { H, fy }) ----------
+     Chaque paroi est une membrane (contraintes planes, quadrilatères à 4 nœuds avec modes incompatibles ; épaisseur t, hauteur H) ; ddl par nœud : w (vertical) et
+     s (horizontal, le long de la paroi). Parois liées entre elles par w à leurs jonctions. Tête (z = H) : section plane (w0, θ1, θ2, χ), libre de se
+     translater et de tourner autour de l'axe vertical. Pied : s nul (platine rigide dans son plan), w lié à la platine. Acier élastique –
+     plastique, écrouissage E/100 (NF EN 1993-1-5 §C.6 (2) c ; rigidité sécante, von Mises de membrane au centre de l'élément). Les nœuds intérieurs sont condensés : il reste les w du pied,
+     les ddl de section plane et le pied de chaque raidisseur (w moyen de la paroi sur la hauteur du raidisseur). La flexion des parois hors de leur plan
+     ne compte que par la rigidité de rotation 4·D/H qu'elle oppose à la platine (bande encastrée en tête, D = E·t³/(12·(1 − ν²))) : la platine n'est plus encastrée
+     sur les parois. Contrôlé sur quatre pieds de poteau recalculés en coques sous Nastran (tige la plus tendue : écart de 4 % au plus). */
+  function troncon(W, H, fy, h, om, raid) {
+    const N = [], key = {}, noeud = (x, y) => { const k = x.toFixed(2) + "_" + y.toFixed(2); if (key[k] == null) { key[k] = N.length; N.push({ x, y }); } return key[k]; };
+    const L = W.map((w, i) => { const l = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), tx = (w.b[0] - w.a[0]) / l, ty = (w.b[1] - w.a[1]) / l, c = [0, l];
+      W.forEach((z, j) => { if (j !== i) [z.a, z.b].forEach((q) => { const s = (q[0] - w.a[0]) * tx + (q[1] - w.a[1]) * ty, d = Math.abs((q[0] - w.a[0]) * ty - (q[1] - w.a[1]) * tx); if (d < 0.5 && s > 0.5 && s < l - 0.5) c.push(s); }); });
+      c.sort((a, b) => a - b); const S = [0]; for (let k = 1; k < c.length; k++) { const d = c[k] - c[k - 1]; if (d < 0.5) continue; const n = Math.max(1, Math.ceil(d / h - 1e-6)); for (let q = 1; q <= n; q++) S.push(c[k - 1] + d * q / n); }
+      return { w, l, tx, ty, S, n: S.map((s) => noeud(w.a[0] + tx * s, w.a[1] + ty * s)) }; });
+    // niveaux : maille h en pied, progression 1,25
+    const Z = [0]; { let d = h; const v = [0]; while (v[v.length - 1] < H) { v.push(v[v.length - 1] + d); d *= 1.25; } const k = H / v[v.length - 1]; for (let i = 1; i < v.length; i++) Z.push(v[i] * k); }
+    const nz = Z.length - 1, nb = N.length; let m = nb; L.forEach((q) => { q.s0 = m; m += q.S.length; });      // m : ddl par niveau (w des nœuds, puis s de chaque paroi)
+    const nI = m * (nz - 1) + 3, UX = nI - 3, NK = nb + 4 + 2 * raid.length, nT = nI + NK, R0 = nI + nb;                   // ddl conservés : w du pied, (w0, θ1, θ2, χ), pieds de raidisseurs (w puis θ)
+    const dw = (n, k) => (k === 0 ? [[nI + n, 1]] : k === nz ? [[R0, 1], [R0 + 1, N[n].y], [R0 + 2, -N[n].x], [R0 + 3, om(N[n].x, N[n].y)]] : [[(k - 1) * m + n, 1]]),
+      dsx = (q, i, k) => (k === 0 ? [] : k === nz ? [[UX, q.tx], [UX + 1, q.ty], [UX + 2, (N[q.n[i]].x * q.ty - N[q.n[i]].y * q.tx) / H]] : [[(k - 1) * m + q.s0 + i, 1]]);
+    // éléments : rigidité de membrane (E = 1, t = 1) et matrice des déformations au centre
+    const memb = (a, b) => { const g = 1 / Math.sqrt(3), XI = [-1, 1, 1, -1], ET = [-1, -1, 1, 1], c = 1 / (1 - NU * NU), D = [[c, c * NU, 0], [c * NU, c, 0], [0, 0, c * (1 - NU) / 2]], K = Array.from({ length: 12 }, () => new Float64Array(12));
+      const Bm = (xi, et) => { const B = [new Float64Array(12), new Float64Array(12), new Float64Array(12)]; for (let i = 0; i < 4; i++) { const dx = XI[i] * (1 + ET[i] * et) / (2 * a), dy = ET[i] * (1 + XI[i] * xi) / (2 * b); B[0][2 * i] = dx; B[1][2 * i + 1] = dy; B[2][2 * i] = dy; B[2][2 * i + 1] = dx; }
+        B[0][8] = -4 * xi / a; B[2][9] = -4 * xi / a; B[2][10] = -4 * et / b; B[1][11] = -4 * et / b; return B; };
+      for (const xi of [-g, g]) for (const et of [-g, g]) { const B = Bm(xi, et); for (let r = 0; r < 12; r++) for (let q = 0; q < 12; q++) { let v = 0; for (let u = 0; u < 3; u++) for (let z = 0; z < 3; z++) v += B[u][r] * D[u][z] * B[z][q]; K[r][q] += v * a * b / 4; } }
+      for (let p = 11; p >= 8; p--) for (let r = 0; r < p; r++) { const f = K[r][p] / K[p][p]; for (let q = 0; q < p; q++) K[r][q] -= f * K[p][q]; }      // élimination des modes incompatibles
+      return { K, B: Bm(0, 0) }; };
+    const cache = {}, EL = []; L.forEach((q, iw) => { for (let i = 0; i < q.S.length - 1; i++) for (let k = 0; k < nz; k++) { const a = q.S[i + 1] - q.S[i], b = Z[k + 1] - Z[k], c = a.toFixed(3) + "_" + k; if (!cache[c]) cache[c] = memb(a, b);
+      const d = [dsx(q, i, k), dw(q.n[i], k), dsx(q, i + 1, k), dw(q.n[i + 1], k), dsx(q, i + 1, k + 1), dw(q.n[i + 1], k + 1), dsx(q, i, k + 1), dw(q.n[i], k + 1)]; EL.push({ iw, M: cache[c], t: q.w.t, d, s: 1, r: 0, z: (Z[k] + Z[k + 1]) / 2 }); } });
+    // raidisseurs : w moyen de la paroi la plus proche sur la hauteur du raidisseur (niveaux 1 à k)
+    const LR = raid.map((r, ir) => { let best = null; L.forEach((q) => { const d = distSeg(r.a, q.w.a, q.w.b) - q.w.t / 2; if (!best || d < best.d) best = { d, q }; }); const q = best.q, s = Math.max(0, Math.min(q.l, (r.a[0] - q.w.a[0]) * q.tx + (r.a[1] - q.w.a[1]) * q.ty)); let i = 0; while (i < q.S.length - 2 && s > q.S[i + 1]) i++;
+      const u = (s - q.S[i]) / (q.S[i + 1] - q.S[i]), ks = []; for (let k = 1; k < nz; k++) if (k === 1 || Z[k] <= r.H + 1e-6) ks.push([k, (Z[k + 1] - Z[k - 1]) / 2]); const sm = ks.reduce((x, y) => x + y[1], 0), g = [[R0 + 4 + ir, -1], [R0 + 1, r.a[1] - q.w.a[1] - q.ty * s], [R0 + 2, -(r.a[0] - q.w.a[0] - q.tx * s)]];      // pied décalé de l'axe de la paroi : pente de la section plane
+      ks.forEach(([k, p]) => { g.push([(k - 1) * m + q.n[i], p / sm * (1 - u)], [(k - 1) * m + q.n[i + 1], p / sm * u]); }); return g; });
+    /* raidisseur adossé, dans le prolongement ou au droit d'une paroi parallèle : rotation du pied = pente moyenne −∂s/∂z du bord de cette paroi sur la hauteur du raidisseur */
+    const LT = raid.map((r, ir) => { if (!r.enc) return null; const l = Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), ux = (r.b[0] - r.a[0]) / l, uy = (r.b[1] - r.a[1]) / l; let g = null, dm = Infinity;
+      L.forEach((q) => { const c = ux * q.tx + uy * q.ty; if (Math.abs(c) < 0.99) return; [[q.w.a, 0], [q.w.b, q.S.length - 1]].forEach(([e, i]) => { const dx = r.a[0] - e[0], dy = r.a[1] - e[1], d = Math.hypot(dx, dy); if (Math.abs(dx * uy - dy * ux) > q.w.t / 2 + r.t / 2 || d >= dm || d > 1.5 * Math.max(...W.map((w) => w.t)) + 1) return; dm = d;
+        const ks = []; for (let k = 1; k < nz; k++) if (k === 1 || Z[k] <= r.H + 1e-6) ks.push(k); const s2 = ks.reduce((x, k) => x + Z[k] * Z[k], 0); g = [[R0 + 4 + raid.length + ir, 1]].concat(ks.map((k) => [(k - 1) * m + q.s0 + i, c * Z[k] / s2])); }); }); return g; });
+    const haut = new Int32Array(nT); for (let j = 0; j < nT; j++) haut[j] = j; const lie = (dl) => { const mn = Math.min(...dl); dl.forEach((d) => { if (mn < haut[d]) haut[d] = mn; }); };
+    EL.forEach((e) => lie(e.d.flatMap((g) => g.map((z) => z[0])))); LR.concat(LT.filter(Boolean)).forEach((g) => lie(g.map((z) => z[0]))); for (let j = nI; j < nT; j++) haut[j] = 0; for (let j = UX; j < nI; j++) haut[j] = 0;
+    let S = null, sale = true, KC = null;
+    const condenser = () => { if (!sale) return KC; sale = false; S = ciel(nT, haut); const add = (i, j, v) => { if (i <= j) S.v[idx(S, i, j)] += v; }, tm = Math.max(...W.map((w) => w.t));
+      for (const e of EL) { const f = ES * e.t * e.s; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const v = f * e.M.K[r][c]; for (const [i, a] of e.d[r]) for (const [j, b] of e.d[c]) add(i, j, v * a * b); } }
+      for (let j = UX; j < nI; j++) add(j, j, 1e-6 * ES * tm);
+      LR.forEach((g) => { for (const [i, a] of g) for (const [j, b] of g) add(i, j, 1e3 * ES * tm * a * b); });
+      LT.forEach((g) => { if (g) for (const [i, a] of g) for (const [j, b] of g) add(i, j, 1e6 * ES * tm * a * b); });
+      factoriser(S, nI); KC = []; for (let i = 0; i < NK; i++) { KC.push(new Float64Array(NK)); } for (let j = 0; j < NK; j++) for (let i = 0; i <= j; i++) KC[i][j] = KC[j][i] = S.v[idx(S, nI + i, nI + j)]; return KC; };
+    /* contraintes des parois d'après les ddl conservés uk ; met à jour les rigidités sécantes, retourne la plus grande variation */
+    const maj = (uk, plast) => { const u = new Float64Array(nT); for (let j = 0; j < NK; j++) u[nI + j] = uk[j];
+      for (let j = nT - 1; j >= 0; j--) { const uj = u[j]; if (!uj) continue; const pj = S.pos[j] - S.haut[j], fin = Math.min(j, nI); for (let i = S.haut[j]; i < fin; i++) u[i] -= S.v[pj + i] * uj; }
+      let ds = 0; for (const e of EL) { const q = e.d.map((g) => g.reduce((x, [i, a]) => x + a * u[i], 0)), B = e.M.B, E3 = [0, 1, 2].map((k) => { let v = 0; for (let r = 0; r < 8; r++) v += B[k][r] * q[r]; return v; }), c = ES / (1 - NU * NU);
+        const sx = c * (E3[0] + NU * E3[1]), sz = c * (E3[1] + NU * E3[0]), ta = c * (1 - NU) / 2 * E3[2]; e.r = Math.sqrt(sx * sx - sx * sz + sz * sz + 3 * ta * ta) / fy;
+        if (plast) { const sn = e.r > 1 ? 0.99 / e.r + 0.01 : 1, s2 = 0.5 * (e.s + sn); if (Math.abs(s2 - e.s) > 1e-6) sale = true; ds = Math.max(ds, Math.abs(s2 - e.s)); e.s = s2; } } return ds; };
+    /* w de la paroi iw à l'abscisse relative v : combinaison des nœuds du pied */
+    const pied = (iw, v) => { const q = L[iw], s = v * q.l; let i = 0; while (i < q.S.length - 2 && s > q.S[i + 1]) i++; const u = (s - q.S[i]) / (q.S[i + 1] - q.S[i]); return [[q.n[i], 1 - u], [q.n[i + 1], u]].filter((z) => z[1] > 1e-9); };
+    return { nb, N, rot: LT.map((g) => !!g), condenser, maj, pied, EL, nz };
+  }
+
   /* ---------- calcul ----------
      o : { plaque:{lx,ly,t,fy}, A:[{x,y}], ka (N/mm, nombre ou tableau), kc (N/mm³), parois:[{a,b,t}], comb:{N,Mx,My} (N, N·mm, au centre de la platine),
+           tronc : { H (mm), fy } parois du profilé déformables sur la hauteur H (facultatif, 3.96 ; sinon parois indéformables),
            h (taille de maille visée, facultatif), plastique (true par défaut) } */
   function calculer(o) {
     const { lx, ly, t } = o.plaque, fy = o.plaque.fy || 235, A = o.A, nA = A.length;
@@ -203,6 +263,7 @@ const CBFEM = (() => {
     const gLoc = (x, y) => { const dx = x - (GA.cx || 0), dy = y - (GA.cy || 0); return [dx * gC + dy * gS, -dx * gS + dy * gC]; }, om = (x, y) => { if (!GA) return 0; const l = gLoc(x, y); return l[0] * l[1]; },
       dom = (x, y, ux, uy) => { if (!GA) return 0; const l = gLoc(x, y); return (gC * l[1] - gS * l[0]) * ux + (gS * l[1] + gC * l[0]) * uy; }, RIG = GA ? [W0, T1, T2, GW] : [W0, T1, T2];
     let nddl = 3 * nn + 3 + (GA ? 1 : 0);
+    const RD0 = o.raid || [], TR = o.tronc && o.tronc.H > 0 ? troncon(o.parois, o.tronc.H, o.tronc.fy || fy, Math.max(h, 10), om, RD0) : null, WP = nddl; if (TR) nddl += TR.nb;      // WP : premier ddl des pieds de parois
     // interpolation bilinéaire en un point
     const cherche = (L, v) => { let i = 0; while (i < L.length - 2 && v > L[i + 1]) i++; return i; };
     const interp = (x, y) => { x = Math.max(X[0], Math.min(X[nx - 1], x)); y = Math.max(Y[0], Math.min(Y[ny - 1], y)); const i = cherche(X, x), j = cherche(Y, y), u = (x - X[i]) / (X[i + 1] - X[i]), v = (y - Y[j]) / (Y[j + 1] - Y[j]);
@@ -219,8 +280,8 @@ const CBFEM = (() => {
     const PT = []; o.parois.forEach((w, iw) => { const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), n = Math.max(1, Math.ceil(L / (0.6 * h)));
       const ox = -(w.b[1] - w.a[1]) / L * w.t / 2, oy = (w.b[0] - w.a[0]) / L * w.t / 2;      // deux faces de la paroi (cordons de part et d'autre)
       for (let k = 0; k <= n; k++) { const u = k / n, x = w.a[0] + (w.b[0] - w.a[0]) * u, y = w.a[1] + (w.b[1] - w.a[1]) * u, ds = L / n * (k === 0 || k === n ? 0.5 : 1);
-        const rot = w.kr != null && o.coque !== false;                                         // paroi de tube rond : une ligne de liaison + rigidité de rotation finie
-        for (const sg of (o.faces === 1 || rot ? [0] : [-1, 1])) PT.push({ x: x + sg * ox, y: y + sg * oy, xm: x, ym: y, ds, t: w.t, iw, k, sg, N: interp(x + sg * ox, y + sg * oy), kr: rot ? w.kr * (o.kCoque == null ? 1 : o.kCoque) * ds : 0, nx: -2 * ox / w.t, ny: -2 * oy / w.t }); } });
+        const krl = TR ? (w.kr != null ? w.kr : (o.tronc.krot == null ? 1 : o.tronc.krot) * 4 * ES * w.t ** 3 / (12 * (1 - NU * NU)) / o.tronc.H) : w.kr, rot = TR || (w.kr != null && o.coque !== false);                                         // paroi de tube rond : une ligne de liaison + rigidité de rotation finie
+        for (const sg of (o.faces === 1 || rot ? [0] : [-1, 1])) PT.push({ x: x + sg * ox, y: y + sg * oy, xm: x, ym: y, ds, t: w.t, iw, k, sg, P: TR ? TR.pied(iw, u) : null, ox: sg * ox, oy: sg * oy, N: interp(x + sg * ox, y + sg * oy), kr: rot ? krl * (o.kCoque == null ? 1 : o.kCoque) * ds : 0, nx: -2 * ox / w.t, ny: -2 * oy / w.t }); } });
     // raidisseurs : nœuds de poutre (w, θ) le long du pied, éléments de Timoshenko de hauteur variable
     const RB = RD.map((r, ir) => { const L = Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), n = Math.max(2, Math.ceil(L / (0.6 * h))), ux = (r.b[0] - r.a[0]) / L, uy = (r.b[1] - r.a[1]) / L, N = [], E = [];
       const k1 = r.kr != null || r.rac || o.racine != null ? Math.min(n - 1, Math.max(1, Math.ceil((o.racine == null ? 1 : o.racine) * h / (L / n) - 1e-9))) : 1;      // premier nœud lié à la platine
@@ -239,8 +300,12 @@ const CBFEM = (() => {
     // profil de la ligne de ciel
     const haut = new Int32Array(nddl); for (let j = 0; j < nddl; j++) haut[j] = j;
     const lie = (dl) => { let m = Infinity; for (const d of dl) if (d < m) m = d; for (const d of dl) if (m < haut[d]) haut[d] = m; };
-    EL.forEach((e) => lie(e.dl)); AN.forEach((a) => lie(a.N.map((q) => 3 * q[0]))); PT.forEach((p) => lie(p.N.flatMap((q) => (p.kr ? [3 * q[0], 3 * q[0] + 1, 3 * q[0] + 2] : [3 * q[0]])).concat(RIG)));
+    EL.forEach((e) => lie(e.dl)); AN.forEach((a) => lie(a.N.map((q) => 3 * q[0]))); PT.forEach((p) => lie(p.N.flatMap((q) => (p.kr ? [3 * q[0], 3 * q[0] + 1, 3 * q[0] + 2] : [3 * q[0]])).concat(p.P ? p.P.map((z) => WP + z[0]) : []).concat(RIG)));
     RB.forEach((R) => { R.N.forEach((q) => { if (q.P.length) lie(q.P.map((z) => 3 * z[0]).concat([q.w])); }); R.E.forEach((e) => lie([R.N[e.k].w, R.N[e.k].th, R.N[e.k + 1].w, R.N[e.k + 1].th])); lie(RIG.concat([R.N[0].w, R.N[0].th])); });
+    /* ddl conservés du tronçon dans la numérotation du calcul : pieds de parois, w0, θ1, θ2, χ, pieds des raidisseurs (w, θ) */
+    const KT = TR ? [...Array(TR.nb).keys()].map((n) => WP + n).concat([W0, T1, T2, GW], RB.map((R) => R.N[0].w), RB.map((R) => R.N[0].th)) : null; if (TR) lie(KT.filter((d) => d >= 0));
+    /* liaison d'un point : écart entre la platine et la paroi ; paroi indéformable : w0 + θ1·y − θ2·x + χ·ω ; déformable : w du pied, pente de la section plane dans l'épaisseur */
+    const lien = (p) => { const g = p.N.map(([n, c]) => [3 * n, c]); if (p.P) { p.P.forEach(([n, c]) => g.push([WP + n, -c])); g.push([T1, -p.oy], [T2, p.ox]); } else { g.push([W0, -1], [T1, -p.y], [T2, p.x]); if (GA) g.push([GW, -om(p.x, p.y)]); } return g; };
     const D = ES * t * t * t / (12 * (1 - NU * NU)), Gs = 5 / 6 * ES / (2 * (1 + NU)) * t, my = fy * t * t / 6;
     const kp = 1e4 * Math.max(Gs, ...ka), cont = new Uint8Array(nn).fill(1);
     const f = new Float64Array(nddl); f[W0] = o.comb.N || 0; f[T1] = o.comb.Mx || 0; f[T2] = o.comb.My || 0; if (GA) f[GW] = GA.F || 0;
@@ -252,7 +317,8 @@ const CBFEM = (() => {
       for (let n = 0; n < nn; n++) if (cont[n]) add(3 * n, 3 * n, KC[n] * aire[n]);
       AN.forEach((a, k) => { if (!a.actif) return; for (const [n1, c1] of a.N) for (const [n2, c2] of a.N) add(3 * n1, 3 * n2, ka[k] * c1 * c2); });
       if (GA) add(GW, GW, (GA.k || 0) + 1e-6 * kp);
-      for (const p of PT) { const g = p.N.map(([n, c]) => [3 * n, c]).concat([[W0, -1], [T1, -p.y], [T2, p.x]]); if (GA) g.push([GW, -om(p.x, p.y)]); for (const [i1, c1] of g) for (const [i2, c2] of g) add(i1, i2, kp * c1 * c2);
+      if (TR) { const Kt = TR.condenser(); for (let r = 0; r < KT.length; r++) if (KT[r] >= 0) for (let c = 0; c < KT.length; c++) if (KT[c] >= 0) add(KT[r], KT[c], Kt[r][c]); }
+      for (const p of PT) { const g = lien(p); for (const [i1, c1] of g) for (const [i2, c2] of g) add(i1, i2, kp * c1 * c2);
         /* rotation autour de la paroi : pente de la platine dans la direction n = −(βx·nx + βy·ny) ; corps rigide : θ1·ny − θ2·nx */
         if (p.kr) { const gr = p.N.flatMap(([n, c]) => [[3 * n + 1, c * p.nx], [3 * n + 2, c * p.ny]]).concat([[T1, p.ny], [T2, -p.nx]]); for (const [i1, c1] of gr) for (const [i2, c2] of gr) add(i1, i2, p.kr * c1 * c2); } }
       for (const R of RB) {
@@ -260,8 +326,9 @@ const CBFEM = (() => {
         for (const e of R.E) { const a = R.N[e.k], b = R.N[e.k + 1], dl = [a.w, a.th, b.w, b.th], Bs = [-1 / e.Le, -0.5, 1 / e.Le, -0.5], Bb = [0, -1, 0, 1];
           for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (dl[r] <= dl[c]) S.v[idx(S, dl[r], dl[c])] += e.s * (e.GA * e.Le * Bs[r] * Bs[c] + e.EI / e.Le * Bb[r] * Bb[c]); }
         // pied côté profilé : w = w0 + θ1·y − θ2·x ; rotation (si adossé) θ = dw/ds = θ1·u_y − θ2·u_x
-        { const q = R.N[0], g = [[q.w, 1], [W0, -1], [T1, -q.y], [T2, q.x]]; if (GA) g.push([GW, -om(q.x, q.y)]); for (const [i1, c1] of g) for (const [i2, c2] of g) add(i1, i2, kp * c1 * c2);
-          const kr = R.r.kr != null ? Math.max(R.r.kr, 1e-3 * R.E[0].EI / R.E[0].Le) : R.r.enc ? kp * 1e4 : 1e-3 * R.E[0].EI / R.E[0].Le, gr = [[q.th, 1], [T1, -R.uy], [T2, R.ux]]; if (GA) gr.push([GW, -dom(q.x, q.y, R.ux, R.uy)]); for (const [i1, c1] of gr) for (const [i2, c2] of gr) add(i1, i2, kr * c1 * c2); }
+        { const q = R.N[0], g = [[q.w, 1], [W0, -1], [T1, -q.y], [T2, q.x]]; if (GA) g.push([GW, -om(q.x, q.y)]); if (!TR) for (const [i1, c1] of g) for (const [i2, c2] of g) add(i1, i2, kp * c1 * c2);      // parois déformables : liaison dans troncon()
+
+          if (!(TR && TR.rot[R.ir])) { const kr = R.r.kr != null ? Math.max(R.r.kr, 1e-3 * R.E[0].EI / R.E[0].Le) : R.r.enc ? kp * 1e4 : 1e-3 * R.E[0].EI / R.E[0].Le, gr = [[q.th, 1], [T1, -R.uy], [T2, R.ux]]; if (GA) gr.push([GW, -dom(q.x, q.y, R.ux, R.uy)]); for (const [i1, c1] of gr) for (const [i2, c2] of gr) add(i1, i2, kr * c1 * c2); } }
       }
       // stabilisation minimale des rotations de corps rigide si rien n'est actif (évite un pivot nul)
       factoriser(S); u = resoudre(S, f);
@@ -269,6 +336,7 @@ const CBFEM = (() => {
       for (let n = 0; n < nn; n++) { const c = u[3 * n] < 0 ? 1 : 0; if (c !== cont[n]) { cont[n] = c; chg++; } }
       AN.forEach((a) => { let w = 0; for (const [n, c] of a.N) w += c * u[3 * n]; a.w = w; const ac = w > 0; if (ac !== a.actif) { a.actif = ac; chg++; } });
       let ds = 0;
+      if (TR) ds = TR.maj(KT.map((d) => (d >= 0 ? u[d] : 0)), plast);
       for (const e of EL) { const k = [0, 0, 0]; for (let m = 0; m < 3; m++) { let v = 0; for (let r = 0; r < 12; r++) v += e.K.Bc[m][r] * u[e.dl[r]]; k[m] = v; }
         const mx = D * (k[0] + NU * k[1]), myy = D * (k[1] + NU * k[0]), mxy = D * (1 - NU) / 2 * k[2], meq = Math.sqrt(mx * mx - mx * myy + myy * myy + 3 * mxy * mxy), r = meq / my;
         e.r = r; if (plast) { const sn = r > 1 ? (1.5 - 0.5 / (r * r)) / r : 1, s2 = 0.5 * (e.s + sn); if (Math.abs(s2 - e.s) > ds) ds = Math.abs(s2 - e.s); e.s = s2; } }
@@ -306,7 +374,7 @@ const CBFEM = (() => {
     for (let k = 0; k < Rn.length; k++) Rn[k] /= cnt[k] || 1;
     // efforts linéiques en pied de paroi (N/mm, > 0 : la paroi tire la platine vers le haut)
     let qmax = 0, sprof = 0; const st = {};
-    PT.forEach((p) => { let g = -u[W0] - p.y * u[T1] + p.x * u[T2] - (GA ? om(p.x, p.y) * u[GW] : 0); for (const [n, c] of p.N) g += c * u[3 * n]; const k = p.iw + "_" + p.k, e = (st[k] = st[k] || { x: p.xm, y: p.ym, q: 0, t: p.t, iw: p.iw, k: p.k, ds: p.ds, qf: [0, 0] }), qq = -kp * g / p.ds; e.q += qq; if (p.sg) e.qf[p.sg < 0 ? 0 : 1] += qq; else { e.qf[0] += qq / 2; e.qf[1] += qq / 2; } });      // qf : effort de chaque face de la paroi (cordon de chaque côté)
+    PT.forEach((p) => { let g = 0; for (const [d, c] of lien(p)) g += c * u[d]; const k = p.iw + "_" + p.k, e = (st[k] = st[k] || { x: p.xm, y: p.ym, q: 0, t: p.t, iw: p.iw, k: p.k, ds: p.ds, qf: [0, 0] }), qq = -kp * g / p.ds; e.q += qq; if (p.sg) e.qf[p.sg < 0 ? 0 : 1] += qq; else { e.qf[0] += qq / 2; e.qf[1] += qq / 2; } });      // qf : effort de chaque face de la paroi (cordon de chaque côté)
     const nW = o.parois.length;
     RB.forEach((R) => R.N.forEach((q, k) => { if (!q.P.length) return; let g = -u[q.w]; for (const [n, c] of q.P) g += c * u[3 * n]; st["r" + R.ir + "_" + k] = { x: q.x, y: q.y, q: -kp * q.sl * g / q.ds, pl: q.sl < 1, t: R.r.t, iw: nW + R.ir, k, ds: q.ds, raid: R.ir, s: q.s }; }));
     const lin = Object.values(st);
@@ -327,9 +395,15 @@ const CBFEM = (() => {
       const Lp = pts.reduce((s, z) => s + z.ds, 0) || 1, ppl = pts.reduce((s, z) => s + (z.pl ? z.ds : 0), 0) / Lp;      // part du cordon sur la platine à sa résistance
       return { ir: R.ir, L: R.L, ppl, rb, rp, rw: R.r.rw, enc: !!R.r.enc, kr: R.r.kr, rac: !!(R.r.rac || R.r.kr != null), H: R.r.H, vmax, ql, vl, r, sig: Math.min(r, 1) * fyR, epl: Math.max(0, r - 1) * fyR / ES, fy: fyR, s: sk, V0: e0.s * e0.V, M0: e0.s * e0.M, F, qmax: Math.max(...pts.map((z) => Math.abs(z.qm))),
         a: R.r.a, b: R.r.b, t: R.r.t, el: R.E.map((e) => ({ s0: e.k * e.Le, s1: (e.k + 1) * e.Le, h: e.hm, V: e.V, M: e.M, r: e.r, s: e.s, v: e.I ? e.s * e.V * e.Sf / e.I : 0 })) }; });   // el : V, M élastiques (rigidité initiale), r = σ_vm/f_y
+    /* parois déformables : section plane moyenne du pied (moindres carrés sur les parois) ; la section de tête est donnée dans tronc.rotTete */
+    let rot = [u[T1], u[T2]], w0 = u[W0];
+    if (TR) { const M3 = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]; PT.forEach((p) => { const v = p.P.reduce((a, [n, c]) => a + c * u[WP + n], 0), g = [1, p.ym, -p.xm, v]; for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) M3[i][j] += g[i] * g[j] * p.ds; });
+      const d3 = (a) => a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0]) + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]), A3 = M3.map((q) => q.slice(0, 3)), dt = d3(A3);
+      if (dt > 1e-6 * M3[0][0] * M3[1][1] * M3[2][2]) { const x = [0, 1, 2].map((c) => d3(A3.map((q, i) => q.map((v, j) => (j === c ? M3[i][3] : v)))) / dt); w0 = x[0]; rot = [x[1], x[2]]; } }
     let wmax = 0, wmin = 0; for (let n = 0; n < nn; n++) { if (u[3 * n] > wmax) wmax = u[3 * n]; if (u[3 * n] < wmin) wmin = u[3 * n]; }
     return { T, C, Ac, pmoy: Ac ? C / Ac : 0, Cx: C ? Cx / C : 0, Cy: C ? Cy / C : 0, pmax, sigMax: Math.min(rmax, 1) * fy, eplMax: Math.max(0, rmax - 1) * fy / ES, rmax, qmax, sprof, wmax, wmin,
-      elems, lin, raid, X, Y, Wn, Pn, Rn, it, conv, nddl, h, fy, tp: t, rot: [u[T1], u[T2]], w0: u[W0], gauch: GA ? { chi: u[GW], B: (GA.F || 0) - (GA.k || 0) * u[GW] } : null };      // B : bimoment transmis à la platine (N·mm²)
+      elems, lin, raid, X, Y, Wn, Pn, Rn, it, conv, nddl, h, fy, tp: t, rot, w0, tronc: TR ? { H: o.tronc.H, rotTete: [u[T1], u[T2]], fy: o.tronc.fy || fy, rmax: Math.max(...TR.EL.map((e) => e.r)), parois: o.parois.map((_, i) => Math.max(...TR.EL.filter((e) => e.iw === i).map((e) => e.r))) } : null,
+      gauch: GA ? { chi: u[GW], B: (GA.F || 0) - (GA.k || 0) * u[GW] } : null };      // B : bimoment transmis à la platine (N·mm²)
   }
   /* ---------- efforts des cordons de soudure sur la platine (N/mm), d'après les efforts linéiques du calcul ----------
      Redistribution plastique le long de chaque cordon : q = |F|/L + 4·|M|/L² (F : résultante normale à la platine, M : son moment
