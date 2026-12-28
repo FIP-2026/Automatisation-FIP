@@ -27,7 +27,8 @@ const FORM = (() => {
     r.pas = (a0, b0, p) => a0 + p * r.ent(0, Math.round((b0 - a0) / p));
     return r;
   }
-  const nf = (x, d = 2) => (typeof x === "number" && isFinite(x)) ? x.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: d }) : "—";
+  const NF = {};                                                // un format par nombre de décimales, gardé en mémoire (toLocaleString le recrée à chaque appel)
+  const nf = (x, d = 2) => (typeof x === "number" && isFinite(x)) ? (NF[d] || (NF[d] = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: d }))).format(x) : "—";
   const rd = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
   const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
   const ex10 = (x) => { const [m, e] = x.toExponential(0).split("e"); return `${m}·10${String(+e).split("").map((c) => SUP[c]).join("")}`; };   // 2e-4 → 2·10⁻⁴
