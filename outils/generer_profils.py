@@ -78,6 +78,8 @@ with open("commun/data/profils.js", "w", encoding="utf-8") as f:
             "   dimensions h, b, tw, tf, r : fib structuralcodes (Apache-2.0). Ailes inclinées IPN 14 %, UPN 8 % (5 % au-delà de 300).\n"
             "   Cornières L/LI : dimensions structuralcodes, caractéristiques calculées (outils/proprietes_cornieres.py).\n"
             "   Tubes CHS/SHS/RHS : eurocodepy (LGPL-3.0).\n"
+            "   Contrôle NF EN 10365:2026 (Tab. 1, 2, 9, 11, 13) le 28/12/2026 : h, b, tw, tf identiques pour les 141 IPE, HEA, HEB, HEM, IPN, UPN, UPE ;\n"
+            "   masses et aires aux arrondis près (norme à 0,1 kg/m, au kg/m au-delà de 100 kg/m), UPN 180 et 280 : A à 0,1 cm² près. r : valeurs fabricants (non normalisées).\n"
             "   Généré par outils/generer_profils.py – ne pas modifier à la main. */\n")
     f.write("const PROFILS = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print(len(out), "profilés")
