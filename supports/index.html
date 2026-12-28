@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.94"></script>
-<script src="../commun/suivi.js?v=3.94"></script>
-<script src="../commun/projet.js?v=3.94"></script>
+<script src="../commun/auth.js?v=3.95"></script>
+<script src="../commun/suivi.js?v=3.95"></script>
+<script src="../commun/projet.js?v=3.95"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.94">
+<link rel="stylesheet" href="../commun/calc.css?v=3.95">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=3.94"></script>
-<script src="../commun/data/tuyauterie.js?v=3.94"></script>
-<script src="../commun/libertes.js?v=3.94"></script>
-<script src="../commun/acier.js?v=3.94"></script>
-<script src="../commun/assemblages.js?v=3.94"></script>
-<script src="../commun/barres3d.js?v=3.94"></script>
-<script src="../commun/data/gabarit-a3.js?v=3.94"></script>
-<script src="../commun/data/gabarit-a2.js?v=3.94"></script>
-<script src="../commun/dessin.js?v=3.94"></script>
-<script src="../commun/zip.js?v=3.94"></script>
-<script src="../commun/coefvent.js?v=3.94"></script>
-<script src="../commun/cahier.js?v=3.94"></script>
-<script src="../commun/chevilles.js?v=3.94"></script>
-<script src="../commun/topo.js?v=3.94"></script>
+<script src="../commun/data/profils.js?v=3.95"></script>
+<script src="../commun/data/tuyauterie.js?v=3.95"></script>
+<script src="../commun/libertes.js?v=3.95"></script>
+<script src="../commun/acier.js?v=3.95"></script>
+<script src="../commun/assemblages.js?v=3.95"></script>
+<script src="../commun/barres3d.js?v=3.95"></script>
+<script src="../commun/data/gabarit-a3.js?v=3.95"></script>
+<script src="../commun/data/gabarit-a2.js?v=3.95"></script>
+<script src="../commun/dessin.js?v=3.95"></script>
+<script src="../commun/zip.js?v=3.95"></script>
+<script src="../commun/coefvent.js?v=3.95"></script>
+<script src="../commun/cahier.js?v=3.95"></script>
+<script src="../commun/chevilles.js?v=3.95"></script>
+<script src="../commun/topo.js?v=3.95"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -222,7 +222,7 @@
   <div class="card"><h2>Vues du support</h2>
     <div class="vues noprint"><button id="b2d" class="on">Vues 2D</button><button id="b3d">Vue 3D</button><button id="bNum" title="Afficher les numéros de nœuds et de barres (avec leur section) et le tableau du modèle : nœuds, barres, liaisons">🔢 Nœuds / barres</button><button id="bStr" type="button" title="Fichier texte Robot (.str, syntaxe ROBOT97) : nœuds, barres, sections, appuis, relâchements, cas et charges (daN) – à ouvrir dans Robot">📄 Robot (.str)</button><button id="bRobot" type="button" title="Classeur Excel au format des tableaux Robot : nœuds, barres, appuis, cas, charges sur barres, combinaisons">📊 Tableaux Robot</button><button id="bInd" title="Planche de plan : vues orthogonales à l'échelle, cotation ISO, nomenclature, cartouche">📐 Dessin industriel</button>
       <span id="optInd" style="display:none;margin-left:8px"><select id="fmtInd" style="width:auto"><option value="A3">A3 paysage</option><option value="A2">A2 paysage</option><option value="A4">A4 paysage</option></select> <label style="display:inline;font-weight:400;margin:0 6px"><input type="checkbox" id="ddcInd"> DDC + SCU</label><button id="prInd" type="button">🖨 Planche à l'échelle</button> <button id="dxfInd" type="button" title="Export AutoCAD (DXF 2000 : présentation A3 avec cartouche en espace papier, vues en espace objet ; mm, calques ISO)">⬇ DXF</button></span></div>
-    <div id="p2d"><div class="vue2d"><div id="vFace"></div><div id="vCote"></div></div><div id="vTopo" hidden></div></div>
+    <div id="p2d"><div class="vue2d"><div id="vFace"></div><div id="vCote"></div></div><div class="note" id="vLignes"></div><div id="vTopo" hidden></div></div>
     <div id="pInd" style="display:none"><div id="vInd" style="border:1px solid var(--line);border-radius:6px;overflow:hidden"></div><div class="note" id="nInd"></div></div>
     <div id="p3d" class="noprint" style="display:none"><div id="v3d"><span class="aide">Glisser pour tourner · molette / pincer pour zoomer · flèches : charges G (rouge), vent (bleu), frottement (orange)</span></div></div>
   </div>
@@ -255,7 +255,15 @@ const typeSup=()=>document.querySelector('input[name=type]:checked').value;
 /* =====================================================================
    TUYAUTERIES (base commune T1 ou saisie directe)
    ===================================================================== */
-let tuyaux=[{nom:'L1',mode:'base',dn:100,sch:'40',mat:'P265GH',fluide:0,rho:1000,ecal:0,rhoCal:120,qd:0.3,Dd:114.3,portee:5,pos:0.8,e:'',fonc:'guide',mu:0.3,liaison:'etrier',guide:'non',hl:'',Fx:0,Fy:0,Fz:0,Gsup:0}];
+/* repère court (dans le cercle du tuyau, 4 caractères) et nom de ligne de tuyauterie (3.95) ; études antérieures : un repère long devient le nom de ligne */
+const NOM_MAX=4;
+function normaliserNoms(L){ L.forEach((t,i)=>{ t.nom=String(t.nom||'').trim(); t.ligne=String(t.ligne||'').trim();
+    if(t.nom.length>NOM_MAX){ if(!t.ligne) t.ligne=t.nom; t.nom=''; }
+    if(!t.nom){ let n=i+1; while(L.some(o=>o!==t&&o.nom==='L'+n)) n++; t.nom='L'+n; } }); return L; }
+const ligneVue=(t,filtre)=>t.ligne&&(filtre===undefined||String(filtre).split(/[,;\n]+/).some(x=>x.trim().toUpperCase()===t.ligne.toUpperCase()))?t.ligne:'';   // filtre : lignes de la configuration (CAHIER.lignesConf)
+const nomT=(t,filtre)=>{ const l=ligneVue(t,filtre); return l?`${t.nom} (${l})`:t.nom; };
+const lignesTuy=()=>[...new Set(tuyaux.map(t=>t.ligne).filter(Boolean))].join(', ');
+let tuyaux=[{nom:'L1',ligne:'',mode:'base',dn:100,sch:'40',mat:'P265GH',fluide:0,rho:1000,ecal:0,rhoCal:120,qd:0.3,Dd:114.3,portee:5,pos:0.8,e:'',fonc:'guide',mu:0.3,liaison:'etrier',guide:'non',hl:'',Fx:0,Fy:0,Fz:0,Gsup:0}];
 function propsTuyau(t){
   let De,qop,qeau,ecal=+t.ecal||0;
   if(t.mode==='base'){
@@ -307,8 +315,10 @@ function cartesTuyaux(){
   const typ=typeSup(), pos={sol:'Hauteur',plafond:'Distance au plafond',mur:'Distance au mur',murJ:'Distance au mur',murA:'Distance à l\'axe du poteau',T:'Position / axe du montant (− à gauche)',L:'Distance au montant',Lplaf:'Distance à la suspente',U:'Distance au montant gauche',UU:'Distance au montant gauche',UUd:'Distance au montant gauche de sa traverse',Lmur:'Distance au montant',TS:'Distance au sabot gauche'}[typ];   // cote a1, a2… de la vue de face
   $('tuyaux').innerHTML=tuyaux.map((t,i)=>{const P=PIPES.find(p=>p.dn==t.dn)||PIPES[0];
     return `<div class="tuyau" data-i="${i}">
-    <div class="tete"><b>Tuyauterie ${i+1}</b><input data-k="nom" value="${escH(t.nom)}" style="width:90px"><button class="sec noprint" data-del="${i}" title="Supprimer">✕</button></div>
+    <div class="tete"><b>Tuyauterie ${i+1}</b><button class="sec noprint" data-del="${i}" title="Supprimer">✕</button></div>
     <div class="g4">
+      <div><label>Repère sur le schéma</label><input data-k="nom" value="${escH(t.nom)}" maxlength="${NOM_MAX}" title="Repère court inscrit dans le tuyau (${NOM_MAX} caractères maximum)"></div>
+      <div style="grid-column:span 2"><label>Nom de ligne de tuyauterie</label><input data-k="ligne" value="${escH(t.ligne||'')}" placeholder="ex. L1-JET-001" title="Nom complet de la ligne : repris dans les plans, la note de calcul, le cahier (« Lignes / iso ») et G1"></div>
       <div><label>Saisie</label><select data-k="mode">${opt([['base','Base T1'],['direct','q direct']],t.mode)}</select></div>
       ${t.mode==='base'?`<div><label>DN</label><select data-k="dn">${opt(PIPES.map(p=>[p.dn,'DN'+p.dn+' ('+p.nps+')']),t.dn)}</select></div>
       <div><label>Schedule</label><select data-k="sch">${opt(SCH_ORDER.filter(s=>P.s[s]!==undefined).map(s=>[s,s]),t.sch)}</select></div>
@@ -338,12 +348,13 @@ function cartesTuyaux(){
   $('tuyaux').querySelectorAll('[data-k]').forEach(el=>el.addEventListener('change',e=>{
     const i=+el.closest('.tuyau').dataset.i, k=el.dataset.k, t=tuyaux[i];
     t[k]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':+el.value):el.value;
+    if(k==='nom'||k==='ligne'){ normaliserNoms(tuyaux); cartesTuyaux(); }
     if(k==='fluide'){const fl=FLUIDS[+el.value];if(fl&&fl.r!==null)t.rho=fl.r;}
     if(k==='dn'){const P=PIPES.find(p=>p.dn==t.dn);if(P&&P.s[t.sch]===undefined)t.sch=P.s['40']!==undefined?'40':Object.keys(P.s)[0];}
     if(['dn','mode','Dd','liaison'].includes(k)&&!liaisonOK(liaisonT(t),propsTuyau(t).De)) t.liaison=liaisonT(t)==='t2'?'t2a':liaisonT(t)==='t2a'?'t2':'etrier';   // liaison suivant le diamètre
     if(k==='liaison'&&el.value==='etrier') t.mu=0.1;
     if(k==='fonc'&&!LIBERTES.bloque(el.value,'Tr')) t.guide='non';                                                                // glissant : pas de guide latéral                                                                    // type 4 : étrier serré sur cale téflon
-    if(['mode','dn','Dd','fluide','fonc','est','elt','liaison','mu'].includes(k)||t.est) cartesTuyaux(); else { const n=el.closest('.tuyau').querySelector('.note'); if(n) n.innerHTML=`${escH(propsTuyau(t).desc)} · q<sub>service</sub> = ${f(propsTuyau(t).qop,3)} kN/m`; }
+    if(['mode','dn','Dd','fluide','fonc','est','elt','liaison','mu'].includes(k)||t.est) cartesTuyaux(); else if(k!=='nom'&&k!=='ligne') { const n=el.closest('.tuyau').querySelector('.note'); if(n) n.innerHTML=`${escH(propsTuyau(t).desc)} · q<sub>service</sub> = ${f(propsTuyau(t).qop,3)} kN/m`; }
     calc();}));
   $('tuyaux').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(tuyaux.length>1){tuyaux.splice(+b.dataset.del,1);cartesTuyaux();calc();}});
 }
@@ -679,7 +690,7 @@ function calc(){
   const ok=V.gov.r<=1, masse=V.Gm.B.reduce((s,b)=>s+b.p.m*b.L,0), env=enveloppe(V);
   const Fz=Math.max(...env.map(a=>Math.abs(a.ELU[2].v)));
   const profs=[...new Set(V.Gm.B.map(b=>b.p.n))].join(' + ');
-  $('phInfo').innerHTML=`Affaire : ${escH($('affaire').value)||'—'} · Support : ${escH($('repere').value)||'—'} (${TYPES[D.typ].n}) · Lignes : ${escH($('zone').value)||'—'} · Rédacteur : ${escH($('auteur').value)||'—'} · ${new Date().toLocaleDateString('fr-FR')}`;
+  $('phInfo').innerHTML=`Affaire : ${escH($('affaire').value)||'—'} · Support : ${escH($('repere').value)||'—'} (${TYPES[D.typ].n}) · Lignes : ${escH($('zone').value||lignesTuy())||'—'} · Rédacteur : ${escH($('auteur').value)||'—'} · ${new Date().toLocaleDateString('fr-FR')}`;
   const A=alertes(D,V), nb=A.filter(a=>a.niv==='bloq').length, nw=A.filter(a=>a.niv==='warn').length;
   $('rAlertes').innerHTML=A.length?`<table>${A.map(a=>`<tr><td style="width:34px;font-size:16px">${a.niv==='bloq'?'⛔':a.niv==='warn'?'⚠️':'ℹ️'}</td><td><b>${a.titre}</b><div>${a.txt}</div><div class="note">${a.ref||''}</div></td></tr>`).join('')}</table>`:'<div class="msg ok">● Aucune alerte de conception avec les règles actuelles.</div>';
   $('rHero').innerHTML=`<div class="hero">
@@ -691,7 +702,7 @@ function calc(){
     ${V.cl4?'<div class="msg bad">Section de classe 4 : non couverte (aire efficace EN 1993-1-5). Choisir un profilé plus épais.</div>':''}
     ${V.Gm.B.some(b=>/^LI?$/.test(b.p.f))?'<div class="msg info">Cornière : vérification élastique dans les axes principaux u (grand) et v (petit), classe 3 au mieux (Tab. 5.2). Déversement non vérifié.</div>':''}
     ${nb||nw?`<div class="msg ${nb?'bad':'warn'}">${nb?`⛔ ${nb} alerte(s) bloquante(s)`:''}${nb&&nw?' · ':''}${nw?`⚠ ${nw} avertissement(s)`:''} de conception : voir « Alertes de conception ».</div>`:''}`;
-  $('vFace').innerHTML=vueFace(D,V); $('vCote').innerHTML=vueCote(D,V); majNum();
+  $('vFace').innerHTML=vueFace(D,V); $('vCote').innerHTML=vueCote(D,V); $('vLignes').innerHTML=V.Gm.T.filter(t=>t.ligne).map(t=>`<b>${escH(t.nom)}</b> : ${escH(t.ligne)}`).join(' · '); majNum();
   $('rRatios').innerHTML=barresRatios(V.lignes,D.cible)+`<div class="note">${V.res.length} combinaisons ELU vérifiées (dont ${V.res.filter(r=>r.c.type==='Sismique').length} sismiques) sur ${V.Gm.B.length} barre(s), sections aux extrémités et au milieu de chaque tronçon.</div>`;
   $('rBarres').innerHTML=`<table><tr><th>Barre</th><th>Profilé</th><th class="n">L (m)</th><th class="n">L<sub>cr</sub> (m)</th><th class="n">Section</th><th class="n">Cisaill.</th><th class="n">Stabilité</th><th class="n">Gauchis.</th><th class="n">Déplac.</th><th></th></tr>`+
     V.PB.map(P=>`<tr><td>${escH(P.b.lib)}</td><td>${escH(P.b.p.n)} (cl. ${P.R.cl})</td><td class="n">${f(P.b.L,2)}</td><td class="n">${f(P.St.Lcr,2)}</td><td class="n">${f(P.rS*100,0)} %</td><td class="n">${f(P.rV*100,0)} %</td><td class="n">${f(P.rB*100,0)} %</td><td class="n">${P.gw?f(P.rW*100,0)+' %':'—'}</td><td class="n">${f(P.rD*100,0)} %</td><td>${badgeTaux(P.max,D.cible)}</td></tr>`).join('')+`</table><div class="note">Gauchissement : part σ<sub>w</sub>/f<sub>y</sub> incluse dans les taux de section et de stabilité (profilés I et U ; négligeable pour cornières et tubes).</div>`;
@@ -1107,7 +1118,7 @@ function ddc(V,env){
 }
 function charges(V,D){
   $('rCharges').innerHTML=`<table><tr><th>Tuyauterie</th><th>Barre</th><th class="n">G (kN)</th><th class="n">T : F<sub>x</sub> / F<sub>y</sub> / F<sub>z</sub> (kN)</th><th class="n">S (kN)</th><th class="n">W (kN)</th><th class="n">E<sub>P</sub> eau (kN)</th><th class="n">E : X / Y (kN)</th></tr>`+
-   V.CC.detail.map((d,k)=>`<tr><td>${escH(d.nom)}</td><td>${escH(V.Gm.B[V.Gm.T[k].bi].lib)}</td><td class="n">${f(d.G,2)}</td><td class="n">${d.T.map(x=>f(x,2)).join(' / ')}</td><td class="n">${f(d.S,2)}</td><td class="n">${f(d.W,2)}</td><td class="n">${d.EP?f(d.EP,2)+(d.FL!=null?`<br><span class="note">fluide ${f(d.FL,2)}</span>`:''):'—'}</td><td class="n">${d.E?`${f(d.E.x,2)} / ${f(d.E.y,2)}<br><span class="note">${d.E.fx==='frottement'?'X frott.':'X bloqué'} · ${d.E.fy==='frottement'?'Y frott.':'Y bloqué'}</span>`:'—'}</td></tr>`).join('')+
+   V.CC.detail.map((d,k)=>`<tr><td>${escH(nomT(V.Gm.T[k]))}</td><td>${escH(V.Gm.B[V.Gm.T[k].bi].lib)}</td><td class="n">${f(d.G,2)}</td><td class="n">${d.T.map(x=>f(x,2)).join(' / ')}</td><td class="n">${f(d.S,2)}</td><td class="n">${f(d.W,2)}</td><td class="n">${d.EP?f(d.EP,2)+(d.FL!=null?`<br><span class="note">fluide ${f(d.FL,2)}</span>`:''):'—'}</td><td class="n">${d.E?`${f(d.E.x,2)} / ${f(d.E.y,2)}<br><span class="note">${d.E.fx==='frottement'?'X frott.':'X bloqué'} · ${d.E.fy==='frottement'?'Y frott.':'Y bloqué'}</span>`:'—'}</td></tr>`).join('')+
    `</table><div class="note">G = q<sub>service</sub> × portée + G suppl. · E<sub>P</sub> = eau d'épreuve × portée (lignes à fluide moins dense que l'eau, l'eau remplaçant le fluide de service) · T : frottement μ·G (glissant), + F<sub>y</sub> (guidé), efforts saisis (point fixe) · S = μ·s<sub>k</sub>·D<sub>cal</sub>·portée · W = q<sub>p</sub>·c<sub>f</sub>·D<sub>cal</sub>·portée (EN 1991-1-4 §7.9) · E = k<sub>E</sub>·G, k<sub>E</sub> = S<sub>a</sub>·γ<sub>a</sub>/q<sub>a</sub> = ${f(V.CC.kE,3)} avec S<sub>a</sub> = ${f(V.CC.Sa,3)} (EN 1998-1 éq. 4.24), transmis selon les libertés de l'appui : direction libre → frottement min(k<sub>E</sub> ; μ)·G (la tuyauterie glisse) ; direction bloquée → effort complet, k<sub>E</sub>·(q·L<sub>E</sub> + G suppl.) le long du tuyau (L<sub>E</sub> : longueur de ligne tenue axialement, la portée par défaut). Profilés : poids propre, vent q<sub>p</sub>·c<sub>f</sub>·largeur exposée (ψ<sub>λ</sub> = 1), c<sub>f</sub> = ${D.cfp!=null?f(D.cfp,2)+' (saisi)':[...new Set(V.Gm.B.map(b=>b.p.f))].map(fa=>fa+' '+f(CF_FAM[fa]??2,2)).join(', ')+' (NF EN 1991-1-4/NA fig. 7.39–7.50, ramené à la largeur projetée)'}, masse sismique.</div>`;
 }
 function entraxes(D,V){
@@ -1400,7 +1411,8 @@ function vueFace(D,V,opt={}){                               // plan Y–Z (regar
   // tuyaux
   T.forEach((t,i)=>{const cx=X(t.c[1]),cy=Y(t.c[2]),r=t.P.De/2000*k,rc=t.P.Dc/2000*k, d=V.CC.detail[i];
     if(t.P.ecal) s+=`<circle cx="${cx}" cy="${cy}" r="${rc}" fill="#fdf2dc" stroke="#b26a00" stroke-dasharray="3 2"/>`;
-    s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#0b5d73" opacity=".85" stroke="#171a1e"/><text x="${cx}" y="${cy+4}" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">${escH(t.nom)}</text>`;
+    s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#0b5d73" opacity=".85" stroke="#171a1e"/>`+(t.nom.length*6.4<=2*r?`<text x="${cx}" y="${cy+4}" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">${escH(t.nom)}</text>`
+      :`<text x="${cx+rc+3}" y="${cy+4}" font-size="10" fill="#0b5d73" stroke="#fff" stroke-width="2.5" paint-order="stroke" font-weight="700">${escH(t.nom)}</text>`);   // petit tuyau : repère à côté du cercle
     if(!plan){ s+=`<line x1="${cx}" y1="${cy-rc-38}" x2="${cx}" y2="${cy-rc-4}" stroke="#e30009" stroke-width="2" marker-end="url(#fg)"/><text x="${cx+5}" y="${cy-rc-26}" font-size="10" fill="#e30009">${f(d.G,2)} kN</text>`;
       if(D.cW) s+=`<line x1="${cx-rc-30}" y1="${cy}" x2="${cx-rc-6}" y2="${cy}" stroke="#0098db" stroke-width="2" marker-end="url(#fw)"/>`; }});
   // cotes principales (H, L, h, a_i)
@@ -1613,7 +1625,7 @@ function specDessin(D,V,opt={}){
       const pied=s=>{const q=add3(base,mul3(side,s*re));return [c[0]+Lp,q[1],q[2]];};
       aides.push({type:'fort',pts:[pied(1),...arc,pied(-1)],vues:['face']}); }
     else elementsLiaison(S,{lia,De:t.P.De,r,hl,guide:t.guide,c,pt:t.pt,up,side,hi0,cale:caleT(t)});          // patin (types 1, 2, 2a, 3, 5, spécification client) : élément soudé sous le tuyau, posé sur le profilé ; guide latéral éventuel
-    etiq.push({vue:'face',p:[c[0]+Lp,c[1]+r*0.7,c[2]+r*0.7],txt:`${t.nom||'L'+(i+1)} – ${t.mode==='base'?'DN'+t.dn+' ':''}Ø${f(t.P.De,1)}${t.P.ecal?' + calo. '+t.P.ecal:''}${liaisonT(t)!=='etrier'?' – patin '+LIAIS_NOM[liaisonT(t)].split(' – ')[0]:''}${t.guide&&t.guide!=='non'?' + guide':''}`,dx:10,dy:-8-6*i}); });
+    etiq.push({vue:'face',p:[c[0]+Lp,c[1]+r*0.7,c[2]+r*0.7],txt:`${nomT(t,opt.lignes)} – ${t.mode==='base'?'DN'+t.dn+' ':''}Ø${f(t.P.De,1)}${t.P.ecal?' + calo. '+t.P.ecal:''}${liaisonT(t)!=='etrier'?' – patin '+LIAIS_NOM[liaisonT(t)].split(' – ')[0]:''}${t.guide&&t.guide!=='non'?' + guide':''}`,dx:10,dy:-8-6*i}); });
   // --- cotes (vue de face)
   const v=Gm.B.find(b=>b.vert), hz=D.typ==='UUd'?Gm.B[3]:Gm.B.find(b=>!b.vert);
   const zSol=((Gm.appuis.find(a=>a.k==='sol')||{pt:[0,0,0]}).pt[2])-ep, zPlaf=((Gm.appuis.find(a=>a.k==='plafond')||{pt:[0,0,0]}).pt[2])+ep;
@@ -1891,7 +1903,7 @@ function init(){
   $('crFam').innerHTML=famCr.map(x=>`<option ${x==='IPE'?'selected':''}>${x}</option>`).join(''); remplirCr('IPE 200');
   $('crFam').onchange=()=>{remplirCr();calc();};
   $('opti').onclick=optimiser;
-  $('ajout').onclick=()=>{const d=tuyaux[tuyaux.length-1];tuyaux.push({...d,nom:'L'+(tuyaux.length+1),pos:+((+d.pos||0)+0.25).toFixed(2)});cartesTuyaux();calc();};
+  $('ajout').onclick=()=>{const d=tuyaux[tuyaux.length-1];tuyaux.push({...d,nom:'',ligne:'',pos:+((+d.pos||0)+0.25).toFixed(2)});normaliserNoms(tuyaux);cartesTuyaux();calc();};
   document.querySelectorAll('input[name=type]').forEach(r=>r.onchange=()=>{appliquerDefauts(typeSup());cartesTuyaux();calc();});
   $('nc').addEventListener('change',()=>{cartesTuyaux();});
   $('sideC').addEventListener('change',()=>{cartesTuyaux();});
@@ -1919,7 +1931,7 @@ function chargerEtat(E){
   const C=E.champs||{};
   if(C.fam){$('fam').value=C.fam; remplirProfils(C.prof);} if(C.fam2){$('fam2').value=C.fam2; remplirProfils(C.prof2,'2');} if(C.crFam){$('crFam').value=C.crFam; remplirCr(C.crProf);}
   Object.entries(C).forEach(([id,v])=>{ const el=$(id); if(!el||['fam','fam2','prof','prof2','crFam','crProf'].includes(id)) return; if(el.type==='checkbox') el.checked=!!v; else el.value=v; });
-  if(Array.isArray(E.tuyaux)&&E.tuyaux.length) tuyaux=JSON.parse(JSON.stringify(E.tuyaux));
+  if(Array.isArray(E.tuyaux)&&E.tuyaux.length) tuyaux=normaliserNoms(JSON.parse(JSON.stringify(E.tuyaux)));
   cartesTuyaux(); calc();
 }
 function appliquerParamsAffaire(){                        // paramètres communs de l'affaire (taux cible, règles, coefficients, C1)
@@ -1945,7 +1957,7 @@ function resumeS1(){                                     // résultats synthéti
   return {type:D.typ,typeNom:TYPES[D.typ].n,nuance:$('nuance').value,profils:[...new Set(V.Gm.B.map(b=>b.p.n))],
     barres:V.Gm.B.map(b=>({lib:b.lib,profil:b.p.n,f:b.p.f,L:b.L,m:b.p.m})),masse:V.Gm.B.reduce((s,b)=>s+b.p.m*b.L,0),
     taux:V.gov.r,critere:V.gov.n.replace(/<[^>]+>/g,''),statut,bloq:nb,warn:nw,alertes:A.filter(a=>a.niv!=='info').map(a=>(a.niv==='bloq'?'⛔ ':'⚠ ')+a.titre.replace(/<[^>]+>/g,'')),
-    tuyaux:V.Gm.T.map(t=>({nom:t.nom,desc:t.P.desc,G:V.CC.detail[V.Gm.T.indexOf(t)].G,barre:V.Gm.B[t.bi].lib,d:avecEtrier(t)?diamEtrier(t):0,liaison:liaisonT(t),guide:t.guide||'non',hl:hLiaison(t,D),cale:caleT(t),dn:t.mode==='base'?+t.dn:null,De:t.P.De})),
+    tuyaux:V.Gm.T.map(t=>({nom:t.nom,ligne:t.ligne||'',desc:t.P.desc,G:V.CC.detail[V.Gm.T.indexOf(t)].G,barre:V.Gm.B[t.bi].lib,d:avecEtrier(t)?diamEtrier(t):0,liaison:liaisonT(t),guide:t.guide||'non',hl:hLiaison(t,D),cale:caleT(t),dn:t.mode==='base'?+t.dn:null,De:t.P.De})),
     fix:D.typ==='murA'?{mode:$('fix').value,d:D.app.d,cl:D.app.sand?$('tCl').value:$('crCl').value,app:{nr:D.app.nr,p1:Math.round(D.app.a1*1000),p2:Math.round(D.app.a2*1000),poteau:D.app.p.n,maison:D.app.sand||$('crType').value==='maison'}}:{mode:$('fix').value||'chev',d:+$('tD').value,cl:$('tCl').value},appuis:env.map(E=>({lib:E.a.lib,k:E.a.k,profil:(V.Gm.B.find(b=>[b.A,b.B].some(P=>Math.hypot(...P.map((v,i)=>v-E.a.pt[i]))<1e-6))||V.Gm.B[0]).p.n,ELU:E.ELU.map(e=>e.v),SIS:V.res.some(r=>r.c.type==='Sismique')?E.SIS.map(e=>e.v):null,
       cas:Object.fromEntries(['G','FL','T','S','WY','WX','EP','EX','EY'].filter(c=>V.R[c]).map(c=>[c,V.R[c].reactions[E.a.n].map(x=>-x)]))})),
     an1:V.Gm.appuis.map((a,ia)=>({a,ia})).filter(({a})=>chevillable(a.k))
@@ -1954,7 +1966,7 @@ function resumeS1(){                                     // résultats synthéti
     lignes:V.lignes.map(l=>({n:l.n.replace(/<[^>]+>/g,''),r:l.r})),date:new Date().toISOString()};
 }
 window.S1API={ndc:async(o={})=>{ const sv={...NDC}; Object.assign(NDC,o); try{ const el=await ndcRendre(true), h=el.outerHTML; $('ndcHors').innerHTML=''; return h; } finally{ Object.keys(NDC).forEach(k=>delete NDC[k]); Object.assign(NDC,sv); } },ndcCSS:()=>NDC_CSS,
-  decalCotes:(RET)=>{ const {D,V}=dernier, ep=epPlatine(RET||retoursAN1S1(V.Gm),V.Gm), typ=D.typ, o={}; if(surSol(typ)||typ==='plafond') o.Lm=ep; tuyaux.forEach((t,i)=>{ const b=V.Gm.B[(V.Gm.T[i]||{}).bi]; if(b&&((b.vert&&(surSol(typ)||typ==='plafond'))||(!b.vert&&surMur(typ)))) o['pos'+i]=ep; }); return o; },detailLiaison:(o,vec)=>{ const sp=specDetailLiaison({...o,sabot:+$('sabot').value||0}); return DESSIN.planche(vec?{...sp,vecteur:true}:sp).svg; },plancheVec:(o={})=>DESSIN.planche({...specDessin(dernier.D,dernier.V,{lettres:true,...o}),vecteur:true}).svg,cotes:()=>cotesDef(),cotesValeurs,appliquerCotes:C=>{appliquerCotes(C);cartesTuyaux();calc();},vues:(o={})=>({face:vueFace(dernier.D,dernier.V,{plan:true}),cote:vueCote(dernier.D,dernier.V,{plan:true}),planche:o.indus?planIndus(dernier.D,dernier.V,{lettres:o.lettres!==false,format:o.format,cartouche:o.cartouche,tableau:o.tableau,ddc:o.ddc,phase:o.phase,traitement:o.traitement,repSupport:o.repSupport,retourAN:o.retourAN,exec:o.exec,platEx:o.platEx,chevEx:o.chevEx}).svg:null}),etat:etatS1,charger:E=>{chargerEtat(E);appliquerParamsAffaire();calc();return true;},resume:resumeS1,
+  decalCotes:(RET)=>{ const {D,V}=dernier, ep=epPlatine(RET||retoursAN1S1(V.Gm),V.Gm), typ=D.typ, o={}; if(surSol(typ)||typ==='plafond') o.Lm=ep; tuyaux.forEach((t,i)=>{ const b=V.Gm.B[(V.Gm.T[i]||{}).bi]; if(b&&((b.vert&&(surSol(typ)||typ==='plafond'))||(!b.vert&&surMur(typ)))) o['pos'+i]=ep; }); return o; },detailLiaison:(o,vec)=>{ const sp=specDetailLiaison({...o,sabot:+$('sabot').value||0}); return DESSIN.planche(vec?{...sp,vecteur:true}:sp).svg; },plancheVec:(o={})=>DESSIN.planche({...specDessin(dernier.D,dernier.V,{lettres:true,...o}),vecteur:true}).svg,cotes:()=>cotesDef(),cotesValeurs,appliquerCotes:C=>{appliquerCotes(C);cartesTuyaux();calc();},vues:(o={})=>({face:vueFace(dernier.D,dernier.V,{plan:true}),cote:vueCote(dernier.D,dernier.V,{plan:true}),planche:o.indus?planIndus(dernier.D,dernier.V,{lettres:o.lettres!==false,format:o.format,cartouche:o.cartouche,tableau:o.tableau,ddc:o.ddc,phase:o.phase,traitement:o.traitement,repSupport:o.repSupport,retourAN:o.retourAN,lignes:o.lignes,exec:o.exec,platEx:o.platEx,chevEx:o.chevEx}).svg:null}),etat:etatS1,charger:E=>{chargerEtat(E);appliquerParamsAffaire();calc();return true;},resume:resumeS1,
   perspective:async()=>{await perspective();return $('persp').dataset.ok?$('imgPersp').src:'';}};
 const QS=new URLSearchParams(location.search), ID_CAHIER=QS.get('cahier'), ID_CONF=QS.get('conf');
 function initCahier(){
@@ -1969,7 +1981,7 @@ function initCahier(){
   else if(CAHIER.existe()){ const K=CAHIER.lire(), R=K.reglages; if($('repere').value==='SUP-01'){ let n=1; while(K.types.some(t=>t.nom===R.prefST+String(n).padStart(2,'0'))) n++; $('repere').value=R.prefST+String(n).padStart(2,'0'); } }
   appliquerParamsAffaire();
   /* bouton « Retour au cahier » (3.48) : depuis un support du cahier, propose d'enregistrer les modifications non reportées dans le cahier avant de partir */
-  let refCahier=ID_CAHIER?JSON.stringify(etatS1()):null;
+  let refCahier=ID_CAHIER?JSON.stringify(etatS1()):null, refLignes=lignesTuy();
   $('retourCahier').onclick=()=>{
     if(ID_CAHIER&&JSON.stringify(etatS1())!==refCahier){
       if(confirm('Ce support a été modifié depuis son ouverture et le cahier n\'est pas à jour.\n\nOK : enregistrer dans le cahier puis revenir au cahier.\nAnnuler : rester sur S1.')){ $('versCahier').onclick(); if(JSON.stringify(etatS1())!==refCahier) return; }
@@ -1977,6 +1989,9 @@ function initCahier(){
     location.href='../cahier/'; };
   $('versCahier').onclick=()=>{
     calc(); const K=CAHIER.lire(), nom=$('repere').value.trim()||'ST', E=etatS1(), R=resumeS1(), C=cotesValeurs(), defs=cotesDef();
+    /* « Lignes / iso » de la 1re configuration : noms de ligne des tuyauteries, sauf liste saisie à la main dans le cahier */
+    { const T0=ID_CAHIER?K.types.find(x=>x.id===ID_CAHIER):K.types.find(x=>x.nom===nom), c0=T0&&(T0.configs.find(x=>x.id===ID_CONF)||T0.configs[0]), z=$('zone').value.trim();
+      if((!ID_CAHIER||(T0&&c0===T0.configs[0]))&&(!z||z===refLignes)){ $('zone').value=lignesTuy(); refLignes=lignesTuy(); } }
     const conf={qte:Math.max(1,Math.round(num('qte',1))),reperes:$('reperes').value,lignes:$('zone').value,resume:R};
     const ecart=(base)=>Object.fromEntries(Object.entries(C).filter(([k,v])=>base[k]===undefined||Math.abs(v-base[k])>1e-6));
     const sansCotes=(base)=>{ const e=JSON.parse(JSON.stringify(E)); Object.entries(base).forEach(([k,v])=>{ if(/^pos\d+$/.test(k)){ const t=e.tuyaux[+k.slice(3)]; if(t) t.pos=v; } else if(k in e.champs) e.champs[k]=String(v); }); return e; };
@@ -1997,13 +2012,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=3.94"></script>
-<script src="../commun/aide.js?v=3.94"></script>
-<script src="../commun/notes.js?v=3.94"></script>
-<script src="ndc-s1.js?v=3.94"></script>
+<script src="../commun/replier.js?v=3.95"></script>
+<script src="../commun/aide.js?v=3.95"></script>
+<script src="../commun/notes.js?v=3.95"></script>
+<script src="ndc-s1.js?v=3.95"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=3.94"></script>
-<script src="../commun/export.js?v=3.94"></script>
+<script src="aide-s1.js?v=3.95"></script>
+<script src="../commun/export.js?v=3.95"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>

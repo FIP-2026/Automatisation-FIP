@@ -4,47 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.94"></script>
-<script src="../commun/suivi.js?v=3.94"></script>
-<script src="../commun/projet.js?v=3.94"></script>
+<script src="../commun/auth.js?v=3.95"></script>
+<script src="../commun/suivi.js?v=3.95"></script>
+<script src="../commun/projet.js?v=3.95"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.94">
-<script src="../commun/apps.js?v=3.94"></script>
-<script src="../commun/data/profils.js?v=3.94"></script>
-<script src="../commun/barres3d.js?v=3.94"></script>
-<script src="../commun/acier.js?v=3.94"></script>
-<script src="../commun/data/tuyauterie.js?v=3.94"></script>
-<script src="../commun/charges.js?v=3.94"></script>
-<script src="../commun/coefvent.js?v=3.94"></script>
-<script src="../commun/icpe.js?v=3.94"></script>
-<script src="../commun/assemblages.js?v=3.94"></script>
-<script src="../commun/platine-about.js?v=3.94"></script>
-<script src="../commun/eclissage.js?v=3.94"></script>
-<script src="../commun/attache.js?v=3.94"></script>
-<script src="../commun/plat-ame-u.js?v=3.94"></script>
-<script src="../commun/tete-u.js?v=3.94"></script>
-<script src="../commun/ame-ame.js?v=3.94"></script>
-<script src="../commun/ailes-cornieres.js?v=3.94"></script>
-<script src="../commun/poutre-soudee.js?v=3.94"></script>
-<script src="../commun/tendues.js?v=3.94"></script>
-<script src="../commun/portique.js?v=3.94"></script>
-<script src="../commun/passerelle.js?v=3.94"></script>
-<script src="../commun/chevilles.js?v=3.94"></script>
-<script src="../commun/prescellements.js?v=3.94"></script>
-<script src="../commun/cbfem.js?v=3.94"></script>
-<script src="../commun/isovaleurs.js?v=3.94"></script>
-<script src="../commun/topo.js?v=3.94"></script>
-<script src="../commun/zip.js?v=3.94"></script>
-<script src="../commun/laser.js?v=3.94"></script>
-<script src="../commun/fluides.js?v=3.94"></script>
-<script src="../commun/libertes.js?v=3.94"></script>
-<script src="../commun/fipsup.js?v=3.94"></script>
-<script src="../commun/cahier.js?v=3.94"></script>
-<script src="../commun/formation.js?v=3.94"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.95">
+<script src="../commun/apps.js?v=3.95"></script>
+<script src="../commun/data/profils.js?v=3.95"></script>
+<script src="../commun/barres3d.js?v=3.95"></script>
+<script src="../commun/acier.js?v=3.95"></script>
+<script src="../commun/data/tuyauterie.js?v=3.95"></script>
+<script src="../commun/charges.js?v=3.95"></script>
+<script src="../commun/coefvent.js?v=3.95"></script>
+<script src="../commun/icpe.js?v=3.95"></script>
+<script src="../commun/assemblages.js?v=3.95"></script>
+<script src="../commun/platine-about.js?v=3.95"></script>
+<script src="../commun/eclissage.js?v=3.95"></script>
+<script src="../commun/attache.js?v=3.95"></script>
+<script src="../commun/plat-ame-u.js?v=3.95"></script>
+<script src="../commun/tete-u.js?v=3.95"></script>
+<script src="../commun/ame-ame.js?v=3.95"></script>
+<script src="../commun/ailes-cornieres.js?v=3.95"></script>
+<script src="../commun/poutre-soudee.js?v=3.95"></script>
+<script src="../commun/tendues.js?v=3.95"></script>
+<script src="../commun/portique.js?v=3.95"></script>
+<script src="../commun/passerelle.js?v=3.95"></script>
+<script src="../commun/chevilles.js?v=3.95"></script>
+<script src="../commun/prescellements.js?v=3.95"></script>
+<script src="../commun/cbfem.js?v=3.95"></script>
+<script src="../commun/isovaleurs.js?v=3.95"></script>
+<script src="../commun/topo.js?v=3.95"></script>
+<script src="../commun/zip.js?v=3.95"></script>
+<script src="../commun/laser.js?v=3.95"></script>
+<script src="../commun/fluides.js?v=3.95"></script>
+<script src="../commun/libertes.js?v=3.95"></script>
+<script src="../commun/fipsup.js?v=3.95"></script>
+<script src="../commun/cahier.js?v=3.95"></script>
+<script src="../commun/formation.js?v=3.95"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -217,6 +217,8 @@
 <p><b>Liens avec les assemblages et export Robot (2.69)</b> : colonne « Assemblage » des liaisons → AN1 (efforts de la platine dans ses axes). Retour : AN1 écrit dans <code>fip.an1.retour[clé]</code> (clé = module | repère | appui) le taux maxi, la cheville, la platine, la méthode et l'empreinte des efforts reçus ; S1 recalcule l'empreinte de ses efforts actuels et affiche « à relancer » si elle diffère. Export Robot (<code>TOPO.exportRobot</code>, classeur Excel) : nœuds, barres, appuis, cas, charges localisées sur les barres numérotées (charge nodale de calcul → force concentrée sur barre à l'abscisse x ; charge répartie d'un élément de calcul → charge uniforme partielle [x₁ ; x₂], éléments contigus de même intensité fusionnés, uniforme si la barre entière est chargée), combinaisons avec coefficients. Procédure de copier-coller à valider dans la version de Robot utilisée.</p>
 <p><b>Lien avec AS2 (3.30)</b> : sous la synthèse par barre, S1 liste ses nœuds poutre – poteau (console ou traverse en I ou H dont une extrémité est sur la semelle d'un montant en I ou H) et envoie à AS2 les profilés et les efforts d'extrémité de la poutre par combinaison extrême ; AS2 renvoie le taux de la platine d'about boulonnée dans <code>fip.as2.retour[clé]</code>, affiché à côté du bouton avec la même règle d'empreinte (« à relancer » si les efforts ont changé). Détail et conventions de signe : chapitre AS2. Les vérifications de S1 ne sont pas modifiées.</p>
 <p><b>Export Robot .str (2.70, <code>TOPO.texteSTR</code>)</b> : syntaxe ROBOT97 relevée sur un fichier exporté par Robot v40 (mots-clés NOEuds, ELEments, CARactéristiques physiques, APPuis, RELâchements, CHArgements / CAs, unités m et daN, numérotation discontinue, Windows-1252, CRLF). Le fichier de référence ne contenant que des charges réparties sur barres entières et des forces nodales, les barres sont découpées aux points de charge et aux limites des charges partielles (barre B<i>n</i> → <i>n</i>01, <i>n</i>02… ; nœuds ajoutés à partir de 1001) : les numéros N et B de l'écran restent valables. Appuis : ddl <b>libres</b> listés après les nœuds (confirmé à l'ouverture dans Robot : pied A1 « bbbblb », RY libre) ; moments nodaux CX, CY, CZ (confirmé : lus MX, MY, MZ) ; unités daN (1 kN = 100 daN) ; charges d'un même tronçon sommées puis tronçons contigus de même intensité fusionnés (seuls les jarrets, dont le poids propre varie avec la hauteur, restent découpés) ; ressorts d'appui exportés comme blocages (commentés) ; sections IPE, HEA, HEB, HEM, IPN, UPN, UPE par leur nom, tubes ronds par « Diamètre … EP … », autres profils (SHS, RHS, cornières) signalés à vérifier ; jarrets à section constante (signalé). <b>Combinaisons (2.71)</b> : bloc « COMbinaison # n libellé », nature (ELU, ELS, ACCidentelle) et paires « n° de cas – coefficient », d'après un second fichier Robot v40 à combinaisons manuelles ; numérotées à la suite des cas ; combinaisons sismiques en nature ELU, libellé préfixé « SIS » (comme les combinaisons sismiques exportées par Robot v40), coefficients négatifs admis (relevé sur le même fichier) ; amplification du second ordre de A1 non transposée (analyse P-Δ dans Robot).</p>
+<p><b>Repère et nom de ligne (3.95)</b> : chaque tuyauterie porte un <b>repère court</b> (4 caractères au plus, inscrit dans le cercle du schéma, ou à côté si le tuyau est trop petit) et un <b>nom de ligne de tuyauterie</b> (ex. L1-JET-001) repris sur le plan industriel, dans la note, dans « Lignes / iso » du cahier (colonne vide ou non modifiée à la main) et dans l'import de G1. Étude antérieure : un repère de plus de 4 caractères devient le nom de ligne. Type à plusieurs configurations : le nom de ligne n'apparaît sur un plan ou une note que s'il figure dans les lignes de la configuration. Aucune influence sur le calcul.</p>
+<p><b>Masses volumiques des fluides (liste commune T1, S1, G1, 3.95)</b>, en kg/m³ à 15 °C : Jet A-1 800, JP-4 / Jet B 760, essence 745, distillat 850, fioul domestique / GNR 845, naphta léger 700, éthanol 794, pétrole brut 850 (valeurs de base de H1), Avgas 100LL 710, GPL type propane 510, butane 580, huile lubrifiante 880 (Mesures Canada, bulletin V-18) ; émulseur 1 040 à 20 °C (H1). Jet A-1 : 775 à 840 kg/m³ admis par la DEF STAN 91-091. <b>Exemple</b> : DN100 sch 40 (d<sub>i</sub> = 102,26 mm) plein de Jet A-1 : q<sub>fluide</sub> = π/4 × 0,10226² × 800 × 9,81/1000 = <b>0,0645 kN/m</b> (eau : 0,0806). Valeurs types, <b>à vérifier</b> sur la fiche produit ; recoupement avec l'Annexe A de la NF EN 1991-1-1 (informative) non fait.</p>
 <h3 id="s1-modele">8.1 Calcul de barres 3D</h3>
 <p>Méthode des déplacements, élastique linéaire au 1<sup>er</sup> ordre, 6 ddl par nœud. Matrice de rigidité locale 12 × 12 d'Euler-Bernoulli (EA/L, GJ/L, 12EI/L³, 6EI/L², 4EI/L, 2EI/L), transformée en repère global (rotation R, axes locaux définis par un vecteur v<sub>z</sub>). Charges réparties : efforts d'encastrement parfait (qL/2, qL²/12). Résolution par élimination de Gauss avec pivot partiel ; réactions R = K·U − F ; efforts internes le long des barres par équilibre de la partie amont.</p>
 <p>Chaque barre est découpée aux points d'appui des tuyaux, aux nœuds des autres barres et aux appuis. Les tuyaux sont reliés à la barre par des <b>bras rigides</b> : la charge appliquée à l'axe du tuyau est transportée au nœud de la barre avec son moment (M = r × F), l'excentricité valant e = demi-emprise du profilé + D<sub>cal</sub>/2 + sabot.</p>
@@ -1228,6 +1230,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.95</td><td>S1, T1, G1, CS, RC, BD (<code>commun/data/tuyauterie.js</code>, <code>commun/charges.js</code>, <code>commun/cahier.js</code>)</td><td><b>S1 : champ « Nom de ligne de tuyauterie »</b> (ex. L1-JET-001), séparé du repère court inscrit dans le tuyau (4 caractères au plus) qui débordait du cercle (signalement de l'utilisateur du 28/12/2026). Nom de ligne repris sur le plan, dans la note, dans « Lignes / iso » du cahier et dans l'import G1 ; repères longs des études enregistrées déplacés dans le nouveau champ. <b>Liste des fluides complétée</b> : Jet A-1, JP-4 / Jet B, Avgas 100LL, fioul domestique / GNR, naphta, éthanol, pétrole brut, GPL, butane, huile lubrifiante, émulseur ; liste rangée par famille.</td><td><b>Aucun résultat modifié</b> : fluides existants et leurs valeurs inchangés, indices enregistrés conservés. Import G1 sans ligne repérée dans le cahier : deux tubes identiques de noms de ligne différents ne sont plus fusionnés. 2 tests ajoutés</td></tr>
 <tr><td>3.94</td><td>AN1</td><td><b>Les entraxes s<sub>x</sub> et s<sub>y</sub> agissent sur les chevilles en place</b> (signalement de l'utilisateur du 28/12/2026). Jusqu'ici ces champs n'étaient lus qu'au clic sur une disposition type : modifiés seuls, ils ne déplaçaient pas les chevilles. Désormais une nouvelle valeur écarte les files autour du centre du groupe, sur toutes les dispositions ; les champs et le bouton de disposition affichent toujours l'état réel (chevilles déplacées, import S1 / A1 / PS1, réouverture) ; champ grisé pour une seule file ou une disposition libre. Coordonnées affichées au dixième (tableau et note).</td><td><b>Formules inchangées, mais résultats à contrôler</b> : si un entraxe a été modifié sans recliquer sur une disposition type, les efforts, les résistances du béton et la note correspondent à l'ancien entraxe (celui du plan coté et du tableau des coordonnées), pas à la valeur du champ. Un avertissement s'affiche à la réouverture des études concernées.</td></tr>
 <tr><td>3.93</td><td>BD, Q1, PS1, CS, AN1, RF (<code>commun/data/profils.js</code>, <code>commun/charges.js</code>, <code>commun/passerelle.js</code>, <code>commun/cahier.js</code>)</td><td><b>Passe sur les normes ajoutées au référentiel le 28/12/2026.</b> NF EN 10365 (juillet 2026) : base des profilés contrôlée (141 IPE, HEA, HEB, HEM, IPN, UPN, UPE) : h, b, t<sub>w</sub>, t<sub>f</sub> identiques, masses et aires aux arrondis près (UPN 180 et 280 : A à 0,1 cm² près) ; la norme ne fixe pas les rayons de congé. NF P 01-012 (nov. 2024) §7.1 : garde-corps de bâtiment de Q1 renseignés (Tab. 2 : 0,6 / 1,0 / 3,0 kN/m, identiques au Tab. 6.12(NF), à 1,0 m au-dessus de la zone d'activité ; 0,27 kN vers l'intérieur ; 0,67 kN vertical ; γ<sub>q</sub> = 1,5), mention « valeur non intégrée » levée. NF E 85-013 (2017) §5.2.2 Fig. 1 : alerte de pente de PS1 complétée (plage 25° à 38° admise pour l'ergonomie) ; NF E 85-016 (2022) : règles des échelles fixes dans la fiche PS1. NF EN ISO 14713-2 (2019) annexe A Tab. A.1 : <b>correction</b> de la note de soudure des pièces galvanisées, qui demandait de fermer tous les recouvrements ; la norme ne demande une soudure périphérique continue que jusqu'à 100 cm² et impose au-delà des évents ou des interruptions de cordon (poches fermées : risque d'explosion au bain). Guide EVOLIS « Chevilles » (déc. 2025) : relu pour AN1 ; il confirme les coefficients α<sub>eq</sub> et α<sub>gap</sub> de l'annexe C de la NF EN 1992-4 déjà appliqués (Tab. 26) ; aide AN1 complétée (choix béton fissuré, Tab. 3 et §4.1.1.1 ; catégorie C1 / C2, Tab. 23 à 25) ; il ne donne pas de raideur de cheville. AS2 : aucun document nouveau ne le concerne. Arrêté du 24/01/2011 : origine de la section II de l'arrêté du 4/10/2010 (C1 applique la version modifiée en 2018). 3 tests ajoutés.</td><td>Aucun calcul modifié ; texte des notes de plans des pièces galvanisées corrigé.</td></tr>
 <tr><td>3.92</td><td>S1</td><td><b>Lettres des cotes identiques entre les champs de saisie, la vue de face, les plans et le cahier</b> (demande de l'utilisateur du 28/12/2026). Champs renommés d'après les cotes dessinées : largeur entre montants et distance montant – mur W → <b>L</b> (W reste réservé au vent), traverse du T L<sub>b</sub> → L, consoles L<sub>c</sub> → L, espacement des consoles h<sub>c</sub> → h, pied de jambe de force h<sub>j</sub> → h, hauteur de pose z → Z (colonne Z du cahier), position des tuyauteries → a<sub>1</sub>, a<sub>2</sub>… L'entraxe W<sub>2</sub> des montants hauts du double U décalé, déjà identique partout, est conservé. Libellé de position « undefined » corrigé pour la console avec jambe de force, le L plafonnier et la console en applique. Aide et chapitre 8.2 alignés. Déjà fait ? non : <code>outils/deja-fait.sh</code> (« entre montants », « lettres ») ne trouve rien, aucune PR ouverte.</td><td>Aucun calcul modifié (libellés seulement).</td></tr>
@@ -2047,6 +2050,9 @@ function tests(){
       const K2={types:[{id:'b',kind:'s1',nom:'ST-02',etat:{tuyaux:[{nom:'T',mode:'base',dn:150,sch:'40',mat:'P265GH',fluide:0,rho:1000,ecal:0,rhoCal:0}]},configs:[{id:'c',n:1,lignes:'L-7'}]},{id:'s',kind:'spe',nom:'SPE-1',configs:[{id:'d',n:1,lignes:'L-8'}]}]}, R2=CH.lignesCahier(K2), R3=CH.lignesCahier({types:[K2.types[0]].map(t=>({...t,configs:[{id:'c',n:1,lignes:''}]}))});
       ajout('G1 – lignes du cahier sans nomenclature : « Lignes / iso » des configurations ; sans ligne repérée : tubes S1','L-7 DN150 (tube unique de ST-02) ; L-8 sans DN non reprise ; repli : tube T de ST-02 (1 = conforme)',
         R2.lignes.length===1&&R2.lignes[0].nom==='L-7'&&R2.lignes[0].dn===150&&R2.sansDN.join()==='L-8'&&R3.source==='s1'&&R3.lignes.length===1&&R3.lignes[0].nom==='T'?1:0,1,''); }
+    if(CH.lignesCahier){ const tu=(nom,ligne,fluide,rho)=>({nom,ligne,mode:'base',dn:100,sch:'40',mat:'P265GH',fluide,rho,ecal:0,rhoCal:0}), et={tuyaux:[tu('L1','L1-JET-001',14,800),tu('L2','L2-GO-002',4,840)]};
+      const A=CH.lignesCahier({types:[{id:'a',kind:'s1',nom:'ST-01',etat:et,configs:[{id:'c',n:1,lignes:'L2-GO-002, L1-JET-001'}]}]}), B=CH.lignesCahier({types:[{id:'a',kind:'s1',nom:'ST-01',etat:et,configs:[{id:'c',n:1,lignes:''}]}]}), r=(R,n)=>(R.lignes.find(l=>l.nom===n)||{}).rhoF;
+      ajout('G1 – lignes du cahier retrouvées par le nom de ligne de S1 (3.95)','L1-JET-001 : 800 ; L2-GO-002 : 840, avec ou sans « Lignes / iso » (1 = conforme)',r(A,'L1-JET-001')===800&&r(A,'L2-GO-002')===840&&r(B,'L1-JET-001')===800&&r(B,'L2-GO-002')===840?1:0,1,''); }
     ajout('Q1 – α_A catégorie B, A = 20 m²','0,77 + 3,5/20 (AN §6.3.1.2(10))',CH.alphaA('B',20),0.945,'');
     { const g=CH.GARDE_CORPS.find(c=>c.c==='E85'), L=1.5; ajout('Q1 – garde-corps industriel NF E 85-015 : F_min,ser, entraxe 1,5 m','300·L N (§7.3.2.1)',g.q*L*1000,450,'N'); ajout('Idem : F_ult = γM1 × 1,5 × F_min,ser (γM1 = 1,15)','§7.3.2.2',1.15*1.5*g.q*L*1000,776.25,'N');
     { // AN1 – minima de pose de l'ETE (NF EN 1992-4 §7.2.1.7 (1)) ; HST4 : aire de fendage (ETA-21/0878 Tab. B7 à B9)
@@ -2315,6 +2321,8 @@ function tests(){
     ajout('T1 – ligne en pente 0,5 % : flèche relative retenue L/n','n = 800',T1_RATIO_PENTE(0.5),800,'');
     ajout('T1 – types de réseau : horizontale et gaz = flèche 2,5 mm seule ; pente = flèche relative seule ; vibrations et vent = 2,5 mm + 4 Hz ; personnalisé sans réglage','RESEAUX_T1 (1 = conforme)',R('liq').d1===2.5&&!R('liq').d2&&R('liq').f===null&&R('gaz').d1===2.5&&R('gaz').f===null&&R('pente').d1===null&&R('pente').d2===true&&R('pente').f===null&&R('vib').d1===2.5&&R('vib').f===4&&R('vent').f===4&&R('perso').d1===undefined?1:0,1,'',0); }
   if(typeof FLUIDS!=='undefined'&&typeof FLUIDS_ORDRE!=='undefined') ajout('T1 / S1 / G1 – liste des fluides : distillat et essence, « Personnalisé » en dernier','ρ₁₅ distillat 850 kg/m³ (1 = conforme)',FLUIDS[FLUIDS_ORDRE[FLUIDS_ORDRE.length-1]].r===null&&FLUIDS.some(x=>/Distillat/.test(x.n)&&x.r===850)&&FLUIDS.some(x=>/Essence/.test(x.n))?1:0,1,'',0);
+  if(typeof FLUIDS!=='undefined'&&typeof FLU!=='undefined'){ const r=x=>(FLUIDS.find(q=>x.test(q.n))||{}).r, h=(id,t)=>Math.round(FLU.props(id,t).rho);
+    ajout('T1 / S1 / G1 – fluides ajoutés = valeurs de H1 (Jet A-1, JP-4, fioul domestique, naphta, éthanol, brut à 15 °C ; émulseur à 20 °C) ; ordre d\'affichage complet (3.95)','1 = conforme',r(/Jet A-1/)===h('jet',15)&&r(/JP-4/)===h('jp4',15)&&r(/Fioul domestique/)===h('fod',15)&&r(/Naphta/)===h('naphta',15)&&r(/Éthanol/)===h('ethanol',15)&&r(/brut/)===h('brut',15)&&r(/Émulseur/)===h('emul',20)&&[...FLUIDS_ORDRE].sort((a,b)=>a-b).join()===FLUIDS.map((x,i)=>i).join()?1:0,1,'',0); }
   if(typeof LIBERTES!=='undefined'){ const E=(f,F)=>LIBERTES.efforts(f,10,0.3,F).join('/'), F={x:-4,y:2,z:1};
     ajout('S1 – libertés CAESAR II : +Vr, GUI, LIM, ANC (G = 10 kN, μ = 0,3, F = (−4 ; 2 ; 1) kN)','[3/0/0] ; [3/2/0] ; [−4/0/0] ; [−4/2/1] (1 = conforme)',E('glissant',F)==='3/0/0'&&E('guide',F)==='3/2/0'&&E('lim',F)==='-4/0/0'&&E('fixe',F)==='-4/2/1'?1:0,1,'',0);
     ajout('S1 – butée un sens : +LIM reprend F_x < 0, −LIM glisse (frottement −μ·G) ; Vr bilatéral reprend F_z','[−4/0/0] ; [−3/0/0] ; [3/0/1] (1 = conforme)',E('limp',F)==='-4/0/0'&&E('limm',F)==='-3/0/0'&&E('bilat',F)==='3/0/1'?1:0,1,'',0);
@@ -2393,6 +2401,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.94"></script>
+<script src="../commun/replier.js?v=3.95"></script>
 </body>
 </html>

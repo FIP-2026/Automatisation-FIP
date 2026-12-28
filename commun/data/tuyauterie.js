@@ -66,10 +66,16 @@ const FLUIDS=[
  {n:'Acide sulfurique 98 %',r:1830},{n:'Acide nitrique 65 %',r:1390},{n:'Acide chlorhydrique 33 %',r:1160},
  {n:'Soude caustique 50 %',r:1525},{n:'Gaz / air / vapeur (négligé)',r:0},{n:'Personnalisé',r:null},
  {n:'Essence (SP95, SP98, E10) (15 °C)',r:745},{n:'Distillat moyen (15 °C)',r:850},
+ {n:'Kérosène / Jet A-1 (15 °C)',r:800},{n:'Carburéacteur JP-4 / Jet B (15 °C)',r:760},{n:'Essence aviation (Avgas 100LL) (15 °C)',r:710},
+ {n:'Fioul domestique / GNR (15 °C)',r:845},{n:'Naphta léger (15 °C)',r:700},{n:'Éthanol (15 °C)',r:794},{n:'Pétrole brut (15 °C)',r:850},
+ {n:'GPL liquide, type propane (15 °C)',r:510},{n:'Butane liquide (15 °C)',r:580},{n:'Huile lubrifiante (15 °C)',r:880},{n:'Émulseur (AFFF, AR-AFFF…) (20 °C)',r:1040},
 ];
 /* Liste commune T1, S1, G1 (masse du contenu). Les indices sont enregistrés (S1, G1, cahier) : ajouter les fluides en fin de liste ;
-   FLUIDS_ORDRE = ordre d'affichage (Personnalisé en dernier). Essence et distillat : ρ à 15 °C (valeurs de base de H1). */
-const FLUIDS_ORDRE=FLUIDS.map((x,i)=>i).sort((a,b)=>(FLUIDS[a].r===null)-(FLUIDS[b].r===null)||a-b);
+   FLUIDS_ORDRE = ordre d'affichage : eaux, carburants et hydrocarbures, GPL, autres produits, gaz, Personnalisé en dernier.
+   Masses volumiques : essence, distillat, Jet A-1, JP-4, fioul domestique, naphta, éthanol, brut (15 °C) et émulseur (20 °C) = valeurs de base de H1 (commun/fluides.js) ;
+   Avgas, GPL, butane, huile lubrifiante = Mesures Canada, bulletin V-18 (masses volumiques types à 15 °C). Jet A-1 : 775 à 840 kg/m³ admis par la DEF STAN 91-091 (3.95).
+   Valeurs types : la fiche produit du projet prime (champ ρ modifiable). */
+const FLUIDS_ORDRE=[0,1,2,3, 14,15,16,12,4,17,13,5,18,20, 21,22, 19,23,24, 6,7,8,9, 10, 11];
 
 
 /* =====================================================================

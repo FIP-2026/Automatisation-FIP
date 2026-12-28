@@ -61,14 +61,14 @@ function ndcIdent(D, V) {
   const K = CAHIER.affaire(), ph = K.phase || "APS/APD";
   const I = NDC.ident || {};
   const L = [["Affaire", CAHIER.libAffaire ? (CAHIER.libAffaire(K) || $("affaire").value || "—") : ($("affaire").value || "—"), "Support", `${I.repere || $("repere").value || "—"} – ${TYPES[D.typ].n}`],
-    ["Client / site", [K.client, K.site].filter(Boolean).join(" – ") || "—", "Quantité", String(I.qte ?? ($("qte").value || "1"))], ["Lignes / isométrique", I.lignes || $("zone").value || "—", "Phase", ph],
+    ["Client / site", [K.client, K.site].filter(Boolean).join(" – ") || "—", "Quantité", String(I.qte ?? ($("qte").value || "1"))], ["Lignes / isométrique", I.lignes || $("zone").value || (I.filtre === undefined ? lignesTuy() : "") || "—", "Phase", ph],
     ["Rédacteur", $("auteur").value || K.realise || "—", "Date", new Date().toLocaleDateString("fr-FR")]];
   return `<table>${L.map((r) => `<tr><th style="width:18%">${r[0]}</th><td>${escH(r[1])}</td><th style="width:16%">${r[2]}</th><td>${escH(r[3])}</td></tr>`).join("")}</table>`;
 }
 const ndcExe = (ph) => `<div class="exe">NOTE DE PRÉDIMENSIONNEMENT – PHASE ${escH(ph || "APS/APD")} – NON VALABLE POUR EXÉCUTION</div>`;
 function ndcHyp(D, V, court) {
   const T = V.Gm.T, L = [];
-  L.push(["G – permanentes", "oui", `Poids propre des profilés (automatique) ; tuyauteries en service : ${T.map((t, i) => `${escH(t.nom)} q = ${f(t.P.qop, 3)} kN/m × ${f(+t.portee || 0, 2)} m${+t.Gsup ? ` + ${f(+t.Gsup, 2)} kN` : ""} → G = ${f(V.CC.detail[i].G, 2)} kN`).join(" ; ")}`, "NF EN 1991-1-1"]);
+  L.push(["G – permanentes", "oui", `Poids propre des profilés (automatique) ; tuyauteries en service : ${T.map((t, i) => `${escH(nomT(t, (NDC.ident || {}).filtre))} q = ${f(t.P.qop, 3)} kN/m × ${f(+t.portee || 0, 2)} m${+t.Gsup ? ` + ${f(+t.Gsup, 2)} kN` : ""} → G = ${f(V.CC.detail[i].G, 2)} kN`).join(" ; ")}`, "NF EN 1991-1-1"]);
   L.push(["Q – exploitation", "—", "Support de tuyauterie sans accès ni stockage : pas de charge d'exploitation (équipements portés intégrés à G).", "NF EN 1991-1-1 §6"]);
   L.push(["T – température", D.cT ? "oui" : "non", D.cT ? `Frottement μ·G : ${T.map((t) => `${escH(t.nom)} μ = ${f(+t.mu || 0, 2)} (${escH(LIBERTES.libelle(t.fonc))})`).join(" ; ")} ; efforts sur les axes bloqués saisis (étude de flexibilité) ou estimés (point fixe). Action variable : ψ<sub>0</sub> = 0,6 ; ψ<sub>1</sub> = 0,5 ; ψ<sub>2</sub> = 0.` : "—", "NF EN 1990 Tab. A1.1 + AN"]);
   L.push(["W – vent", D.cW ? "oui" : "non", D.cW ? `q<sub>p</sub>(z) = ${f(D.qp, 3)} kN/m² ; tuyaux c<sub>f</sub> = ${f(D.cft, 2)} (sur D calorifugé) ; profilés c<sub>f</sub> ${D.cfp == null ? "selon AN fig. 7.39 à 7.50 (largeur projetée)" : "= " + f(D.cfp, 2)} ; directions ±X, ±Y. ψ<sub>0</sub> = 0,6.` : "—", "NF EN 1991-1-4 + AN (C1)"]);
@@ -161,7 +161,7 @@ async function ndcRendre(horsEcran) {
   if (simple) {
     h += lay2(vueFace(D, V, { num: false }), synth + tabVerif);
     h += `<table><tr><th style="width:22%">Profilés</th><td>${V.Gm.B.map((b) => `${escH(b.lib)} : <b>${escH(b.p.n)}</b>`).join(" · ")} — ${$("nuance").value} — masse ≈ ${f(masse, 1)} kg</td></tr>
-      <tr><th>Tuyauteries</th><td>${V.Gm.T.map((t, i) => `${escH(t.nom)} : ${escH(t.P.desc)}, portée ${f(+t.portee || 0, 2)} m, G = ${f(V.CC.detail[i].G, 2)} kN`).join("<br>")}</td></tr>
+      <tr><th>Tuyauteries</th><td>${V.Gm.T.map((t, i) => `${escH(nomT(t, (NDC.ident || {}).filtre))} : ${escH(t.P.desc)}, portée ${f(+t.portee || 0, 2)} m, G = ${f(V.CC.detail[i].G, 2)} kN`).join("<br>")}</td></tr>
       <tr><th>Actions</th><td>${ndcHyp(D, V, true)}${D.cW ? ` (q<sub>p</sub> = ${f(D.qp, 2)} kN/m²)` : ""}${D.cE ? ` (S<sub>a</sub> = ${f(V.CC.Sa, 2)})` : ""} — combinaisons NF EN 1990 6.10${D.cE ? " et 6.12b" : ""} (${V.res.length} ELU, ${V.CAR.length} ELS)</td></tr>
       <tr><th>Modèle</th><td>Barres 3D élastique 1<sup>er</sup> ordre ; platines ${D.platine === "rigide" ? "encastrées" : "semi-rigides"} ; NF EN 1993-1-1 + AN (γ<sub>M0</sub> = γ<sub>M1</sub> = 1,0)</td></tr></table>`;
     const env = enveloppe(V), sis = V.res.some((r) => r.c.type === "Sismique");

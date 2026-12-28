@@ -186,20 +186,22 @@ const CH = (() => {
     const R = { lignes: [], source: "", sansDN: [] }; if (!K || !Array.isArray(K.types)) return R;
     const S1 = new Map(K.types.filter((t) => t.kind === "s1").map((t) => [t.id, t])), tubes = (t) => ((t && t.etat && t.etat.tuyaux) || []).filter((x) => x.mode === "base");
     const M = new Map(), U = (x) => String(x || "").trim().toUpperCase();
+    /* tube d'un support S1 qui porte la ligne : nom de ligne (3.95), sinon repère court (études antérieures) */
+    const parNom = (tu, nom, dn) => { const ok = (x) => dn == null || +x.dn === dn; return tu.find((x) => x.ligne && U(x.ligne) === U(nom) && ok(x)) || tu.find((x) => U(x.nom) === U(nom) && ok(x)); };
     const ent = (nom, dn) => { const k = U(nom) + "|" + (dn ?? ""); let e = M.get(k); if (!e) { e = { nom: String(nom).trim(), dn, types: new Set(), n: 0, ecal: null, src: new Set() }; M.set(k, e); } return e; };
     ((K.nomenclature && K.nomenclature.items) || []).forEach((s) => { if (s.absent || !String(s.ligne || "").trim()) return;
       const e = ent(s.ligne, dnNum(s.dn)); e.n++; e.src.add("nomenclature"); if (s.typeId) e.types.add(s.typeId); if (e.ecal == null && +s.isolEp > 0) e.ecal = +s.isolEp; });
     K.types.forEach((T) => (T.configs || []).forEach((c) => String(c.lignes || "").split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean).forEach((nom) => {
       const ex = [...M.values()].filter((e) => U(e.nom) === U(nom)); if (ex.length) { ex.forEach((e) => e.types.add(T.id)); return; }
-      const tu = tubes(S1.get(T.id)), t = tu.find((x) => U(x.nom) === U(nom)) || (tu.length === 1 ? tu[0] : null);
+      const tu = tubes(S1.get(T.id)), t = parNom(tu, nom) || (tu.length === 1 ? tu[0] : null);
       const e = ent(nom, t ? +t.dn : null); e.types.add(T.id); e.src.add("configurations"); })));
     if (M.size) { R.source = "cahier";
       [...M.values()].forEach((e) => {
         let best = null; const cands = [...e.types].map((id) => S1.get(id)).filter(Boolean);
         const cherche = (L) => { for (const T of L) { const tu = tubes(T);
-          const t = tu.find((x) => U(x.nom) === U(e.nom) && (e.dn == null || +x.dn === e.dn)) || (e.dn != null ? tu.find((x) => +x.dn === e.dn) : tu.length === 1 ? tu[0] : null);
+          const t = parNom(tu, e.nom, e.dn) || (e.dn != null ? tu.find((x) => +x.dn === e.dn) : tu.length === 1 ? tu[0] : null);
           if (t) return { T, t }; } return null; };
-        best = cherche(cands) || (() => { for (const T of S1.values()) { const t = tubes(T).find((x) => U(x.nom) === U(e.nom) && (e.dn == null || +x.dn === e.dn)); if (t) return { T, t }; } return null; })();
+        best = cherche(cands) || (() => { for (const T of S1.values()) { const t = parNom(tubes(T), e.nom, e.dn); if (t) return { T, t }; } return null; })();
         const dn = e.dn ?? (best ? +best.t.dn : null); if (dn == null) { R.sansDN.push(e.nom); return; }
         const src = [...e.src].join(" et ");
         if (best) { const t = best.t; R.lignes.push({ nom: e.nom, dn, sch: t.sch, mat: t.mat, fluide: +t.fluide || 0, rhoF: +t.rho || 0, ecal: +t.ecal || 0, rhoCal: +t.rhoCal || 0,
@@ -209,8 +211,8 @@ const CH = (() => {
             origine: `cahier (${src}) ; aucun support S1 ne décrit la ligne : schedule, matériau, fluide et calorifuge par défaut`, aCompleter: true }); } });
       return R; }
     const vu = new Set();
-    S1.forEach((T) => tubes(T).forEach((t) => { const k = [t.dn, t.sch, t.mat, +t.rho || 0, +t.ecal || 0, +t.rhoCal || 0].join("|"); if (vu.has(k)) return; vu.add(k); R.source = "s1";
-      R.lignes.push({ nom: t.nom || "DN" + t.dn, dn: +t.dn, sch: t.sch, mat: t.mat, fluide: +t.fluide || 0, rhoF: +t.rho || 0, ecal: +t.ecal || 0, rhoCal: +t.rhoCal || 0,
+    S1.forEach((T) => tubes(T).forEach((t) => { const k = [t.dn, t.sch, t.mat, +t.rho || 0, +t.ecal || 0, +t.rhoCal || 0, U(t.ligne)].join("|"); if (vu.has(k)) return; vu.add(k); R.source = "s1";
+      R.lignes.push({ nom: t.ligne || t.nom || "DN" + t.dn, dn: +t.dn, sch: t.sch, mat: t.mat, fluide: +t.fluide || 0, rhoF: +t.rho || 0, ecal: +t.ecal || 0, rhoCal: +t.rhoCal || 0,
         origine: `tube du support ${T.nom} (pas de ligne repérée dans le cahier)`, aCompleter: false }); }));
     return R;
   }

@@ -45,6 +45,9 @@ const CAHIER = (() => {
   const affaire = () => existe() ? lire().affaire : glob({});
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const repere = (t, c) => t.nom + "." + c.n;
+  /* lignes portées par une configuration (3.95) : les tuyauteries sont communes au type, le nom de ligne saisi dans S1 vaut pour la 1re configuration ;
+     undefined = pas de filtre (nom de ligne de S1 affiché), sinon S1 n'affiche un nom de ligne que s'il figure dans cette liste */
+  const lignesConf = (t, c) => (c && c.lignes) || (!c || c === t.configs[0] ? undefined : "");
   const libAffaire = (a) => [a.num, a.intitule].filter(Boolean).join(" – ");
   /* Remplit les champs vides d'une calculette avec les informations d'affaire.
      carte : { idChamp: clé } avec clé ∈ affaire, doc, realise, client… ou fonction(a) */
@@ -71,5 +74,5 @@ const CAHIER = (() => {
       L.push(`Exécution selon NF EN 1090-2+A1 et son complément national NF EN 1090-2/CN, classe ${exc} ; soudeurs qualifiés selon NF EN ISO 9606-1${niv ? ` ; niveau de qualité des soudures ${niv} (NF EN ISO 5817, NF EN 1090-2 §7.6.1)` : ""} ; laitier et projections éliminés avant traitement de surface.`); }
     return L;
   }
-  return { CLE, PARAMS, REGLAGES, vide, migrer, repere, lire, ecrire, existe, affaire, uid, libAffaire, remplir, notesSoudure };
+  return { CLE, PARAMS, REGLAGES, vide, migrer, repere, lignesConf, lire, ecrire, existe, affaire, uid, libAffaire, remplir, notesSoudure };
 })();
