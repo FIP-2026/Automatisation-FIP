@@ -153,8 +153,24 @@ const CBFEM = (() => {
   function factoriser(S, nI) {
     const { n, haut, pos, v } = S; if (nI == null) nI = n;
     for (let j = 0; j < n; j++) {
-      const hj = haut[j], pj = pos[j] - hj;
-      for (let i = hj + 1; i < j; i++) { const hi = haut[i], pi = pos[i] - hi; let s = v[pj + i]; const kf = Math.min(i, nI); for (let k = Math.max(hi, hj); k < kf; k++) s -= v[pi + k] * v[pj + k]; v[pj + i] = s; }
+      const hj = haut[j], pj = pos[j] - hj; let i = hj + 1;
+      /* 3.99 : lignes traitées par quatre (temps de calcul seulement) ; pour chaque terme, mêmes opérations dans le même ordre
+         que ligne par ligne : résultats identiques au bit près */
+      for (const fin = Math.min(j, nI) - 3; i < fin; i += 4) {
+        const h0 = Math.max(haut[i], hj), h1 = Math.max(haut[i + 1], hj), h2 = Math.max(haut[i + 2], hj), h3 = Math.max(haut[i + 3], hj), kc = Math.min(i, Math.max(h0, h1, h2, h3));
+        const p0 = pos[i] - haut[i], p1 = pos[i + 1] - haut[i + 1], p2 = pos[i + 2] - haut[i + 2], p3 = pos[i + 3] - haut[i + 3];
+        let s0 = v[pj + i], s1 = v[pj + i + 1], s2 = v[pj + i + 2], s3 = v[pj + i + 3];
+        for (let k = h0; k < kc; k++) s0 -= v[p0 + k] * v[pj + k];
+        for (let k = h1; k < kc; k++) s1 -= v[p1 + k] * v[pj + k];
+        for (let k = h2; k < kc; k++) s2 -= v[p2 + k] * v[pj + k];
+        for (let k = h3; k < kc; k++) s3 -= v[p3 + k] * v[pj + k];
+        for (let k = kc; k < i; k++) { const c = v[pj + k]; s0 -= v[p0 + k] * c; s1 -= v[p1 + k] * c; s2 -= v[p2 + k] * c; s3 -= v[p3 + k] * c; }
+        v[pj + i] = s0;
+        if (h1 <= i) s1 -= v[p1 + i] * s0; v[pj + i + 1] = s1;
+        if (h2 <= i) s2 -= v[p2 + i] * s0; if (h2 <= i + 1) s2 -= v[p2 + i + 1] * s1; v[pj + i + 2] = s2;
+        if (h3 <= i) s3 -= v[p3 + i] * s0; if (h3 <= i + 1) s3 -= v[p3 + i + 1] * s1; if (h3 <= i + 2) s3 -= v[p3 + i + 2] * s2; v[pj + i + 3] = s3;
+      }
+      for (; i < j; i++) { const hi = haut[i], pi = pos[i] - hi; let s = v[pj + i]; const kf = Math.min(i, nI); for (let k = Math.max(hi, hj); k < kf; k++) s -= v[pi + k] * v[pj + k]; v[pj + i] = s; }
       let d = v[pj + j];
       for (let i = hj, im = Math.min(j, nI); i < im; i++) { const l = v[pj + i] / v[pos[i] + i - haut[i]]; d -= l * v[pj + i]; v[pj + i] = l; }
       if (j < nI && !(Math.abs(d) > 1e-12)) throw new Error("Modèle CBFEM instable (aucune cheville tendue ni appui actif).");
