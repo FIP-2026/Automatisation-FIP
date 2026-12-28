@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.00"></script>
-<script src="../commun/suivi.js?v=4.00"></script>
-<script src="../commun/projet.js?v=4.00"></script>
+<script src="../commun/auth.js?v=4.02"></script>
+<script src="../commun/suivi.js?v=4.02"></script>
+<script src="../commun/projet.js?v=4.02"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AN1 Ancrages</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.00">
+<link rel="stylesheet" href="../commun/calc.css?v=4.02">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/apps.js?v=4.00"></script>
-<script src="../commun/data/profils.js?v=4.00"></script>
-<script src="../commun/ident.js?v=4.00"></script>
-<script src="../commun/acier.js?v=4.00"></script>
-<script src="../commun/assemblages.js?v=4.00"></script>
-<script src="../commun/chevilles.js?v=4.00"></script>
-<script src="../commun/prescellements.js?v=4.00"></script>
-<script src="../commun/cbfem.js?v=4.00"></script>
-<script src="../commun/export.js?v=4.00"></script>
+<script src="../commun/apps.js?v=4.02"></script>
+<script src="../commun/data/profils.js?v=4.02"></script>
+<script src="../commun/ident.js?v=4.02"></script>
+<script src="../commun/acier.js?v=4.02"></script>
+<script src="../commun/assemblages.js?v=4.02"></script>
+<script src="../commun/chevilles.js?v=4.02"></script>
+<script src="../commun/prescellements.js?v=4.02"></script>
+<script src="../commun/cbfem.js?v=4.02"></script>
+<script src="../commun/export.js?v=4.02"></script>
 <style>
   /* mise en page type logiciel : panneau de saisie | vues | résultats, combinaisons en bas */
   main.app{display:grid;grid-template-columns:380px minmax(0,1fr) 300px;grid-template-rows:auto auto;gap:12px;max-width:none;padding:12px}
@@ -1048,39 +1048,58 @@ async function preparerNote(){
 }
 /* ---- retour du résultat vers le module source (fip.an1.retour[clé]) à chaque calcul ---- */
 const sigC=()=>JSON.stringify(C.map(c=>[c.N,c.Vx,c.Vy,c.Mx,c.My,c.Mz,!!c.sis]));
-function renvoyer(){ if(!LIEN||!RES.length) return; const P=PROD[$('fam').value], ok=RES.filter(r=>r&&!r.err), u=ok.length===RES.length?Math.max(...RES.map(r=>r.uMax)):NaN;
+/* conception de la platine (chevilles, platine, profilé, raidisseurs, pose, méthode ; sans les efforts), gardée par platine liée et reprise à la réouverture depuis le module source (4.02) */
+const conception=()=>({A,PR,RD,hefMode,annul:$('annul').checked,champs:champsAN(),rd:Object.fromEntries(RD_IDS.map(k=>[k,$(k).value])),opt:Object.fromEntries(OPT_IDS.map(k=>[k,$(k).value])),profilSrc:LIEN?LIEN.profil:undefined});
+function renvoyer(){ if(!PRET||!LIEN||!RES.length) return; const P=PROD[$('fam').value], ok=RES.filter(r=>r&&!r.err), u=ok.length===RES.length?Math.max(...RES.map(r=>r.uMax)):NaN;
   let o={}; try{ o=JSON.parse(localStorage.getItem('fip.an1.retour'))||{}; }catch(e){}
   o[LIEN.cle]={t:Date.now(),u,emp:LIEN.emp,cheville:`${A.length} × ${h0txt(P.nom).split(' (')[0]} ${$('diam').value}${$('cl').value!=='acier'?' '+$('cl').value:''}, h_ef ${$('hef').value} mm, platine ${$('lx').value} × ${$('ly').value} × ${$('tp').value}`,
     methode:$('meth').value==='cbfem'?'platine flexible (CBFEM)':'platine rigide',modifie:sigC()!==LIEN.sigC,
     n:A.length,produit:h0txt(P.nom).split(' (')[0],chimique:!!P.chimique,diam:$('diam').value,cl:$('cl').value==='acier'?'':$('cl').value,hef:+$('hef').value,lx:+$('lx').value,ly:+$('ly').value,tp:+$('tp').value,
-    A:A.map(a=>({x:+a.x,y:+a.y})),df:(()=>{ const d=P.d[P.diam.indexOf($('diam').value)]; return d+(d<=8?1:d<=24?2:3); })(),nuP:$('nuP').value};
+    A:A.map(a=>({x:+a.x,y:+a.y})),df:(()=>{ const d=P.d[P.diam.indexOf($('diam').value)]; return d+(d<=8?1:d<=24?2:3); })(),nuP:$('nuP').value,conc:conception()};
   try{ localStorage.setItem('fip.an1.retour',JSON.stringify(o)); }catch(e){}
   $('preInfo').hidden=false; if(!$('preInfo').dataset.import) $('preInfo').innerHTML=`<b>Lié à ${h(LIEN.src)}</b> : le résultat (taux ${isFinite(u)?f(u*100,0)+' %':'—'}) est renvoyé à ${h(LIEN.srcCourt||'la source')} à chaque calcul${o[LIEN.cle].modifie?' ; combinaisons modifiées ici depuis l\'import':''}. ${LIEN.retour?`<a href="${h(LIEN.retour)}">← Retour à ${h(LIEN.srcCourt)}</a> · `:''}<a href="#" id="delier">Délier</a>`;
   const dl=$('delier'); if(dl) dl.onclick=e=>{ e.preventDefault(); LIEN=null; enr(); $('preInfo').hidden=true; }; }
 /* ---- import depuis S1 / A1 (fip.an1.pre, moins d'une heure) ---- */
+/* conception déjà faite dans AN1 pour cette platine : celle du retour ; à défaut l'étude ouverte si c'est la même platine ; à défaut (retour antérieur à la 4.02) chevilles et platine du retour */
+function dejaConcu(cle){ if(!cle) return null; let r=null; try{ r=(JSON.parse(localStorage.getItem('fip.an1.retour'))||{})[cle]; }catch(e){}
+  if(r&&r.conc&&Array.isArray(r.conc.A)&&r.conc.A.length&&r.conc.champs) return r.conc;
+  if(LIEN&&LIEN.cle===cle&&CH0) return {A,PR,RD,hefMode,champs:CH0,profilSrc:LIEN.profil};
+  if(r&&Array.isArray(r.A)&&r.A.length){ const k=Object.keys(PROD).find(q=>h0txt(PROD[q].nom).split(' (')[0]===r.produit), c={...(CH0||{}),lx:r.lx,ly:r.ly,tp:r.tp,nuP:r.nuP,pnom:''}; if(k) Object.assign(c,{fam:k,diam:r.diam,cl:r.cl||'acier',hef:r.hef}); return {A:r.A,PR:{x:0,y:0,a:0},RD:[],champs:c}; }
+  return null; }
 function lirePre(){ let p=null; try{ p=JSON.parse(localStorage.getItem('fip.an1.pre')); }catch(e){} try{ localStorage.removeItem('fip.an1.pre'); }catch(e){}
   if(!p||!Array.isArray(p.C)||!p.C.length||Date.now()-(p.t||0)>3600e3) return;
   C=p.C.map(c=>({nom:String(c.nom||'Combinaison').slice(0,80),N:+c.N||0,Vx:+c.Vx||0,Vy:+c.Vy||0,Mx:+c.Mx||0,My:+c.My||0,Mz:+c.Mz||0,sis:!!c.sis})); actif=0; actifAuto=true;
-  LIEN=p.cle?{cle:String(p.cle),emp:String(p.emp||''),src:String(p.src||''),srcCourt:String(p.srcCourt||''),retour:String(p.retour||''),sigC:sigC()}:null;
-  if(Array.isArray(p.A)&&p.A.length) A=p.A.map(a=>({x:+a.x||0,y:+a.y||0}));
-  PR={x:0,y:0,a:+(p.angle||0)}; syncPR(); RD=[];
+  const D=dejaConcu(p.cle&&String(p.cle)), garde=!!D&&(D.profilSrc!=null?D.profilSrc:D.champs.pnom)===p.profil;      // garde : le profilé du module source n'a pas changé
+  LIEN=p.cle?{profil:p.profil,cle:String(p.cle),emp:String(p.emp||''),src:String(p.src||''),srcCourt:String(p.srcCourt||''),retour:String(p.retour||''),sigC:sigC()}:null;
+  const Asrc=Array.isArray(p.A)&&p.A.length?p.A.map(a=>({x:+a.x||0,y:+a.y||0})):null;
+  if(D){ A=D.A; CH0=D.champs; if(D.hefMode) hefMode=D.hefMode; if(D.annul!=null) $('annul').checked=!!D.annul; if(D.rd) RD_IDS.forEach(k=>{ if(D.rd[k]!=null) $(k).value=D.rd[k]; });
+    if(D.opt) OPT_IDS.forEach(k=>{ if(D.opt[k]!=null) $(k).value=D.opt[k]; }); remplir(CH0); }
+  else if(Asrc) A=Asrc;
+  if(garde){ PR=D.PR; RD=D.RD; } else { PR={x:0,y:0,a:+(p.angle||0)}; RD=[]; } syncPR();
   { const k=PROFILS.findIndex(q=>q.f==='SABOT'&&q.n===p.profil); if(k>=0) PROFILS.splice(k,1); }      // sabot mémorisé du même nom : la géométrie reçue fait foi
   if(Array.isArray(p.parois)&&p.parois.length&&p.profil&&!PROFILS.find(q=>q.n===p.profil)){ const xs=p.parois.flatMap(w=>[w.a[0],w.b[0]]), ys=p.parois.flatMap(w=>[w.a[1],w.b[1]]), tm=Math.max(...p.parois.map(w=>w.t));
     PROFILS.push({n:p.profil,f:'SABOT',h:Math.max(...ys)-Math.min(...ys)+tm,b:Math.max(...xs)-Math.min(...xs)+tm,t:tm,tw:tm,tf:tm,A:0,m:0,parois:p.parois}); }
   const pr=p.profil&&PROFILS.find(q=>q.n===p.profil), fams=[...$('pfam').options].map(o=>o.value);
-  if(p.plaque){ $('lx').value=p.plaque.lx; $('ly').value=p.plaque.ly; }
-  if(pr&&fams.includes(pr.f)){ const L=Math.ceil((pr.h+100)/10)*10, B=Math.ceil((pr.b+100)/10)*10, rot=PR.a%180!==0;
+  if(p.plaque&&!D){ $('lx').value=p.plaque.lx; $('ly').value=p.plaque.ly; }
+  if(garde&&(D.champs.pfam==='aucun'||PROFILS.some(q=>q.n===D.champs.pnom))) $('pfam').value=D.champs.pfam;
+  else if(pr&&fams.includes(pr.f)){ const L=Math.ceil((pr.h+100)/10)*10, B=Math.ceil((pr.b+100)/10)*10, rot=PR.a%180!==0;
     if(pr.f!=='SABOT'){ if(+$('lx').value<(rot?B:L)) $('lx').value=rot?B:L; if(+$('ly').value<(rot?L:B)) $('ly').value=rot?L:B; } $('pfam').value=pr.f; }
   else $('pfam').value='aucun';
   const lien=p.retour?` <a href="${h(p.retour)}">← Retour à ${h(p.srcCourt||p.src||'')}</a>`:'';
+  /* disposition du module source différente de celle d'AN1 : proposée, jamais appliquée d'office */
+  const lxs=p.plaque?+p.plaque.lx:0, lys=p.plaque?+p.plaque.ly:0, cleA=L=>L.map(a=>f2(a.x)+'|'+f2(a.y)).sort().join(), autre=D&&Asrc&&(cleA(Asrc)!==cleA(A)||(lxs&&(lxs!==+$('lx').value||lys!==+$('ly').value)));
+  const txtD=D?` <span id="txtConc"><b>Conception AN1 conservée</b> : ${A.length} cheville${A.length>1?'s':''}, platine ${h($('lx').value)} × ${h($('ly').value)} × ${h($('tp').value)} mm${garde||!D.champs.pnom?'':' ; le profilé a changé dans le module source : raidisseurs et position du profilé à reprendre'}.${autre?` <button type="button" class="sec mini" id="repSrc">Reprendre la disposition de ${h(p.srcCourt||'la source')} (${Asrc.length} cheville${Asrc.length>1?'s':''}${lxs?`, ${lxs} × ${lys} mm`:''})</button>`:''}</span>`:'';
   $('preInfo').dataset.import='1'; setTimeout(()=>{ delete $('preInfo').dataset.import; },15000);
-  $('preInfo').innerHTML=`<b>Données reprises de ${h(p.src||'')}</b> : ${C.length} combinaison${C.length>1?'s':''}${p.profil?`, profilé ${h(p.profil)}${pr&&fams.includes(pr.f)?'':' (hors bibliothèque AN1 : non représenté)'}`:''}${p.info?'. '+p.info:''}. À vérifier : béton, bords, cheville, disposition.${lien}`; $('preInfo').hidden=false;
+  $('preInfo').innerHTML=`<b>Données reprises de ${h(p.src||'')}</b> : ${C.length} combinaison${C.length>1?'s':''}${p.profil?`, profilé ${h(p.profil)}${pr&&fams.includes(pr.f)?'':' (hors bibliothèque AN1 : non représenté)'}`:''}${p.info?'. '+p.info:''}. À vérifier : béton, bords, cheville, disposition.${txtD}${lien}`; $('preInfo').hidden=false;
+  if($('repSrc')) $('repSrc').onclick=()=>{ A=Asrc; sel=null; if(lxs){ $('lx').value=lxs; $('ly').value=lys; } $('txtConc').innerHTML=` <b>Disposition de ${h(p.srcCourt||'la source')} reprise</b> : ${A.length} cheville${A.length>1?'s':''}, platine ${h($('lx').value)} × ${h($('ly').value)} × ${h($('tp').value)} mm.`; majSel(); majProfils(); };
+  if(garde&&$('pfam').value===D.champs.pfam) return D.champs.pnom||null;
   return pr&&fams.includes(pr.f)?pr.n:null; }
 $('bImport').onclick=()=>{ $('preInfo').hidden=false; $('preInfo').innerHTML=`<b>Import des efforts</b> : dans <a href="../supports/">S1 Supports</a>, carte « Fixations sur l'ouvrage » → « ⚓ Vérifier les chevilles dans AN1 » (réactions ELU et sismiques de la platine, dans ses axes) ; dans <a href="../auvent/">A1 Toiture isolée</a>, carte « Descente de charges aux pieds de poteaux » → « ⚓ Vérifier l'ancrage des pieds dans AN1 » (combinaisons ELU déterminantes de chaque pied). Les combinaisons actuelles sont remplacées.`; };
 IDENT.init({cible:'cIdent',cle:'AN1',repere:'Platine P1'});
-/* restauration de la saisie mémorisée (avant l'import éventuel, qui garde la priorité sur la platine et le profilé) */
-if(CH0){ Object.entries(CH0).forEach(([k,v])=>{ if(k.startsWith('inf:')){ const el=document.querySelector(`[data-inf="${k.slice(4)}"]`); if(el){ el.checked=!!v; $(k.slice(4)).disabled=!!v; } return; }
+/* restauration de la saisie mémorisée (avant l'import éventuel, qui a priorité) */
+function remplir(CH){ Object.entries(CH).forEach(([k,v])=>{ if(k.startsWith('inf:')){ const el=document.querySelector(`[data-inf="${k.slice(4)}"]`); if(el){ el.checked=!!v; $(k.slice(4)).disabled=!!v; } return; }
     const el=$(k); if(!el||['diam','cl','pnom','hef','prx','pry','pra','annul',...OPT_IDS,...RD_IDS].includes(k)) return; if(el.type==='checkbox') el.checked=!!v; else if(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===String(v))) el.value=v; }); }
+if(CH0) remplir(CH0);
 /* étude enregistrée avant la 3.94 : entraxe saisi mais jamais appliqué aux chevilles → le signaler une fois (sauf si l'import remplace les chevilles) */
 const A_ENR=A, PRE_PROF=lirePre();
 if(CH0&&A===A_ENR){ const G=grille(), D=G?['x','y'].filter(k=>G.pas[k]!=null&&+CH0['s'+k]>0&&Math.abs(+CH0['s'+k]-G.pas[k])>0.5):[];
@@ -1091,7 +1110,7 @@ if(CH0){ ['diam','cl'].forEach(k=>{ if(CH0[k]&&[...$(k).options].some(o=>o.value
 PRET=true; majCheville();
 </script>
 <script>EXPORT.init({code:'AN1',titre:'Note de calcul – ancrage de platine',excel:false,avant:()=>preparerNote(),zones:()=>[$('note')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.repere||K.num||'ancrage'; }});</script>
-<script src="../commun/aide.js?v=4.00"></script>
+<script src="../commun/aide.js?v=4.02"></script>
 <script>AIDE.init({titre:"Aide – AN1 Ancrages",manuel:"an1",intro:"AN1 vérifie les ancrages d'une platine sur béton (chevilles mécaniques et chimiques) selon la NF EN 1992-4 et son annexe nationale, avec les données des ETE : répartition des efforts en platine rigide, tous les modes de rupture en traction et en cisaillement, interactions, situation sismique (annexe C) et h_ef optimale. Prédimensionnement APS/APD : la platine rigide est une hypothèse à justifier, ou à contrôler avec la méthode CBFEM (platine flexible en éléments finis)",
   etapes:[{t:"Saisie",html:"Panneau de gauche : identification, béton (NF EN 1992-1-1 Tab. 3.1), bords, cheville (données de l'ETE, schéma de pose coté : tige ou goujon, trou de platine, perçage, résine ou clip d'expansion, h<sub>ef</sub>, t<sub>fix</sub>, h), disposition, platine et profilé, méthode. Les conditions de pose (température, perçage, état du trou, durée d'utilisation, espace annulaire, α<sub>sus</sub>, armatures) sont regroupées dans un bloc replié « Conditions de pose » de la carte Cheville, avec leur résumé ; valeurs par défaut : plage I, perforateur, trou sec, 50 ans, espace annulaire comblé, ψ<sub>re,N</sub> = 1. Elles figurent dans les hypothèses de la cheville des notes.",cible:"#pSaisie"},
     {t:"Vues",html:"Vue 3D cotée (rotation et zoom à la souris ; chaînes de cotes platine / chevilles, l<sub>x</sub>, l<sub>y</sub>, épaisseur h, distances aux bords finis en rouge ; SCU X/Y/Z placé hors de la platine) ou plan 2D coté (mêmes cotes, bords du béton : trait fort si fini, trait mixte si infini ou lointain) . Barre d'outils du plan 2D : « ↖ Sélection » (cliquer une cheville ou le profilé puis glisser, accrochage au quadrillage), « ＋ Chevilles » (clic pour poser), « ✕ Supprimer » (retire la cheville sélectionnée, sinon chaque cheville cliquée ensuite) ou touche Suppr, « ↺ / ↻ 90° » pour tourner le profilé.",cible:"#v3d"},
@@ -1104,7 +1123,7 @@ PRET=true; majCheville();
     {t:"Résultats",html:"Taux par mode de rupture (efforts / résistance de calcul en daN), interactions acier et béton (Tab. 7.3 ou éq. C.9 en séisme), taux maxi de la combinaison cochée, alertes (catégorie sismique non couverte, réduction DLS). Cliquer un mode affiche ses valeurs intermédiaires (aires, ψ, τ, k…) et les pistes d'amélioration.",cible:"#pRes"},
     {t:"Séisme",html:"Cocher « sismique » sur la combinaison. Catégorie C1 / C2 (AN Tab. C1-1 à C1-3), calcul a1 en capacité ou a2 élastique, coefficient appliqué aux efforts (AN Fig. NA.1), déplacement admissible DLS (3 mm selon la NF EN 1992-4 ; réduction δ_req/δ_eq de l'éq. C.11), α_gap (espace annulaire), α_eq (Tab. C.3), γ_c = 1,3.",cible:"#dSis"},
     {t:"Note de calcul Word et PDF",html:"Choisir le niveau dans l'en-tête (« Note : simplifiée / détaillée »), puis « Word » ou « Imprimer / PDF » (même contenu, trame FIP en Word dès qu'une identification est saisie). <b>Simplifiée</b> : résultats globaux (taux de chaque combinaison, cas dimensionnant surligné, résumé de ses vérifications), chevillage (cheville, ETE, béton, platine, profilé, méthode, plan coté et vue 3D), conclusion. <b>Détaillée</b> : objet et références, résultats globaux, hypothèses, géométrie, combinaisons, puis vérification du seul cas dimensionnant des chevilles (efforts par cheville, modes de rupture, formules de la NF EN 1992-4 avec variables et comparaison E<sub>d</sub> / R<sub>d</sub>), résultats de la platine CBFEM (tableau et figures, une page par champ) pour la combinaison décisive de la platine – celle de contrainte maximale, qui peut différer du cas dimensionnant des chevilles –, règles de conception et conclusion. La vue 3D garde l'orientation choisie à l'écran.",cible:"#cCmb"},
-    {t:"Combinaisons et import",html:"Efforts au centre du profilé (daN, daN·m ; N &gt; 0 en traction) ; la combinaison cochée est affichée : par défaut la plus défavorable (taux maximal), suivie automatiquement tant que vous n'en cochez pas une autre. Import : depuis S1 (carte « Fixations sur l'ouvrage » → « Vérifier les chevilles dans AN1 ») les réactions ELU et sismiques extrêmes de la platine, projetées dans ses axes (sol : X, Y, Z ; plafond : X, −Y, −Z ; mur : −X, Z, Y), et les 4 chevilles a<sub>1</sub> × a<sub>2</sub> ; depuis A1 (carte « Descente de charges aux pieds de poteaux » → « Vérifier l'ancrage des pieds dans AN1 ») les combinaisons ELU déterminantes de chaque pied et le profilé du poteau. Un bandeau rappelle la source, avec un lien de retour ; béton, bords et cheville restent à saisir. Tant que le lien existe (« Délier » pour l'arrêter), chaque calcul renvoie au module source le taux maxi, la cheville et la platine retenues ; S1 et A1 l'affichent sur le nœud correspondant et signalent « à relancer » si leurs efforts ont changé.",cible:"#cCmb"}],
+    {t:"Combinaisons et import",html:"Efforts au centre du profilé (daN, daN·m ; N &gt; 0 en traction) ; la combinaison cochée est affichée : par défaut la plus défavorable (taux maximal), suivie automatiquement tant que vous n'en cochez pas une autre. Import : depuis S1 (carte « Fixations sur l'ouvrage » → « Vérifier les chevilles dans AN1 ») les réactions ELU et sismiques extrêmes de la platine, projetées dans ses axes (sol : X, Y, Z ; plafond : X, −Y, −Z ; mur : −X, Z, Y), et les 4 chevilles a<sub>1</sub> × a<sub>2</sub> ; depuis A1 (carte « Descente de charges aux pieds de poteaux » → « Vérifier l'ancrage des pieds dans AN1 ») les combinaisons ELU déterminantes de chaque pied et le profilé du poteau. Un bandeau rappelle la source, avec un lien de retour ; béton, bords et cheville restent à saisir la première fois. À la réouverture depuis le module source, seuls les efforts sont mis à jour : chevilles, platine, raidisseurs, béton et pose saisis dans AN1 pour cette platine sont conservés, et un bouton du bandeau permet de reprendre plutôt la disposition du module source. Si le profilé a changé dans le module source, le nouveau est repris et les raidisseurs sont à replacer. Tant que le lien existe (« Délier » pour l'arrêter), chaque calcul renvoie au module source le taux maxi, la cheville et la platine retenues ; S1 et A1 l'affichent sur le nœud correspondant et signalent « à relancer » si leurs efforts ont changé.",cible:"#cCmb"}],
   faq:[{q:"Un entraxe saisi avant la version 3.94 a-t-il été pris en compte ?",r:"Seulement si une disposition type a été choisie après la saisie. Jusqu'à la 3.93, modifier s<sub>x</sub> ou s<sub>y</sub> seul ne déplaçait pas les chevilles : plan, calcul et note restaient cohérents entre eux, mais avec l'ancien entraxe. À la réouverture d'une étude concernée, AN1 signale l'écart une fois et affiche l'entraxe réellement calculé. Pour une note déjà imprimée, comparer les coordonnées des chevilles à l'entraxe voulu."},
     {q:"Béton fissuré ou non fissuré ?",r:"NF EN 1992-4 §4.7 (2) : le béton peut être pris non fissuré si σ<sub>L</sub> + σ<sub>R</sub> ≤ σ<sub>adm</sub> dans toutes les directions, contraintes calculées en section non fissurée, σ<sub>R</sub> = 3 N/mm² à défaut d'analyse (retrait, température). Guide EVOLIS (déc. 2025, §4.1.1.1, Tab. 3) : à retenir fissuré pour les éléments fléchis en béton armé (dalles, longrines, poutres), les poteaux de rive ou d'angle, les dallages et radiers, les zones de clavetage ; non fissuré possible pour le béton précontraint, les murs intérieurs, les poteaux intérieurs et les cuvelages, sauf prescription contraire du bureau d'études. Dans le doute, AN1 retient fissuré par défaut."},
     {q:"Séisme : catégorie C1 ou C2 ?",r:"Guide EVOLIS (déc. 2025, §8.3.2.3, Tab. 23 à 25), en accord avec l'AN de la NF EN 1992-4 : fixation structurale : C2 en règle générale, C1 admis notamment pour une ossature acier dimensionnée en DCL ancrée dans des fondations en béton ; élément non structural : C1 toujours possible en zone 2, C1 en zones 3 et 4 avec au moins 4 points d'ancrage (redondance), C2 obligatoire en zone 5 ; équipement assurant une continuité de service : C2 dans tous les cas. Les coefficients α<sub>eq</sub> et α<sub>gap</sub> d'AN1 sont ceux de l'annexe C (Tab. C.3), repris au Tab. 26 du guide."},
