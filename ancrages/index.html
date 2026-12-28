@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.97"></script>
-<script src="../commun/suivi.js?v=3.97"></script>
-<script src="../commun/projet.js?v=3.97"></script>
+<script src="../commun/auth.js?v=3.98"></script>
+<script src="../commun/suivi.js?v=3.98"></script>
+<script src="../commun/projet.js?v=3.98"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AN1 Ancrages</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.97">
+<link rel="stylesheet" href="../commun/calc.css?v=3.98">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/apps.js?v=3.97"></script>
-<script src="../commun/data/profils.js?v=3.97"></script>
-<script src="../commun/ident.js?v=3.97"></script>
-<script src="../commun/acier.js?v=3.97"></script>
-<script src="../commun/assemblages.js?v=3.97"></script>
-<script src="../commun/chevilles.js?v=3.97"></script>
-<script src="../commun/prescellements.js?v=3.97"></script>
-<script src="../commun/cbfem.js?v=3.97"></script>
-<script src="../commun/export.js?v=3.97"></script>
+<script src="../commun/apps.js?v=3.98"></script>
+<script src="../commun/data/profils.js?v=3.98"></script>
+<script src="../commun/ident.js?v=3.98"></script>
+<script src="../commun/acier.js?v=3.98"></script>
+<script src="../commun/assemblages.js?v=3.98"></script>
+<script src="../commun/chevilles.js?v=3.98"></script>
+<script src="../commun/prescellements.js?v=3.98"></script>
+<script src="../commun/cbfem.js?v=3.98"></script>
+<script src="../commun/export.js?v=3.98"></script>
 <style>
   /* mise en page type logiciel : panneau de saisie | vues | résultats, combinaisons en bas */
   main.app{display:grid;grid-template-columns:380px minmax(0,1fr) 300px;grid-template-rows:auto auto;gap:12px;max-width:none;padding:12px}
@@ -143,10 +143,11 @@
       <div class="note">Pratique française (recommandations CNC2M, §6) : la traction de la tige est limitée par sa section filetée (β<sub>anc</sub> = 0,85) et par la plaque d'ancrage ; le cisaillement dépend de la disposition : platine sur mortier avec trous normaux (α<sub>bc</sub>), trous surdimensionnés avec rondelles soudées (flexion de la tige sur e = t<sub>p</sub> + d/2), platine de préscellement (cisaillement entre les deux platines). Bêche sous la platine d'assise : elle reprend tout l'effort tranchant et les tiges sont déchargées ; bêche sous une platine de préscellement : les tiges transmettent l'effort tranchant d'une platine à l'autre et le béton n'est sollicité que par la bêche. Frottement : 0,2 (NF EN 1993-1-8 §6.2.2) ou 0,3 (CNC2M). Cône, bord et effet de levier du béton : NF EN 1992-4. Rondelle soudée elle-même : méthode propre à FIP, à valider.</div>
     </div></details>
     <details open><summary>Disposition des chevilles</summary><div class="in">
-      <div class="presets" id="presets"><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button><button type="button" data-p="4" class="on">2×2</button><button type="button" data-p="6">3×2</button><button type="button" data-p="9">3×3</button></div>
+      <div class="presets" id="presets"><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button><button type="button" data-p="4" class="on">2×2</button><button type="button" data-p="6">3×2</button><button type="button" data-p="8" title="3 files × 3 rangées sans cheville centrale : 8 chevilles en périphérie (NF EN 1992-4 Fig. 1.2 a)">3×3</button></div>
       <div class="row"><div><label>Entraxe s<sub>x</sub> (mm)</label><input id="sx" type="number" step="5" min="5" value="180"></div><div><label>Entraxe s<sub>y</sub> (mm)</label><input id="sy" type="number" step="5" min="5" value="180"></div></div>
       <div class="note" id="noteEntr"></div><div class="msg warn" id="msgEntr" hidden></div>
-      <div class="note">Plan 2D : outils Sélection (déplacer chevilles ou profilé), Ajouter, Supprimer, Tourner ; tableau des coordonnées en bas.</div>
+      <div class="presets"><button type="button" id="edAdd" title="Ouvre le plan 2D : cliquer dans le plan pour poser une cheville">＋ Ajouter</button><button type="button" id="edDel" title="Ouvre le plan 2D : cliquer sur chaque cheville à supprimer">✕ Supprimer</button></div>
+      <div class="note">Les deux boutons ouvrent le plan 2D, où l'on clique les chevilles ; elles s'y déplacent aussi à la souris. Tableau des coordonnées en bas.</div>
     </div></details>
     <details open><summary>Platine et profilé</summary><div class="in">
       <div class="row3"><div><label>l<sub>x</sub> (mm)</label><input id="lx" type="number" step="10" value="240"></div><div><label>l<sub>y</sub> (mm)</label><input id="ly" type="number" step="10" value="240"></div><div><label>t (mm)</label><input id="tp" type="number" step="1" value="15"></div></div>
@@ -203,7 +204,7 @@
       <span class="note" style="margin-left:auto">Pas de quadrillage <input id="pas" type="number" value="5" step="5" min="1" style="width:56px"> mm</span></div>
     <div class="vue" id="v3d"></div>
     <div class="vue" id="v2d" hidden></div>
-    <div class="outils2d" id="outils2d" hidden><button type="button" data-o="sel" class="on" title="Sélectionner puis glisser une cheville ou le profilé">↖ Sélection</button><button type="button" data-o="add" title="Cliquer dans le plan pour poser une cheville">＋ Chevilles</button><button type="button" id="oSup" title="Supprimer la cheville sélectionnée (touche Suppr)">✕ Supprimer</button><button type="button" id="oRm" title="Tourner le profilé">↺ 90°</button><button type="button" id="oRp" title="Tourner le profilé">↻ 90°</button><span class="note" id="oSel"></span></div>
+    <div class="outils2d" id="outils2d" hidden><button type="button" data-o="sel" class="on" title="Sélectionner puis glisser une cheville ou le profilé">↖ Sélection</button><button type="button" data-o="add" title="Cliquer dans le plan pour poser une cheville">＋ Chevilles</button><button type="button" id="oSup" data-o="del" title="Supprime la cheville sélectionnée (touche Suppr) ; sans sélection : cliquer sur chaque cheville à supprimer">✕ Supprimer</button><button type="button" id="oRm" title="Tourner le profilé">↺ 90°</button><button type="button" id="oRp" title="Tourner le profilé">↻ 90°</button><span class="note" id="oSel"></span></div>
     <div class="card" id="cRegles" style="margin:0"><h2>Règles de conception et alertes</h2><ul class="regles" id="regles"></ul></div>
   </section>
 
@@ -243,7 +244,7 @@ let PR={x:0,y:0,a:0}, hefMode='saisie', outil='sel', sel=null, A=[{x:-90,y:-90},
 /* lien avec le module source (S1, A1) : clé, empreinte des efforts envoyés, lien de retour */
 let LIEN=null;
 /* saisie mémorisée (3.06) : tous les champs du panneau (béton, bords, cheville, pose, platine, profilé, séisme) ; PRET : initialisation terminée */
-let PRET=false, CH0=null;
+let PRET=false, CH0=null, SAB0;      // SAB0 : profilé de plats soudés reçu de S1 ou du cahier (absent de la bibliothèque), mémorisé avec l'étude
 const champsAN=()=>{ const o={}; document.querySelectorAll('#pSaisie input[id], #pSaisie select[id]').forEach(el=>{ if(el.type!=='file') o[el.id]=el.type==='checkbox'?el.checked:el.value; }); document.querySelectorAll('[data-inf]').forEach(el=>{ o['inf:'+el.dataset.inf]=el.checked; }); return o; };
 /* raidisseurs : [{ face, pos, L, H, t, forme }] (faces de CBFEM.facesProfil) ; réglages des soudures et des raidisseurs mémorisés avec la saisie */
 let RD=[];
@@ -252,10 +253,11 @@ const RD_IDS=['sdAileT','sdAileA','sdAmeT','sdAmeA','sdRaidT','sdRaidA','rdForme
 const OPT_IDS=['meth','troncM','carte','ampDef','kaMode','kaVal','hcVal','nivNote'];
 try{ const s=JSON.parse(localStorage.getItem('fip.an1')); if(s&&s.A&&s.C){ A=s.A; C=s.C; if(s.PR) PR=s.PR; if(s.hefMode) hefMode=s.hefMode; }
   if(s&&s.lien) LIEN=s.lien; if(s&&s.champs) CH0=s.champs;
+  if(s&&s.sabot&&Array.isArray(s.sabot.parois)&&s.sabot.n){ SAB0=s.sabot; if(!PROFILS.some(q=>q.n===SAB0.n)) PROFILS.push(SAB0); }
   if(s&&Array.isArray(s.RD)) RD=s.RD; if(s&&s.rd) RD_IDS.forEach(k=>{ if(s.rd[k]!=null) $(k).value=s.rd[k]; });
   $('annul').checked=s&&s.A?(s.annul!=null?!!s.annul:true):false;      // études antérieures à la 3.06 : comblé (valeur d'alors) ; nouvelle étude : non comblé
   if(s&&s.opt) OPT_IDS.forEach(k=>{ const el=$(k); if(el&&s.opt[k]!=null&&(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===s.opt[k]))) el.value=s.opt[k]; }); }catch(e){}
-const enr=()=>{ try{ localStorage.setItem('fip.an1',JSON.stringify({A,C,PR,hefMode,lien:LIEN,RD,rd:Object.fromEntries(RD_IDS.map(k=>[k,$(k).value])),annul:$('annul').checked,champs:PRET?champsAN():CH0,opt:Object.fromEntries(OPT_IDS.map(k=>[k,$(k).value]))})); }catch(e){} };
+const enr=()=>{ try{ localStorage.setItem('fip.an1',JSON.stringify({A,C,PR,hefMode,lien:LIEN,sabot:PROFILS.find(q=>q.f==='SABOT'&&q.n===$('pnom').value)||(PRET?undefined:SAB0),RD,rd:Object.fromEntries(RD_IDS.map(k=>[k,$(k).value])),annul:$('annul').checked,champs:PRET?champsAN():CH0,opt:Object.fromEntries(OPT_IDS.map(k=>[k,$(k).value]))})); }catch(e){} };
 /* ---- remplissage des listes ---- */
 $('classe').innerHTML=BETON.map(([a,b])=>`<option value="${a}" ${a===25?'selected':''}>C${a}/${b}</option>`).join('');
 $('fam').innerHTML=Object.entries(PROD).map(([k,p])=>`<option value="${k}">${h(p.nom)} – ${p.eta}</option>`).join('');
@@ -278,8 +280,10 @@ function majCheville(){ const P=PROD[$('fam').value], i=P.diam.indexOf($('diam')
   $('noteHef').textContent=(hefMode==='opti'?'Optimale : plus petite h_ef (pas de 5 mm) de la plage de l\'ETE vérifiant toutes les combinaisons. ':'')+(P.coule?`Profondeur de l'ancrage (dessus du béton – face d'appui de la tête, de la plaque ou fond de la crosse) : ${a} à ${b} mm ; pas d'ETE : entraxes, enrobages et h_min = h_ef + 50 mm indicatifs, à fixer au projet.`:`Plage ETE : ${a} à ${b} mm ; s_min = ${P.smin[i]} mm, c_min = ${P.cmin[i]} mm, h_min = ${Math.round(P.hmin(i,+$('hef').value))} mm (${P.eta}).`);
   rendre(); }
 function majBeton(){ const b=BETON.find(x=>x[0]===+$('classe').value); $('fck').value=b[0]; $('fcube').value=b[1]; $('ecm').value=b[2]; rendre(); }
-function majProfils(){ const fam=$('pfam').value, L=fam==='aucun'?[]:PROFILS.filter(p=>p.f===fam&&Math.max(p.h,p.b)<=Math.max(+$('lx').value,+$('ly').value)&&Math.min(p.h,p.b)<=Math.min(+$('lx').value,+$('ly').value));
-  const v=$('pnom').value; $('pnom').innerHTML=L.map(p=>`<option ${p.n===v?'selected':''}>${h(p.n)}</option>`).join('')||'<option value="">—</option>';
+/* le profilé choisi est conservé quand la platine change (3.98), même s'il en déborde (alerte dans les règles) ; la liste ne propose par ailleurs que les profilés qui tiennent sur la platine */
+function majProfils(voulu){ const fam=$('pfam').value, lx=+$('lx').value, ly=+$('ly').value, tient=p=>Math.max(p.h,p.b)<=Math.max(lx,ly)&&Math.min(p.h,p.b)<=Math.min(lx,ly), v=typeof voulu==='string'&&voulu?voulu:$('pnom').value;
+  const L=fam==='aucun'?[]:PROFILS.filter(p=>p.f===fam&&(tient(p)||p.n===v));
+  $('pnom').innerHTML=L.map(p=>`<option value="${h(p.n)}" ${p.n===v?'selected':''}>${h(p.n)}${tient(p)?'':' (déborde de la platine)'}</option>`).join('')||'<option value="">—</option>';
   if(!L.some(p=>p.n===v)&&L.length) $('pnom').value=L[Math.min(2,L.length-1)].n; rendre(); }
 /* ---- raidisseurs : dispositions types par famille de profilé, tableau des positions ---- */
 function presetsRaid(p){ if(!p) return [];
@@ -303,12 +307,14 @@ function majRaid(){ const p=profilAN(), F=p?CBFEM.facesProfil(p):[], I=p&&/^(HE|
 const f2=v=>Math.round((+v||0)*10)/10;
 /* ---- dispositions types ---- */
 /* entraxes (3.94) : les champs s_x et s_y agissent sur les chevilles en place et affichent toujours l'entraxe réellement calculé.
-   Grille : nx colonnes × ny rangées complètes (tolérance 0,5 mm) ; pas = entraxe constant, null si variable ou sans objet (une seule file). */
+   Grille : nx colonnes × ny rangées complètes, ou 3×3 sans cheville centrale (tolérance 0,5 mm) ; pas = entraxe constant, null si variable ou sans objet (une seule file). */
 let DS={x:180,y:180};      // derniers entraxes valides, repris par les dispositions types
 function grille(L=A){ const files=k=>[...L.map(a=>a[k])].sort((a,b)=>a-b).reduce((o,v)=>{ if(!o.length||v-o[o.length-1]>0.5) o.push(v); return o; },[]), rang=(F,v)=>F.findIndex(q=>Math.abs(q-v)<=0.5);
   const xs=files('x'), ys=files('y'), pas=F=>{ if(F.length<2) return null; const d=(F[F.length-1]-F[0])/(F.length-1); return F.every((v,i)=>Math.abs(v-F[0]-i*d)<=0.5)?f2(d):null; };
   const pleine=xs.length*ys.length===L.length&&new Set(L.map(a=>rang(xs,a.x)+'|'+rang(ys,a.y))).size===L.length;
-  return pleine?{x:xs,y:ys,pas:{x:pas(xs),y:pas(ys)},rang}:null; }
+  /* 3×3 sans cheville centrale (NF EN 1992-4 Fig. 1.2 a) : 8 chevilles en périphérie */
+  const creuse=xs.length===3&&ys.length===3&&L.length===8&&new Set(L.map(a=>rang(xs,a.x)+'|'+rang(ys,a.y))).size===8&&!L.some(a=>rang(xs,a.x)===1&&rang(ys,a.y)===1);
+  return pleine||creuse?{creuse,x:xs,y:ys,pas:{x:pas(xs),y:pas(ys)},rang}:null; }
 /* nouvel entraxe selon un axe : le centre du groupe, l'autre axe et les numéros des chevilles sont conservés */
 function appliquerEntraxe(k){ const s=+$('s'+k).value, G=grille(); if(!(s>=1)||!G||G[k].length<2) return; const F=G[k], c=(F[0]+F[F.length-1])/2; DS[k]=s;
   A.forEach(a=>{ a[k]=c+(G.rang(F,a[k])-(F.length-1)/2)*s; }); $('msgEntr').hidden=true; majSel(); rendre(); }
@@ -316,10 +322,12 @@ function syncEntraxes(){ const G=grille(), note=[];
   ['x','y'].forEach(k=>{ const el=$('s'+k), libre=!G, seule=G&&G[k].length<2, v=G?G.pas[k]:null; el.disabled=libre||seule; el.placeholder=libre?'libre':seule?'—':'variable';
     if(v!=null) DS[k]=v; if(document.activeElement!==el||el.disabled) el.value=v==null?'':v;
     if(seule&&A.length>1) note.push(`s<sub>${k}</sub> sans objet : une seule file de chevilles selon ${k.toUpperCase()}.`); else if(G&&!seule&&v==null) note.push(`Entraxe variable selon ${k.toUpperCase()} : saisir s<sub>${k}</sub> rend les files équidistantes.`); });
-  if(!G) note.push('Disposition libre (chevilles déplacées ou ajoutées) : modifier les coordonnées dans le tableau ou le plan 2D, ou choisir une disposition type.'); $('noteEntr').innerHTML=note.join(' ');
-  const t=G?G.x.length+'x'+G.y.length:''; document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',{1:'1x1',2:'2x1',4:'2x2',6:'3x2',9:'3x3'}[b.dataset.p]===t)); }
+  if(!G) note.push('Disposition libre (chevilles déplacées ou ajoutées) : modifier les coordonnées dans le tableau ou le plan 2D, ou choisir une disposition type.');
+  if(G&&!G.creuse&&G.x.length===3&&G.y.length===3) note.push('Cette étude a une cheville au centre (3×3 à 9 chevilles d\'avant la 3.98) : elle reste calculée telle quelle. <button type="button" class="sec mini noprint" data-centre>Retirer la cheville centrale</button>'); $('noteEntr').innerHTML=note.join(' ');
+  const t=G?G.x.length+'x'+G.y.length+(G.creuse?'c':''):''; document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',{1:'1x1',2:'2x1',4:'2x2',6:'3x2',8:'3x3c'}[b.dataset.p]===t)); }
+$('noteEntr').addEventListener('click',e=>{ if(!e.target.closest('[data-centre]')) return; const G=grille(), k=G?A.findIndex(a=>G.rang(G.x,a.x)===1&&G.rang(G.y,a.y)===1):-1; if(k>=0) retirer(k); });
 function preset(n){ const g=(k,s)=>[...Array(k)].map((_,i)=>(i-(k-1)/2)*s), sx=DS.x, sy=DS.y;
-  const [nx,ny]={1:[1,1],2:[2,1],4:[2,2],6:[3,2],9:[3,3]}[n]; A=[]; g(ny,sy).forEach(y=>g(nx,sx).forEach(x=>A.push({x,y}))); sel=null; $('msgEntr').hidden=true; majSel(); rendre(); }
+  const [nx,ny]={1:[1,1],2:[2,1],4:[2,2],6:[3,2],8:[3,3]}[n]; A=[]; g(ny,sy).forEach((y,j)=>g(nx,sx).forEach((x,i)=>{ if(n!==8||i!==1||j!==1) A.push({x,y}); })); sel=null; $('msgEntr').hidden=true; majSel(); rendre(); }
 /* ---- calcul NF EN 1992-4 (commun/chevilles.js) ---- */
 const infB=k=>document.querySelector(`[data-inf="${k}"]`).checked?Infinity:+$(k).value;
 function entree(){ const P=PROD[$('fam').value];
@@ -427,8 +435,7 @@ function ligne(k,lib,r,sous){ const c=r>1?'var(--bad)':r>.9?'var(--warn)':'var(-
 /* ---- règles de conception (contrôles géométriques réels) ---- */
 function regles(){ if(PROD[$('fam').value].diam.indexOf($('diam').value)<0) return; const P=PROD[$('fam').value], i=P.diam.indexOf($('diam').value), d=P.d[i], d0=d+(d<=8?1:d<=24?2:3), lx=+$('lx').value, ly=+$('ly').value, hef=+$('hef').value, R=[];
   const ok=(t)=>R.push(['✔',t]), av=(t)=>R.push(['⚠️',t]), inf=(t)=>R.push(['ℹ️',t]);
-  const xs=[...new Set(A.map(a=>a.x))], ys=[...new Set(A.map(a=>a.y))];
-  if(A.length<=9&&xs.length<=3&&ys.length<=3&&A.length===xs.length*ys.length) ok(`${A.length} cheville(s) en disposition rectangulaire ${xs.length}×${ys.length} : domaine de la NF EN 1992-4.`); else av('Disposition hors domaine de la NF EN 1992-4 (au-delà de 3×3 ou non rectangulaire) : résultats indicatifs, à justifier par ailleurs.');
+  const Gd=grille(); if(Gd&&Gd.x.length<=3&&Gd.y.length<=3) ok(`${A.length} cheville(s) en disposition rectangulaire ${Gd.x.length}×${Gd.y.length}${Gd.creuse?' sans cheville centrale':''} : domaine de la NF EN 1992-4 (§1.2 (5), Fig. 1.2 a).`); else av('Disposition hors domaine de la NF EN 1992-4 (§1.2 (5), Fig. 1.2 : au-delà de 3×3 ou non rectangulaire) : résultats indicatifs, à justifier par ailleurs.');
   const hors=A.filter(a=>Math.abs(a.x)>lx/2||Math.abs(a.y)>ly/2); if(hors.length) av(`${hors.length} cheville(s) hors de la platine.`);
   if((+$('tp').value||0)>40) av(`Platine de ${f(+$('tp').value,0)} mm &gt; 40 mm : f<sub>y</sub> = ${f(FY[$('nuP').value]||235,0)} MPa est la valeur pour t ≤ 40 mm ; NF EN 1993-1-1 Tab. 3.1 : valeur réduite au-delà (à vérifier, correction prévue).`);
   const e=Math.min(...A.map(a=>Math.min(lx/2-Math.abs(a.x),ly/2-Math.abs(a.y)))); if(e<1.2*d0) av(`Pince sur la platine ${f(e,0)} mm < 1,2·d₀ = ${f(1.2*d0,0)} mm (NF EN 1993-1-8 Tab. 3.3, d₀ = ${d0} mm selon NF EN 1992-4 Tab. 6.1).`); else ok(`Pince sur la platine ${f(e,0)} mm ≥ 1,2·d₀ = ${f(1.2*d0,0)} mm (NF EN 1993-1-8 Tab. 3.3).`);
@@ -512,7 +519,7 @@ $('tCmb').addEventListener('change',e=>{ const tr=e.target.closest('tr'); if(!tr
 $('tCmb').addEventListener('click',e=>{ if(e.target.closest('[data-x]')&&C.length>1){ C.splice(+e.target.closest('tr').dataset.i,1); actif=0; actifAuto=true; rendre(); } });
 $('addC').onclick=()=>{ C.push({nom:'Combinaison '+(C.length+1),N:0,Vx:0,Vy:0,Mx:0,My:0,Mz:0,sis:false}); rendre(); };
 $('tCoord').addEventListener('change',e=>{ const tr=e.target.closest('tr'); if(!tr||!e.target.dataset.a) return; A[+tr.dataset.i][e.target.dataset.a]=+e.target.value||0; rendre(); });
-$('tCoord').addEventListener('click',e=>{ if(e.target.closest('[data-xa]')&&A.length>1){ A.splice(+e.target.closest('tr').dataset.i,1); rendre(); } if(e.target.id==='addA'){ A.push({x:0,y:0}); rendre(); } });
+$('tCoord').addEventListener('click',e=>{ if(e.target.closest('[data-xa]')){ retirer(+e.target.closest('tr').dataset.i); } if(e.target.id==='addA'){ A.push({x:0,y:0}); rendre(); } });
 /* ---- résultats ---- */
 const daN=v=>f(v/10,1);
 function detailMode(m){ if(!m||!m.det) return ''; const D=m.det, L={NRk_s:['N<sub>Rk,s</sub>','daN',10],V0Rk_s:['V⁰<sub>Rk,s</sub>','daN',10],gMs:['γ<sub>Ms</sub>'],gMc:['γ<sub>Mc</sub>'],gMp:['γ<sub>Mp</sub>'],k1:['k₁'],N0Rk_c:['N⁰<sub>Rk,c</sub>','daN',10],AcN:['A<sub>c,N</sub>','mm²'],Ac0:['A⁰<sub>c,N</sub>','mm²'],ccr:['c<sub>cr,N</sub>','mm'],scr:['s<sub>cr,N</sub>','mm'],psiS:['ψ<sub>s</sub>'],psiRe:['ψ<sub>re,N</sub>'],eN1:['e<sub>N,1</sub>','mm'],eN2:['e<sub>N,2</sub>','mm'],psiEc:['ψ<sub>ec</sub>'],z:['z','mm'],psiM:['ψ<sub>M,N</sub>'],NRk_c:['N<sub>Rk,c</sub>','daN',10],tauRk:['τ<sub>Rk</sub>','N/mm²'],psiC:['ψ<sub>c</sub>'],psiSus:['ψ<sub>sus</sub>'],scrNp:['s<sub>cr,Np</sub>','mm'],ApN:['A<sub>p,N</sub>','mm²'],Ap0:['A⁰<sub>p,N</sub>','mm²'],tauRkc:['τ<sub>Rk,c</sub>','N/mm²'],psiG0:['ψ⁰<sub>g,Np</sub>'],psiG:['ψ<sub>g,Np</sub>'],sMoy:['s moyen','mm'],psiSp:['ψ<sub>s,Np</sub>'],N0Rk_p:['N⁰<sub>Rk,p</sub>','daN',10],NRk_p:['N<sub>Rk,p</sub>','daN',10],k8:['k₈'],VRk_cp:['V<sub>Rk,cp</sub>','daN',10],eV:['e<sub>V</sub>','mm'],c1:['c₁','mm'],c1p:['c₁\' (élément mince et étroit)','mm'],k9:['k₉'],lf:['l<sub>f</sub>','mm'],alpha:['α'],beta:['β'],V0Rk_c:['V⁰<sub>Rk,c</sub>','daN',10],AcV:['A<sub>c,V</sub>','mm²'],Ac0V:['A⁰<sub>c,V</sub>','mm²'],psiH:['ψ<sub>h</sub>'],psiA:['ψ<sub>α,V</sub>'],alphaV:['α<sub>V</sub>','°'],ccrsp:['c<sub>cr,sp</sub>','mm'],hmin:['h<sub>min</sub>','mm'],N0Rk_sp:['N⁰<sub>Rk,sp</sub>','daN',10],NRk_sp:['N<sub>Rk,sp</sub>','daN',10],agap:['α<sub>gap</sub>'],aeq:['α<sub>eq</sub>'],rN:['δ<sub>req</sub>/δ<sub>eq</sub> (N)'],rV:['δ<sub>req</sub>/δ<sub>eq</sub> (V)'],k7:['k₇'],cheville:['cheville n°']};
@@ -772,6 +779,7 @@ function plan2D(){ const box=$('v2d'); if(box.hidden) return; const W=box.client
   const P=svgPlan(W,H,true), {X,Y,k,xmin,ymax,ox,oy}=P; box.innerHTML=P.s; const svg=box.querySelector('svg');
   const pt=e=>{ const r=svg.getBoundingClientRect(), sx=(e.clientX-r.left)*W/r.width, sy=(e.clientY-r.top)*H/r.height; return {x:Math.round(((sx-ox)/k+xmin)/pas)*pas, y:Math.round((ymax-(sy-oy)/k)/pas)*pas}; };
   svg.onpointerdown=e=>{ const g=e.target.closest('[data-i]'), gp=e.target.closest('[data-prof]');
+    if(outil==='del'){ if(g) retirer(+g.dataset.i); return; }
     if(outil==='add'){ if(!g){ A.push(pt(e)); sel={t:'a',i:A.length-1}; rendre(); } return; }
     if(g){ sel={t:'a',i:+g.dataset.i}; drag={t:'a',i:sel.i}; } else if(gp){ sel={t:'p'}; const p0=pt(e); drag={t:'p',dx:PR.x-p0.x,dy:PR.y-p0.y}; } else { sel=null; drag=null; }
     svg.setPointerCapture(e.pointerId); majSel(); };
@@ -779,15 +787,19 @@ function plan2D(){ const box=$('v2d'); if(box.hidden) return; const W=box.client
     if(drag.t==='a'){ A[drag.i].x=p2.x; A[drag.i].y=p2.y; const c=svg.querySelector(`[data-i="${drag.i}"] circle`), t=svg.querySelector(`[data-i="${drag.i}"] text`); if(c){ c.setAttribute('cx',X(p2.x)); c.setAttribute('cy',Y(p2.y)); t.setAttribute('x',X(p2.x)+10); t.setAttribute('y',Y(p2.y)-10); } }
     else { PR.x=p2.x+Math.round(drag.dx/pas)*pas; PR.y=p2.y+Math.round(drag.dy/pas)*pas; const gp=svg.querySelector('[data-prof]'); if(gp) gp.setAttribute('transform',`translate(${X(PR.x)},${Y(PR.y)}) rotate(${-PR.a})`); } };
   svg.onpointerup=()=>{ drag=null; syncPR(); majSel(); rendre(); };
-  svg.style.cursor=outil==='add'?'copy':'default';
+  svg.style.cursor=outil==='add'?'copy':outil==='del'?'crosshair':'default'; if(outil==='del') svg.querySelectorAll('[data-i]').forEach(g=>{ g.style.cursor='pointer'; });
 }
 function syncPR(){ $('prx').value=PR.x; $('pry').value=PR.y; $('pra').value=PR.a; }
-function majSel(){ $('oSel').textContent=sel?(sel.t==='a'?`Sélection : cheville ${sel.i+1} (x = ${A[sel.i].x}, y = ${A[sel.i].y} mm)`:`Sélection : profilé (e_x = ${PR.x}, e_y = ${PR.y} mm, ${PR.a}°)`):(outil==='add'?'Cliquer dans le plan pour poser une cheville.':'Cliquer une cheville ou le profilé, puis glisser.');
+function majSel(){ $('oSel').textContent=sel?(sel.t==='a'?`Sélection : cheville ${sel.i+1} (x = ${A[sel.i].x}, y = ${A[sel.i].y} mm)`:`Sélection : profilé (e_x = ${PR.x}, e_y = ${PR.y} mm, ${PR.a}°)`):(outil==='add'?'Cliquer dans le plan pour poser une cheville.':outil==='del'?'Cliquer sur chaque cheville à supprimer.':'Cliquer une cheville ou le profilé, puis glisser.');
   document.querySelectorAll('#outils2d [data-o]').forEach(b=>b.classList.toggle('on',b.dataset.o===outil)); }
 function tourner(d){ PR.a=((PR.a+d)%360+360)%360; syncPR(); rendre(); }
-function supprimerSel(){ if(sel&&sel.t==='a'&&A.length>1){ A.splice(sel.i,1); sel=null; majSel(); rendre(); } }
-document.querySelectorAll('#outils2d [data-o]').forEach(b=>b.onclick=()=>{ outil=b.dataset.o; majSel(); plan2D(); });
-$('oSup').onclick=supprimerSel; $('oRm').onclick=()=>tourner(90); $('oRp').onclick=()=>tourner(-90); $('rotM').onclick=()=>tourner(90); $('rotP').onclick=()=>tourner(-90);
+function retirer(k){ if(A.length<2){ $('oSel').textContent='Il faut au moins une cheville.'; return; } A.splice(k,1); sel=null; majSel(); rendre(); }
+function supprimerSel(){ if(sel&&sel.t==='a') retirer(sel.i); }
+document.querySelectorAll('#outils2d [data-o]').forEach(b=>b.onclick=()=>choisirOutil(b.dataset.o));
+/* « Supprimer » : retire la cheville sélectionnée ; sans sélection, chaque cheville cliquée ensuite est retirée */
+function choisirOutil(o){ if(o==='del'&&outil!=='del'&&sel&&sel.t==='a'){ supprimerSel(); return; } outil=o; if(o!=='sel') sel=null; majSel(); plan2D(); }
+$('edAdd').onclick=()=>{ $('b2d').click(); choisirOutil('add'); }; $('edDel').onclick=()=>{ $('b2d').click(); sel=null; choisirOutil('del'); };
+$('oRm').onclick=()=>tourner(90); $('oRp').onclick=()=>tourner(-90); $('rotM').onclick=()=>tourner(90); $('rotP').onclick=()=>tourner(-90);
 $('prc').onclick=()=>{ PR={x:0,y:0,a:0}; syncPR(); rendre(); };
 ['prx','pry','pra'].forEach(id=>$(id).addEventListener('input',()=>{ PR={x:+$('prx').value||0,y:+$('pry').value||0,a:+$('pra').value||0}; rendre(); }));
 document.addEventListener('keydown',e=>{ if((e.key==='Delete'||e.key==='Backspace')&&!$('v2d').hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); supprimerSel(); } });
@@ -912,7 +924,7 @@ document.querySelectorAll('[data-inf]').forEach(el=>el.addEventListener('change'
 document.querySelectorAll('[data-inf]').forEach(el=>{ $(el.dataset.inf).disabled=el.checked; });
 $('hef').addEventListener('change',rendre); ['sCat','sOpt','sAmp','sDls','sDN','sDV','sGa','asus','reRe','spRe','reV','annul','trou','temp','vie'].forEach(id=>$(id).addEventListener('change',()=>{ majSis(); rendre(); }));
 function majSis(){ $('rDls').style.display=$('sDls').value==='perso'?'':'none'; const o=$('sOpt').value, a=+$('sAmp').value||1;
-  $('noteAmp').innerHTML=o==='a1'?(a===1?'⚠ a1 avec coefficient 1 : les efforts saisis doivent déjà être ceux du calcul en capacité (plastification de l\'élément ductile). À défaut, AN Fig. NA.1 : ×1,2·q<sub>a</sub> (q<sub>a</sub> = 2).':`Coefficient ${f(a,2)} appliqué (AN Fig. NA.1 : a1 sans calcul en capacité ×1,2·q<sub>a</sub>).`):'a2 élastique (AN Fig. NA.1) : ×1,5·q<sub>a</sub> en général, ×1,2·q<sub>a</sub> avec au moins 4 points de fixation (q<sub>a</sub> = 1). Ce coefficient n\'est pas toujours appliqué par les logiciels des fournisseurs : il est à saisir ici.'; } $('fam').onchange=()=>{ $('hef').value=''; majProduit(); }; $('diam').onchange=()=>{ $('hef').value=''; majCheville(); }; $('cl').onchange=majCheville; $('classe').onchange=majBeton; $('pfam').onchange=majProfils;
+  $('noteAmp').innerHTML=o==='a1'?(a===1?'⚠ a1 avec coefficient 1 : les efforts saisis doivent déjà être ceux du calcul en capacité (plastification de l\'élément ductile). À défaut, AN Fig. NA.1 : ×1,2·q<sub>a</sub> (q<sub>a</sub> = 2).':`Coefficient ${f(a,2)} appliqué (AN Fig. NA.1 : a1 sans calcul en capacité ×1,2·q<sub>a</sub>).`):'a2 élastique (AN Fig. NA.1) : ×1,5·q<sub>a</sub> en général, ×1,2·q<sub>a</sub> avec au moins 4 points de fixation (q<sub>a</sub> = 1). Ce coefficient n\'est pas toujours appliqué par les logiciels des fournisseurs : il est à saisir ici.'; } $('fam').onchange=()=>{ $('hef').value=''; majProduit(); }; $('diam').onchange=()=>{ $('hef').value=''; majCheville(); }; $('cl').onchange=majCheville; $('classe').onchange=majBeton; $('pfam').onchange=()=>majProfils();
 document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>preset(+b.dataset.p));
 /* raidisseurs : disposition type, ajout, édition du tableau ; proposition de combler l'espace annulaire */
 const raidDefaut=o=>({pos:0,...o,L:+$('rdL').value||50,H:+$('rdH').value||120,t:+$('rdT').value||6,forme:$('rdForme').value});
@@ -1052,6 +1064,7 @@ function lirePre(){ let p=null; try{ p=JSON.parse(localStorage.getItem('fip.an1.
   LIEN=p.cle?{cle:String(p.cle),emp:String(p.emp||''),src:String(p.src||''),srcCourt:String(p.srcCourt||''),retour:String(p.retour||''),sigC:sigC()}:null;
   if(Array.isArray(p.A)&&p.A.length) A=p.A.map(a=>({x:+a.x||0,y:+a.y||0}));
   PR={x:0,y:0,a:+(p.angle||0)}; syncPR(); RD=[];
+  { const k=PROFILS.findIndex(q=>q.f==='SABOT'&&q.n===p.profil); if(k>=0) PROFILS.splice(k,1); }      // sabot mémorisé du même nom : la géométrie reçue fait foi
   if(Array.isArray(p.parois)&&p.parois.length&&p.profil&&!PROFILS.find(q=>q.n===p.profil)){ const xs=p.parois.flatMap(w=>[w.a[0],w.b[0]]), ys=p.parois.flatMap(w=>[w.a[1],w.b[1]]), tm=Math.max(...p.parois.map(w=>w.t));
     PROFILS.push({n:p.profil,f:'SABOT',h:Math.max(...ys)-Math.min(...ys)+tm,b:Math.max(...xs)-Math.min(...xs)+tm,t:tm,tw:tm,tf:tm,A:0,m:0,parois:p.parois}); }
   const pr=p.profil&&PROFILS.find(q=>q.n===p.profil), fams=[...$('pfam').options].map(o=>o.value);
@@ -1072,19 +1085,19 @@ if(CH0){ Object.entries(CH0).forEach(([k,v])=>{ if(k.startsWith('inf:')){ const 
 const A_ENR=A, PRE_PROF=lirePre();
 if(CH0&&A===A_ENR){ const G=grille(), D=G?['x','y'].filter(k=>G.pas[k]!=null&&+CH0['s'+k]>0&&Math.abs(+CH0['s'+k]-G.pas[k])>0.5):[];
   if(D.length){ $('msgEntr').innerHTML=`<b>Entraxe à contrôler</b> : ${D.map(k=>`s<sub>${k}</sub> = ${h(CH0['s'+k])} mm était affiché dans l'étude enregistrée, mais les chevilles étaient calculées à ${G.pas[k]} mm`).join(' ; ')}. Le champ affiche maintenant l'entraxe calculé : le ressaisir si besoin.`; $('msgEntr').hidden=false; } }
-syncPR(); majSis(); majBeton(); majProfils(); if(PRE_PROF){ $('pnom').value=PRE_PROF; } else if(CH0&&CH0.pnom&&[...$('pnom').options].some(o=>o.value===CH0.pnom)) $('pnom').value=CH0.pnom;
+syncPR(); majSis(); majBeton(); majProfils(PRE_PROF||(CH0&&CH0.pnom)||'');
 majProduit();
 if(CH0){ ['diam','cl'].forEach(k=>{ if(CH0[k]&&[...$(k).options].some(o=>o.value===CH0[k])) $(k).value=CH0[k]; }); if(CH0.diam) majProduit(); if(CH0.hef) $('hef').value=CH0.hef; }
 PRET=true; majCheville();
 </script>
 <script>EXPORT.init({code:'AN1',titre:'Note de calcul – ancrage de platine',excel:false,avant:()=>preparerNote(),zones:()=>[$('note')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.repere||K.num||'ancrage'; }});</script>
-<script src="../commun/aide.js?v=3.97"></script>
+<script src="../commun/aide.js?v=3.98"></script>
 <script>AIDE.init({titre:"Aide – AN1 Ancrages",manuel:"an1",intro:"AN1 vérifie les ancrages d'une platine sur béton (chevilles mécaniques et chimiques) selon la NF EN 1992-4 et son annexe nationale, avec les données des ETE : répartition des efforts en platine rigide, tous les modes de rupture en traction et en cisaillement, interactions, situation sismique (annexe C) et h_ef optimale. Prédimensionnement APS/APD : la platine rigide est une hypothèse à justifier, ou à contrôler avec la méthode CBFEM (platine flexible en éléments finis)",
   etapes:[{t:"Saisie",html:"Panneau de gauche : identification, béton (NF EN 1992-1-1 Tab. 3.1), bords, cheville (données de l'ETE, schéma de pose coté : tige ou goujon, trou de platine, perçage, résine ou clip d'expansion, h<sub>ef</sub>, t<sub>fix</sub>, h), disposition, platine et profilé, méthode. Les conditions de pose (température, perçage, état du trou, durée d'utilisation, espace annulaire, α<sub>sus</sub>, armatures) sont regroupées dans un bloc replié « Conditions de pose » de la carte Cheville, avec leur résumé ; valeurs par défaut : plage I, perforateur, trou sec, 50 ans, espace annulaire comblé, ψ<sub>re,N</sub> = 1. Elles figurent dans les hypothèses de la cheville des notes.",cible:"#pSaisie"},
-    {t:"Vues",html:"Vue 3D cotée (rotation et zoom à la souris ; chaînes de cotes platine / chevilles, l<sub>x</sub>, l<sub>y</sub>, épaisseur h, distances aux bords finis en rouge ; SCU X/Y/Z placé hors de la platine) ou plan 2D coté (mêmes cotes, bords du béton : trait fort si fini, trait mixte si infini ou lointain) . Barre d'outils du plan 2D : « ↖ Sélection » (cliquer une cheville ou le profilé puis glisser, accrochage au quadrillage), « ＋ Chevilles » (clic pour poser), « ✕ Supprimer » ou touche Suppr, « ↺ / ↻ 90° » pour tourner le profilé.",cible:"#v3d"},
-    {t:"Disposition et entraxes",html:"Choisir une disposition type (1, 2, 2×2, 3×2, 3×3), puis régler s<sub>x</sub> et s<sub>y</sub> : les chevilles, le plan coté, le calcul et la note suivent aussitôt ; le centre du groupe est conservé. Un champ grisé « — » signale une seule file dans cette direction. Après le déplacement d'une cheville, les champs suivent s'il reste des files complètes (« variable » : files non équidistantes) ; sinon ils sont grisés « libre » et les positions se règlent dans le tableau des coordonnées ou sur le plan 2D.",cible:"#presets"},
-    {t:"Règles de conception",html:"Contrôles géométriques réels : domaine de la NF EN 1992-4 (rectangulaire ≤ 3×3), pinces sur la platine, minima de pose de l'ETE (NF EN 1992-4 §7.2.1.7 (1)) : entraxe s<sub>min</sub>, distance au bord c<sub>min</sub> et épaisseur h<sub>min</sub>, et pour la HST4 l'aire de fendage A<sub>sp,ef</sub> ≥ A<sub>sp,req</sub> (ETA-21/0878 Tab. B7 à B9, c<sub>min</sub> du M20 porté à 120 mm en béton C12/15 à C16/20), bord proche et espace annulaire.",cible:"#cRegles"},
-    {t:"Profondeur et profilé",html:"h<sub>ef</sub> : « Saisie » (valeur imposée, dans la plage de l'ETE) ou « Optimale » (plus petite profondeur vérifiant tous les modes de rupture, calculée en phase 1) ; h<sub>ef,limite</sub> = maximum de l'ETE. Profilé : excentricités X / Y et angle, ou déplacement et rotation dans le plan 2D.",cible:"#pSaisie"},
+    {t:"Vues",html:"Vue 3D cotée (rotation et zoom à la souris ; chaînes de cotes platine / chevilles, l<sub>x</sub>, l<sub>y</sub>, épaisseur h, distances aux bords finis en rouge ; SCU X/Y/Z placé hors de la platine) ou plan 2D coté (mêmes cotes, bords du béton : trait fort si fini, trait mixte si infini ou lointain) . Barre d'outils du plan 2D : « ↖ Sélection » (cliquer une cheville ou le profilé puis glisser, accrochage au quadrillage), « ＋ Chevilles » (clic pour poser), « ✕ Supprimer » (retire la cheville sélectionnée, sinon chaque cheville cliquée ensuite) ou touche Suppr, « ↺ / ↻ 90° » pour tourner le profilé.",cible:"#v3d"},
+    {t:"Disposition et entraxes",html:"Choisir une disposition type (1, 2, 2×2, 3×2, 3×3 ; le 3×3 place 8 chevilles en périphérie, sans cheville au centre, sous le profilé : groupe prévu par la NF EN 1992-4 §1.2 (5), Fig. 1.2 a), puis régler s<sub>x</sub> et s<sub>y</sub> : les chevilles, le plan coté, le calcul et la note suivent aussitôt ; le centre du groupe est conservé. Un champ grisé « — » signale une seule file dans cette direction. Après le déplacement d'une cheville, les champs suivent s'il reste des files complètes (« variable » : files non équidistantes) ; sinon ils sont grisés « libre » et les positions se règlent dans le tableau des coordonnées ou sur le plan 2D. « Ajouter » et « Supprimer » ouvrent le plan 2D : cliquer l'emplacement ou les chevilles à retirer. Une étude enregistrée avec 9 chevilles les garde ; un bouton propose de retirer celle du centre.",cible:"#presets"},
+    {t:"Règles de conception",html:"Contrôles géométriques réels : domaine de la NF EN 1992-4 (rectangulaire ≤ 3×3, avec ou sans cheville centrale), pinces sur la platine, minima de pose de l'ETE (NF EN 1992-4 §7.2.1.7 (1)) : entraxe s<sub>min</sub>, distance au bord c<sub>min</sub> et épaisseur h<sub>min</sub>, et pour la HST4 l'aire de fendage A<sub>sp,ef</sub> ≥ A<sub>sp,req</sub> (ETA-21/0878 Tab. B7 à B9, c<sub>min</sub> du M20 porté à 120 mm en béton C12/15 à C16/20), bord proche et espace annulaire.",cible:"#cRegles"},
+    {t:"Profondeur et profilé",html:"h<sub>ef</sub> : « Saisie » (valeur imposée, dans la plage de l'ETE) ou « Optimale » (plus petite profondeur vérifiant tous les modes de rupture, calculée en phase 1) ; h<sub>ef,limite</sub> = maximum de l'ETE. Le profilé choisi est conservé quand les dimensions de la platine changent ; s'il en déborde, la liste et les alertes le signalent. Profilé : excentricités X / Y et angle, ou déplacement et rotation dans le plan 2D.",cible:"#pSaisie"},
     {t:"Raidisseurs et soudures",html:"Carte « Raidisseurs et soudures » : type et gorge des soudures du profilé (ailes, âme ou parois), disposition type des raidisseurs puis tableau des positions modifiable, forme (triangulaire, chanfreinée, rectangulaire), dimensions, nuance et soudure des raidisseurs. En platine flexible, AN1 affiche le taux des soudures et celui des raidisseurs (indicatifs).",cible:"#dRaid"},
     {t:"Cartes de couleurs",html:"Liste « Résultat » au-dessus des vues : contrainte σ<sub>Ed</sub> (platine, raidisseurs et bande en pied de paroi du profilé), déformation plastique, déplacement, pression sur le béton, et « Soudures : contrainte σ_w » (cordons colorés le long des parois et des raidisseurs, profilé translucide). Mêmes cartes sur le plan 2D. Le détail par cordon et par raidisseur est dans les résultats (« Détail par cordon et par raidisseur »).",cible:"#carte"},
     {t:"Platine flexible (CBFEM)",html:"« Méthode de calcul » → « CBFEM – platine flexible » : la platine est calculée en éléments finis (plaque épaisse, acier élasto-plastique), le béton en appui unilatéral, les chevilles en traction seule ; un profilé est nécessaire (ses parois appliquent les efforts). Résultats supplémentaires : contrainte σ<sub>Ed</sub> et déformation plastique ε<sub>pl</sub> de la platine (limite 5 %), pression sur le béton, effort en pied de paroi et gorge indicative des cordons, traction des chevilles en flexible et en rigide. Barre « Résultat » au-dessus des vues (combinaison cochée) : contrainte σ<sub>Ed</sub>, déformation plastique ε<sub>pl</sub>, déplacement vertical w ou pression sur le béton, avec échelle de couleurs chiffrée (bleu → rouge, violet : plastifié). Plan 2D : champ lissé et légende. Vue 3D : platine colorée et déformée (amplification « auto » ou ×1 à ×500, position initiale en tiretés), profilé et chevilles entraînés, traction de chaque cheville affichée, légende incrustée. Note détaillée (Word et PDF) : chapitre « Résultats de la platine flexible (CBFEM) » pour la combinaison déterminante, avec pour chaque champ (σ<sub>Ed</sub>, ε<sub>pl</sub> s'il y a plastification, w, pression s'il y a contact) une vue 3D déformée et un plan avec échelle (une page par champ en PDF) ; la vue 3D garde l'orientation et l'amplification choisies à l'écran. Parois du profilé en pied : déformables sur 1,25·h pour les tiges préscellées, indéformables pour les chevilles post-installées (réglage « Automatique », modifiable). Raideur des chevilles automatique (à vérifier) ou saisie ; h<sub>c</sub> règle la raideur du béton. La méthode et ces réglages sont mémorisés avec la saisie. Les familles HEM, IPN, UPN, UPE et L sont disponibles (efforts au centre du rectangle enveloppe du profilé).",cible:"#meth"},
