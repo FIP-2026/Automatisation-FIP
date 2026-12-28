@@ -4,47 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=3.95"></script>
-<script src="../commun/suivi.js?v=3.95"></script>
-<script src="../commun/projet.js?v=3.95"></script>
+<script src="../commun/auth.js?v=3.97"></script>
+<script src="../commun/suivi.js?v=3.97"></script>
+<script src="../commun/projet.js?v=3.97"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=3.95">
-<script src="../commun/apps.js?v=3.95"></script>
-<script src="../commun/data/profils.js?v=3.95"></script>
-<script src="../commun/barres3d.js?v=3.95"></script>
-<script src="../commun/acier.js?v=3.95"></script>
-<script src="../commun/data/tuyauterie.js?v=3.95"></script>
-<script src="../commun/charges.js?v=3.95"></script>
-<script src="../commun/coefvent.js?v=3.95"></script>
-<script src="../commun/icpe.js?v=3.95"></script>
-<script src="../commun/assemblages.js?v=3.95"></script>
-<script src="../commun/platine-about.js?v=3.95"></script>
-<script src="../commun/eclissage.js?v=3.95"></script>
-<script src="../commun/attache.js?v=3.95"></script>
-<script src="../commun/plat-ame-u.js?v=3.95"></script>
-<script src="../commun/tete-u.js?v=3.95"></script>
-<script src="../commun/ame-ame.js?v=3.95"></script>
-<script src="../commun/ailes-cornieres.js?v=3.95"></script>
-<script src="../commun/poutre-soudee.js?v=3.95"></script>
-<script src="../commun/tendues.js?v=3.95"></script>
-<script src="../commun/portique.js?v=3.95"></script>
-<script src="../commun/passerelle.js?v=3.95"></script>
-<script src="../commun/chevilles.js?v=3.95"></script>
-<script src="../commun/prescellements.js?v=3.95"></script>
-<script src="../commun/cbfem.js?v=3.95"></script>
-<script src="../commun/isovaleurs.js?v=3.95"></script>
-<script src="../commun/topo.js?v=3.95"></script>
-<script src="../commun/zip.js?v=3.95"></script>
-<script src="../commun/laser.js?v=3.95"></script>
-<script src="../commun/fluides.js?v=3.95"></script>
-<script src="../commun/libertes.js?v=3.95"></script>
-<script src="../commun/fipsup.js?v=3.95"></script>
-<script src="../commun/cahier.js?v=3.95"></script>
-<script src="../commun/formation.js?v=3.95"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=3.97">
+<script src="../commun/apps.js?v=3.97"></script>
+<script src="../commun/data/profils.js?v=3.97"></script>
+<script src="../commun/barres3d.js?v=3.97"></script>
+<script src="../commun/acier.js?v=3.97"></script>
+<script src="../commun/data/tuyauterie.js?v=3.97"></script>
+<script src="../commun/charges.js?v=3.97"></script>
+<script src="../commun/coefvent.js?v=3.97"></script>
+<script src="../commun/icpe.js?v=3.97"></script>
+<script src="../commun/assemblages.js?v=3.97"></script>
+<script src="../commun/platine-about.js?v=3.97"></script>
+<script src="../commun/eclissage.js?v=3.97"></script>
+<script src="../commun/attache.js?v=3.97"></script>
+<script src="../commun/plat-ame-u.js?v=3.97"></script>
+<script src="../commun/tete-u.js?v=3.97"></script>
+<script src="../commun/ame-ame.js?v=3.97"></script>
+<script src="../commun/ailes-cornieres.js?v=3.97"></script>
+<script src="../commun/poutre-soudee.js?v=3.97"></script>
+<script src="../commun/tendues.js?v=3.97"></script>
+<script src="../commun/portique.js?v=3.97"></script>
+<script src="../commun/passerelle.js?v=3.97"></script>
+<script src="../commun/chevilles.js?v=3.97"></script>
+<script src="../commun/prescellements.js?v=3.97"></script>
+<script src="../commun/cbfem.js?v=3.97"></script>
+<script src="../commun/isovaleurs.js?v=3.97"></script>
+<script src="../commun/topo.js?v=3.97"></script>
+<script src="../commun/zip.js?v=3.97"></script>
+<script src="../commun/laser.js?v=3.97"></script>
+<script src="../commun/fluides.js?v=3.97"></script>
+<script src="../commun/libertes.js?v=3.97"></script>
+<script src="../commun/fipsup.js?v=3.97"></script>
+<script src="../commun/cahier.js?v=3.97"></script>
+<script src="../commun/formation.js?v=3.97"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -218,7 +218,19 @@
 <p><b>Lien avec AS2 (3.30)</b> : sous la synthèse par barre, S1 liste ses nœuds poutre – poteau (console ou traverse en I ou H dont une extrémité est sur la semelle d'un montant en I ou H) et envoie à AS2 les profilés et les efforts d'extrémité de la poutre par combinaison extrême ; AS2 renvoie le taux de la platine d'about boulonnée dans <code>fip.as2.retour[clé]</code>, affiché à côté du bouton avec la même règle d'empreinte (« à relancer » si les efforts ont changé). Détail et conventions de signe : chapitre AS2. Les vérifications de S1 ne sont pas modifiées.</p>
 <p><b>Export Robot .str (2.70, <code>TOPO.texteSTR</code>)</b> : syntaxe ROBOT97 relevée sur un fichier exporté par Robot v40 (mots-clés NOEuds, ELEments, CARactéristiques physiques, APPuis, RELâchements, CHArgements / CAs, unités m et daN, numérotation discontinue, Windows-1252, CRLF). Le fichier de référence ne contenant que des charges réparties sur barres entières et des forces nodales, les barres sont découpées aux points de charge et aux limites des charges partielles (barre B<i>n</i> → <i>n</i>01, <i>n</i>02… ; nœuds ajoutés à partir de 1001) : les numéros N et B de l'écran restent valables. Appuis : ddl <b>libres</b> listés après les nœuds (confirmé à l'ouverture dans Robot : pied A1 « bbbblb », RY libre) ; moments nodaux CX, CY, CZ (confirmé : lus MX, MY, MZ) ; unités daN (1 kN = 100 daN) ; charges d'un même tronçon sommées puis tronçons contigus de même intensité fusionnés (seuls les jarrets, dont le poids propre varie avec la hauteur, restent découpés) ; ressorts d'appui exportés comme blocages (commentés) ; sections IPE, HEA, HEB, HEM, IPN, UPN, UPE par leur nom, tubes ronds par « Diamètre … EP … », autres profils (SHS, RHS, cornières) signalés à vérifier ; jarrets à section constante (signalé). <b>Combinaisons (2.71)</b> : bloc « COMbinaison # n libellé », nature (ELU, ELS, ACCidentelle) et paires « n° de cas – coefficient », d'après un second fichier Robot v40 à combinaisons manuelles ; numérotées à la suite des cas ; combinaisons sismiques en nature ELU, libellé préfixé « SIS » (comme les combinaisons sismiques exportées par Robot v40), coefficients négatifs admis (relevé sur le même fichier) ; amplification du second ordre de A1 non transposée (analyse P-Δ dans Robot).</p>
 <p><b>Repère et nom de ligne (3.95)</b> : chaque tuyauterie porte un <b>repère court</b> (4 caractères au plus, inscrit dans le cercle du schéma, ou à côté si le tuyau est trop petit) et un <b>nom de ligne de tuyauterie</b> (ex. L1-JET-001) repris sur le plan industriel, dans la note, dans « Lignes / iso » du cahier (colonne vide ou non modifiée à la main) et dans l'import de G1. Étude antérieure : un repère de plus de 4 caractères devient le nom de ligne. Type à plusieurs configurations : le nom de ligne n'apparaît sur un plan ou une note que s'il figure dans les lignes de la configuration. Aucune influence sur le calcul.</p>
-<p><b>Masses volumiques des fluides (liste commune T1, S1, G1, 3.95)</b>, en kg/m³ à 15 °C : Jet A-1 800, JP-4 / Jet B 760, essence 745, distillat 850, fioul domestique / GNR 845, naphta léger 700, éthanol 794, pétrole brut 850 (valeurs de base de H1), Avgas 100LL 710, GPL type propane 510, butane 580, huile lubrifiante 880 (Mesures Canada, bulletin V-18) ; émulseur 1 040 à 20 °C (H1). Jet A-1 : 775 à 840 kg/m³ admis par la DEF STAN 91-091. <b>Exemple</b> : DN100 sch 40 (d<sub>i</sub> = 102,26 mm) plein de Jet A-1 : q<sub>fluide</sub> = π/4 × 0,10226² × 800 × 9,81/1000 = <b>0,0645 kN/m</b> (eau : 0,0806). Valeurs types, <b>à vérifier</b> sur la fiche produit ; recoupement avec l'Annexe A de la NF EN 1991-1-1 (informative) non fait.</p>
+<p><b>Masses volumiques des fluides (liste commune T1, S1, G1, 3.95)</b>, en kg/m³ à 15 °C : Jet A-1 800, JP-4 / Jet B 760, essence 745, distillat 850, fioul domestique / GNR 845, naphta léger 700, éthanol 794, pétrole brut 850 (valeurs de base de H1), Avgas 100LL 710, GPL type propane 510, butane 580, huile lubrifiante 880 (Mesures Canada, bulletin V-18) ; émulseur 1 040 à 20 °C (H1). Jet A-1 : 775 à 840 kg/m³ admis par la DEF STAN 91-091. <b>Exemple</b> : DN100 sch 40 (d<sub>i</sub> = 102,26 mm) plein de Jet A-1 : q<sub>fluide</sub> = π/4 × 0,10226² × 800 × 9,81/1000 = <b>0,0645 kN/m</b> (eau : 0,0806). Valeurs types, <b>à vérifier</b> sur la fiche produit (elle prime sur la liste).</p>
+<table><tr><th>Recoupement avec la NF EN 1991-1-1, Annexe A (informative), Tab. A.10 (3.97)</th><th class="n">γ (kN/m³)</th><th class="n">γ/g (kg/m³)</th><th class="n">Liste (kg/m³)</th><th>Écart</th></tr>
+<tr><td>Kérosène – Jet A-1</td><td class="n">8,3</td><td class="n">846</td><td class="n">800</td><td>−5 % ; 846 dépasse le maximum admis pour le Jet A-1 (840, DEF STAN 91-091)</td></tr>
+<tr><td>Naphta</td><td class="n">7,8</td><td class="n">795</td><td class="n">700</td><td>−12 % ; la liste vise le naphta léger</td></tr>
+<tr><td>Pétrole brut</td><td class="n">9,8 à 12,8</td><td class="n">999 à 1 305</td><td class="n">850</td><td><b>−15 % ou plus</b> : saisir la valeur du projet</td></tr>
+<tr><td>Fioul lourd</td><td class="n">12,3</td><td class="n">1 254</td><td class="n">980</td><td><b>−22 %</b> : saisir la valeur du projet</td></tr>
+<tr><td>Fioul – fioul domestique / GNR</td><td class="n">7,8 à 9,8</td><td class="n">795 à 999</td><td class="n">845</td><td>dans la fourchette</td></tr>
+<tr><td>Gazole</td><td class="n">8,3</td><td class="n">846</td><td class="n">840</td><td>−1 %</td></tr>
+<tr><td>Essence</td><td class="n">7,4</td><td class="n">754</td><td class="n">745</td><td>−1 %</td></tr>
+<tr><td>Alcool – éthanol</td><td class="n">7,8</td><td class="n">795</td><td class="n">794</td><td>0 %</td></tr>
+<tr><td>Huile lubrifiante</td><td class="n">8,8</td><td class="n">897</td><td class="n">880</td><td>−2 %</td></tr>
+<tr><td>Butane / propane</td><td class="n">5,7 / 5,0</td><td class="n">581 / 510</td><td class="n">580 / 510</td><td>0 %</td></tr></table>
+<p>Valeurs types conservées par défaut. <b>Ordre de grandeur</b> : DN300 sch 40 (323,8 × 10,31) plein de Jet A-1, 846 au lieu de 800 kg/m³ : q<sub>service</sub> +2,4 %. Avgas, JP-4 et émulseur : non comparés.</p>
 <h3 id="s1-modele">8.1 Calcul de barres 3D</h3>
 <p>Méthode des déplacements, élastique linéaire au 1<sup>er</sup> ordre, 6 ddl par nœud. Matrice de rigidité locale 12 × 12 d'Euler-Bernoulli (EA/L, GJ/L, 12EI/L³, 6EI/L², 4EI/L, 2EI/L), transformée en repère global (rotation R, axes locaux définis par un vecteur v<sub>z</sub>). Charges réparties : efforts d'encastrement parfait (qL/2, qL²/12). Résolution par élimination de Gauss avec pivot partiel ; réactions R = K·U − F ; efforts internes le long des barres par équilibre de la partie amont.</p>
 <p>Chaque barre est découpée aux points d'appui des tuyaux, aux nœuds des autres barres et aux appuis. Les tuyaux sont reliés à la barre par des <b>bras rigides</b> : la charge appliquée à l'axe du tuyau est transportée au nœud de la barre avec son moment (M = r × F), l'excentricité valant e = demi-emprise du profilé + D<sub>cal</sub>/2 + sabot.</p>
@@ -1230,6 +1242,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>3.97</td><td>MT (manuel), S1, T1, G1</td><td><b>Masses volumiques des fluides recoupées avec la NF EN 1991-1-1, Annexe A, Tab. A.10</b> : tableau des écarts ajouté au chapitre S1. Valeurs types conservées ; brut et fioul lourd nettement plus légers que l'Annexe A : à saisir selon la fiche produit.</td><td><b>Aucun</b> (documentation)</td></tr>
 <tr><td>3.95</td><td>S1, T1, G1, CS, RC, BD (<code>commun/data/tuyauterie.js</code>, <code>commun/charges.js</code>, <code>commun/cahier.js</code>)</td><td><b>S1 : champ « Nom de ligne de tuyauterie »</b> (ex. L1-JET-001), séparé du repère court inscrit dans le tuyau (4 caractères au plus) qui débordait du cercle (signalement de l'utilisateur du 28/12/2026). Nom de ligne repris sur le plan, dans la note, dans « Lignes / iso » du cahier et dans l'import G1 ; repères longs des études enregistrées déplacés dans le nouveau champ. <b>Liste des fluides complétée</b> : Jet A-1, JP-4 / Jet B, Avgas 100LL, fioul domestique / GNR, naphta, éthanol, pétrole brut, GPL, butane, huile lubrifiante, émulseur ; liste rangée par famille.</td><td><b>Aucun résultat modifié</b> : fluides existants et leurs valeurs inchangés, indices enregistrés conservés. Import G1 sans ligne repérée dans le cahier : deux tubes identiques de noms de ligne différents ne sont plus fusionnés. 2 tests ajoutés</td></tr>
 <tr><td>3.94</td><td>AN1</td><td><b>Les entraxes s<sub>x</sub> et s<sub>y</sub> agissent sur les chevilles en place</b> (signalement de l'utilisateur du 28/12/2026). Jusqu'ici ces champs n'étaient lus qu'au clic sur une disposition type : modifiés seuls, ils ne déplaçaient pas les chevilles. Désormais une nouvelle valeur écarte les files autour du centre du groupe, sur toutes les dispositions ; les champs et le bouton de disposition affichent toujours l'état réel (chevilles déplacées, import S1 / A1 / PS1, réouverture) ; champ grisé pour une seule file ou une disposition libre. Coordonnées affichées au dixième (tableau et note).</td><td><b>Formules inchangées, mais résultats à contrôler</b> : si un entraxe a été modifié sans recliquer sur une disposition type, les efforts, les résistances du béton et la note correspondent à l'ancien entraxe (celui du plan coté et du tableau des coordonnées), pas à la valeur du champ. Un avertissement s'affiche à la réouverture des études concernées.</td></tr>
 <tr><td>3.93</td><td>BD, Q1, PS1, CS, AN1, RF (<code>commun/data/profils.js</code>, <code>commun/charges.js</code>, <code>commun/passerelle.js</code>, <code>commun/cahier.js</code>)</td><td><b>Passe sur les normes ajoutées au référentiel le 28/12/2026.</b> NF EN 10365 (juillet 2026) : base des profilés contrôlée (141 IPE, HEA, HEB, HEM, IPN, UPN, UPE) : h, b, t<sub>w</sub>, t<sub>f</sub> identiques, masses et aires aux arrondis près (UPN 180 et 280 : A à 0,1 cm² près) ; la norme ne fixe pas les rayons de congé. NF P 01-012 (nov. 2024) §7.1 : garde-corps de bâtiment de Q1 renseignés (Tab. 2 : 0,6 / 1,0 / 3,0 kN/m, identiques au Tab. 6.12(NF), à 1,0 m au-dessus de la zone d'activité ; 0,27 kN vers l'intérieur ; 0,67 kN vertical ; γ<sub>q</sub> = 1,5), mention « valeur non intégrée » levée. NF E 85-013 (2017) §5.2.2 Fig. 1 : alerte de pente de PS1 complétée (plage 25° à 38° admise pour l'ergonomie) ; NF E 85-016 (2022) : règles des échelles fixes dans la fiche PS1. NF EN ISO 14713-2 (2019) annexe A Tab. A.1 : <b>correction</b> de la note de soudure des pièces galvanisées, qui demandait de fermer tous les recouvrements ; la norme ne demande une soudure périphérique continue que jusqu'à 100 cm² et impose au-delà des évents ou des interruptions de cordon (poches fermées : risque d'explosion au bain). Guide EVOLIS « Chevilles » (déc. 2025) : relu pour AN1 ; il confirme les coefficients α<sub>eq</sub> et α<sub>gap</sub> de l'annexe C de la NF EN 1992-4 déjà appliqués (Tab. 26) ; aide AN1 complétée (choix béton fissuré, Tab. 3 et §4.1.1.1 ; catégorie C1 / C2, Tab. 23 à 25) ; il ne donne pas de raideur de cheville. AS2 : aucun document nouveau ne le concerne. Arrêté du 24/01/2011 : origine de la section II de l'arrêté du 4/10/2010 (C1 applique la version modifiée en 2018). 3 tests ajoutés.</td><td>Aucun calcul modifié ; texte des notes de plans des pièces galvanisées corrigé.</td></tr>
@@ -2401,6 +2414,6 @@ function tests(){
 }
 try{ tests(); }catch(e){ $('tests').innerHTML=`<div class="msg bad">Erreur d'exécution des tests : ${e.message}</div>`; }
 </script>
-<script src="../commun/replier.js?v=3.95"></script>
+<script src="../commun/replier.js?v=3.97"></script>
 </body>
 </html>
