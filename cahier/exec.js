@@ -23,7 +23,7 @@ const EXEC = (() => {
           if (pl.aN1) {
             const o = G.find((g) => g.libs.includes(pl.lib)), r = o && TOPO.retour(o.cle), pb = (msg) => problemes.push({ rep, ti, lib: pl.lib, glib: o ? o.lib : pl.lib, msg });
             if (!r) pb("platine non vérifiée dans AN1");
-            else if (r.emp !== o.emp) pb("résultat AN1 périmé (efforts modifiés depuis) : relancer AN1");
+            else if (r.emp !== o.emp) pb(`résultat AN1 à relancer (${o.motif || "efforts modifiés"})`);
             else if (!(r.u <= 1)) pb(`platine non conforme dans AN1 (taux ${isFinite(r.u) ? Math.round(r.u * 100) + " %" : "—"})`);
             else if (!r.A || !r.A.length) pb("résultat AN1 sans disposition des chevilles : rouvrir AN1 pour le renvoyer");
             else { p = { lx: r.lx, ly: r.ly, tp: r.tp, nuance: r.nuP || nuance, trous: r.A.map((a) => ({ x: a.x, y: a.y, d: r.df })), origine: "AN1 – vérifiée" };

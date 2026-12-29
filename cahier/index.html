@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.02"></script>
-<script src="../commun/suivi.js?v=4.02"></script>
-<script src="../commun/projet.js?v=4.02"></script>
+<script src="../commun/auth.js?v=4.03"></script>
+<script src="../commun/suivi.js?v=4.03"></script>
+<script src="../commun/projet.js?v=4.03"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — CS Cahier de supportage</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.02">
-<script src="../commun/acier.js?v=4.02"></script>
-<script src="../commun/cahier.js?v=4.02"></script>
-<script src="../commun/libertes.js?v=4.02"></script>
-<script src="../commun/fipsup.js?v=4.02"></script>
-<script src="../commun/pictos-s1.js?v=4.02"></script>
-<script src="../commun/notes.js?v=4.02"></script>
-<script src="../commun/ident.js?v=4.02"></script>
-<script src="../commun/data/gabarit-a3.js?v=4.02"></script>
-<script src="../commun/data/gabarit-a2.js?v=4.02"></script>
-<script src="../commun/dessin.js?v=4.02"></script>
-<script src="../commun/topo.js?v=4.02"></script>
-<script src="../commun/zip.js?v=4.02"></script>
-<script src="../commun/laser.js?v=4.02"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=4.03">
+<script src="../commun/acier.js?v=4.03"></script>
+<script src="../commun/cahier.js?v=4.03"></script>
+<script src="../commun/libertes.js?v=4.03"></script>
+<script src="../commun/fipsup.js?v=4.03"></script>
+<script src="../commun/pictos-s1.js?v=4.03"></script>
+<script src="../commun/notes.js?v=4.03"></script>
+<script src="../commun/ident.js?v=4.03"></script>
+<script src="../commun/data/gabarit-a3.js?v=4.03"></script>
+<script src="../commun/data/gabarit-a2.js?v=4.03"></script>
+<script src="../commun/dessin.js?v=4.03"></script>
+<script src="../commun/topo.js?v=4.03"></script>
+<script src="../commun/zip.js?v=4.03"></script>
+<script src="../commun/laser.js?v=4.03"></script>
 <script src="../commun/lib/xlsx/xlsx.mini.min.js"></script>
-<script src="exec.js?v=4.02"></script>
+<script src="exec.js?v=4.03"></script>
 <style>
   .picto{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;border:1px solid var(--line);border-radius:6px;padding:2px 8px 2px 2px;background:#fff;font-size:12.5px;cursor:default}
   .picto.choix{cursor:pointer;border-color:#1f6fd1}.picto svg{width:44px;height:35px}.picto.mini{padding:0;border:0;background:none}.picto.mini svg{width:30px;height:24px}
@@ -126,7 +126,7 @@
   <div class="card" id="secCart"><h2>Identification</h2><div id="rCartouche"></div></div>
   <div class="card noprint" id="cGestion"><h2>Supports du cahier</h2>
     <div class="actions" style="margin-top:0">
-      <a href="../supports/?v=4.02"><button type="button" title="Créer et calculer un support type dans S1, puis « Ajouter au cahier »">➕ Type calculé (S1)</button></a>
+      <a href="../supports/?v=4.03"><button type="button" title="Créer et calculer un support type dans S1, puis « Ajouter au cahier »">➕ Type calculé (S1)</button></a>
       <button class="sec" id="addNC" type="button" title="Réserver un type (quantités, repères) à calculer plus tard dans S1">➕ Type à calculer</button>
       <button class="sec" id="addSPE" type="button" title="Support spécial dessiné à part (AutoCAD, Plant 3D, Advance Steel)">➕ Support spécial</button>
       <button class="sec" id="recalc" type="button">⟳ Recalculer tout</button>
@@ -303,6 +303,9 @@ function moteur(){
       if(Date.now()-t0>20000) return ko(new Error('S1 ne répond pas')); setTimeout(att,150); };
     setTimeout(att,300); });
 }
+/* épaisseur de platine revenue d'AN1 (4.03) : recalcul lancé seul, sinon la ligne « Chevillage (AN1) » restait vide jusqu'à « Recalculer tout » */
+async function recalculAN1(){ if(moteurOccupe||schemaEnCours){ setTimeout(recalculAN1,500); return; } if(!K.types.some(T=>T.kind==='s1'&&T.etat&&T.configs.some(c=>!c.resume))) return;
+  $('recalc').disabled=true; try{ await recalculer(false); }catch(e){ console.warn('recalcul après AN1',e); etatRecalc(); } finally{ $('recalc').disabled=false; } }
 async function recalculer(avecImages){ moteurOccupe=true; try{ return await recalculer0(avecImages); } finally{ moteurOccupe=false; setTimeout(schemasManquants,300); } }
 async function recalculer0(avecImages){
   const L=K.types.filter(T=>T.kind==='s1'&&T.etat); if(!L.length){ K.aRecalc=false; enr(); tout(); return; }
@@ -427,7 +430,7 @@ $('rGestion').addEventListener('focusin',e=>{ const el=e.target.closest('[data-c
 $('rGestion').addEventListener('toggle',e=>{ const dp=e.target.closest&&e.target.closest('details[data-plan]'); if(dp){ if(dp.open) PLAN_OUVERT.add(dp.dataset.plan); else PLAN_OUVERT.delete(dp.dataset.plan); return; } const d=e.target.closest&&e.target.closest('details.schema'); if(!d) return; const k='x'+d.dataset.sch; if(d.open) SCH_OUVERT.delete(k); else SCH_OUVERT.add(k);
   try{ localStorage.setItem('fip.replie.cs.schemas',JSON.stringify([...SCH_OUVERT])); }catch(err){} },true);
 function etatRecalc(){
-  K.types.forEach(T=>{ if(T.kind==='s1'&&T.etat&&T.configs.length&&T.configs.every(c=>c.resume)&&epCourant(T)!==(T.epAN||0)){ T.configs.forEach(c=>{ c.resume=null; }); } });
+  K.types.forEach(T=>{ if(T.kind==='s1'&&T.etat&&T.configs.length&&T.configs.every(c=>c.resume)&&epCourant(T)!==(T.epAN||0)){ T.configs.forEach(c=>{ c.resume=null; }); setTimeout(recalculAN1,300); } });
   const n=K.types.filter(T=>T.kind==='s1'&&T.etat).reduce((s,T)=>s+T.configs.filter(c=>!c.resume).length,0), nc=K.types.filter(T=>T.kind==='s1'&&!T.etat).length;
   $('etat').innerHTML=(n?`<div class="msg jaune">${n} configuration(s) à recalculer (cotes ou paramètres modifiés) : cliquer « ⟳ Recalculer tout ».</div>`:'')+(nc?`<div class="msg info">${nc} type(s) non calculé(s) : comptés dans le listing, à calculer dans S1 (✎ S1) pour obtenir profilés et BOM.</div>`:'');
 }
@@ -440,28 +443,36 @@ const cleAN1CS=(T,lib)=>'CS|'+(K.affaire.num||'')+'|'+T.id+'|'+lib;
 const NOM_PL={sol:'Platines de pied',mur:'Platines murales',plafond:'Platines de plafond',murPied:'Pattes de pied de jambe'};
 function an1Type(T){ const par={};
   T.configs.forEach(c=>(c.resume?.an1||[]).forEach(p=>{ const k=p.k+'|'+p.profil+'|'+JSON.stringify(p.A)+'|'+JSON.stringify(p.plaque);
-    const o=par[k]||(par[k]={k:p.k,A:p.A,plaque:p.plaque,profil:p.profil,parois:p.parois,info:p.info,L:[],confs:new Set(),libs:[]}); o.confs.add(repere(T,c)); if(!o.libs.includes(p.lib)) o.libs.push(p.lib); o.L.push(...p.C.map(x=>({...x,_pl:p.lib,nom:repere(T,c)+' – '+x.nom}))); }));
+    const o=par[k]||(par[k]={k:p.k,A:p.A,plaque:p.plaque,profil:p.profil,parois:p.parois,info:p.info,L:[],src:[],confs:new Set(),libs:[]}); o.confs.add(repere(T,c)); if(!o.libs.includes(p.lib)) o.libs.push(p.lib); o.src.push(p.C); o.L.push(...p.C.map(x=>({...x,_pl:p.lib,nom:repere(T,c)+' – '+x.nom}))); }));
   return Object.values(par).map(o=>{ o.lib=o.libs.length>1?`${NOM_PL[o.k]||'Platines'} ×${o.libs.length} (${o.libs.join(', ')})`:o.libs[0];
     if(o.libs.length>1) o.L.forEach(x=>{ x.nom=x.nom.replace(/^(\S+) – /,`$1 – ${x._pl} – `); }); const xs=o.A.map(a=>a.x), ys=o.A.map(a=>a.y), a1=(Math.max(...xs)-Math.min(...xs))||100, a2=(Math.max(...ys)-Math.min(...ys))||100;
     const crit=[c=>c.N,c=>-c.N,c=>Math.hypot(c.Vx,c.Vy),c=>Math.abs(c.Mx),c=>Math.abs(c.My),c=>Math.abs(c.Mz),c=>c.N/4+Math.abs(c.Mx)*1000/(2*a2)+Math.abs(c.My)*1000/(2*a1)], C=[];
     [false,true].forEach(sis=>{ const G=o.L.filter(c=>!!c.sis===sis); if(!G.length) return; crit.forEach(k=>{ const b=G.reduce((x,c)=>k(c)>k(x)?c:x); if(!C.includes(b)) C.push(b); }); });
-    return {...o,C,confs:[...o.confs],cle:cleAN1CS(T,o.lib),emp:TOPO.empreinte(C.map(c=>[c.N,c.Vx,c.Vy,c.Mx,c.My,c.Mz,!!c.sis]))}; }); }
+    return resultatAN1(T,{...o,C,confs:[...o.confs],cleCS:cleAN1CS(T,o.lib),empCS:TOPO.empreinte(C.map(c=>[c.N,c.Vx,c.Vy,c.Mx,c.My,c.Mz,!!c.sis]))}); }); }
+/* résultat AN1 affiché (4.03) : vérification lancée d'ici (clé CS|…) ou depuis S1 (clé S1|repère du type|platine, même type). Celui de S1 ne porte que sur
+   une platine d'une configuration : à jour seulement si le type n'a qu'une configuration et une platine de cette nature, et si les efforts sont les mêmes.
+   Priorité aux résultats à jour, puis au plus récent. cle / emp : résultat retenu ; cleCS / empCS : envoi à AN1 depuis le cahier */
+function resultatAN1(T,o){ const L=[], cs=TOPO.retour(o.cleCS), seul=o.libs.length===1&&T.configs.length===1; if(cs) L.push({cle:o.cleCS,emp:o.empCS,r:cs,ok:cs.emp===o.empCS});
+  o.libs.forEach(lib=>{ const cle='S1|'+T.nom+'|'+lib, r=TOPO.retour(cle); if(!r) return; const emp=seul?TOPO.empreinte(o.src[0]):'enveloppe'; L.push({cle,emp,r,ok:r.emp===emp,part:!seul}); });
+  const b=L.sort((x,y)=>(y.ok-x.ok)||(y.r.t-x.r.t))[0];
+  return {...o,cle:b?b.cle:o.cleCS,emp:b?b.emp:o.empCS,motif:b&&b.part?`vérifié depuis S1 pour une seule platine ou configuration : à vérifier ici pour l'enveloppe`:'efforts modifiés'}; }
 /* résultats AN1 des platines du type par nature d'appui (sol, mur, plafond…) : épaisseur, dimensions, chevilles → plans et cotes fonctionnelles */
 function retourT(T){ const R={}; try{ an1Type(T).forEach(o=>{ const r=TOPO.retour(o.cle); if(r&&!R[o.k]) R[o.k]=r; }); }catch(e){} return R; }
 const epCourant=T=>Math.max(0,...Object.entries(retourT(T)).filter(([k])=>['sol','plafond','mur'].includes(k)).map(([,r])=>+r.tp||0));
 function ouvrirAN1CS(ti,lib){ const T=K.types[ti], o=an1Type(T).find(x=>x.lib===lib); if(!o) return;
-  const pre={t:Date.now(),src:`cahier ${K.affaire.num?K.affaire.num+' – ':''}${T.nom} – ${o.lib}`,srcCourt:'cahier',retour:'../cahier/',cle:o.cle,emp:o.emp,profil:o.profil,parois:o.parois,C:o.C,A:o.A,plaque:o.plaque,
+  const pre={t:Date.now(),src:`cahier ${K.affaire.num?K.affaire.num+' – ':''}${T.nom} – ${o.lib}`,srcCourt:'cahier',retour:'../cahier/',cle:o.cleCS,emp:o.empCS,cleConc:o.cle,profil:o.profil,parois:o.parois,C:o.C,A:o.A,plaque:o.plaque,
     info:`enveloppe de ${o.confs.length} configuration(s) (${o.confs.join(', ')})${o.libs.length>1?` et de ${o.libs.length} platines identiques (${o.libs.join(', ')})`:''} ; ${o.info||''}`};
   try{ localStorage.setItem('fip.an1.pre',JSON.stringify(pre)); }catch(e){} location.href='../ancrages/'; }
 /* texte du résultat renvoyé par AN1 (fiches, nomenclature) */
 function texteAN1(o){ const r=TOPO.retour(o.cle); if(!r) return {txt:'non vérifié dans AN1',r:null};
-  const per=r.emp!==o.emp; return {r,per,txt:`${r.n||''} × ${r.produit||''} ${r.diam||''}${r.cl?' '+r.cl:''}, h<sub>ef</sub> ${r.hef} mm, platine ${r.lx} × ${r.ly} × ${r.tp} mm – taux ${isFinite(r.u)?f(r.u*100,0)+' %':'—'} (${h(r.methode||'')})${per?' – <b>à relancer</b> (efforts modifiés)':''}`}; }
+  const per=r.emp!==o.emp; return {r,per,txt:`${r.n||''} × ${r.produit||''} ${r.diam||''}${r.cl?' '+r.cl:''}, h<sub>ef</sub> ${r.hef} mm, platine ${r.lx} × ${r.ly} × ${r.tp} mm – taux ${isFinite(r.u)?f(r.u*100,0)+' %':'—'} (${h(r.methode||'')})${per?' – <b>à relancer</b> ('+o.motif+')':''}`}; }
 function ligneAN1(T,ti){ if(T.kind==='spe') return ''; const r=resumeT(T);
   if(!r) return '<div class="an1"><b>⚓ Chevillage (AN1)</b> : <span class="note">type à calculer dans S1</span></div>';
   if(T.configs.some(c=>c.resume&&!c.resume.an1)) return '<div class="an1"><b>⚓ Chevillage (AN1)</b> : <span class="note">« ⟳ Recalculer tout » pour activer le lien avec AN1</span></div>';
+  if(!T.configs.some(c=>c.resume)) return '<div class="an1"><b>⚓ Chevillage (AN1)</b> : <span class="note">configurations à recalculer : « ⟳ Recalculer tout »</span></div>';
   const L=an1Type(T); if(!L.length) return '<div class="an1"><b>⚓ Chevillage (AN1)</b> : <span class="note">pas de platine chevillée (tiges traversantes ou crapauds)</span></div>';
   const manq=T.configs.filter(c=>!c.resume).length;
-  return `<div class="an1"><b>⚓ Chevillage (AN1)</b>${manq?` <span class="note">(${manq} configuration(s) à recalculer : enveloppe incomplète)</span>`:''}${L.map(o=>`<div class="an1l"><button type="button" class="sec" data-an1="${ti}" data-an1l="${h(o.lib)}" title="Ouvrir AN1 avec les combinaisons extrêmes de ${o.confs.length} configuration(s)${o.libs.length>1?' et des '+o.libs.length+' platines identiques':''}">${h(o.lib)} → AN1</button> ${TOPO.badge(o.cle,o.emp)}</div>`).join('')}</div>`; }
+  return `<div class="an1"><b>⚓ Chevillage (AN1)</b>${manq?` <span class="note">(${manq} configuration(s) à recalculer : enveloppe incomplète)</span>`:''}${L.map(o=>`<div class="an1l"><button type="button" class="sec" data-an1="${ti}" data-an1l="${h(o.lib)}" title="Ouvrir AN1 avec les combinaisons extrêmes de ${o.confs.length} configuration(s)${o.libs.length>1?' et des '+o.libs.length+' platines identiques':''}">${h(o.lib)} → AN1</button> ${TOPO.badge(o.cle,o.emp).replace('efforts modifiés depuis : à relancer',o.motif==='efforts modifiés'?'efforts modifiés depuis : à relancer':o.motif)}</div>`).join('')}</div>`; }
 
 /* ---------------- nomenclature des supports posés (3.16, format FIP-SUP : commun/fipsup.js) ----------------
    Une ligne par support réel. Maître par donnée : maquette (repère, ligne, position, DN du tuyau porteur…) ; cahier (type, configuration,
@@ -658,10 +669,10 @@ window.addEventListener('storage',e=>{ if(e.key===CAHIER.CLE||e.key==='fip.clima
 if(!CAHIER.existe()) enr(); else enr();               // enregistre la migration éventuelle (v1 → v2)
 initRevs(); demarrer();
 </script>
-<script src="../commun/replier.js?v=4.02"></script>
-<script src="../commun/aide.js?v=4.02"></script>
-<script src="aide-cs.js?v=4.02"></script>
-<script src="../commun/export.js?v=4.02"></script>
+<script src="../commun/replier.js?v=4.03"></script>
+<script src="../commun/aide.js?v=4.03"></script>
+<script src="aide-cs.js?v=4.03"></script>
+<script src="../commun/export.js?v=4.03"></script>
 <script>EXPORT.init(CFG);</script>
 </body>
 </html>
