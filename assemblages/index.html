@@ -4,36 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.15"></script>
-<script src="../commun/suivi.js?v=4.15"></script>
-<script src="../commun/projet.js?v=4.15"></script>
+<script src="../commun/auth.js?v=4.16"></script>
+<script src="../commun/suivi.js?v=4.16"></script>
+<script src="../commun/projet.js?v=4.16"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AS2 Assemblages des supports et ossatures</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.15">
+<link rel="stylesheet" href="../commun/calc.css?v=4.16">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/apps.js?v=4.15"></script>
-<script src="../commun/data/profils.js?v=4.15"></script>
-<script src="../commun/acier.js?v=4.15"></script>
-<script src="../commun/assemblages.js?v=4.15"></script>
-<script src="../commun/platine-about.js?v=4.15"></script>
-<script src="../commun/eclissage.js?v=4.15"></script>
-<script src="../commun/attache.js?v=4.15"></script>
-<script src="../commun/plat-ame-u.js?v=4.15"></script>
-<script src="../commun/tete-u.js?v=4.15"></script>
-<script src="../commun/ame-ame.js?v=4.15"></script>
-<script src="../commun/ailes-cornieres.js?v=4.15"></script>
-<script src="../commun/poutre-tube.js?v=4.15"></script>
-<script src="../commun/poutre-soudee.js?v=4.15"></script>
-<script src="../commun/cbfem.js?v=4.15"></script>
-<script src="../commun/conception.js?v=4.15"></script>
-<script src="../commun/zip.js?v=4.15"></script>
-<script src="../commun/nastran-noeud.js?v=4.15"></script>
-<script src="../commun/nastran-lecture.js?v=4.15"></script>
-<script src="../commun/isovaleurs.js?v=4.15"></script>
-<script src="../commun/ident.js?v=4.15"></script>
+<script src="../commun/apps.js?v=4.16"></script>
+<script src="../commun/data/profils.js?v=4.16"></script>
+<script src="../commun/acier.js?v=4.16"></script>
+<script src="../commun/assemblages.js?v=4.16"></script>
+<script src="../commun/platine-about.js?v=4.16"></script>
+<script src="../commun/eclissage.js?v=4.16"></script>
+<script src="../commun/attache.js?v=4.16"></script>
+<script src="../commun/plat-ame-u.js?v=4.16"></script>
+<script src="../commun/tete-u.js?v=4.16"></script>
+<script src="../commun/ame-ame.js?v=4.16"></script>
+<script src="../commun/ailes-cornieres.js?v=4.16"></script>
+<script src="../commun/poutre-tube.js?v=4.16"></script>
+<script src="../commun/poutre-soudee.js?v=4.16"></script>
+<script src="../commun/cbfem.js?v=4.16"></script>
+<script src="../commun/trusquinage.js?v=4.16"></script>
+<script src="../commun/conception.js?v=4.16"></script>
+<script src="../commun/zip.js?v=4.16"></script>
+<script src="../commun/nastran-noeud.js?v=4.16"></script>
+<script src="../commun/nastran-lecture.js?v=4.16"></script>
+<script src="../commun/isovaleurs.js?v=4.16"></script>
+<script src="../commun/ident.js?v=4.16"></script>
 <style>
   .vue{position:relative;height:430px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(#f6f8fb,#e9edf2);overflow:hidden}
   .vue canvas{display:block;width:100%;height:100%}
@@ -97,8 +98,8 @@
     <div style="margin-top:8px"><label for="iNas" title="Sélectionner ensemble les modèles .nas et les résultats .OUT de même nom">Relire les résultats Nastran (fichiers .nas et .OUT de même nom)</label><input id="iNas" type="file" multiple accept=".nas,.out,.OUT,.NAS"></div>
     <div id="rNasOut"></div></div>
   <div class="card" id="cPlat"><h2 id="hPlat">Platine d'about et boulons</h2>
-    <div class="row3" id="dPl1"><div><label>Épaisseur t<sub>p</sub> (mm)</label><input id="tp" type="number" step="1" value="10"></div><div><label id="lbBp">Largeur b<sub>p</sub> (mm)</label><input id="bp" type="number" step="5" value="110"></div><div><label id="lbDeb">Débord haut / bas (mm)</label><div class="row"><input id="dh" type="number" step="5" value="15"><input id="db" type="number" step="5" value="15"></div></div></div>
-    <div class="row3"><div><label>Boulons</label><select id="boulon"></select></div><div><label>Classe</label><select id="classe"></select></div><div id="dW"><label title="Distance entre les deux files de boulons. Poutre en U : 0 = une seule file de boulons dans l'axe de la platine (cas courant sur la semelle d'un poteau en U).">Entraxe horizontal w (mm)</label><input id="w" type="number" step="5" min="0" value="50"></div></div>
+    <div class="row3" id="dPl1"><div><label>Épaisseur t<sub>p</sub> (mm)</label><input id="tp" type="number" step="1" value="10"></div><div><label id="lbBp">Largeur b<sub>p</sub> (mm)</label><input id="bp" type="number" step="5" value="160"></div><div><label id="lbDeb">Débord haut / bas (mm)</label><div class="row"><input id="dh" type="number" step="5" value="15"><input id="db" type="number" step="5" value="15"></div></div></div>
+    <div class="row3"><div><label>Boulons</label><select id="boulon"></select></div><div><label>Classe</label><select id="classe"></select></div><div id="dW"><label title="Distance entre les deux files de boulons. Poutre en U : 0 = une seule file de boulons dans l'axe de la platine (cas courant sur la semelle d'un poteau en U).">Entraxe horizontal w (mm)</label><input id="w" type="number" step="5" min="0" value="110"></div></div>
     <div id="dU" hidden><label title="Vue de face depuis la poutre : âme du U à gauche. Vide : U centré sur la platine. Les deux files de boulons restent symétriques par rapport à l'axe de la platine, qui est celui de l'âme du poteau.">Poutre en U : distance du bord gauche de la platine au dos de l'âme (mm ; vide : U centré)</label><input id="uDos" type="number" step="5" min="0" placeholder="U centré">
       <div class="row3" style="margin-top:6px"><div><label id="lbUgC" title="Plat soudé dans le plan de l'âme du U, sur la partie débordante de la platine et sous (ou sur) la semelle. Il raidit le débord : paroi de plus dans le modèle en plaques.">Gousset de débord (plan de l'âme)</label><select id="ugC"><option value="">aucun</option><option value="b">débord bas</option><option value="h">débord haut</option><option value="hb">haut et bas</option></select></div>
         <div><label>Gousset : épaisseur / hauteur le long de la platine (mm ; vide : tout le débord)</label><div class="row"><input id="ugT" type="number" step="1" min="0" value="10"><input id="ugH" type="number" step="5" min="0" placeholder="débord"></div></div>
@@ -228,8 +229,14 @@ function rendreNas(){ const el=$('rNasOut'); if(!NASR.length){ el.innerHTML=''; 
 /* la saisie en torseurs par barre est gardée : seuls les champs de l'assemblage changent */
 const poserConc=R=>{ const {tOn,typ,pot,pou,nu,...c}=R.champs; poser(c); rendre(); };
 $('rConc').addEventListener('click',e=>{ const a=e.target.closest('[data-cv]'); if(!a) return; e.preventDefault(); poserConc(CONCV[+a.dataset.cv]); });
+/* trusquinage FIP de l'aile du support (4.16, TRUS) : entraxe proposé, et contrôle de l'entraxe saisi dans les règles de conception (platine d'about sur poteau, tête de poteau, profilés en I ou H) */
+const gTrus=(S,A)=>{ if($('typ').value!=='pp'&&!tete()||estU(S)||estU(A)||PTU.estT(S)) return 0; const t=TRUS.aile(S,$('boulon').value); return !t||!t.g?0:t.g1&&t.g>A.b?t.g1:t.g; };
+function reglesTrus(R,S,D){ if(estU(S)||PTU.estT(S)||!(D.w>0)) return; const t=TRUS.aile(S,D.boulon), n=S.n, x=TRUS.maxi(S); if(!t){ R.push(['ℹ️',`Trusquinage : boulon ${h(D.boulon)} hors de la table FIP (M10, M12, M16, M20, M24).`]); return; }
+  if(!t.g) R.push(['⚠️',`Trusquinage FIP : un ${h(D.boulon)} ne tient pas dans l'aile de ${h(n)} (place de la douille et pince) ; ${x?'plus gros boulon possible : '+x:'aucun boulon de la table ne convient'}.`]);
+  else if(D.w<t.min-1e-6||D.w>t.max+1e-6) R.push(['⚠️',`Trusquinage FIP : entraxe w = ${f(D.w,0)} mm hors de la plage ${f(Math.ceil(t.min),0)} – ${f(Math.floor(t.max),0)} mm de l'aile de ${h(n)} en ${h(D.boulon)} ; valeur de la table : ${f(t.g,0)} mm.`]);
+  else R.push([Math.abs(D.w-t.g)<1e-6||t.g1&&(D.w===t.g1||D.w===t.g2)?'✔':'ℹ️',`Trusquinage FIP de l'aile de ${h(n)} en ${h(D.boulon)} : ${f(t.g,0)} mm${t.g1?` (deux files : ${f(t.g1,0)} / ${f(t.g2,0)})`:''}, plage ${f(Math.ceil(t.min),0)} – ${f(Math.floor(t.max),0)} mm ; entraxe saisi w = ${f(D.w,0)} mm.${t.reduit?' Pince entre 1,2·d<sub>0</sub> et 1,5·d<sub>0</sub>.':''}`]); }
 function dispoDefaut(){ const tt=tete(), pb=SEC('pou'), pc=SEC('pot'), d0=ASM.boulon($('boulon').value).d0, A=tt?pc:pb, S=tt?pb:pc;
-  const cu=cuOn(), tu=tt&&estU(pb)&&estU(pc); $('dh').value=$('db').value=tu?100:tt?75:cu?100:15; if(cu) $('raid').value='tc'; $('w').value=cu||tu?0:!tt&&estU(pb)?wU(pb):r5(Math.max(2.4*d0,Math.min(pb.b,pc.b)/2,S.tw+2*0.8*S.r+2*d0)); $('tp').value=Math.max(8,Math.ceil(A.tf/2)*2); if(estU(pb)) $('uDos').value='';   // U : boulons derrière l'âme et au-delà du bout des ailes, U centré
+  const cu=cuOn(), tu=tt&&estU(pb)&&estU(pc); $('dh').value=$('db').value=tu?100:tt?75:cu?100:15; if(cu) $('raid').value='tc'; $('w').value=cu||tu?0:!tt&&estU(pb)?wU(pb):gTrus(S,A)||r5(Math.max(2.4*d0,Math.min(pb.b,pc.b)/2,S.tw+2*0.8*S.r+2*d0)); $('tp').value=Math.max(8,Math.ceil(A.tf/2)*2); if(estU(pb)) $('uDos').value='';   // U : boulons derrière l'âme et au-delà du bout des ailes, U centré
   $('oSoud').onclick({}); $('oAuto').onclick({}); $('oPlat').onclick({}); }   // un nœud reçu de S1 est un nœud poutre – poteau : changer de type le délie (aucun taux d'un autre type n'est renvoyé à S1)
 $('cat').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ const d=e.target.closest('[data-t]'); if(d){ e.preventDefault(); d.click(); } } });
 /* ---- listes ---- */
@@ -529,7 +536,7 @@ function lirePre(){ const p=ASM.LIEN.recevoir(); if(!p) return; const ct=p.type=
   if(so){ if(p.face) $('sFace').value=p.face; $('jOn').checked=false; $('ang').value=0; $('sAng').value=0; $('tOn').checked=false; if(!meme) dispoSou(true); }
   else if(!meme&&tt){ $('jOn').checked=false; $('ang').value=0; dispoDefaut(); }
   else if(!meme){ $('jOn').checked=false; $('ang').value=0; geo(); $('dh').value=15; $('db').value=15; const pb=SEC('pou'), pc=ct?pb:SEC('pot'), d0=ASM.boulon($('boulon').value).d0;
-    $('w').value=estU(pb)?wU(pb):r5(Math.max(2.4*d0,Math.min(pb.b,pc.b)/2,pc.tw+2*0.8*pc.r+2*d0)); if(estU(pb)) $('uDos').value=''; $('tp').value=Math.max(8,Math.ceil(pb.tf/2)*2); $('ts').value=Math.max(6,Math.ceil(pb.tf/2)*2);
+    $('w').value=estU(pb)?wU(pb):gTrus(pc,pb)||r5(Math.max(2.4*d0,Math.min(pb.b,pc.b)/2,pc.tw+2*0.8*pc.r+2*d0)); if(estU(pb)) $('uDos').value=''; $('tp').value=Math.max(8,Math.ceil(pb.tf/2)*2); $('ts').value=Math.max(6,Math.ceil(pb.tf/2)*2);
     $('oSoud').onclick({}); $('oAuto').onclick({}); $('oPlat').onclick({}); }
   else geo(); }
 /* ---- rendu ---- */
@@ -598,7 +605,7 @@ function rendre(sansTable){ if((uOn()&&['pp','cont'].includes($('typ').value)||a
     r.rows.map((q,i)=>`<tr><td>${i+1}</td><td class="n">${f(q.x,0)}</td><td class="n">${f(q.h,0)}</td><td class="n">${daN(q.comp.plat.F)} <span class="note">m${q.comp.plat.mode}</span></td>${ct?'':`<td class="n">${daN(q.comp.sem.F)} <span class="note">m${q.comp.sem.mode}</span></td><td class="n">${q.comp.amePot?daN(q.comp.amePot):'—'}</td>`}<td class="n">${q.comp.amePou?daN(q.comp.amePou):'—'}</td><td class="n"><b>${daN(q.FRd)}</b></td><td>${h(q.gouv)}</td><td class="n">${daN(q.FEl)} (${f(q.uEl*100,0)} %)</td></tr>`).join('')+
     `</table><div class="note">Efforts en daN par rangée (2 boulons), cotes en mm depuis la semelle haute${r.inverse?' (moment négatif : semelle basse tendue, rangées classées depuis le bas)':''}. m1, m2, m3 : mode de ruine du tronçon en T (tôle seule, tôle et boulons, boulons seuls). Zone comprimée : ${h(r.comp.limite)} (${daN(r.comp.Flim)} daN).</div>`;
   // règles de conception et alertes
-  const R=[]; r.alertes.forEach(t=>R.push(['⚠️',h(t)])); r.info.forEach(t=>R.push(['ℹ️',h(t)])); reglesTors(R); reglesPRS(R);
+  const R=[]; r.alertes.forEach(t=>R.push(['⚠️',h(t)])); r.info.forEach(t=>R.push(['ℹ️',h(t)])); reglesTors(R); reglesPRS(R); if(!D.continu) reglesTrus(R,D.poteau,D);
   if(!r.alertes.some(t=>/^(Pince|Entraxe)/.test(t))) R.unshift(['✔','Pinces et entraxes conformes au Tab. 3.3 (e ≥ 1,2·d<sub>0</sub>, w ≥ 2,4·d<sub>0</sub>, p ≥ 2,2·d<sub>0</sub>).']);
   const acc=(ct?r.comp.mp:r.comp.mc)-ASM.boulon(D.boulon).d*0.9; if(acc<0) R.push(['⚠️',`Boulons très proches de l'âme ${ct?'de la poutre':'du poteau'} (m = ${f(ct?r.comp.mp:r.comp.mc,0)} mm) : place insuffisante pour la rondelle et la clé ; augmenter l'entraxe w.`]);
   if(!ct&&D.platine.bp>D.poteau.b) R.push(['⚠️',`Platine (${f(D.platine.bp,0)} mm) plus large que la semelle du poteau (${f(D.poteau.b,0)} mm).`]);
@@ -760,7 +767,7 @@ function rendreTete(){ if(RES.D.tu) return rendreTeteU(); const {D,r,c,L,k}=RES,
   $('rRg').innerHTML=`<table class="rg"><tr><th>Côté</th><th class="n">Cote</th><th class="n">À l'axe</th><th class="n">Platine</th><th class="n">Semelle poutre</th><th class="n">Âme poutre</th><th class="n">Âme poteau</th><th class="n">F<sub>tr,Rd</sub></th><th>Limitée par</th><th class="n">Effort</th></tr>`+
     C.flatMap(q=>q.rows.map(z=>tr(z,q.i))).join('')+`</table><div class="note">Résistances en daN par rangée (2 boulons) quand le côté est tendu ; cotes en mm le long de la poutre depuis la face extérieure de la semelle gauche du poteau. m1, m2, m3 : mode de ruine du tronçon en T. Côté tendu : F<sub>T,Rd</sub> = ${C.map(q=>cote(q.i)+' '+daN(q.FT)+' daN').join(', ')} ; côté comprimé : F<sub>C,Rd</sub> = ${daN(C[0].FC)} daN (${h(C[0].limC)}).</div>`;
   // règles de conception et alertes
-  const R=[]; r.alertes.forEach(t=>R.push(['⚠️',h(t)])); r.info.forEach(t=>R.push(['ℹ️',h(t)])); reglesTors(R); reglesPRS(R);
+  const R=[]; r.alertes.forEach(t=>R.push(['⚠️',h(t)])); r.info.forEach(t=>R.push(['ℹ️',h(t)])); reglesTors(R); reglesPRS(R); reglesTrus(R,D.poutre,D);
   if(!r.alertes.some(t=>/^(Pince|Entraxe)/.test(t))) R.unshift(['✔','Pinces et entraxes conformes au Tab. 3.3 (e ≥ 1,2·d<sub>0</sub>, w ≥ 2,4·d<sub>0</sub>, p ≥ 2,2·d<sub>0</sub>).']);
   if(r.comp.mc-ASM.boulon(D.boulon).d*0.9<0) R.push(['⚠️',`Boulons très proches de l'âme de la poutre (m = ${f(r.comp.mc,0)} mm) : place insuffisante pour la rondelle et la clé ; augmenter l'entraxe w.`]);
   if(r.comp.mp-ASM.boulon(D.boulon).d*0.9<0) R.push(['⚠️',`Boulons très proches de l'âme du poteau (m = ${f(r.comp.mp,0)} mm) : place insuffisante pour l'écrou sous la platine ; augmenter l'entraxe w.`]);
@@ -1546,12 +1553,12 @@ document.querySelectorAll('#form input, #form select').forEach(el=>{ if(!el.clos
 { let cAnc=estU(P($('pot').value)); $('pot').addEventListener('change',()=>{ const u=estU(P($('pot').value)); if(u!==cAnc){ cAnc=u; if($('typ').value==='pp'&&uOn()) dispoDefaut(); } }); }   // poteau en U (3.69) : une file de boulons dans l'axe, platine débordante, raidisseurs
 rendre();
 </script>
-<script src="../commun/replier.js?v=4.15"></script>
-<script src="../commun/aide.js?v=4.15"></script>
+<script src="../commun/replier.js?v=4.16"></script>
+<script src="../commun/aide.js?v=4.16"></script>
 <script>AIDE.init({titre:"Aide – AS2 Assemblages",manuel:"as2",intro:"AS2 calcule des nœuds d'assemblage types, paramétriques. Huit types disponibles : la platine d'about boulonnée d'une poutre sur la semelle d'un poteau (une ou deux poutres, jarret, raidisseurs ; poutre en I, H ou, depuis la version 3.66, en U : UPN, UPE ; poteau en U sous une poutre en U depuis la version 3.69), le faîtage ou joint de continuité de poutre par deux platines d'about face à face (poutre en U depuis la version 3.68, avec gousset de débord), et le poteau sous poutre (platine de tête boulonnée sous une poutre continue ; depuis la version 3.75, poteau en U sous une poutre en U, calculé par deux modèles en plaques), par la méthode des composantes de la NF EN 1993-1-8 et de son annexe nationale ; la platine est aussi montrée en isovaleurs par un modèle en plaques indicatif. Quatrième type : l'éclissage d'une poutre par couvre-joints boulonnés sur les semelles et sur l'âme (boulons non précontraints), vérifié boulon par boulon et section par section ; pour une poutre en U (UPN, UPE), par couvre-joints d'âme seulement, avec le couple de torsion dû à l'effort tranchant. Cinquième type : l'attache articulée d'une poutre par son âme sur une poutre porteuse ou un poteau (plat d'âme soudé, cornières d'âme ou platine d'about partielle, avec grugeage de la poutre), qui ne transmet que l'effort tranchant ; depuis la version 3.74, une poutre en U peut être attachée par un plat d'âme sur la semelle d'un poteau en U. Sixième type (version 3.70) : la barre en U (suspente, potelet) boulonnée à plat par son âme sur l'âme d'une poutre porteuse en U, sans platine ni soudure ; l'effort de la barre passe à côté du plan de joint, si bien que les boulons sont cisaillés et tendus : la traction est calculée par deux modèles en plaques des âmes. Septième type (version 3.71) : la barre en U attachée par ses ailes sur deux cornières soudées sur l'âme d'une poutre porteuse en U ; le moment passe par le cisaillement des boulons des deux ailes, l'effort perpendiculaire aux ailes par la traction d'un boulon, et les cordons des cornières sont vérifiés. Huitième type (version 3.73) : la poutre en U soudée en bout sur la semelle d'un poteau en U raidi (traverse sur montant, angle de portique soudé) ; les cordons de la poutre, les raidisseurs du poteau, leurs cordons et le panneau d'âme du poteau sont vérifiés ; depuis la version 3.76, le poteau peut aussi être un I ou un H (IPE, HEA, HEB…), raidi des deux côtés de son âme. Module en cours de développement : prédimensionnement, non valable pour exécution.",
   etapes:[{t:"Type de nœud",html:"Catalogue fermé de nœuds types FIP : cliquer sur « Platine d'about poutre – poteau », « Faîtage / continuité de poutre », « Poteau sous poutre », « Éclissage de poutre », « Attache articulée de poutre », « Barre en U attachée âme contre âme », « Barre en U attachée par ses ailes sur deux cornières » ou « Poutre en U soudée sur la semelle d'un poteau en U, I ou H » ; les types grisés sont prévus. L'éclissage, l'attache articulée, l'attache âme contre âme, l'attache par cornières sur les ailes et la poutre soudée sur poteau ont leur propre carte de saisie (« Couvre-joints », « Attache articulée », « Attache âme contre âme », « Attache par cornières sur les ailes », « Poutre soudée sur le poteau, raidisseurs ») ; au premier passage, une disposition est proposée d'après les profilés et les boulons. Passer au poteau sous poutre (ou en revenir) propose une première disposition des boulons et de la platine, car les rangées ne sont plus repérées sur la même barre.",cible:"#cType"},
     {t:"Barres",html:"Poutre – poteau : poteau, poutre, nuance, une ou deux poutres, pente de la poutre, raidisseurs du poteau au droit des semelles de la poutre. Faîtage / continuité : poutre, nuance, pente de chaque versant (platines verticales) et, si les deux poutres se rejoignent à travers l'âme d'un poteau, l'épaisseur de cette âme. Poteau sous poutre : poteau (âme dans le plan de la poutre), poutre continue au-dessus, raidisseurs de la poutre sous les semelles du poteau et leur épaisseur. <b>Poteau en U sous poutre en U</b> (version 3.75) : choisir deux U (UPN, UPE) ; les deux âmes sont du même côté, l'âme du poteau dans le plan de la poutre ; une disposition est proposée (une file de boulons dans l'axe de la platine) ; les raidisseurs de la poutre, d'un seul côté de son âme, se placent sous les semelles du poteau ou au droit des bouts de la platine. Section reconstituée soudée : choisir « PRS (soudée) » en bas de la liste du poteau ou de la poutre et saisir h, b, t<sub>w</sub>, t<sub>f</sub> et la gorge a des soudures âme – semelles. Attache articulée : la première liste donne le <b>support</b> (poutre porteuse ou poteau), la seconde la poutre attachée. <b>Poutre en U</b> (UPN, UPE, en bas de la liste des poutres ; types « Platine d'about poutre – poteau » et « Faîtage / continuité de poutre » seulement) : sans pente ni jarret ; une disposition est proposée (U centré sur la platine, une file de boulons derrière le dos de l'âme, l'autre au-delà du bout des ailes). <b>Poteau en U</b> (UPN, UPE, en bas de la liste des poteaux) : seulement avec une poutre en U, dans le type « Platine d'about poutre – poteau ». La poutre s'attache sur une semelle du poteau, centrée sur la platine ; l'âme du poteau est du même côté que celle de la poutre ; les raidisseurs du poteau au droit des deux semelles de la poutre sont obligatoires. Une disposition est proposée : une seule file de boulons, platine débordante.",cible:"#cBarres"},
-    {t:"Conception automatique (4.05)",html:"Pour trois types (platine d'about poutre – poteau en I ou H, poteau sous poutre en I ou H, poutre en U soudée ou poutre soudée sur un tube), saisir les barres et les efforts, puis cliquer sur « ⚙️ Concevoir l'assemblage » : AS2 cherche la disposition la plus simple qui passe sous toutes les combinaisons, au taux visé et sans aucune alerte de disposition constructive, et remplit la saisie. Les variantes proposées (platine débordante, raidisseurs) se choisissent d'un clic. Tout reste modifiable à la main.",cible:"#cConc"},
+    {t:"Conception automatique (4.05)",html:"Pour trois types (platine d'about poutre – poteau en I ou H, poteau sous poutre en I ou H, poutre en U soudée ou poutre soudée sur un tube), saisir les barres et les efforts, puis cliquer sur « ⚙️ Concevoir l'assemblage » : AS2 cherche la disposition la plus simple qui passe sous toutes les combinaisons, au taux visé et sans aucune alerte de disposition constructive, et remplit la saisie. Le diamètre et l'écartement des boulons suivent le trusquinage FIP de l'aile du support (4.16) : un diamètre qui ne tient pas dans l'aile n'est pas proposé. Les variantes proposées (platine débordante, raidisseurs) se choisissent d'un clic. Tout reste modifiable à la main.",cible:"#cConc"},
     {t:"Modèle Nastran (4.06)",html:"« ⬇ Exporter les fichiers Nastran » produit un ZIP : un modèle .nas par combinaison, un script de lancement et une notice, pour Inventor Nastran. Le modèle est en coques élasto-plastiques, avec boulons, contact et raidisseurs. Disponible pour la platine d'about poutre – poteau et la tête de poteau (I ou H), et pour la poutre soudée (sur U, I, H ou tube), sans pente ni jarret.",cible:"#cNas"},
     {t:"Relire les résultats Nastran (4.14)",html:"Quand les calculs sont finis, sélectionner ensemble les fichiers .nas et .OUT de même nom dans « Relire les résultats Nastran ». AS2 vérifie la déformation plastique des tôles, les boulons et les cordons, et dit si le modèle est bien celui de la saisie affichée. Un calcul arrêté avant 100 % de la charge est refusé. Les fichiers restent sur le poste : rien n'est envoyé ni enregistré.",cible:"#iNas"},
     {t:"Platine et boulons",html:"Épaisseur, largeur et débords de la platine ; boulons, entraxe horizontal w ; rangées repérées depuis la face supérieure de la semelle haute (valeur négative : rangée en partie débordante) ; en poteau sous poutre, débords gauche / droite le long de la poutre et rangées repérées le long de la poutre depuis la face extérieure de la semelle gauche du poteau. Poteau en U sous poutre en U : entraxe w = 0 pour une seule file dans l'axe de la platine ; carte « Poutre en U » : goussets sous les débords de la platine (débord gauche, droit ou les deux), dans le plan de l'âme du poteau, avec leur épaisseur, leur débord le long de la platine, leur longueur le long du poteau et la gorge de leurs cordons ; aucun boulon ne doit tomber dans une paroi du poteau, dans l'âme ou le congé de la poutre ni sous un raidisseur. Boutons de dessinateur : disposition automatique, symétrie haut / bas, ajustement de la platine, arrondi à 5 mm. Poutre en U : « Dos de l'âme du U » = distance du bord de la platine au dos de l'âme (vide : U centré) ; les deux files de boulons restent symétriques par rapport à l'axe de la platine (âme du poteau) et aucun boulon ne doit tomber dans une paroi ou un cordon du U ni dans un gousset. <b>Entraxe w = 0</b> (poutre en U) : une seule file de boulons, dans l'axe de la platine ; c'est le cas courant sur la semelle étroite d'un poteau en U, où un boulon ne doit tomber ni dans l'âme ou le congé du poteau, ni hors de sa semelle. <b>Gousset de débord</b> (poutre en U) : plat soudé dans le plan de l'âme sur la partie débordante de la platine et sur la semelle voisine ; choisir le côté (débord bas, haut, ou les deux), puis l'épaisseur, la hauteur le long de la platine (vide : tout le débord), la longueur le long de la poutre et la gorge des cordons. Il n'a d'effet que du côté où la platine déborde.",cible:"#cPlat"},
