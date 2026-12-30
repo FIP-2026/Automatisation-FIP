@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.03"></script>
-<script src="../commun/suivi.js?v=4.03"></script>
-<script src="../commun/projet.js?v=4.03"></script>
+<script src="../commun/auth.js?v=4.04"></script>
+<script src="../commun/suivi.js?v=4.04"></script>
+<script src="../commun/projet.js?v=4.04"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.03">
+<link rel="stylesheet" href="../commun/calc.css?v=4.04">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=4.03"></script>
-<script src="../commun/data/tuyauterie.js?v=4.03"></script>
-<script src="../commun/libertes.js?v=4.03"></script>
-<script src="../commun/acier.js?v=4.03"></script>
-<script src="../commun/assemblages.js?v=4.03"></script>
-<script src="../commun/barres3d.js?v=4.03"></script>
-<script src="../commun/data/gabarit-a3.js?v=4.03"></script>
-<script src="../commun/data/gabarit-a2.js?v=4.03"></script>
-<script src="../commun/dessin.js?v=4.03"></script>
-<script src="../commun/zip.js?v=4.03"></script>
-<script src="../commun/coefvent.js?v=4.03"></script>
-<script src="../commun/cahier.js?v=4.03"></script>
-<script src="../commun/chevilles.js?v=4.03"></script>
-<script src="../commun/topo.js?v=4.03"></script>
+<script src="../commun/data/profils.js?v=4.04"></script>
+<script src="../commun/data/tuyauterie.js?v=4.04"></script>
+<script src="../commun/libertes.js?v=4.04"></script>
+<script src="../commun/acier.js?v=4.04"></script>
+<script src="../commun/assemblages.js?v=4.04"></script>
+<script src="../commun/barres3d.js?v=4.04"></script>
+<script src="../commun/data/gabarit-a3.js?v=4.04"></script>
+<script src="../commun/data/gabarit-a2.js?v=4.04"></script>
+<script src="../commun/dessin.js?v=4.04"></script>
+<script src="../commun/zip.js?v=4.04"></script>
+<script src="../commun/coefvent.js?v=4.04"></script>
+<script src="../commun/cahier.js?v=4.04"></script>
+<script src="../commun/chevilles.js?v=4.04"></script>
+<script src="../commun/topo.js?v=4.04"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -974,11 +974,20 @@ function preAN1S1(ia){ const {D,V}=dernier, ap=V.Gm.appuis[ia]; if(!ap) return n
   const plq=ap.k==='murPied'?{lx:Math.round(Math.max(a1+60,120)),ly:Math.round(Math.max(a2+60,120))}:{lx:Math.round(Math.max(a1+80,150)),ly:Math.round(Math.max(a2+80,150))};
   const sab=D.typ==='TS'?sabotParois(ap,plq,b):null;
   if(sab&&sab.miroir) C.forEach(c=>{ c.Vy=-c.Vy; c.Mx=-c.Mx; c.Mz=-c.Mz; });      // sabot droit : symétrie y → −y (efforts du sabot gauche), même sabot des deux côtés                // sabot : butée et goussets soudés sur la platine, vérifiés par le CBFEM d'AN1 comme un profilé de plats
-  return {t:Date.now(),src:'S1 – '+($('repere').value?$('repere').value+' – ':'')+ap.lib.replace(/<[^>]+>/g,''),srcCourt:'S1',retour:'../supports/'+(LIEN_CS?`?cahier=${encodeURIComponent(LIEN_CS.id)}&conf=${encodeURIComponent(LIEN_CS.conf||'')}`:''),cle:cleAN1S1(ia),emp:TOPO.empreinte(C),profil:sab?sab.nom:b.p.n,parois:sab?sab.parois:undefined,C,A:Aa,
+  return {t:Date.now(),src:'S1 – '+($('repere').value?$('repere').value+' – ':'')+ap.lib.replace(/<[^>]+>/g,''),srcCourt:'S1',retour:'../supports/',cle:cleAN1S1(ia),emp:TOPO.empreinte(C),profil:sab?sab.nom:b.p.n,parois:sab?sab.parois:undefined,C,A:Aa,
     plaque:plq,info:`Axes de la platine : ${ax} ; combinaisons ELU${C.some(c=>c.sis)?' et sismiques':''} extrêmes (N, V, M) parmi ${L.length} ; 4 chevilles a<sub>1</sub> × a<sub>2</sub> = ${a1} × ${a2} mm, orientation du profilé à contrôler`}; }
 /* support du cahier (4.03) : enregistré avant de partir s'il a été modifié ; le lien de retour d'AN1 rouvre ce support */
-let LIEN_CS=null, enrAvantAN1=()=>true;
-function ouvrirAN1(ia){ if(!enrAvantAN1()) return; const pre=preAN1S1(ia); if(!pre) return; try{ localStorage.setItem('fip.an1.pre',JSON.stringify(pre)); }catch(e){}
+let LIEN_CS=null, enrAvantAN1=()=>true, csAJour=()=>false;
+/* support en cours (4.04) : un support absent du cahier, ou modifié depuis, est gardé (fip.s1.cours[id] = { t, nom, etat, fait }) en partant vers un autre module ;
+   le lien de retour (?reprise=id) le rouvre tel quel. fait : { id, conf } une fois enregistré dans le cahier, qui fait alors foi. 10 supports au plus */
+const CLE_COURS='fip.s1.cours'; let ID_COURS=null;
+const lireCours=()=>{ try{ return JSON.parse(localStorage.getItem(CLE_COURS))||{}; }catch(e){ return {}; } };
+const ecrireCours=o=>{ try{ localStorage.setItem(CLE_COURS,JSON.stringify(Object.fromEntries(Object.entries(o).sort((a,b)=>b[1].t-a[1].t).slice(0,10)))); return true; }catch(e){ return false; } };
+const lienCahier=l=>`cahier=${encodeURIComponent(l.id)}&conf=${encodeURIComponent(l.conf||'')}`;
+function lienRetourS1(){ let q=LIEN_CS?lienCahier(LIEN_CS):'';
+  if(!csAJour()){ ID_COURS=ID_COURS||CAHIER.uid(); if(ecrireCours({...lireCours(),[ID_COURS]:{t:Date.now(),nom:$('repere').value,etat:etatS1()}})) q+=(q?'&':'')+'reprise='+ID_COURS; }
+  const l='../supports/'+(q?'?'+q:''); try{ history.replaceState(null,'',l); }catch(e){} return l; }      // bouton « précédent » du navigateur : même support
+function ouvrirAN1(ia){ if(!enrAvantAN1()) return; const pre=preAN1S1(ia); if(!pre) return; pre.retour=lienRetourS1(); try{ localStorage.setItem('fip.an1.pre',JSON.stringify(pre)); }catch(e){}
   location.href='../ancrages/'; }
 /* ---------- vers AS2 (3.30, liaison du module Assemblages) : nœuds poutre – poteau du support (console ou traverse dont une extrémité est sur un montant),
    efforts d'extrémité de la poutre à l'axe du poteau par combinaison ELU / sismique (repère local de la barre : N, V_y, V_z, T, M_y, M_z ; kN → daN, kN·m → daN·m),
@@ -1993,10 +2002,12 @@ function resumeS1(){                                     // résultats synthéti
 window.S1API={ndc:async(o={})=>{ const sv={...NDC}; Object.assign(NDC,o); try{ const el=await ndcRendre(true), h=el.outerHTML; $('ndcHors').innerHTML=''; return h; } finally{ Object.keys(NDC).forEach(k=>delete NDC[k]); Object.assign(NDC,sv); } },ndcCSS:()=>NDC_CSS,
   decalCotes:(RET)=>{ const {D,V}=dernier, ep=epPlatine(RET||retoursAN1S1(V.Gm),V.Gm), typ=D.typ, o={}; if(surSol(typ)||typ==='plafond') o.Lm=ep; tuyaux.forEach((t,i)=>{ const b=V.Gm.B[(V.Gm.T[i]||{}).bi]; if(b&&((b.vert&&(surSol(typ)||typ==='plafond'))||(!b.vert&&surMur(typ)))) o['pos'+i]=ep; }); return o; },detailLiaison:(o,vec)=>{ const sp=specDetailLiaison({...o,sabot:+$('sabot').value||0}); return DESSIN.planche(vec?{...sp,vecteur:true}:sp).svg; },plancheVec:(o={})=>DESSIN.planche({...specDessin(dernier.D,dernier.V,{lettres:true,...o}),vecteur:true}).svg,cotes:()=>cotesDef(),cotesValeurs,appliquerCotes:C=>{appliquerCotes(C);cartesTuyaux();calc();},vues:(o={})=>({face:vueFace(dernier.D,dernier.V,{plan:true}),cote:vueCote(dernier.D,dernier.V,{plan:true}),planche:o.indus?planIndus(dernier.D,dernier.V,{lettres:o.lettres!==false,format:o.format,cartouche:o.cartouche,tableau:o.tableau,ddc:o.ddc,phase:o.phase,traitement:o.traitement,repSupport:o.repSupport,retourAN:o.retourAN,lignes:o.lignes,exec:o.exec,platEx:o.platEx,chevEx:o.chevEx}).svg:null}),etat:etatS1,charger:E=>{chargerEtat(E);appliquerParamsAffaire();calc();return true;},resume:resumeS1,
   perspective:async()=>{await perspective();return $('persp').dataset.ok?$('imgPersp').src:'';}};
-const QS=new URLSearchParams(location.search), ID_CAHIER=QS.get('cahier'), ID_CONF=QS.get('conf'); if(ID_CAHIER) LIEN_CS={id:ID_CAHIER,conf:ID_CONF};
+const QS=new URLSearchParams(location.search), ID_CAHIER=QS.get('cahier'), ID_CONF=QS.get('conf'), ID_REPRISE=QS.get('reprise'); if(ID_CAHIER) LIEN_CS={id:ID_CAHIER,conf:ID_CONF};
 function initCahier(){
   CAHIER.remplir({affaire:'affaire',auteur:'realise'});
   if(QS.get('moteur')) return;                                   // moteur de calcul du cahier (iframe)
+  const COURS=ID_REPRISE?lireCours()[ID_REPRISE]:null;
+  if(COURS&&COURS.fait&&CAHIER.lire().types.some(t=>t.id===COURS.fait.id)){ location.replace(QS.get('ajouter')?'../cahier/':'../supports/?'+lienCahier(COURS.fait)); return; }      // enregistré depuis dans le cahier
   const lib=()=>ID_CAHIER?'💾 Enregistrer dans le cahier':'➕ Ajouter au cahier';
   if(ID_CAHIER){ const K=CAHIER.lire(), T=K.types.find(x=>x.id===ID_CAHIER), c=T&&(T.configs.find(x=>x.id===ID_CONF)||T.configs[0]);
     if(T){ if(T.etat) chargerEtat(T.etat); else if(T.typeS1){ const r=document.querySelector(`input[name=type][value="${T.typeS1}"]`); if(r){ r.checked=true; r.dispatchEvent(new Event('change',{bubbles:true})); } } if(c) appliquerCotes({...(T.cotes0||{}),...(c.cotes||{})});
@@ -2010,7 +2021,15 @@ function initCahier(){
     if(!confirm('Ce support a été modifié et le cahier n\'est pas à jour.\n\nOK : enregistrer dans le cahier puis ouvrir AN1.\nAnnuler : rester sur S1.')) return false;
     $('versCahier').onclick(); return JSON.stringify(etatS1())===refCahier; };
   /* bouton « Retour au cahier » (3.48) : depuis un support du cahier, propose d'enregistrer les modifications non reportées dans le cahier avant de partir */
-  let refCahier=ID_CAHIER?JSON.stringify(etatS1()):null, refLignes=lignesTuy();
+  let refCahier=ID_CAHIER?JSON.stringify(etatS1()):null;
+  csAJour=()=>!!LIEN_CS&&refCahier!==null&&JSON.stringify(etatS1())===refCahier;
+  const bandeau=t=>{ const b=$('bandeauCahier'); b.innerHTML+=(b.hidden||!b.innerHTML?'':'<br>')+t; b.hidden=false; };
+  if(COURS&&COURS.etat){ ID_COURS=ID_REPRISE; chargerEtat(COURS.etat); bandeau(`Support <b>${escH(COURS.nom||'')}</b> repris tel qu'il était en partant vers AN1 ; ${ID_CAHIER?'ses dernières modifications ne sont pas encore':'il n\'est pas encore'} dans le cahier.`); }
+  else if(ID_REPRISE) bandeau('Le support en cours n\'est plus en mémoire dans ce navigateur : '+(ID_CAHIER?'version du cahier affichée.':'support vierge affiché.'));
+  else if(!ID_CAHIER){ const L=Object.entries(lireCours()).filter(([,o])=>!o.fait&&o.etat).sort((a,b)=>b[1].t-a[1].t);
+    if(L.length){ const [id,o]=L[0]; bandeau(`Support en cours, pas dans le cahier : <a href="../supports/?reprise=${encodeURIComponent(id)}">reprendre <b>${escH(o.nom||'sans repère')}</b></a> (${new Date(o.t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}) · <a href="#" id="oublierCours">Oublier</a>`);
+      $('oublierCours').onclick=e=>{ e.preventDefault(); const c=lireCours(); delete c[id]; ecrireCours(c); $('bandeauCahier').hidden=true; }; } }
+  let refLignes=lignesTuy();
   $('retourCahier').onclick=()=>{
     if(ID_CAHIER&&JSON.stringify(etatS1())!==refCahier){
       if(confirm('Ce support a été modifié depuis son ouverture et le cahier n\'est pas à jour.\n\nOK : enregistrer dans le cahier puis revenir au cahier.\nAnnuler : rester sur S1.')){ $('versCahier').onclick(); if(JSON.stringify(etatS1())!==refCahier) return; }
@@ -2035,19 +2054,23 @@ function initCahier(){
       c={id:CAHIER.uid(),n,...conf,cotes:ecart(T.cotes0||{})}; c.resume=null; T.configs.push(c); K.aRecalc=true; }
     else { T={id:CAHIER.uid(),nom,kind:'s1',designation:'',etat:E,cotes0:C,cotesDef:defs,resume:R,configs:[{id:CAHIER.uid(),n:1,...conf,cotes:{}}]}; K.types.push(T); }
     K.aRecalc=K.types.some(t=>t.kind==='s1'&&t.etat&&t.configs.some(x=>!x.resume));
-    if(CAHIER.ecrire(K)){ if(!ID_CAHIER) LIEN_CS={id:T.id,conf:(c||T.configs[0]).id}; refCahier=JSON.stringify(etatS1()); $('versCahier').textContent='✓ Enregistré dans le cahier'; setTimeout(()=>$('versCahier').textContent=lib(),2500); }
+    if(CAHIER.ecrire(K)){ if(!ID_CAHIER) LIEN_CS={id:T.id,conf:(c||T.configs[0]).id}; refCahier=JSON.stringify(etatS1());
+      if(ID_COURS){ const o=lireCours(); if(o[ID_COURS]){ o[ID_COURS].fait={...LIEN_CS}; ecrireCours(o); } ID_COURS=null; }
+      $('versCahier').textContent='✓ Enregistré dans le cahier'; setTimeout(()=>$('versCahier').textContent=lib(),2500); }
   };
+  /* « ➕ Ajouter au cahier » d'AN1 (4.04) : enregistre le support repris puis ouvre le cahier ; refus ou repère déjà pris : on reste sur S1 */
+  if(COURS&&QS.get('ajouter')){ $('versCahier').onclick(); if(csAJour()) location.replace('../cahier/'); else history.replaceState(null,'','../supports/?'+(ID_CAHIER?lienCahier(LIEN_CS)+'&':'')+'reprise='+ID_REPRISE); }
 }
 
 init();
 </script>
-<script src="../commun/replier.js?v=4.03"></script>
-<script src="../commun/aide.js?v=4.03"></script>
-<script src="../commun/notes.js?v=4.03"></script>
-<script src="ndc-s1.js?v=4.03"></script>
+<script src="../commun/replier.js?v=4.04"></script>
+<script src="../commun/aide.js?v=4.04"></script>
+<script src="../commun/notes.js?v=4.04"></script>
+<script src="ndc-s1.js?v=4.04"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=4.03"></script>
-<script src="../commun/export.js?v=4.03"></script>
+<script src="aide-s1.js?v=4.04"></script>
+<script src="../commun/export.js?v=4.04"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>
