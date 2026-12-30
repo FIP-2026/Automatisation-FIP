@@ -95,6 +95,7 @@ function ndcLiaisons(D, V) {
   Gm.T.forEach((t) => L.push(`<tr><td>${escH(t.nom)} → ${escH(Gm.B[t.bi].lib)}</td><td>Bras rigide (excentricité e = ${f(t.e * 1000, 0)} mm) ; ${escH(LIBERTES.libelle(t.fonc))} (${escH(LIBERTES.txt(t.fonc))}) : frottement μ·G sur Lo libre, efforts saisis sur les axes bloqués</td></tr>`));
   return h + `<h3>Liaisons intérieures</h3><table><tr><th>Liaison</th><th>Modélisation</th></tr>${L.join("")}</table>`;
 }
+const ndcSoulev = (E) => lignesSoulevement(E).map((l) => ({ ...l, td: l.v.map((x) => `<td class="n">${f(z0(x), 2)}</td>`).join("") }));
 function ndcDDC(D, V, mode) {
   const env = enveloppe(V), cas = [["G", "G – permanentes"], ["T", "T – température ±"], ["S", "S – neige"], ["WY", "W<sub>y</sub> – vent transversal ±"], ["WX", "W<sub>x</sub> – vent longitudinal ±"], ["FL", "G<sub>fl</sub> – fluide en service (compris dans G)"], ["EP", "E<sub>P</sub> – eau d'épreuve"], ["EX", "E<sub>x</sub> – séisme ±"], ["EY", "E<sub>y</sub> – séisme ±"]];
   const th = COMP.map((c, i) => `<th class="n">${/\(/.test(c) ? c : c + (i < 3 ? " (kN)" : " (kNm)")}</th>`).join("");
@@ -102,9 +103,10 @@ function ndcDDC(D, V, mode) {
   env.forEach((E, ia) => { const a = E.a; h += `<h3>A${ia + 1} – ${escH(a.lib)}</h3><table><tr><th>Valeur</th>${th}</tr>`;
     if (mode !== "elu") cas.forEach(([c, n]) => { if (!V.R[c]) return; h += `<tr><td>${n} (caract.)</td>${V.R[c].reactions[a.n].map((x) => `<td class="n">${f(z0(-x), 2)}</td>`).join("")}</tr>`; });
     if (mode !== "cas") { h += `<tr><td><b>ELU – enveloppe</b></td>${E.ELU.map((e) => `<td class="n"><b>${f(z0(e.v), 2)}</b></td>`).join("")}</tr>`;
-      if (V.res.some((r) => r.c.type === "Sismique")) h += `<tr><td><b>Sismique – enveloppe</b></td>${E.SIS.map((e) => `<td class="n"><b>${f(z0(e.v), 2)}</b></td>`).join("")}</tr>`; }
+      if (V.res.some((r) => r.c.type === "Sismique")) h += `<tr><td><b>Sismique – enveloppe</b></td>${E.SIS.map((e) => `<td class="n"><b>${f(z0(e.v), 2)}</b></td>`).join("")}</tr>`;
+      h += ndcSoulev(E).map((l) => `<tr><td><b>${l.lib}</b><br><span class="pied">concomitants : ${l.c}</span></td>${l.td}</tr>`).join(""); }
     h += "</table>"; });
-  return h;
+  return h + (mode !== "cas" ? `<div class="pied">${NOTE_SOULEV}</div>` : "");
 }
 /* efforts de la section la plus sollicitée d'une barre logique pour une combinaison (critère « stabilité » ou « cisaillement ») */
 function ndcEfforts(V, bi, comb, crit) {
@@ -166,7 +168,8 @@ async function ndcRendre(horsEcran) {
       <tr><th>Modèle</th><td>Barres 3D élastique 1<sup>er</sup> ordre ; platines ${D.platine === "rigide" ? "encastrées" : "semi-rigides"} ; NF EN 1993-1-1 + AN (γ<sub>M0</sub> = γ<sub>M1</sub> = 1,0)</td></tr></table>`;
     const env = enveloppe(V), sis = V.res.some((r) => r.c.type === "Sismique");
     h += `<h3>Descente de charges sur l'ouvrage (enveloppes, par support, repère SCU)</h3><table><tr><th>Appui</th><th>Valeur</th>${COMP.map((c) => `<th class="n">${c}</th>`).join("")}</tr>` +
-      env.map((E, i) => `<tr><td>A${i + 1} – ${escH(E.a.lib)}</td><td>ELU</td>${E.ELU.map((e) => `<td class="n">${f(z0(e.v), 2)}</td>`).join("")}</tr>` + (sis ? `<tr><td></td><td>Sismique</td>${E.SIS.map((e) => `<td class="n">${f(z0(e.v), 2)}</td>`).join("")}</tr>` : "")).join("") + "</table>";
+      env.map((E, i) => `<tr><td>A${i + 1} – ${escH(E.a.lib)}</td><td>ELU</td>${E.ELU.map((e) => `<td class="n">${f(z0(e.v), 2)}</td>`).join("")}</tr>` + (sis ? `<tr><td></td><td>Sismique</td>${E.SIS.map((e) => `<td class="n">${f(z0(e.v), 2)}</td>`).join("")}</tr>` : "") +
+        ndcSoulev(E).map((l) => `<tr><td></td><td>${l.lib}</td>${l.td}</tr>`).join("")).join("") + `</table><div class="pied">${NOTE_SOULEV}</div>`;
     if (!NDC.sansCommun && typeof NOTES !== "undefined") { const dl = NOTES.liste();
       if (dl.length) h += `<div class="pied"><b>Documents de référence</b> : ${dl.map((d) => escH([d.ref, d.ind && "ind. " + d.ind].filter(Boolean).join(" ") + (d.titre ? " – " + d.titre : ""))).join(" ; ")}.</div>`;
       h += `<div class="pied"><b>Unités</b> : longueurs m (sections et cotes en mm), forces kN, moments kN·m, charges kN/m et kN/m², contraintes MPa, déplacements mm, taux en % ; repère X axe des tuyaux, Y transversal, Z vertical ascendant.</div>`; }

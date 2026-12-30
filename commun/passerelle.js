@@ -484,14 +484,14 @@ const PASS = (() => {
     // descente de charges : réactions par cas et enveloppes ELU (efforts de l'ouvrage sur l'appui : V > 0 compression, H = −réaction)
     const fond = comb.ELU.filter((c) => !c.sis), sisC = comb.ELU.filter((c) => c.sis);                     // enveloppes distinctes : combinaisons fondamentales, situation sismique
     const envDe = (p, Lc) => { const env = { Vmax: -Infinity, Vmin: Infinity, Hx: 0, Hy: 0, Mmax: 0 };
-      Lc.forEach((c) => { const R = reaction(A, c, p.n), M2 = Math.hypot(R[3], R[4]); if (R[2] > env.Vmax) { env.Vmax = R[2]; env.cVmax = c; } if (R[2] < env.Vmin) { env.Vmin = R[2]; env.cVmin = c; }
+      Lc.forEach((c) => { const R = reaction(A, c, p.n), M2 = Math.hypot(R[3], R[4]); if (R[2] > env.Vmax) { env.Vmax = R[2]; env.cVmax = c; } if (R[2] < env.Vmin) { env.Vmin = R[2]; env.cVmin = c; env.RVmin = R; }
         if (Math.abs(R[0]) > Math.abs(env.Hx)) { env.Hx = -R[0]; env.cHx = c; } if (Math.abs(R[1]) > Math.abs(env.Hy)) { env.Hy = -R[1]; env.cHy = c; } if (M2 > env.Mmax) { env.Mmax = M2; env.cM = c; } });
       return env; };
     const ddc = M.pieds.map((p) => ({ ...p, cas: CAS.filter((c) => A.sol[c]).map((c) => ({ c, R: A.sol[c].reactions[p.n] })), env: envDe(p, fond), envS: sisC.length ? envDe(p, sisC) : null }));
     // ouvrage symétrique par rapport à son axe, croix modélisées par une seule diagonale : l'enveloppe est commune aux deux pieds (files A et B) d'une même ligne
     ddc.forEach((p) => { const q = ddc.find((o) => o !== p && o.type === p.type && Math.abs(o.x - p.x) < 1e-6); if (!q || q.sym) return;
       ["env", "envS"].forEach((kE) => { if (!p[kE]) return; const a = p[kE], b = q[kE], big = (k, c) => (Math.abs(b[k]) > Math.abs(a[k]) ? [Math.abs(b[k]), b[c]] : [Math.abs(a[k]), a[c]]);
-        const e = { Vmax: Math.max(a.Vmax, b.Vmax), cVmax: a.Vmax >= b.Vmax ? a.cVmax : b.cVmax, Vmin: Math.min(a.Vmin, b.Vmin), cVmin: a.Vmin <= b.Vmin ? a.cVmin : b.cVmin };
+        const e = { Vmax: Math.max(a.Vmax, b.Vmax), cVmax: a.Vmax >= b.Vmax ? a.cVmax : b.cVmax, Vmin: Math.min(a.Vmin, b.Vmin), cVmin: a.Vmin <= b.Vmin ? a.cVmin : b.cVmin, RVmin: a.Vmin <= b.Vmin ? a.RVmin : b.RVmin };
         [e.Hx, e.cHx] = big("Hx", "cHx"); [e.Hy, e.cHy] = big("Hy", "cHy"); [e.Mmax, e.cM] = big("Mmax", "cM"); p[kE] = e; q[kE] = { ...e }; });
       p.sym = q.sym = true; });
     const gov = L.reduce((a, l) => (l.r > a.r ? l : a), { r: -1 }); L.forEach((l) => { l.gov = l === gov; });

@@ -42,6 +42,13 @@ const epsilon = (fy) => Math.sqrt(235 / fy);
    COMBINAISONS D'ACTIONS (NF EN 1990 §6.4.3.2 éq. 6.10 et §6.5.3 + AN)
    vars : [{id, nom, psi:[ψ0,ψ1,ψ2], grp?, exclut?:[ids]}]  (seules les actions non nulles)
    ===================================================================== */
+/* cas de soulèvement d'un appui : parmi L = [{ v: [Fx, Fy, Fz, Mx, My, Mz], c }] (efforts sur l'ouvrage, Fz > 0 vers le haut), la combinaison
+   de Fz maximal avec ses efforts CONCOMITANTS ; à Fz égal, celle de plus grand effort horizontal, puis de plus grand moment. up : soulèvement réel */
+function casSoulevement(L) {
+  const H = (o) => Math.hypot(o.v[0], o.v[1]), M = (o) => Math.hypot(o.v[3] || 0, o.v[4] || 0, o.v[5] || 0), e = 1e-6;
+  const b = L.reduce((a, o) => (!a || o.v[2] > a.v[2] + e || (o.v[2] > a.v[2] - e && (H(o) > H(a) + e || (H(o) > H(a) - e && M(o) > M(a) + e))) ? o : a), null);
+  return b && { ...b, up: b.v[2] >= 0.005 };
+}
 function genererCombinaisons(vars) {
   const etats = [];             // 0 = absente, 1 = accompagnement, 2 = dominante
   const rec = (i, cur) => {
