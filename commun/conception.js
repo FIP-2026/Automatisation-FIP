@@ -8,12 +8,13 @@
             en tube carré ou rectangulaire, sans raidisseur (4.07, PTU) : si le nœud ne passe pas, la poutre ou le tube qui passerait est cherché.
    Aucune formule de résistance ici : les moteurs d'AS2 vérifient chaque disposition essayée (NF EN 1993-1-8 + AN, ou méthode FIP pour les U).
    Une disposition est retenue si le taux est ≤ taux visé et si le moteur n'émet aucune alerte (pinces et entraxes du Tab. 3.3, gorges du §4.5.2, élancements).
-   Ordre de préférence (choix FIP, à confirmer), du plus simple au plus lourd à fabriquer :
+   Ordre de préférence (confirmé par l'utilisateur le 30/12/2026), du plus simple au plus lourd à fabriquer :
+     diamètre et entraxe des boulons : trusquinage FIP de l'aile du support (4.16, commun/trusquinage.js) ;
      boulonné : sans raidisseur, puis raidisseurs en zone comprimée, puis partout ; platine affleurante avant débordante ; moins de rangées ; plus petit boulon ; platine la plus mince ;
      soudé    : gorges à la pleine résistance de la tôle soudée (4.15), augmentées une à une là où le cordon gouverne ; raidisseurs de l'épaisseur de tôle ≥ aile de la poutre.
    Efforts C : ceux de la liaison S1 → AS2 (daN, daN·m) ; type 'sou' : au nu de la semelle du poteau.
    Résultat : { ok, u, k (combinaison déterminante), D (données du moteur), champs (saisie de la page AS2), desc, essais, motif (si échec), variantes }.
-   Dépend de commun/data/profils.js, acier.js, assemblages.js, platine-about.js, poutre-tube.js, poutre-soudee.js.
+   Dépend de commun/data/profils.js, acier.js, assemblages.js, trusquinage.js, platine-about.js, poutre-tube.js, poutre-soudee.js.
    ===================================================================== */
 const CONC = (() => {
   const DIAM = ["M12", "M16", "M20", "M24"], TOLES = [8, 10, 12, 15, 20, 25], TOLES_R = [6, 8, 10, 12, 15, 20, 25, 30];
@@ -40,6 +41,9 @@ const CONC = (() => {
   /* raidisseur d'un assemblage boulonné, sur les semelles du support : ts/2 au moins (règle d'origine), pleine résistance de la tôle si elle demande plus (S355) ; même règle dans la page AS2 */
   const gorgeRaid = (nu, ts, tS) => Math.max(3, Math.round(ts / 2), gorgePR(nu, ts, Math.min(ts, tS)));
 
+  /* entraxe horizontal des boulons : trusquinage FIP de l'aile du support S (4.16) ; aile large : file intérieure en second, ou d'abord si la file usuelle sort de la largeur de la barre attachée A ; vide : ce boulon ne tient pas dans l'aile */
+  const files = (S, A, bn) => { const t = TRUS.aile(S, bn); if (!t || !t.g) return []; return !t.g1 ? [t.g] : t.g > A.b ? [t.g1, t.g] : [t.g, t.g1]; };
+
   /* ---- assemblages boulonnés ---- */
   function boulonne(o, type) {
     const tete = type === "tete", pb = P(o.poutre), pc = P(o.poteau), A = tete ? pc : pb, S = tete ? pb : pc, nu = o.nuance, cl = o.classe || "8.8", essais = { n: 0 }, bas = -Math.min(0, ...o.C.map((c) => c.M || 0)) > Math.max(0, ...o.C.map((c) => c.M || 0));   // bas : semelle basse la plus tendue (troisième rangée placée de ce côté) ; A : barre attachée (platine) ; S : support
@@ -50,10 +54,10 @@ const CONC = (() => {
       for (const nr of tete ? [1] : [2, 3, 4]) { if (trouve) break;
         for (const bn of o.diametres || DIAM) { if (trouve) break;
           const B = ASM.boulon(bn), d0 = B.d0, cle = B.d;                                   // cle : rayon de la rondelle (≈ d), dégagée du congé ou du cordon
-          for (const tp of TOLES) { if (trouve) break;
+          for (const w of files(S, A, bn)) for (const tp of TOLES) { if (trouve) break;
             const af = gorgePR(nu, A.tf, Math.min(A.tf, tp)), aw = gorgePR(nu, A.tw, Math.min(A.tw, tp));
-            const wmin = c5(Math.max(2.4 * d0, S.tw + 1.6 * (S.r || 0) + 2 * cle, A.tw + 1.6 * aw * Math.SQRT2 + 2 * cle)), wmax = f5(S.b - 2.4 * d0); if (wmin > wmax) break;
-            const w = Math.max(wmin, Math.min(wmax, c5(Math.min(A.b, S.b) / 2))), bp = Math.max(c5(A.b), w + 2 * c5(1.2 * d0)); if (bp > S.b + 5) break;
+            if (w < Math.max(2.4 * d0, A.tw + 1.6 * aw * Math.SQRT2 + 2 * cle)) break;     // place de la rondelle le long du cordon d'âme de la barre attachée
+            const bp = Math.max(c5(A.b), w + 2 * c5(1.2 * d0)); if (bp > S.b + 5) break;
             const c = c5(A.tf + af * Math.SQRT2 + cle), p = c5(2.2 * d0), dx = c5(af * Math.SQRT2 + cle), e = c5(1.5 * d0), nu0 = c5(1.5 * af + 5);
             let R; const hd = deb.includes("h"), bd = deb.includes("b");
             if (tete) R = deb ? [-dx, h + dx] : [c, h - c];
@@ -69,7 +73,7 @@ const CONC = (() => {
       if (trouve && !sols.some((s) => ASM.boulon(s.D.boulon).d <= ASM.boulon(trouve.D.boulon).d && s.D.rangees.length <= trouve.D.rangees.length && s.D.platine.tp <= trouve.D.platine.tp)) sols.push(trouve); }   // variante gardée seulement si elle allège les boulons ou la platine
     const fin = (s) => ({ ok: s.u <= o.cible && !s.alertes.length, u: s.u, k: s.k, D: s.D, desc: descB(s.D), champs: champsB(type, o, s) });
     if (sols.length) return { ...fin(sols[0]), type, essais: essais.n, variantes: sols.slice(1, 4).map(fin) };
-    if (!meilleur) return { ok: false, type, essais: essais.n, motif: `aucune disposition de boulons ne tient entre ${A.n} et ${S.n} (pinces et entraxes du Tab. 3.3, place de la clé) : choisir des profilés plus larges.` };
+    if (!meilleur) return { ok: false, type, essais: essais.n, motif: DIAM.some((b) => (TRUS.aile(S, b) || {}).g) ? `aucune disposition de boulons ne tient entre ${A.n} et ${S.n} (trusquinage, pinces et entraxes du Tab. 3.3, place de la clé) : choisir des profilés plus larges.` : `trusquinage : aucun boulon à partir de M12 ne tient dans l'aile de ${S.n} (place de la douille et pince) : choisir un profilé plus large.` };
     return { ...fin(meilleur), ok: false, type, essais: essais.n, variantes: [], motif: meilleur.u > o.cible ? `meilleure disposition essayée à ${Math.round(meilleur.u * 100)} % (visé : ${Math.round(o.cible * 100)} %) : augmenter un profilé ou prévoir un jarret.` : "dispositions constructives non respectées : " + meilleur.alertes[0] };
   }
   const descB = (D) => `platine ${D.platine.bp} × ${Math.round(D.platine.hp)} × ${D.platine.tp}, ${D.rangees.length * 2} ${D.boulon} ${D.classe}, a ${D.af} / ${D.aw} mm${D.tete ? (D.raid ? `, raidisseurs de la poutre ${D.raid.ts} mm, a ${D.raid.a} mm` : "") : D.raid.c ? `, raidisseurs ${D.raid.ts} mm, a ${D.raid.a} mm${D.raid.t ? "" : " (zone comprimée)"}` : ""}`;
@@ -135,13 +139,15 @@ const CONC = (() => {
       : [(c) => c.M, (c) => -c.M, (c) => c.V, (c) => Math.abs(c.N), (c) => c.Mz, (c) => c.T, (c) => c.s0 || 0, ...(deux ? [(c) => Math.abs(c.M - c.M2)] : [])], C = [];
     crit.forEach((k) => { if (!L.length) return; const b = L.reduce((x, c) => (k(c) > k(x) ? c : x)); if (k(b) > 0 && !C.includes(b)) C.push(b); }); if (!C.length && L.length) C.push(L[0]); return C;
   }
+  /* conception automatique faite avec d'anciennes règles, à refaire : gorges d'avant la 4.15 (soudé), boulons d'avant le trusquinage de la 4.16 (boulonné) */
+  const perime = (r) => !!(r && r.auto) && !estT(P(r.poteau)) && (r.type === "sou" ? !r.pr : !r.trus);
   /* conception d'un nœud envoyé (même objet que l'envoi à AS2) et enregistrement du résultat dans fip.as2.retour, comme si AS2 l'avait renvoyé.
-     Un nœud déjà vérifié, à jour et sous sa limite (100 % ; 90 % sur un tube, règle FIP 4.14), est gardé (saisie faite à la main dans AS2) sauf forcer. Une conception automatique d'avant la 4.15 (gorges sous la pleine résistance possibles) est refaite. */
+     Un nœud déjà vérifié, à jour et sous sa limite (100 % ; 90 % sur un tube, règle FIP 4.14), est gardé (saisie faite à la main dans AS2) sauf forcer. Une conception automatique faite avec d'anciennes règles est refaite (perime). */
   function enregistrer(pre, cible, forcer) {
-    const anc = ASM.LIEN.retour(pre.cle); if (!forcer && anc && !(anc.auto && !anc.pr && !estT(P(anc.poteau))) && anc.emp === pre.emp && !anc.modifie && anc.u <= ASM.limTaux(anc) + 1e-9) return { garde: true, ok: true, u: anc.u, desc: anc.desc };
+    const anc = ASM.LIEN.retour(pre.cle); if (!forcer && anc && !perime(anc) && anc.emp === pre.emp && !anc.modifie && anc.u <= ASM.limTaux(anc) + 1e-9) return { garde: true, ok: true, u: anc.u, desc: anc.desc };
     const type = pre.type || "pp", R = concevoir({ type, poutre: pre.poutre, poteau: pre.poteau, nuance: pre.nuance, C: pre.C, cible, deux: pre.deux, angle: pre.angle, bout: pre.bout, face: pre.face }); if (!R.D) return R;
     const nc = [nonCouverts(type, pre.poutre, pre.poteau, R.champs.nu, pre.C), pre.angle && (type === "pp" || estT(P(pre.poteau))) ? "nœud d'angle" : "", pre.bout ? "extrémité de poutre" : ""].filter(Boolean).join(", ");
-    ASM.LIEN.renvoyer(pre.cle, { t: Date.now(), u: R.u, emp: pre.emp, type, auto: true, pr: true, desc: R.desc, comb: pre.C[R.k].nom, modifie: false, partiel: !!nc, nonCouverts: nc, champs: R.champs, poutre: pre.poutre, poteau: pre.poteau, qt: quantites(R.D, type) }); return R;
+    ASM.LIEN.renvoyer(pre.cle, { t: Date.now(), u: R.u, emp: pre.emp, type, auto: true, pr: true, trus: true, desc: R.desc, comb: pre.C[R.k].nom, modifie: false, partiel: !!nc, nonCouverts: nc, champs: R.champs, poutre: pre.poutre, poteau: pre.poteau, qt: quantites(R.D, type) }); return R;
   }
   /* pièces d'un nœud pour la nomenclature : { tole: [[désignation, nombre]], boulons: [désignation, nombre] | null } */
   function quantites(D, type) {
@@ -151,6 +157,6 @@ const CONC = (() => {
     if (rd) tole.push([`Raidisseur ${Math.floor((S.b - S.tw) / 2)} × ${Math.floor(S.h - 2 * S.tf)} × ${D.raid.ts} (${S.n})`, (type === "tete" ? 4 : 2 * ((D.raid.t ? 1 : 0) + (D.raid.c ? 1 : 0))) / k]);
     return { tole, boulons: [`Boulon ${D.boulon} classe ${D.classe} (écrou, rondelles)`, D.rangees.length * 2] };
   }
-  return { gorgePR, gorgeRaid, descS, descB, concevoir, evaluer, typeNoeud, extremes, nonCouverts, enregistrer, quantites, DIAM, TOLES };
+  return { gorgePR, gorgeRaid, descS, descB, concevoir, evaluer, typeNoeud, extremes, nonCouverts, enregistrer, quantites, DIAM, TOLES, perime };
 })();
 if (typeof module !== "undefined") module.exports = CONC;
