@@ -4,7 +4,7 @@
    Relit le modèle (.nas, écrit par NASTR) et le fichier de résultats d'Inventor Nastran (.OUT, texte), puis vérifie les composants à l'Eurocode :
    - tôles : déformation plastique équivalente ≤ 5 % (NF EN 1993-1-5 annexe C, §C.8, valeur recommandée) ;
    - boulons : traction, poinçonnement, cisaillement, interaction et pression diamétrale (NF EN 1993-1-8 Tab. 3.4), efforts des CBAR ;
-   - cordons d'angle : méthode directionnelle (§4.5.3.2), efforts nodaux (GPFORCE) des éléments de la pièce attachée le long du cordon.
+   - cordons d'angle : méthode directionnelle (§4.5.3.2), efforts nodaux (GPFORCE) des éléments de la pièce attachée, moyennés sur un tronçon de max(30 mm ; 6·a) (choix FIP d'après le §4.5.1 (2)).
    Le modèle donne les efforts, l'Eurocode les résistances : une charge de ruine du modèle n'est jamais prise comme résistance.
    Un calcul arrêté avant 100 % de la charge (E5076) est refusé, même si le dernier état imprimé respecte les critères.
    ===================================================================== */
@@ -26,11 +26,12 @@ const NASOUT = (() => {
   /* tableaux du .OUT : le titre (lettres espacées) ouvre un tableau, tout autre titre le ferme ; un nouvel incrément remplace le précédent */
   const TITRES = [["NONLINEARSTRESSESINQUADELEMENTS", "nl"], ["FORCESINBARELEMENTS", "bar"], ["FORCESINRODELEMENTS", "rod"], ["GRIDPOINTFORCEBALANCE", "gp"], ["FORCESOFSINGLE-POINTCONSTRAINT", "spc"]];
   function sortie(txt, voulu) {
-    const R = { inc: 0, charge: 0, chargeRes: 0, arret: "", nl: new Map(), bar: new Map(), rod: new Map(), gp: new Map(), spc: new Map(), avert: 0 }; let mode = "", grille = 0, elem = 0;
+    const R = { inc: 0, charge: 0, chargeRes: 0, arret: "", nl: new Map(), bar: new Map(), rod: new Map(), gp: new Map(), spc: new Map(), avert: 0 }; let mode = "", der = "", grille = 0, elem = 0;
     for (const l of String(txt).split(/\r?\n/)) { const s = l.trim(); if (!s) continue; let m;
-      if ((m = s.match(/LOAD INCREMENT\s*=\s*(\d+)\s+LOAD\s*=\s*([-+.\dE]+)/i))) { R.inc = +m[1]; R.charge = +m[2]; mode = ""; continue; }
+      if ((m = s.match(/LOAD INCREMENT\s*=\s*(\d+)\s+LOAD\s*=\s*([-+.\dE]+)/i))) { R.inc = +m[1]; R.charge = +m[2]; continue; }
       if (/\bE\d{4}\b/.test(s)) { if (/FATAL/.test(s)) { if (!R.arret) R.arret = s.slice(0, 160); } else if (/WARNING/.test(s)) R.avert++; continue; }
-      if (/^[A-Z](\s+[A-Z-]){6,}/.test(s)) { const c = s.replace(/\s+/g, ""), t = TITRES.find((q) => c.includes(q[0])); mode = t ? t[1] : ""; grille = elem = 0; if (t && R.chargeRes !== R.charge) { TITRES.forEach((q) => R[q[1]].clear()); R.chargeRes = R.charge; } continue; }
+      if (/^[A-Z](\s+[A-Z-]){6,}/.test(s)) { const c = s.replace(/\s+/g, ""), t = TITRES.find((q) => c.includes(q[0])); m = t ? t[1] : ""; if (m !== der) { grille = elem = 0; der = m; } mode = m;   /* saut de page : le même tableau continue, le nœud courant est gardé */
+        if (t && R.chargeRes !== R.charge) { TITRES.forEach((q) => R[q[1]].clear()); R.chargeRes = R.charge; } continue; }
       if (!mode) continue; const c = s.split(/\s+/);
       if (mode === "gp") { const i = c.indexOf("QUAD"); if (/^\d+$/.test(c[0]) && c.length >= 9 && i !== 1) grille = +c[0]; if (i > 0) { const e = +c[i - 1]; if (i >= 3) grille = +c[0]; if (voulu.has(e)) R.gp.set(e + "|" + grille, c.slice(i + 1, i + 7).map(num)); } continue; }
       if (c.some((x) => !/^[-+]?[\d.]/.test(x))) continue; const v = c.map(num);
@@ -51,7 +52,7 @@ const NASOUT = (() => {
         [["y", "z", Vy], ["z", "y", Vz]].forEach(([a, c, V]) => { const p1 = pas(a, c), p2 = pas(c, a), r = ASM.FbRd({ e1: bord(p, a), p1, e2: bord(p, c), p2: p2 < INF ? p2 : 0, d0, d: B.d, t: p.t, fu: p.ac.fu, fub, kt: 1 }), Fb = p1 < INF ? Math.min(r.vR, r.vI) : r.vR, u = V > 0 ? V / Fb : 0; if (u >= uB) { uB = u; FbRd = Fb; } }); });
       const u = { trac: Ft / FtRd, poin: Ft / BpRd, cis: Fv / FvRd, inter: ASM.interactionVT(Fv, FvRd, Ft, FtRd), press: uB }; return { ...b, Ft, Fv, FtRd, FvRd, BpRd, FbRd, taux: u, u: Math.max(...Object.values(u)) }; }); }
 
-  /* cordon : effort par mm à chaque nœud de la ligne (éléments de la pièce attachée) ; deux cordons d'angle : la moitié chacun, la flexion autour de la ligne en couple de bras t */
+  /* cordon : effort par mm sur le tronçon le plus chargé (éléments de la pièce attachée) ; deux cordons d'angle : la moitié chacun, la flexion autour de la ligne en couple de bras t */
   function cordons(M, S) {
     return M.cordons.map((c) => { const p0 = M.pieces.find((p) => p.pid === (M.Q.get(c.el[0]) || {}).p); if (!p0) return { nom: c.nom, err: "éléments absents du modèle" }; if (!(c.a > 0)) return { nom: c.nom, err: "gorge nulle" }; if (c.nb !== 2) return { nom: c.nom, a: c.a, err: "cordon d'un seul côté : non vérifié (excentrement, §4.12)" };
       const N = new Map(); let manque = false, dir = null;
@@ -60,8 +61,12 @@ const NASOUT = (() => {
       if (manque || !N.size) return { nom: c.nom, a: c.a, err: "forces nodales (GPFORCE) absentes du fichier" };
       const kn = 3 - c.k - dir, sup = M.pieces.find((p) => p.pid !== p0.pid && [...M.Q.values()].some((q) => q.p === p.pid && q.n.some((i) => N.has(i)))), ac = [p0, sup].filter(Boolean).map((p) => ASM.acier(p.nu, p.t)).reduce((a, b) => (b.fu < a.fu ? b : a));
       const fw = ac.fu / (ac.betaW * ASM.GAMMA.M2), fp = 0.9 * ac.fu / ASM.GAMMA.M2; let g = null, sL = 0; const T = V3();
-      N.forEach((r, i) => { sL += r.L; for (let k = 0; k < 3; k++) T[k] += r.f[k]; const q = r.f.map((v) => v / r.L), fn = q[kn] / 2, fl = q[dir] / 2, cp = Math.abs(q[3 + dir]) / p0.t;
-        [-1, 1].forEach((s) => [-1, 1].forEach((v) => { const fa = q[c.k] / 2 + s * cp, sg = (fa + v * fn) / (R2 * c.a), ta = (fa - v * fn) / (R2 * c.a), tl = fl / c.a, sw = Math.sqrt(sg * sg + 3 * (ta * ta + tl * tl)), u = Math.max(sw / fw, Math.abs(sg) / fp); if (!g || u > g.u) g = { u, sw, sPerp: Math.abs(sg), tPar: Math.abs(tl), noeud: i, pos: M.G.get(i) }; })); });
+      const taux = (q) => { let b = null; const fn = q[kn] / 2, fl = q[dir] / 2, cp = Math.abs(q[3 + dir]) / p0.t;
+        [-1, 1].forEach((s) => [-1, 1].forEach((v) => { const fa = q[c.k] / 2 + s * cp, sg = (fa + v * fn) / (R2 * c.a), ta = (fa - v * fn) / (R2 * c.a), tl = fl / c.a, sw = Math.sqrt(sg * sg + 3 * (ta * ta + tl * tl)), u = Math.max(sw / fw, Math.abs(sg) / fp); if (!b || u > b.u) b = { u, sw, sPerp: Math.abs(sg), tPar: Math.abs(tl) }; })); return b; };
+      const S2 = [...N].map(([i, r]) => ({ i, p: M.G.get(i), ...r })).sort((a, b) => a.p[dir] - b.p[dir]); let uPic = 0;
+      S2.forEach((r) => { sL += r.L; for (let k = 0; k < 3; k++) T[k] += r.f[k]; uPic = Math.max(uPic, taux(r.f.map((v) => v / r.L)).u); });
+      const Lm = Math.min(sL, Math.max(30, 6 * c.a));                                            // tronçon de calcul : plus petite longueur de cordon admise pour transmettre un effort (§4.5.1 (2)) ; choix FIP
+      for (let i = 0; i < S2.length; i++) { const f = [0, 0, 0, 0, 0, 0]; let l = 0, j = i; for (; j < S2.length && l < Lm - 1e-6; j++) { l += S2[j].L; S2[j].f.forEach((v, k) => { f[k] += v; }); } if (l < Lm - 1e-6) break; const x = taux(f.map((v) => v / l)); if (!g || x.u > g.u) g = { ...x, uPic, Lm: l, pos: S2[i].p, fin: S2[j - 1].p }; }
       return { nom: c.nom, a: c.a, L: sL, F: T, fw, fp, piece: p0.nom, ...g }; }); }
 
   /* analyse complète ; err : fichiers inexploitables */
