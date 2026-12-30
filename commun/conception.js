@@ -10,7 +10,7 @@
    Une disposition est retenue si le taux est ≤ taux visé et si le moteur n'émet aucune alerte (pinces et entraxes du Tab. 3.3, gorges du §4.5.2, élancements).
    Ordre de préférence (choix FIP, à confirmer), du plus simple au plus lourd à fabriquer :
      boulonné : sans raidisseur, puis raidisseurs en zone comprimée, puis partout ; platine affleurante avant débordante ; moins de rangées ; plus petit boulon ; platine la plus mince ;
-     soudé    : gorges de 3 mm augmentées une à une là où le cordon gouverne ; raidisseurs de l'épaisseur de tôle ≥ aile de la poutre.
+     soudé    : gorges à la pleine résistance de la tôle soudée (4.15), augmentées une à une là où le cordon gouverne ; raidisseurs de l'épaisseur de tôle ≥ aile de la poutre.
    Efforts C : ceux de la liaison S1 → AS2 (daN, daN·m) ; type 'sou' : au nu de la semelle du poteau.
    Résultat : { ok, u, k (combinaison déterminante), D (données du moteur), champs (saisie de la page AS2), desc, essais, motif (si échec), variantes }.
    Dépend de commun/data/profils.js, acier.js, assemblages.js, platine-about.js, poutre-tube.js, poutre-soudee.js.
@@ -37,6 +37,9 @@ const CONC = (() => {
   /* gorge de pleine résistance d'une paroi d'épaisseur t (cordons des deux côtés, CNC2M clause 3 (4)), plafonnée à 0,7 fois la pièce la plus mince */
   const gorgePR = (nu, t, tmin) => { const a = ASM.acier(nu, t), fw = ASM.limSoudure(nu); return Math.max(3, Math.min(Math.ceil(t * a.fy * Math.SQRT2 / (2 * fw * ASM.GAMMA.M0) - 0.05), Math.floor(0.7 * tmin + 0.25))); };
 
+  /* raidisseur d'un assemblage boulonné, sur les semelles du support : ts/2 au moins (règle d'origine), pleine résistance de la tôle si elle demande plus (S355) ; même règle dans la page AS2 */
+  const gorgeRaid = (nu, ts, tS) => Math.max(3, Math.round(ts / 2), gorgePR(nu, ts, Math.min(ts, tS)));
+
   /* ---- assemblages boulonnés ---- */
   function boulonne(o, type) {
     const tete = type === "tete", pb = P(o.poutre), pc = P(o.poteau), A = tete ? pc : pb, S = tete ? pb : pc, nu = o.nuance, cl = o.classe || "8.8", essais = { n: 0 }, bas = -Math.min(0, ...o.C.map((c) => c.M || 0)) > Math.max(0, ...o.C.map((c) => c.M || 0));   // bas : semelle basse la plus tendue (troisième rangée placée de ce côté) ; A : barre attachée (platine) ; S : support
@@ -58,7 +61,7 @@ const CONC = (() => {
             const I = R.filter((x) => x > 0 && x < h); if (I.some((x, i) => i && x - I[i - 1] < p - 1e-6)) break;
             const dh = hd ? dx + e : nu0, db = bd ? dx + e : nu0;
             const pl = { bp, hp: dh + h + db, tp, haut: dh }, com = { poutre: pb, poteau: pc, att: A, angle: 0, nuB: nu, platine: pl, w, rangees: R.map((x) => +x.toFixed(1)), boulon: bn, classe: cl, af, aw, jarret: null, hb: h, continu: false, inter: 0 };
-            const D = tete ? { ...com, tete: true, nuP: nu, raid: raid ? { ts, a: Math.max(3, Math.round(ts / 2)) } : null, deux: false } : { ...com, raid: { t: raid.includes("t"), c: raid.includes("c"), ts, a: Math.max(3, Math.round(ts / 2)) }, deux: !!o.deux };
+            const D = tete ? { ...com, tete: true, nuP: nu, raid: raid ? { ts, a: gorgeRaid(nu, ts, S.tf) } : null, deux: false } : { ...com, raid: { t: raid.includes("t"), c: raid.includes("c"), ts, a: gorgeRaid(nu, ts, S.tf) }, deux: !!o.deux };
             essais.n++; const E = evaluer(type, D, o.C); if (E.err) continue;
             const s = { u: E.u, k: E.k, r: E.r, D, alertes: E.alertes, raid, deb, ts };
             if (E.u <= o.cible && !E.alertes.length) trouve = s; else if (!meilleur || Math.max(E.u, E.alertes.length ? 1.001 : 0) < Math.max(meilleur.u, meilleur.alertes.length ? 1.001 : 0)) meilleur = s;
@@ -69,7 +72,7 @@ const CONC = (() => {
     if (!meilleur) return { ok: false, type, essais: essais.n, motif: `aucune disposition de boulons ne tient entre ${A.n} et ${S.n} (pinces et entraxes du Tab. 3.3, place de la clé) : choisir des profilés plus larges.` };
     return { ...fin(meilleur), ok: false, type, essais: essais.n, variantes: [], motif: meilleur.u > o.cible ? `meilleure disposition essayée à ${Math.round(meilleur.u * 100)} % (visé : ${Math.round(o.cible * 100)} %) : augmenter un profilé ou prévoir un jarret.` : "dispositions constructives non respectées : " + meilleur.alertes[0] };
   }
-  const descB = (D) => `platine ${D.platine.bp} × ${Math.round(D.platine.hp)} × ${D.platine.tp}, ${D.rangees.length * 2} ${D.boulon} ${D.classe}, a ${D.af} / ${D.aw} mm${D.tete ? (D.raid ? `, raidisseurs de la poutre ${D.raid.ts} mm` : "") : D.raid.c ? `, raidisseurs ${D.raid.ts} mm${D.raid.t ? "" : " (zone comprimée)"}` : ""}`;
+  const descB = (D) => `platine ${D.platine.bp} × ${Math.round(D.platine.hp)} × ${D.platine.tp}, ${D.rangees.length * 2} ${D.boulon} ${D.classe}, a ${D.af} / ${D.aw} mm${D.tete ? (D.raid ? `, raidisseurs de la poutre ${D.raid.ts} mm, a ${D.raid.a} mm` : "") : D.raid.c ? `, raidisseurs ${D.raid.ts} mm, a ${D.raid.a} mm${D.raid.t ? "" : " (zone comprimée)"}` : ""}`;
   function champsB(type, o, s) { const D = s.D;
     return { typ: type, pot: o.poteau, pou: o.poutre, nu: o.nuance, cfg: D.deux ? "2" : "1", ang: "0", jOn: false, tOn: false, tp: String(D.platine.tp), bp: String(D.platine.bp), dh: String(D.platine.haut), db: String(+(D.platine.hp - D.platine.haut - D.hb).toFixed(1)),
       boulon: D.boulon, classe: D.classe, w: String(D.w), rg: D.rangees.join(" ; "), af: String(D.af), aw: String(D.aw), ts: String(s.ts), ...(type === "tete" ? { rdT: s.raid } : { raid: s.raid }) }; }
@@ -93,7 +96,9 @@ const CONC = (() => {
   function soude(o) {
     if (estT(P(o.poteau))) return soudeTube(o);
     const pb = P(o.poutre), pc = P(o.poteau), nu = o.nuance, f7 = (t) => Math.max(3, Math.floor(0.7 * t + 0.25)), ts0 = TOLES_R.find((t) => t >= pb.tf - 0.01) || 30;
-    let g = { af: 3, aw: 3, a: 3, aa: 3, ts: ts0 }, n = 0, E, D, pos = "g";
+    /* gorges à la pleine résistance de la tôle soudée dès le départ (4.15), augmentées ensuite là où le cordon gouverne */
+    const rPR = (ts) => ({ a: gorgePR(nu, ts, Math.min(ts, pc.tf)), aa: gorgePR(nu, ts, Math.min(ts, pc.tw)) });
+    let g = { af: gorgePR(nu, pb.tf, Math.min(pb.tf, pc.tf)), aw: gorgePR(nu, pb.tw, Math.min(pb.tw, pc.tf)), ...rPR(ts0), ts: ts0 }, n = 0, E, D, pos = "g";
     const don = () => ({ sou: true, poutre: pb, att: pb, poteau: pc, angle: 0, alpha: 0, nuB: nu, nuC: nu, nuR: nu, af: g.af, aw: g.aw, rh: { ts: g.ts, a: g.a, aa: g.aa, dbl: true }, rb: { ts: g.ts, a: g.a, aa: g.aa, dbl: true }, pos });
     if (estH(pc) && PSO.geo(don()).err) pos = "c";
     const max = () => ({ af: f7(Math.min(pb.tf, pc.tf)), aw: f7(Math.min(pb.tw, pc.tf)), a: f7(Math.min(g.ts, pc.tf)), aa: f7(Math.min(g.ts, pc.tw)) });
@@ -102,7 +107,7 @@ const CONC = (() => {
       const mx = max(), T = {}; o.C.forEach((c) => { const r = PSO.calculer({ ...D, MEd: (c.M || 0) * 1e4, VEd: (c.V || 0) * 10, NEd: (c.N || 0) * 10 }); Object.entries(r.taux).forEach(([k, v]) => { T[k] = Math.max(T[k] || 0, v); }); });
       const lim = (k) => (k === "rEnt" ? Math.min(o.cible, 0.7) : o.cible);                  // cordon d'entrée du raidisseur : au-delà de 70 %, alerte de la qualification N-TM 1 s'il n'est pas à pleine résistance
       const L = Object.entries(T).filter(([k, v]) => CLE[k] && v > lim(k)).sort((x, y) => y[1] - x[1]); let bouge = false;
-      for (const [k] of L) { const q = CLE[k]; if (q === "ts") { const t = TOLES_R.find((x) => x > g.ts); if (t && t <= 2 * ts0) { g.ts = t; bouge = true; break; } } else if (g[q] < mx[q]) { g[q]++; bouge = true; break; } }
+      for (const [k] of L) { const q = CLE[k]; if (q === "ts") { const t = TOLES_R.find((x) => x > g.ts); if (t && t <= 2 * ts0) { g.ts = t; const q = rPR(t); g.a = Math.max(g.a, q.a); g.aa = Math.max(g.aa, q.aa); bouge = true; break; } } else if (g[q] < mx[q]) { g[q]++; bouge = true; break; } }
       if (!bouge) break; }
     const ok = E.u <= o.cible && !E.alertes.length, l = E.r.lignes.reduce((x, y) => (y.u > x.u ? y : x), { u: -1, n: "" });
     return { ok, u: E.u, k: E.k, D, type: "sou", essais: n + 1, desc: descS(D), variantes: [], champs: { typ: "sou", pot: o.poteau, pou: o.poutre, nu, cfg: "1", ang: "0", jOn: false, tOn: false, sAng: "0", sPos: pos, sAf: String(g.af), sAw: String(g.aw), sHt: String(g.ts), sHa: String(g.a), sHaa: String(g.aa), sHd: "2", sBt: String(g.ts), sBa: String(g.a), sBaa: String(g.aa), sBd: "2", sOk: "1" },
@@ -131,12 +136,12 @@ const CONC = (() => {
     crit.forEach((k) => { if (!L.length) return; const b = L.reduce((x, c) => (k(c) > k(x) ? c : x)); if (k(b) > 0 && !C.includes(b)) C.push(b); }); if (!C.length && L.length) C.push(L[0]); return C;
   }
   /* conception d'un nœud envoyé (même objet que l'envoi à AS2) et enregistrement du résultat dans fip.as2.retour, comme si AS2 l'avait renvoyé.
-     Un nœud déjà vérifié, à jour et sous sa limite (100 % ; 90 % sur un tube, règle FIP 4.14), est gardé (saisie faite à la main dans AS2) sauf forcer. */
+     Un nœud déjà vérifié, à jour et sous sa limite (100 % ; 90 % sur un tube, règle FIP 4.14), est gardé (saisie faite à la main dans AS2) sauf forcer. Une conception automatique d'avant la 4.15 (gorges sous la pleine résistance possibles) est refaite. */
   function enregistrer(pre, cible, forcer) {
-    const anc = ASM.LIEN.retour(pre.cle); if (!forcer && anc && anc.emp === pre.emp && !anc.modifie && anc.u <= ASM.limTaux(anc) + 1e-9) return { garde: true, ok: true, u: anc.u, desc: anc.desc };
+    const anc = ASM.LIEN.retour(pre.cle); if (!forcer && anc && !(anc.auto && !anc.pr && !estT(P(anc.poteau))) && anc.emp === pre.emp && !anc.modifie && anc.u <= ASM.limTaux(anc) + 1e-9) return { garde: true, ok: true, u: anc.u, desc: anc.desc };
     const type = pre.type || "pp", R = concevoir({ type, poutre: pre.poutre, poteau: pre.poteau, nuance: pre.nuance, C: pre.C, cible, deux: pre.deux, angle: pre.angle, bout: pre.bout, face: pre.face }); if (!R.D) return R;
     const nc = [nonCouverts(type, pre.poutre, pre.poteau, R.champs.nu, pre.C), pre.angle && (type === "pp" || estT(P(pre.poteau))) ? "nœud d'angle" : "", pre.bout ? "extrémité de poutre" : ""].filter(Boolean).join(", ");
-    ASM.LIEN.renvoyer(pre.cle, { t: Date.now(), u: R.u, emp: pre.emp, type, auto: true, desc: R.desc, comb: pre.C[R.k].nom, modifie: false, partiel: !!nc, nonCouverts: nc, champs: R.champs, poutre: pre.poutre, poteau: pre.poteau, qt: quantites(R.D, type) }); return R;
+    ASM.LIEN.renvoyer(pre.cle, { t: Date.now(), u: R.u, emp: pre.emp, type, auto: true, pr: true, desc: R.desc, comb: pre.C[R.k].nom, modifie: false, partiel: !!nc, nonCouverts: nc, champs: R.champs, poutre: pre.poutre, poteau: pre.poteau, qt: quantites(R.D, type) }); return R;
   }
   /* pièces d'un nœud pour la nomenclature : { tole: [[désignation, nombre]], boulons: [désignation, nombre] | null } */
   function quantites(D, type) {
@@ -146,6 +151,6 @@ const CONC = (() => {
     if (rd) tole.push([`Raidisseur ${Math.floor((S.b - S.tw) / 2)} × ${Math.floor(S.h - 2 * S.tf)} × ${D.raid.ts} (${S.n})`, (type === "tete" ? 4 : 2 * ((D.raid.t ? 1 : 0) + (D.raid.c ? 1 : 0))) / k]);
     return { tole, boulons: [`Boulon ${D.boulon} classe ${D.classe} (écrou, rondelles)`, D.rangees.length * 2] };
   }
-  return { descS, descB, concevoir, evaluer, typeNoeud, extremes, nonCouverts, enregistrer, quantites, DIAM, TOLES };
+  return { gorgePR, gorgeRaid, descS, descB, concevoir, evaluer, typeNoeud, extremes, nonCouverts, enregistrer, quantites, DIAM, TOLES };
 })();
 if (typeof module !== "undefined") module.exports = CONC;
