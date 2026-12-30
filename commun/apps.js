@@ -227,7 +227,7 @@ const CALC_APPS = [
   {
     code: "PS1",
     titre: "Passerelle droite et escaliers industriels",
-    description: "Passerelle droite sur poteaux avec 0, 1 ou 2 escaliers : marches selon Blondel (auto ou imposé), limons en plat ou en profilé, caillebotis 30 × 30 / 30 × 19 (catalogue JK Technic), garde-corps industriels fixés à l'anglaise, contreventements des volées et des poteaux (croix, V, buton, bracons ; auto ou choisis), fréquences propres, vent, séisme (forces latérales, composante verticale en zone 5, données de C1), modèle 3D, efforts aux assemblages avec envoi vers AS1 et retour du taux, renvoi vers AS2, descente de charges vers AN1 avec retour du taux, plan d'ensemble A3 et nomenclature.",
+    description: "Passerelle droite sur poteaux avec 0, 1 ou 2 escaliers : marches selon Blondel (auto ou imposé), limons en plat ou en profilé, caillebotis 30 × 30 / 30 × 19 (catalogue JK Technic), garde-corps industriels fixés à l'anglaise (montant, lisse supérieure, boulons), contreventements des volées et des poteaux (croix, V, buton, bracons ; auto ou choisis), fréquences propres, vent, séisme (forces latérales, composante verticale en zone 5, données de C1), modèle 3D, efforts aux assemblages avec envoi vers AS1 et retour du taux, renvoi vers AS2, descente de charges vers AN1 avec retour du taux, plan d'ensemble A3 et nomenclature.",
     url: "passerelle/",
     categorie: "acier",
     normes: ["NF E 85-014 / 85-015", "NF EN ISO 14122-2/-3", "NF EN 1993-1-1 + AN", "NF EN 1998-1 + AN", "Guide RAGE 2014", "APS/APD"],
@@ -372,7 +372,7 @@ const CALC_APPS = [
   {
     code: "Q1",
     titre: "Charges d'exploitation",
-    description: "Catégories A à E, H, passerelles et escaliers industriels (ISO 14122, NF E 85-015), charges concentrées, cloisons mobiles, garde-corps (Eurocode, NF E 85-015), coefficients ψ.",
+    description: "Catégories A à E (E2-a, E2-b, E2-c), H, passerelles et escaliers industriels (NF E 85-014, NF E 85-015, ISO 14122), charges concentrées, cloisons mobiles, garde-corps (Eurocode en kN/m ; NF E 85-015 et ISO 14122-3 en force ponctuelle), coefficients ψ.",
     url: "charges-exploitation/",
     categorie: "clim",
     normes: ["NF EN 1991-1-1 + AN", "NF E 85-015", "NF EN ISO 14122"],

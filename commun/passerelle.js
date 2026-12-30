@@ -395,8 +395,13 @@ const PASS = (() => {
     if ([gc.palA, gc.palB, gc.volA, gc.volB].some(Boolean)) {
       const refG = RF.rGc;
       L.push({ n: `Garde-corps : montant ${gc.montant.n} à l'anglaise (entraxe ${fmtN(gc.e, 2)} m)`, ref: `${refG} · M = ${fmtN(kU, 2)}·F·e·(h + d) = ${fmtN(kU, 2)} × ${fmtN(gc.F, 2)} × ${fmtN(gc.e, 2)} × ${fmtN(bras, 2)} ; résistance élastique W<sub>el</sub>·f<sub>y</sub>`, val: fmtN(MEd, 2) + " kN·m", lim: fmtN(MRd, 2) + " kN·m", r: MEd / MRd });
-      L.push({ n: "Garde-corps : flèche en tête sous F = " + fmtN(gc.F * 1000, 0) + " N/m", ref: `${refG} · f = ${kS === 1 ? "" : fmtN(kS, 1) + "·"}F·e·(h + d)³/(3·E·I) ≤ 30 mm (montant seul, support supposé rigide)`, val: fmtN(fl, 1) + " mm", lim: "30 mm", r: fl / 30 });
-      L.push({ n: `Garde-corps : boulons de fixation à l'anglaise (2 × M${gc.d} cl. ${gc.cl}, entraxe ${fmtN(gc.zb * 1000, 0)} mm)`, ref: `NF EN 1993-1-8 Tab. 3.4 · F<sub>t,Ed</sub> = M/z ≤ F<sub>t,Rd</sub> = 0,9·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> (levier non compté)`, val: fmtN(Fb, 1) + " kN", lim: fmtN(FtRd, 1) + " kN", r: Fb / FtRd }); }
+      L.push({ n: "Garde-corps : flèche en tête de montant sous F = " + fmtN(gc.F * 1000, 0) + " N/m × e", ref: `${refG} · f = ${kS === 1 ? "" : fmtN(kS, 1) + "·"}F·e·(h + d)³/(3·E·I) ≤ 30 mm (montant seul, support supposé rigide)`, val: fmtN(fl, 1) + " mm", lim: "30 mm", r: fl / 30 });
+      L.push({ n: `Garde-corps : boulons de fixation à l'anglaise (2 × M${gc.d} cl. ${gc.cl}, entraxe ${fmtN(gc.zb * 1000, 0)} mm)`, ref: `NF EN 1993-1-8 Tab. 3.4 · F<sub>t,Ed</sub> = M/z ≤ F<sub>t,Rd</sub> = 0,9·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> (levier non compté)`, val: fmtN(Fb, 1) + " kN", lim: fmtN(FtRd, 1) + " kN", r: Fb / FtRd });
+      // lisse supérieure (4.08) : force F = 300·e CONCENTRÉE à mi-portée entre deux montants (NF E 85-015 §7.3.2.1 ; NF EN ISO 14122-3 §8.2.1, position 2), lisse sur deux appuis simples (prudent si elle est continue)
+      if (gc.lisse) { const pl = gc.lisse, Wl = pl.Wely, Il = pl.Iy * 1e4, Ml = kU * FU * gc.e / 4, MlRd = Wl * 1e-6 * fy * 1e3, fll = kS * FU * 1e3 * (gc.e * 1000) ** 3 / (48 * E * Il), ft = fll + fl / 2;   // flèche au point chargé : lisse + F/2 sur chaque montant
+        Object.assign(G, { Ml, MlRd, fll, flt: ft });
+        L.push({ n: `Garde-corps : lisse supérieure ${pl.n} (portée ${fmtN(gc.e, 2)} m)`, ref: `${refG} · force concentrée à mi-portée, deux appuis simples : M = ${fmtN(kU, 2)}·F·e/4, F = ${fmtN(gc.F, 2)} × ${fmtN(gc.e, 2)} = ${fmtN(FU, 3)} kN ; résistance élastique W<sub>el</sub>·f<sub>y</sub>`, val: fmtN(Ml, 2) + " kN·m", lim: fmtN(MlRd, 2) + " kN·m", r: Ml / MlRd });
+        L.push({ n: "Garde-corps : flèche au milieu de la lisse supérieure", ref: `${refG} · f = ${kS === 1 ? "" : fmtN(kS, 1) + "·"}F·e³/(48·E·I) + f<sub>montant</sub>/2 ≤ 30 mm (lisse ${fmtN(fll, 1)} mm + montants ${fmtN(fl / 2, 1)} mm)`, val: fmtN(ft, 1) + " mm", lim: "30 mm", r: ft / 30 }); } }
     return { lignes: L, cail, marche: mar, gc: G };
   }
 
@@ -631,7 +636,7 @@ const PASS = (() => {
     if (nE && Bl.nMarches) L.push({ des: `Marche caillebotis ${m.L} × ${m.prof}, porteurs ${m.por}, nez antidérapant${m.std ? "" : " (sur mesure)"}`, sec: "", n: nE * Bl.nMarches, L: W, m: m.masse * nE * Bl.nMarches, mat: "S235JR galva." });
     const lgGC = (gc.palA ? Gm.L : 0) + (gc.palB ? Gm.L : 0) + nE * ((gc.volA ? Bl.Ls : 0) + (gc.volB ? Bl.Ls : 0)) + (gc.bout ? (2 - nE) * W : 0);
     const nMont = [gc.palA, gc.palB].filter(Boolean).length * (Math.ceil(Gm.L / gc.e) + 1) + nE * [gc.volA, gc.volB].filter(Boolean).length * (Math.ceil(Bl.Ls / gc.e) + 1) + (gc.bout ? (2 - nE) * 2 : 0);
-    if (lgGC > 0) L.push({ des: `Garde-corps à l'anglaise, ${nMont} montants ${gc.montant.n}`, sec: "", n: 1, L: lgGC, m: gc.g * lgGC / g0 * 1000, mat: nu });
+    if (lgGC > 0) L.push({ des: `Garde-corps à l'anglaise, ${nMont} montants ${gc.montant.n}${gc.lisse ? `, lisse supérieure ${gc.lisse.n}` : ""}`, sec: "", n: 1, L: lgGC, m: gc.g * lgGC / g0 * 1000, mat: nu });
     return { lignes: L, acier, total: L.reduce((s, l) => s + l.m, 0), lgGC, nMont };
   }
 
