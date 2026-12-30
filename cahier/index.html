@@ -584,7 +584,7 @@ function bom(){
       if(t.liaison&&t.liaison!=='etrier'){ const k=`Patin ${LN[t.liaison]} pour ${dn}`; E[k]=(E[k]||0)+q; if(t.guide&&t.guide!=='non'){ const kg=`Guide latéral (${GN[t.guide]}) pour ${dn}`; E[kg]=(E[kg]||0)+2*q; } }
       if(t.cale){ const kc=`Cale PTFE ép. 10 ${t.liaison&&t.liaison!=='etrier'?'sous patin':'percée au passage de l\'étrier'} pour ${dn}`; E[kc]=(E[kc]||0)+q; }
       if(!t.d) return; const k=`Étrier M${t.d} pour ${dn}`; E[k]=(E[k]||0)+q; });
-    as2Type(T).forEach(o=>{ if(!o.C||!q||!(r.as2||[]).some(x=>x.lib===o.lib&&x.C)) return; if(!o.r||!o.r.qt){ nAs+=q; return; } const av=o.jour&&o.r.u<=1?'':' (AS2 : à relancer)';
+    as2Type(T).forEach(o=>{ if(!o.C||!q||!(r.as2||[]).some(x=>x.lib===o.lib&&x.C)) return; if(!o.r||!o.r.qt){ nAs+=q; return; } const av=o.jour&&o.r.u<=ASM.limTaux(o.r)+1e-9?'':' (AS2 : à relancer)';
       o.r.qt.tole.forEach(([d,n])=>{ PL[d+av]=(PL[d+av]||0)+n*q; }); if(o.r.qt.boulons){ const [d,n]=o.r.qt.boulons; FX[d+av]=(FX[d+av]||0)+n*q; } });
     const AN=r.an1?an1Type(T):[];
     (r.appuis||[]).forEach(a=>{ const fm=(r.fix||{}).mode||'chev';
@@ -632,11 +632,11 @@ const preAS2CS=(T,o)=>({t:Date.now(),...(o.type?{type:o.type}:{}),src:`cahier ${
 /* ouverture dans AS2 : la saisie déjà faite pour ce nœud (depuis S1) est reprise sous la clé du cahier */
 function ouvrirAS2CS(ti,lib){ const T=K.types[ti], o=as2Type(T).find(x=>x.lib===lib); if(!o||!o.C) return; if(o.r&&o.cle!==o.cleCS&&!ASM.LIEN.retour(o.cleCS)) ASM.LIEN.renvoyer(o.cleCS,{...o.r,emp:o.jour?o.empCS:o.r.emp}); if(ASM.LIEN.envoyer(preAS2CS(T,o))) location.href='../assemblages/'; }
 let CONC_KO={};
-function concevoirCS(ti){ const T=K.types[ti]; as2Type(T).forEach(o=>{ if(!o.C||(o.jour&&o.r.u<=1)) return; const R=CONC.enregistrer(preAS2CS(T,o),o.cible||0.9); if(R.ok) delete CONC_KO[o.cleCS]; else CONC_KO[o.cleCS]={emp:o.empCS,motif:R.motif}; }); tout(); }
+function concevoirCS(ti){ const T=K.types[ti]; as2Type(T).forEach(o=>{ if(!o.C||(o.jour&&o.r.u<=ASM.limTaux(o.r)+1e-9)) return; const R=CONC.enregistrer(preAS2CS(T,o),o.cible||0.9); if(R.ok) delete CONC_KO[o.cleCS]; else CONC_KO[o.cleCS]={emp:o.empCS,motif:R.motif}; }); tout(); }
 const texteAS2=o=>!o.C?h(o.hors||''):!o.r?'non conçu':`${h(o.r.desc||'')} – taux ${isFinite(o.r.u)?f(o.r.u*100,0)+' %':'—'}${o.r.partiel?' (non couverts : '+h(o.r.nonCouverts||'')+')':''}${o.jour?'':' – <b>à relancer</b> (efforts modifiés)'}`;
 function ligneAS2(T,ti){ if(T.kind==='spe'||!resumeT(T)) return ''; const C=T.configs.filter(c=>c.resume); if(!C.length) return ''; const t='<b>🔩 Assemblages (AS2)</b>';
   if(C.some(c=>!c.resume.as2)) return `<div class="an1">${t} : <span class="note">« ⟳ Recalculer tout » pour activer le lien avec AS2</span></div>`;
-  const L=as2Type(T); if(!L.length) return ''; const N=L.filter(o=>o.C), aF=N.filter(o=>!(o.jour&&o.r.u<=1)).length;
+  const L=as2Type(T); if(!L.length) return ''; const N=L.filter(o=>o.C), aF=N.filter(o=>!(o.jour&&o.r.u<=ASM.limTaux(o.r)+1e-9)).length;
   return `<div class="an1">${t} ${aF?`<button type="button" class="sec" data-conc="${ti}" title="Cherche l'assemblage le plus simple qui passe sous l'enveloppe de toutes les configurations du type">⚙️ Concevoir (${aF})</button>`:''}${T.configs.length>C.length?` <span class="note">(${T.configs.length-C.length} configuration(s) à recalculer : enveloppe incomplète)</span>`:''}${L.map(o=>!o.C?`<div class="an1l"><span class="note">${h(o.lib)} : ${h(o.hors)}</span></div>`:
     `<div class="an1l"><button type="button" class="sec" data-as2="${ti}" data-as2l="${h(o.lib)}">${h(o.lib)} → AS2</button> ${ASM.LIEN.badge(o.cle,o.emp)}${CONC_KO[o.cleCS]&&CONC_KO[o.cleCS].emp===o.empCS?`<span class="note" style="color:#c0141c">Pas de solution automatique : ${h(CONC_KO[o.cleCS].motif)}</span>`:''}</div>`).join('')}</div>`; }
 

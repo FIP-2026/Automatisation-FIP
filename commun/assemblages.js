@@ -82,6 +82,8 @@ const ASM = (() => {
   /* ---- liaison des modules du projet avec AS2 (3.30) : aller fip.as2.pre (envoi ponctuel, effacé à la lecture), retour fip.as2.retour[clé] ----
      envoi : { t, src, srcCourt, retour (lien), cle, emp (empreinte des efforts), poutre, poteau, nuance, deux, angle (nœud d'angle), C:[{ nom, M, V, M2, N, Vy, Mz, T, sis }] (daN, daN·m), info }
      retour : { t, u, emp, desc, comb, modifie, partiel, nonCouverts, champs (saisie du nœud, restituée à la réouverture), poutre, poteau } */
+  /* règle FIP (4.14, accord de l'utilisateur du 30/12/2026, essais Nastran du même jour) : taux ≤ 90 % pour une barre soudée sur un tube ; n'est pas une exigence de la NF EN 1993-1-8 */
+  const LIM_TUBE = 0.9, limTaux = (r) => (r && r.type === "sou" && /^(SHS|RHS)/.test(r.poteau || "") ? LIM_TUBE : 1);
   const lienModule = (PRE, RET, CODE) => {
     const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const lire = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -91,8 +93,8 @@ const ASM = (() => {
     const retour = (cle) => (lire(RET) || {})[cle] || null;
     const renvoyer = (cle, o) => { const R = lire(RET) || {}; R[cle] = o; try { localStorage.setItem(RET, JSON.stringify(R)); } catch (e) { } };
     function badge(cle, emp) { const r = retour(cle); if (!r) return `<span class="note">non vérifié dans ${CODE}</span>`;
-      const ok = isFinite(r.u) && r.u <= 1, perime = emp && r.emp !== emp, d = new Date(r.t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-      return `<span style="font-weight:700;color:${perime || (ok && r.partiel) ? "#b26a00" : ok ? "#1d7a36" : "#c0141c"}">${perime ? "⚠" : ok ? (r.partiel ? "⚠" : "✔") : "✘"} ${CODE} : ${isFinite(r.u) ? Math.round(r.u * 100) + " %" : "non vérifiable"}</span> <span class="note">${esc(r.desc || "")} (${d})${r.partiel ? " – points non couverts par le nœud type : " + esc(r.nonCouverts || "") : ""}${r.modifie ? " – efforts modifiés dans " + CODE : ""}${perime ? " – efforts modifiés depuis : à relancer" : ""}</span>`; }
+      const lim = limTaux(r), ok = isFinite(r.u) && r.u <= lim + 1e-9, perime = emp && r.emp !== emp, d = new Date(r.t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      return `<span style="font-weight:700;color:${perime || (ok && r.partiel) ? "#b26a00" : ok ? "#1d7a36" : "#c0141c"}">${perime ? "⚠" : ok ? (r.partiel ? "⚠" : "✔") : "✘"} ${CODE} : ${isFinite(r.u) ? Math.round(r.u * 100) + " %" : "non vérifiable"}${lim < 1 && r.u > lim + 1e-9 && r.u <= 1 ? " (limite FIP 90 % sur tube)" : ""}</span> <span class="note">${esc(r.desc || "")} (${d})${r.partiel ? " – points non couverts par le nœud type : " + esc(r.nonCouverts || "") : ""}${r.modifie ? " – efforts modifiés dans " + CODE : ""}${perime ? " – efforts modifiés depuis : à relancer" : ""}</span>`; }
     return { PRE, RET, empreinte, envoyer, recevoir, retour, renvoyer, badge };
   };
   /* LIEN : AS2 ; LIEN1 (3.62) : même mécanisme pour AS1 (barre tendue : { t, src, srcCourt, retour, cle, emp, type, prof, NEd (kN), nuance } → { t, u, emp, desc, modifie }) */
@@ -183,5 +185,5 @@ const ASM = (() => {
     return { k11, k12, kc, K, kNotes, Kpr: K / kNotes, glis: (o.d0 || d) - d };
   }
 
-  return { rigAttache, LIEN, LIEN1, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
+  return { LIM_TUBE, limTaux, rigAttache, LIEN, LIEN1, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
 })();
