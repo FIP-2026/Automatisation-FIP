@@ -4,34 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.08"></script>
-<script src="../commun/suivi.js?v=4.08"></script>
-<script src="../commun/projet.js?v=4.08"></script>
+<script src="../commun/auth.js?v=4.09"></script>
+<script src="../commun/suivi.js?v=4.09"></script>
+<script src="../commun/projet.js?v=4.09"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.08">
+<link rel="stylesheet" href="../commun/calc.css?v=4.09">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=4.08"></script>
-<script src="../commun/data/tuyauterie.js?v=4.08"></script>
-<script src="../commun/libertes.js?v=4.08"></script>
-<script src="../commun/acier.js?v=4.08"></script>
-<script src="../commun/assemblages.js?v=4.08"></script>
-<script src="../commun/platine-about.js?v=4.08"></script>
-<script src="../commun/poutre-tube.js?v=4.08"></script>
-<script src="../commun/poutre-soudee.js?v=4.08"></script>
-<script src="../commun/conception.js?v=4.08"></script>
-<script src="../commun/barres3d.js?v=4.08"></script>
-<script src="../commun/data/gabarit-a3.js?v=4.08"></script>
-<script src="../commun/data/gabarit-a2.js?v=4.08"></script>
-<script src="../commun/dessin.js?v=4.08"></script>
-<script src="../commun/zip.js?v=4.08"></script>
-<script src="../commun/coefvent.js?v=4.08"></script>
-<script src="../commun/cahier.js?v=4.08"></script>
-<script src="../commun/chevilles.js?v=4.08"></script>
-<script src="../commun/topo.js?v=4.08"></script>
+<script src="../commun/data/profils.js?v=4.09"></script>
+<script src="../commun/data/tuyauterie.js?v=4.09"></script>
+<script src="../commun/libertes.js?v=4.09"></script>
+<script src="../commun/acier.js?v=4.09"></script>
+<script src="../commun/assemblages.js?v=4.09"></script>
+<script src="../commun/platine-about.js?v=4.09"></script>
+<script src="../commun/poutre-tube.js?v=4.09"></script>
+<script src="../commun/poutre-soudee.js?v=4.09"></script>
+<script src="../commun/conception.js?v=4.09"></script>
+<script src="../commun/barres3d.js?v=4.09"></script>
+<script src="../commun/data/gabarit-a3.js?v=4.09"></script>
+<script src="../commun/data/gabarit-a2.js?v=4.09"></script>
+<script src="../commun/dessin.js?v=4.09"></script>
+<script src="../commun/zip.js?v=4.09"></script>
+<script src="../commun/coefvent.js?v=4.09"></script>
+<script src="../commun/cahier.js?v=4.09"></script>
+<script src="../commun/chevilles.js?v=4.09"></script>
+<script src="../commun/topo.js?v=4.09"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -1922,16 +1922,17 @@ function appliquerC1(){
 function importerC1(){ appliquerC1(); calc(); }
 function remplirCr(sel){const fa=$('crFam').value;$('crProf').innerHTML=PROFILS.filter(p=>p.f===fa).sort((a,b)=>a.m-b.m).map(p=>`<option ${p.n===sel?'selected':''}>${p.n}</option>`).join('');}
 function remplirProfils(sel,i=''){const fa=$('fam'+i).value;$('prof'+i).innerHTML=PROFILS.filter(p=>p.f===fa).sort((a,b)=>a.m-b.m).map(p=>`<option ${p.n===sel?'selected':''}>${p.n}</option>`).join('');}
-/* valeurs par défaut de chaque type : vérifiées (taux ≤ taux cible, sans alerte) avec la tuyauterie d'exemple DN100 eau */
+/* valeurs par défaut de chaque type : vérifiées (taux ≤ taux cible, sans alerte) avec la tuyauterie d'exemple DN100 eau ;
+   L et Lplaf : SHS 100x100x5 depuis la 4.09, UPN 100 sur SHS 120 étant hors du domaine du Tab. 7.13 de la NF EN 1993-1-8 (b1/b0 = 0,42 < 0,5) */
 const DEFAUTS={sol:{Lm:1.0,pos:[0.8,0.45],p:['UPN','UPN 100']},plafond:{Lm:1.0,pos:[0.8,0.45],p:['UPN','UPN 100']},mur:{Lm:0.6,pos:[0.15,0.45],p:['UPN','UPN 100']},
-  T:{Lm:1.5,Lt:0.8,pos:[-0.2,0.2],fa:[200,200],p:['SHS','SHS 120x120x4'],p2:['UPN','UPN 100']},L:{Lm:1.5,Lt:0.5,nc:2,hc:0.5,pos:[0.3,0.3],cons:[1,2],fa:[200,200],p:['SHS','SHS 120x120x4'],p2:['UPN','UPN 100']},
+  T:{Lm:1.5,Lt:0.8,pos:[-0.2,0.2],fa:[200,200],p:['SHS','SHS 120x120x4'],p2:['UPN','UPN 100']},L:{Lm:1.5,Lt:0.5,nc:2,hc:0.5,pos:[0.3,0.3],cons:[1,2],fa:[200,200],p:['SHS','SHS 100x100x5'],p2:['UPN','UPN 100']},
   U:{Lm:1.2,Lt:1.0,pos:[0.3,0.7],p:['UPN','UPN 100'],p2:['UPN','UPN 100']},murJ:{Lm:0.8,Lt:0.6,hj:0.6,pos:[0.3,0.6],p:['UPN','UPN 100'],p2:['UPN','UPN 80']},
   Lmur:{Lm:1.2,Lt:1.0,pos:[0.3,0.7],p:['UPN','UPN 100'],p2:['UPN','UPN 100']},
   UUd:{Lm:1.6,Lt:1.2,hUU:0.6,W2:0.6,eUU:0.35,pos:[0.2,0.15,0.4,0.6],niv:['h','b','h','b'],p:['UPN','UPN 120'],p2:['UPN','UPN 180']},
   UU:{Lm:1.5,Lt:1.0,hUU:0.6,pos:[0.35,0.35,0.65,0.65],niv:['h','b','h','b'],p:['UPN','UPN 120'],p2:['UPN','UPN 100']},
   murA:{Lm:0.6,pos:[0.35,0.55],p:['L','L 60x60x6']},
   TS:{Lm:0.05,Lt:1.155,pos:[0.158,0.438],fa:[160,100],p:['UPN','UPN 100'],p2:['UPN','UPN 100']},
-  Lplaf:{Lm:1.2,Lt:0.5,nc:2,hc:0.4,pos:[0.3,0.3],cons:[1,2],fa:[200,200],p:['SHS','SHS 120x120x4'],p2:['UPN','UPN 100']}};
+  Lplaf:{Lm:1.2,Lt:0.5,nc:2,hc:0.4,pos:[0.3,0.3],cons:[1,2],fa:[200,200],p:['SHS','SHS 100x100x5'],p2:['UPN','UPN 100']}};
 function appliquerDefauts(typ){
   const d=DEFAUTS[typ]; $('Lm').value=d.Lm; if(d.Lt) $('Lt').value=d.Lt; $('fa1').value=(d.fa||[120,120])[0]; $('fa2').value=(d.fa||[120,120])[1];   // entraxes : fixations hors de l'emprise du profilé if(d.hj) $('hj').value=d.hj; if(d.nc){$('nc').value=d.nc;$('hc').value=d.hc;}
   tuyaux.forEach((t,i)=>{ if(['sol','plafond'].includes(typ)&&!LIBERTES.bloque(t.fonc,'Tr')) t.fonc='guide'; t.pos=i<d.pos.length?d.pos[i]:+(d.pos[d.pos.length-1]+0.25*(i-d.pos.length+1)).toFixed(2); t.cons=d.cons?(d.cons[i]||1):1; if(d.niv) t.niv=d.niv[i%d.niv.length]; });
@@ -2081,13 +2082,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=4.08"></script>
-<script src="../commun/aide.js?v=4.08"></script>
-<script src="../commun/notes.js?v=4.08"></script>
-<script src="ndc-s1.js?v=4.08"></script>
+<script src="../commun/replier.js?v=4.09"></script>
+<script src="../commun/aide.js?v=4.09"></script>
+<script src="../commun/notes.js?v=4.09"></script>
+<script src="ndc-s1.js?v=4.09"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=4.08"></script>
-<script src="../commun/export.js?v=4.08"></script>
+<script src="aide-s1.js?v=4.09"></script>
+<script src="../commun/export.js?v=4.09"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>
