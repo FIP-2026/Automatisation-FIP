@@ -4,34 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.12"></script>
-<script src="../commun/suivi.js?v=4.12"></script>
-<script src="../commun/projet.js?v=4.12"></script>
+<script src="../commun/auth.js?v=4.13"></script>
+<script src="../commun/suivi.js?v=4.13"></script>
+<script src="../commun/projet.js?v=4.13"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.12">
+<link rel="stylesheet" href="../commun/calc.css?v=4.13">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=4.12"></script>
-<script src="../commun/data/tuyauterie.js?v=4.12"></script>
-<script src="../commun/libertes.js?v=4.12"></script>
-<script src="../commun/acier.js?v=4.12"></script>
-<script src="../commun/assemblages.js?v=4.12"></script>
-<script src="../commun/platine-about.js?v=4.12"></script>
-<script src="../commun/poutre-tube.js?v=4.12"></script>
-<script src="../commun/poutre-soudee.js?v=4.12"></script>
-<script src="../commun/conception.js?v=4.12"></script>
-<script src="../commun/barres3d.js?v=4.12"></script>
-<script src="../commun/data/gabarit-a3.js?v=4.12"></script>
-<script src="../commun/data/gabarit-a2.js?v=4.12"></script>
-<script src="../commun/dessin.js?v=4.12"></script>
-<script src="../commun/zip.js?v=4.12"></script>
-<script src="../commun/coefvent.js?v=4.12"></script>
-<script src="../commun/cahier.js?v=4.12"></script>
-<script src="../commun/chevilles.js?v=4.12"></script>
-<script src="../commun/topo.js?v=4.12"></script>
+<script src="../commun/data/profils.js?v=4.13"></script>
+<script src="../commun/data/tuyauterie.js?v=4.13"></script>
+<script src="../commun/libertes.js?v=4.13"></script>
+<script src="../commun/acier.js?v=4.13"></script>
+<script src="../commun/assemblages.js?v=4.13"></script>
+<script src="../commun/platine-about.js?v=4.13"></script>
+<script src="../commun/poutre-tube.js?v=4.13"></script>
+<script src="../commun/poutre-soudee.js?v=4.13"></script>
+<script src="../commun/conception.js?v=4.13"></script>
+<script src="../commun/barres3d.js?v=4.13"></script>
+<script src="../commun/data/gabarit-a3.js?v=4.13"></script>
+<script src="../commun/data/gabarit-a2.js?v=4.13"></script>
+<script src="../commun/dessin.js?v=4.13"></script>
+<script src="../commun/zip.js?v=4.13"></script>
+<script src="../commun/coefvent.js?v=4.13"></script>
+<script src="../commun/cahier.js?v=4.13"></script>
+<script src="../commun/chevilles.js?v=4.13"></script>
+<script src="../commun/topo.js?v=4.13"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -278,7 +278,8 @@ function propsTuyau(t){
     return {De,ecal,Dc:De+2*ecal,qop,qeau,qvide,leger:(+t.rho||0)<1000,en,di,desc:`DN${P.dn} Sch ${t.sch} – Ø${De}×${en} – ${m.id}`};
   }
   De=+t.Dd||100; qop=+t.qd||0; qeau=qop;
-  return {De,ecal,Dc:De+2*ecal,qop,qeau,qvide:qop,leger:false,desc:`Ø${De} mm – q = ${f(qop,3)} kN/m (saisie)`};
+  const saisi=t.qdv!==''&&t.qdv!=null&&isFinite(+t.qdv), qvide=saisi?Math.min(Math.max(+t.qdv,0),qop):qop;   // q direct : poids à vide facultatif (4.13)
+  return {De,ecal,Dc:De+2*ecal,qop,qeau,qvide,videInconnu:!saisi,leger:false,desc:`Ø${De} mm – q = ${f(qop,3)} kN/m (saisie)`};
 }
 /* ---------- point fixe : estimation prudente de l'effort d'ancrage axial F_x (aide APS) ----------
    Δ = α·ΔT·L_r ; frottement F_f = μ·q·L_r (supports glissants / guidés de la ligne, côté le plus long)
@@ -329,7 +330,7 @@ function cartesTuyaux(){
       <div><label>Matériau</label><select data-k="mat">${opt(MATS.map(m=>[m.id,m.id]),t.mat)}</select></div>
       <div><label>Fluide</label><select data-k="fluide">${opt(FLUIDS_ORDRE.map(k=>[k,FLUIDS[k].n]),t.fluide)}</select></div>
       <div><label>ρ fluide (kg/m³)</label><input data-k="rho" type="number" value="${t.rho}"></div>`
-      :`<div><label>q tuyau rempli (kN/m)</label><input data-k="qd" type="number" step="0.01" value="${t.qd}"></div><div><label>Ø ext. (mm)</label><input data-k="Dd" type="number" value="${t.Dd}"></div>`}
+      :`<div><label>q tuyau rempli (kN/m)</label><input data-k="qd" type="number" step="0.01" value="${t.qd}"></div><div><label>q tuyau vide (kN/m)</label><input data-k="qdv" type="number" step="0.01" min="0" value="${t.qdv??''}" placeholder="inconnu" title="Poids à vide, calorifuge compris : situation « tuyauterie vide » (soulèvement). Sans valeur, cette ligne reste comptée pleine."></div><div><label>Ø ext. (mm)</label><input data-k="Dd" type="number" value="${t.Dd}"></div>`}
       <div><label>Calorifuge (mm)</label><input data-k="ecal" type="number" value="${t.ecal}"></div>
       ${t.mode==='base'?`<div><label>ρ calorifuge</label><input data-k="rhoCal" type="number" value="${t.rhoCal}"></div>`:''}
       <div><label>Portée tuyau (m)</label><input data-k="portee" type="number" step="0.1" value="${t.portee}"></div>
@@ -520,7 +521,7 @@ function geometrie(D){
 const CF_FAM=CV.cfFamilles();
 const cfProfil=(p,D)=>D.cfp!=null?D.cfp:(CF_FAM[p.f]??2.0);
 function casDeCharge(D,Gm){
-  const cas={}; ['G','FL','T','S','WY','WX','EP','EX','EY'].forEach(c=>cas[c]={charges:[],reparties:[]});
+  const cas={}; ['G','VI','FL','T','TV','S','WY','WX','EP','EX','EY'].forEach(c=>cas[c]={charges:[],reparties:[]});
   const add=(c,n,F)=>cas[c].charges.push({n,F}), rep=(c,b,q)=>cas[c].reparties.push({b,q});
   const transfert=(t,F)=>{const n=Gm.noeuds[t.n], r=[t.c[0]-n.x,t.c[1]-n.y,t.c[2]-n.z];
     return [F[0],F[1],F[2], r[1]*F[2]-r[2]*F[1], r[2]*F[0]-r[0]*F[2], r[0]*F[1]-r[1]*F[0]];};
@@ -528,7 +529,10 @@ function casDeCharge(D,Gm){
   for(const t of Gm.T){
     const P=t.P, Lp=+t.portee||0, G=P.qop*Lp+(+t.Gsup||0), d={nom:t.nom,G,T:[0,0,0],S:0,W:0,EP:0,E:0};
     add('G',t.n,transfert(t,[0,0,-G]));
-    if(D.cT){ const Ft=LIBERTES.efforts(t.fonc,G,t.mu,{x:t.fonc==='fixe'&&t.est?(ancrage(t,P).F||0):t.Fx,y:t.Fy,z:t.Fz}); d.T=Ft; add('T',t.n,transfert(t,Ft)); }   // libertés de l'appui (commun/libertes.js)
+    if(D.cT){ const Ft=LIBERTES.efforts(t.fonc,G,t.mu,{x:t.fonc==='fixe'&&t.est?(ancrage(t,P).F||0):t.Fx,y:t.Fy,z:t.Fz}); d.T=Ft; add('T',t.n,transfert(t,Ft));
+      if(P.qop>P.qvide){ const Gv=P.qvide*Lp+(+t.Gsup||0); d.TV=LIBERTES.efforts(t.fonc,Gv,t.mu,{x:t.fonc==='fixe'&&t.est?(ancrage(t,P).F||0):t.Fx,y:t.Fy,z:t.Fz}); } add('TV',t.n,transfert(t,d.TV||Ft)); }   // libertés de l'appui (commun/libertes.js)
+    // tuyauterie vide (4.13) : VI = fluide en service de toutes les lignes, retiré de G ; TV = T avec le frottement du poids à vide
+    d.VI=(P.qop-P.qvide)*Lp; if(d.VI>0) add('VI',t.n,transfert(t,[0,0,-d.VI]));
     if(D.cS){ d.S=D.mus*D.sk*P.Dc/1000*Lp; add('S',t.n,transfert(t,[0,0,-d.S])); }
     if(D.cW){ d.W=D.qp*D.cft*P.Dc/1000*Lp; add('WY',t.n,transfert(t,[0,d.W,0])); }
     // épreuve hydraulique (fluide moins dense que l'eau) : situation où le fluide de service est remplacé par l'eau, classée Q.
@@ -574,7 +578,7 @@ function stabilite(p,R,Lcr){
 function verifier(D){
   const Gm=geometrie(D), CC=casDeCharge(D,Gm), R={};
   for(const [c,v] of Object.entries(CC.cas)){
-    if(!v.charges.length&&!v.reparties.length) continue;
+    if(!v.charges.length&&!v.reparties.length||(c==='TV'&&!CC.cas.VI.charges.length)) continue;
     R[c]=Barres3D.resoudre({noeuds:Gm.noeuds,barres:Gm.barres.concat(Gm.rig||[]),appuis:Gm.app,charges:v.charges,reparties:v.reparties});
   }
   const actif=c=>!!R[c];
@@ -589,7 +593,10 @@ function verifier(D){
   const MAP={G:['G',1],'T+':['T',1],'T−':['T',-1],S:['S',1],'W+Y':['WY',1],'W−Y':['WY',-1],'W+X':['WX',1],'W−X':['WX',-1],EP:['EP',1]};
   const base=c=>{const o={};for(const [k,v] of Object.entries(c.f)){const [b,sg]=MAP[k];o[b]=(o[b]||0)+sg*v;} if(o.EP) o.FL=-(o.G||0); return o;};   // épreuve : G sans le fluide de service + γQ·eau
   const sism=[]; if(actif('EX')||actif('EY')) for(const [a,b] of [[1,0.3],[0.3,1]]) for(const sx of [1,-1]) for(const sy of [1,-1]) sism.push({nom:`1·G ${sx>0?'+':'−'} ${a===1?'':'0,3·'}E<sub>x</sub> ${sy>0?'+':'−'} ${b===1?'':'0,3·'}E<sub>y</sub>`,b:{G:1,EX:sx*a,EY:sy*b},type:'Sismique'});
-  const ELU=C.ELU.map(c=>({nom:c.nom,b:base(c),type:'ELU'})).concat(sism), CAR=C.CAR.map(c=>({nom:c.nom,b:base(c)}));
+  // situation transitoire « tuyauterie vide » : G sans le fluide, vent complet (pas de réduction, choix de l'utilisateur du 30/12/2026)
+  const baseV=c=>{ const o=base(c); o.VI=-o.G; if(o.T){ o.TV=o.T; delete o.T; } return o; };
+  const vide=actif('VI')?combinaisonsVide(C.ELU,['EP']).map(c=>({nom:c.nom,b:baseV(c),type:'ELU',vide:true})):[];
+  const ELU=C.ELU.map(c=>({nom:c.nom,b:base(c),type:'ELU'})).concat(vide,sism), CAR=C.CAR.map(c=>({nom:c.nom,b:base(c)}));
   const somme=(b,fn)=>{let o=null;for(const [c,k] of Object.entries(b)){if(!R[c]||!k)continue;const v=fn(R[c]);o=o?o.map((x,i)=>x+k*v[i]):v.map(x=>k*x);}return o||[0,0,0,0,0,0];};
   // résistances et stabilité par barre logique
   const PB=Gm.B.map(b=>{const Rs=resistances(b.p), p=b.p, P={b,R:Rs,St:stabilite(b.p,Rs,b.Lcr),rS:0,rV:0,rB:0,rT:0,rD:0,rW:0};
@@ -1135,9 +1142,9 @@ function lignesSoulevement(E){
   return [['ELU','ELU'],['SIS','Sismique']].filter(([k])=>E.UP[k]).map(([k,n])=>{ const u=E.UP[k];
     return {lib:u.up?`${n} – soulèvement maxi F<sub>z</sub>+`:`${n} – F<sub>z</sub> le moins descendant (pas de soulèvement)`,v:u.v,c:u.c,up:u.up}; });
 }
-const NOTE_SOULEV=`Cas de soulèvement F<sub>z</sub>+ : combinaison qui donne le plus grand F<sub>z</sub> vers le haut à l'appui, avec ses efforts <b>concomitants</b> (même combinaison) ; G pris à 1,0 quand il s'oppose au soulèvement, à 1,35 quand il y contribue (NF EN 1990 §6.4.3.2, éq. 6.10, et AN Tab. A1.2(B)). Le fluide en service est compris dans G : la situation « tuyauterie vide », qui peut soulever davantage, n'est pas étudiée. Équilibre statique (EQU, 0,9·G, Tab. A1.2(A)) à vérifier à part.`;
+const NOTE_SOULEV=`Cas de soulèvement F<sub>z</sub>+ : combinaison qui donne le plus grand F<sub>z</sub> vers le haut à l'appui, avec ses efforts <b>concomitants</b> (même combinaison) ; G pris à 1,0 quand il s'oppose au soulèvement, à 1,35 quand il y contribue (NF EN 1990 §6.4.3.2, éq. 6.10, et AN Tab. A1.2(B)). G<sub>vide</sub> : situation transitoire « tuyauterie vide » (montage, vidange ; §3.2), G sans le fluide de service, toutes les lignes vides à la fois, vent non réduit. Équilibre statique (EQU, 0,9·G, Tab. A1.2(A)) à vérifier à part.`;
 function ddc(V,env){
-  const cas=[['G','G – permanentes (tuyaux + profilés + équipements)'],['T','T – température (frottement, dilatation) ±'],['S','S – neige'],['WY','W<sub>y</sub> – vent transversal ±'],['WX','W<sub>x</sub> – vent longitudinal ±'],['FL','G<sub>fl</sub> – fluide en service (compris dans G, remplacé par l\'eau à l\'épreuve)'],['EP','E<sub>P</sub> – eau d\'épreuve (lignes à fluide moins dense que l\'eau)'],['EX','E<sub>x</sub> – séisme longitudinal ±'],['EY','E<sub>y</sub> – séisme transversal ±']];
+  const cas=[['G','G – permanentes (tuyaux + profilés + équipements)'],['VI','G<sub>fluide</sub> – fluide en service (compris dans G, retiré en situation « tuyauterie vide »)'],['T','T – température (frottement, dilatation) ±'],['TV','T<sub>vide</sub> – température, frottement du poids à vide ±'],['S','S – neige'],['WY','W<sub>y</sub> – vent transversal ±'],['WX','W<sub>x</sub> – vent longitudinal ±'],['FL','G<sub>fl</sub> – fluide en service (compris dans G, remplacé par l\'eau à l\'épreuve)'],['EP','E<sub>P</sub> – eau d\'épreuve (lignes à fluide moins dense que l\'eau)'],['EX','E<sub>x</sub> – séisme longitudinal ±'],['EY','E<sub>y</sub> – séisme transversal ±']];
   let h=`<div class="msg warn">⚠ Valeurs de <b>prédimensionnement (phase APS/APD)</b> : non valables pour exécution, à confirmer par les études d'exécution (efforts concomitants, détails d'assemblage, chevilles retenues).</div><div class="note">Efforts exercés <b>par le support sur l'ouvrage</b> à chaque appui, repère global : X = axe des tuyaux, Y = horizontal transversal, Z = vertical ↑ (F<sub>z</sub> &lt; 0 : vers le bas). Moments au point d'appui (nuls pour les rotations libres d'un appui articulé).</div>`;
   env.forEach((E,ia)=>{
     const a=E.a; h+=`<h3>${escH(a.lib)} – position (y = ${f(a.pt[1],2)} m ; z = ${f(a.pt[2],2)} m)</h3><table class="ddc"><tr><th>Cas (caractéristique)</th>${COMP.map(c=>`<th class="n">${c}</th>`).join('')}</tr>`;
@@ -1227,6 +1234,7 @@ function alertes(D,V){
   const tmin=num('rTmin',4), garde=num('rGarde',150), elanc=num('rElanc',200), lCons=num('rConsole',1.2), lMont=num('rMontant',2.5), dnB=num('rBerceau',250), bord=num('rBord',50), tors=num('rTors',30)/100;
   const Gm=V.Gm;
   V.PB.forEach(P=>{ if(P.R.cl===4) add('bloq',`Section de classe 4 – ${escH(P.b.lib)}`,`${escH(P.b.p.n)} : parois trop élancées, résistance non couverte par l'outil.`,'NF EN 1993-1-1 Tab. 5.2',P.b.role); });
+  { const L=Gm.T.filter(t=>t.P.videInconnu).map(t=>escH(t.nom)); if(L.length) add('warn',`Poids à vide non saisi – ${L.join(', ')}`,'Ligne en « q direct » sans « q tuyau vide » : elle reste comptée pleine dans la situation « tuyauterie vide », le soulèvement peut être sous-estimé. Saisir le poids à vide dans la carte de la tuyauterie.','NF EN 1990 §3.2 (situation transitoire), §6.4.3.2'); }
   // fixations de platine sous le profilé (accès écrou / soudure) : axe ≥ nu du profilé + 1,5·d dans au moins une direction
   if(!['crap','sand'].includes($('fix').value)) Gm.appuis.filter(a=>['sol','plafond','mur'].includes(a.k)).forEach(a=>{ const b=Gm.B.find(b=>[b.A,b.B].some(P=>Math.hypot(...P.map((v,i)=>v-a.pt[i]))<1e-6)); if(!b) return;
     const a1=num('fa1',120), a2=num('fa2',120), d=$('fix').value==='tige'?+$('tD').value:12, c=1.5*d, e1=b.ext([1,0,0])*1000, e2=b.ext(a.k==='mur'?[0,0,1]:[0,1,0])*1000;
@@ -1343,6 +1351,7 @@ function notes(D,V){
    <li>Prédimensionnement (APS/APD) ; les études d'exécution restent à la charge des entreprises. Cas complexes : Robot, Nastran, Hilti PROFIS.</li>
    <li>Modèle de barres 3D élastique au 1<sup>er</sup> ordre : platines encastrées (pieds, plafond, mur), traverse du L mural articulée sur le mur (translations et torsion bloquées), assemblages montant/traverse/consoles rigides et lignes moyennes concourantes. Charges des tuyaux appliquées à leur axe et transmises par bras rigides. Excentricité automatique : demi-emprise du profilé + rayon calorifugé + sabot.</li>
    <li>Longueurs de flambement (prudentes) : montants, suspentes et porte-à-faux L<sub>cr</sub> = 2L (y compris montants du U, pieds encastrés supposés à nœuds déplaçables hors plan) ; traverses entre appuis (U, L mural) L<sub>cr</sub> = L. Déplacements limités à min(L<sub>réf</sub>/n ; d<sub>max</sub>) avec L<sub>réf</sub> = longueur de la barre portant le tuyau (demi-traverse pour le T).</li>
+   <li>Tuyauterie vide (montage, vidange) : situation de projet transitoire (NF EN 1990 §3.2), ELU STR éq. 6.10 avec les mêmes coefficients (AN Tab. A1.2(B)(NF)) ; G sans le fluide de service, toutes les lignes vides à la fois, calorifuge et équipements conservés, frottement recalculé sur le poids à vide, vent non réduit. Vérifications ELS et sismiques : tuyauterie pleine.</li>
    <li>Combinaisons NF EN 1990 + AN : 6.10 (γ<sub>G</sub> = 1,35/1,0 ; γ<sub>Q</sub> = 1,5), chaque action variable dominante ; T (ψ = 0,6/0,5/0), neige, vent (0,6/0,2/0), directions ±X ±Y exclusives (supports muraux : vent transversal uniquement dirigé vers le mur, le mur masquant l'autre sens) ; épreuve (lignes à fluide moins dense que l'eau) : γ<sub>G</sub>·(G − G<sub>fl</sub>) + 1,5·E<sub>P</sub>, l'eau remplaçant le fluide de service, non combinée aux autres variables. Situation sismique : G + A<sub>Ed</sub>, 100 % / 30 % (EN 1998-1 §4.3.3.5.2), composante verticale non prise en compte.</li>
    <li>Vérifications NF EN 1993-1-1 : section (critère linéaire §6.2.1(7)), cisaillement + torsion de Saint-Venant (gauchissement négligé), stabilité simplifiée (k = 1 + 0,6·λ̄·n). Cornières : axes principaux, élastique, sans déversement. Tubes : courbe c (formés à froid, prudent).</li>
    <li>Gauchissement (profilés I et U) : bi-moment B = T·a·tanh(L<sub>e</sub>/a) avec gauchissement bloqué à l'encastrement (L<sub>e</sub> = L pour un porte-à-faux, L/2 entre appuis), σ<sub>w</sub> = B·ω/I<sub>w</sub>, ajouté aux taux de section et de stabilité (prudent, U traité comme un I). Raideur : pour une barre I / U encastrée (platine soudée), le modèle prend I<sub>t,eff</sub> = I<sub>t</sub>·L/(L − a·tanh(L/a)) (gauchissement bloqué à l'encastrement, libre à l'autre extrémité : prudent) ; les autres barres gardent la seule raideur de Saint-Venant.</li>
@@ -1397,8 +1406,8 @@ function badgeAN1S1(ia){ const pre=preAN1S1(ia); return pre?TOPO.badge(pre.cle,p
 function tableauTopoS1(V,h='h3'){ const Gm=V.Gm; return TOPO.tableaux(topoS1(V),{titres:h,assemblage:a=>{ const ap=Gm.appuis[a.ref]; return ap&&chevillable(ap.k)?`<button type="button" class="sec mini" onclick="ouvrirAN1(${a.ref})" title="Chevillage de la platine dans AN1">⚓ AN1</button> ${badgeAN1S1(a.ref)}`:'<span class="note">—</span>'; },note:'Repère global : X axe des tuyaux, Y transversal, Z vertical ascendant ; origine au premier appui. Nœuds aux extrémités de barres, aux appuis et aux jonctions ; une barre est découpée à chaque jonction. Numérotation indépendante du maillage de calcul (les points d\'application des tuyaux sont des nœuds de calcul supplémentaires).'}); }
 /* export vers Robot (commun/topo.js) : modèle numéroté, cas élémentaires (charges des tuyaux = forces concentrées sur barre, poids propre réparti), combinaisons */
 async function exportRobotS1(fmt){ if(!dernier) return; const {D,V}=dernier, Gm=V.Gm, t=topoS1(V), nd=n=>{ const q=Gm.noeuds[n]; return [q.x,q.y,q.z]; }, net=s=>String(s).replace(/<[^>]+>/g,'');
-  const NOM={G:'G – permanentes (tuyaux, profilés, équipements)',FL:'Gfl – fluide en service',T:'T – température (frottement, dilatation)',S:'S – neige',WY:'Wy – vent transversal',WX:'Wx – vent longitudinal',EP:'Ep – eau d\'épreuve',EX:'Ex – séisme longitudinal',EY:'Ey – séisme transversal'};
-  const NAT={G:'permanente',FL:'permanente',T:'exploitation (température)',S:'neige',WY:'vent',WX:'vent',EP:'exploitation (épreuve)',EX:'sismique',EY:'sismique'};
+  const NOM={G:'G – permanentes (tuyaux, profilés, équipements)',VI:'Gfluide – fluide en service (retiré, tuyauterie vide)',TV:'Tvide – température, frottement du poids à vide',FL:'Gfl – fluide en service',T:'T – température (frottement, dilatation)',S:'S – neige',WY:'Wy – vent transversal',WX:'Wx – vent longitudinal',EP:'Ep – eau d\'épreuve',EX:'Ex – séisme longitudinal',EY:'Ey – séisme transversal'};
+  const NAT={G:'permanente',VI:'permanente',TV:'exploitation (température)',FL:'permanente',T:'exploitation (température)',S:'neige',WY:'vent',WX:'vent',EP:'exploitation (épreuve)',EX:'sismique',EY:'sismique'};
   const cas=Object.entries(V.CC.cas).filter(([,v])=>v.charges.length||v.reparties.length).map(([id,v])=>({id,nom:NOM[id]||id,nature:NAT[id]||'',
     ponct:v.charges.map(c=>({P:nd(c.n),F:c.F})),rep:v.reparties.map(r=>({A:nd(Gm.barres[r.b].i),B:nd(Gm.barres[r.b].j),q:r.q}))}));
   const combis=V.ELU.map(c=>({nom:net(c.nom),type:c.type==='Sismique'?'ELU sismique':'ELU',f:c.b})).concat(V.CAR.map(c=>({nom:net(c.nom),type:'ELS caractéristique',f:c.b})));
@@ -2021,7 +2030,7 @@ function resumeS1(){                                     // résultats synthéti
     taux:V.gov.r,critere:V.gov.n.replace(/<[^>]+>/g,''),statut,bloq:nb,warn:nw,alertes:A.filter(a=>a.niv!=='info').map(a=>(a.niv==='bloq'?'⛔ ':'⚠ ')+a.titre.replace(/<[^>]+>/g,'')),
     tuyaux:V.Gm.T.map(t=>({nom:t.nom,ligne:t.ligne||'',desc:t.P.desc,G:V.CC.detail[V.Gm.T.indexOf(t)].G,barre:V.Gm.B[t.bi].lib,d:avecEtrier(t)?diamEtrier(t):0,liaison:liaisonT(t),guide:t.guide||'non',hl:hLiaison(t,D),cale:caleT(t),dn:t.mode==='base'?+t.dn:null,De:t.P.De})),
     fix:D.typ==='murA'?{mode:$('fix').value,d:D.app.d,cl:D.app.sand?$('tCl').value:$('crCl').value,app:{nr:D.app.nr,p1:Math.round(D.app.a1*1000),p2:Math.round(D.app.a2*1000),poteau:D.app.p.n,maison:D.app.sand||$('crType').value==='maison'}}:{mode:$('fix').value||'chev',d:+$('tD').value,cl:$('tCl').value},appuis:env.map(E=>({lib:E.a.lib,k:E.a.k,profil:(V.Gm.B.find(b=>[b.A,b.B].some(P=>Math.hypot(...P.map((v,i)=>v-E.a.pt[i]))<1e-6))||V.Gm.B[0]).p.n,ELU:E.ELU.map(e=>e.v),SIS:V.res.some(r=>r.c.type==='Sismique')?E.SIS.map(e=>e.v):null,
-      cas:Object.fromEntries(['G','FL','T','S','WY','WX','EP','EX','EY'].filter(c=>V.R[c]).map(c=>[c,V.R[c].reactions[E.a.n].map(x=>-x)]))})),
+      cas:Object.fromEntries(['G','VI','FL','T','TV','S','WY','WX','EP','EX','EY'].filter(c=>V.R[c]).map(c=>[c,V.R[c].reactions[E.a.n].map(x=>-x)]))})),
     an1:V.Gm.appuis.map((a,ia)=>({a,ia})).filter(({a})=>chevillable(a.k))
       .map(({a,ia})=>{ const p=preAN1S1(ia); return p?{ia,lib:a.lib.replace(/<[^>]+>/g,''),k:a.k,C:p.C,A:p.A,plaque:p.plaque,profil:p.profil,parois:p.parois,info:p.info}:null; }).filter(Boolean),
     as2:noeudsAS2S1(V).map((nd,j)=>{ const p=preAS2S1(j); return p?{lib:nd.lib,type:p.type,poutre:p.poutre,poteau:p.poteau,nuance:p.nuance,deux:p.deux,angle:p.angle,bout:p.bout,...(p.face?{face:p.face}:{}),C:p.C,cible:D.cible}:{lib:nd.lib,hors:nd.hors}; }),
@@ -2093,13 +2102,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=4.12"></script>
-<script src="../commun/aide.js?v=4.12"></script>
-<script src="../commun/notes.js?v=4.12"></script>
-<script src="ndc-s1.js?v=4.12"></script>
+<script src="../commun/replier.js?v=4.13"></script>
+<script src="../commun/aide.js?v=4.13"></script>
+<script src="../commun/notes.js?v=4.13"></script>
+<script src="ndc-s1.js?v=4.13"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=4.12"></script>
-<script src="../commun/export.js?v=4.12"></script>
+<script src="aide-s1.js?v=4.13"></script>
+<script src="../commun/export.js?v=4.13"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>
