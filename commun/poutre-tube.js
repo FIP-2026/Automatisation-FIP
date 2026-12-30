@@ -99,9 +99,10 @@ const PTU = (() => {
     if (G.u) info.push(`Poutre en U : le Tab. 7.13 vise les profilés en I ou H et les plats transversaux. Méthode FIP : chaque aile du U, centrée sur la face, est traitée comme un plat (à vérifier ; export Nastran à l'appui).`);
     if (G.u && V > 1) info.push(`Poutre en U centrée sur la face : son centre de gravité est à ${vg(Math.abs(G.yG))} mm de l'axe du tube ; torsion du poteau V·y = ${vg(V * Math.abs(G.yG) / 1e4, 0)} daN·m, non vérifiée ici ; couple V·e_y = ${vg(Mx / 1e4, 0)} daN·m repris le long des cordons des ailes.`);
     info.push(`Contrainte de compression du poteau au nœud prise en compte : σ₀ = ${vg(Math.max(0, o.s0 || 0), 0)} N/mm², k_m = ${vg(p.km, 2)} (NF EN 1993-1-8 §7.2.1 (3), Tab. 7.13).`);
+    info.push("Essais Nastran du 30/12/2026 (trois nœuds, acier sans écrouissage) : le dernier équilibre trouvé est à 96 … 100 % de M_ip,Rd. La formule n'a pas de marge cachée : le taux est limité à 90 % (règle FIP, pas une exigence de la NF EN 1993-1-8).");
     info.push("Tube continu de part et d'autre du nœud (domaine du Tab. 7.13) : un tube arrêté au niveau de la poutre, ouvert ou fermé par une platine, n'est pas couvert.");
     info.push("Non vérifiés ici : le poteau et la poutre eux-mêmes, le moment hors plan M_z, l'effort V_y et la torsion de la poutre, la fatigue. Rigidité en rotation non calculée : un nœud sur tube mince sans raidisseur est souple, ne pas le compter comme un encastrement parfait sans vérifier les flèches.");
-    return { geo: G, plat: p, dom, taux: T, uMax: Math.max(0, ...Object.values(T).filter((v) => !isNaN(v))), lignes, alertes, info, dispo: [], cordons, raid: [], ailes: [{ cote: "haut", F: Fh }, { cote: "bas", F: Fb }], Fh, Fb, Fmax, Nw: 0, Mx, QT, ey: G.ey, uN, uM, aPR: { af: aF, aw: aW } };
+    return { geo: G, plat: p, dom, taux: T, uLim: ASM.LIM_TUBE, uMax: Math.max(0, ...Object.values(T).filter((v) => !isNaN(v))), lignes, alertes, info, dispo: [], cordons, raid: [], ailes: [{ cote: "haut", F: Fh }, { cote: "bas", F: Fb }], Fh, Fb, Fmax, Nw: 0, Mx, QT, ey: G.ey, uN, uM, aPR: { af: aF, aw: aW } };
   }
   return { estT, estU, geo, domaine, plat, calculer, gorgePR, gorges, ysU };
 })();

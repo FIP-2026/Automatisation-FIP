@@ -76,7 +76,7 @@ const CONC = (() => {
 
   /* ---- poutre soudée sur un poteau en tube (4.07) : cordons de pleine résistance, aucun raidisseur ; la seule variable est le choix des profilés ---- */
   function donTube(o, pb, pc) { const nu = o.nuance, g = PTU.gorges(pb, nu); return { sou: true, poutre: pb, att: pb, poteau: pc, angle: 0, alpha: 0, nuB: nu, nuC: nu, nuR: nu, af: g.af, aw: g.aw, face: o.face === "h" ? "h" : "b" }; }
-  function soudeTube(o) {
+  function soudeTube(o) { o = { ...o, cible: Math.min(o.cible, ASM.LIM_TUBE) };   // règle FIP (4.14) : 90 % au plus sur un tube, quel que soit le taux visé
     const pb = P(o.poutre), pc = P(o.poteau), essai = (b, c) => { const D = donTube(o, b, c), E = evaluer("sou", D, o.C); return { D, E, ok: !E.err && E.u <= o.cible && !E.alertes.length }; }, R = essai(pb, pc); let n = 1;
     if (R.E.err) return { ok: false, type: "sou", essais: 1, motif: R.E.err };
     const base = { type: "sou", u: R.E.u, k: R.E.k, D: R.D, desc: descS(R.D), variantes: [], champs: { typ: "sou", pot: o.poteau, pou: o.poutre, nu: o.nuance, cfg: "1", ang: "0", jOn: false, tOn: false, sAng: "0", sFace: R.D.face, sAf: String(R.D.af), sAw: String(R.D.aw), sOk: "1" } };
@@ -131,9 +131,9 @@ const CONC = (() => {
     crit.forEach((k) => { if (!L.length) return; const b = L.reduce((x, c) => (k(c) > k(x) ? c : x)); if (k(b) > 0 && !C.includes(b)) C.push(b); }); if (!C.length && L.length) C.push(L[0]); return C;
   }
   /* conception d'un nœud envoyé (même objet que l'envoi à AS2) et enregistrement du résultat dans fip.as2.retour, comme si AS2 l'avait renvoyé.
-     Un nœud déjà vérifié, à jour et ≤ 100 %, est gardé (saisie faite à la main dans AS2) sauf forcer. */
+     Un nœud déjà vérifié, à jour et sous sa limite (100 % ; 90 % sur un tube, règle FIP 4.14), est gardé (saisie faite à la main dans AS2) sauf forcer. */
   function enregistrer(pre, cible, forcer) {
-    const anc = ASM.LIEN.retour(pre.cle); if (!forcer && anc && anc.emp === pre.emp && !anc.modifie && anc.u <= 1) return { garde: true, ok: true, u: anc.u, desc: anc.desc };
+    const anc = ASM.LIEN.retour(pre.cle); if (!forcer && anc && anc.emp === pre.emp && !anc.modifie && anc.u <= ASM.limTaux(anc) + 1e-9) return { garde: true, ok: true, u: anc.u, desc: anc.desc };
     const type = pre.type || "pp", R = concevoir({ type, poutre: pre.poutre, poteau: pre.poteau, nuance: pre.nuance, C: pre.C, cible, deux: pre.deux, angle: pre.angle, bout: pre.bout, face: pre.face }); if (!R.D) return R;
     const nc = [nonCouverts(type, pre.poutre, pre.poteau, R.champs.nu, pre.C), pre.angle && (type === "pp" || estT(P(pre.poteau))) ? "nœud d'angle" : "", pre.bout ? "extrémité de poutre" : ""].filter(Boolean).join(", ");
     ASM.LIEN.renvoyer(pre.cle, { t: Date.now(), u: R.u, emp: pre.emp, type, auto: true, desc: R.desc, comb: pre.C[R.k].nom, modifie: false, partiel: !!nc, nonCouverts: nc, champs: R.champs, poutre: pre.poutre, poteau: pre.poteau, qt: quantites(R.D, type) }); return R;
