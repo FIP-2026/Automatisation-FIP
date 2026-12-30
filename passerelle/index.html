@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.11"></script>
-<script src="../commun/suivi.js?v=4.11"></script>
-<script src="../commun/projet.js?v=4.11"></script>
+<script src="../commun/auth.js?v=4.12"></script>
+<script src="../commun/suivi.js?v=4.12"></script>
+<script src="../commun/projet.js?v=4.12"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — PS1 Passerelle droite et escaliers industriels</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.11">
-<script src="../commun/apps.js?v=4.11"></script>
-<script src="../commun/cahier.js?v=4.11"></script>
-<script src="../commun/data/profils.js?v=4.11"></script>
-<script src="../commun/acier.js?v=4.11"></script>
-<script src="../commun/assemblages.js?v=4.11"></script>
-<script src="../commun/barres3d.js?v=4.11"></script>
-<script src="../commun/charges.js?v=4.11"></script>
-<script src="../commun/notes.js?v=4.11"></script>
-<script src="../commun/ident.js?v=4.11"></script>
-<script src="../commun/topo.js?v=4.11"></script>
-<script src="../commun/passerelle.js?v=4.11"></script>
-<script src="../commun/data/gabarit-a3.js?v=4.11"></script>
-<script src="../commun/dessin.js?v=4.11"></script>
-<script src="../commun/zip.js?v=4.11"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=4.12">
+<script src="../commun/apps.js?v=4.12"></script>
+<script src="../commun/cahier.js?v=4.12"></script>
+<script src="../commun/data/profils.js?v=4.12"></script>
+<script src="../commun/acier.js?v=4.12"></script>
+<script src="../commun/assemblages.js?v=4.12"></script>
+<script src="../commun/barres3d.js?v=4.12"></script>
+<script src="../commun/charges.js?v=4.12"></script>
+<script src="../commun/notes.js?v=4.12"></script>
+<script src="../commun/ident.js?v=4.12"></script>
+<script src="../commun/topo.js?v=4.12"></script>
+<script src="../commun/passerelle.js?v=4.12"></script>
+<script src="../commun/data/gabarit-a3.js?v=4.12"></script>
+<script src="../commun/dessin.js?v=4.12"></script>
+<script src="../commun/zip.js?v=4.12"></script>
 <style>
   .fig svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0}
@@ -324,6 +324,8 @@ function preAN1(t){ if(!RES) return null; const {A,V}=RES, C=[], vus=new Set();
     info:'x le long de la passerelle, y transversal ; N > 0 en traction (soulèvement) ; croix modélisées par une diagonale : efforts horizontaux à considérer dans les deux sens'}; }
 function ouvrirAN1(t){ const pre=preAN1(t); if(!pre) return; try{ localStorage.setItem('fip.an1.pre',JSON.stringify(pre)); }catch(e){} location.href='../ancrages/'; }
 function badgeAN1(t){ const pre=preAN1(t); return pre?TOPO.badge(pre.cle,pre.emp):''; }
+/* cas de soulèvement maximal d'un appui (V mini < 0) : F_z+ et efforts concomitants de la même combinaison */
+const soulevPS1=(e,enc)=>e.Vmin>-0.05?'<div class="note">pas de soulèvement</div>':`<div class="note"><b>F<sub>z</sub>+ = ${f(-e.Vmin,1)} kN</b> avec H<sub>X</sub> = ±${f(Math.abs(e.RVmin[0]),1)} ; H<sub>Y</sub> = ±${f(Math.abs(e.RVmin[1]),1)}${enc?` ; M = ${f(Math.hypot(e.RVmin[3],e.RVmin[4]),2)} kN·m`:''}</div>`;
 function ddcAfficher(){ if(!RES) return; const {A,V}=RES, Gm=A.Gm, mode=$('ddcMode').value, P=V.ddc, enc=A.D.pied==='enc';
   const xs=P.map(p=>p.x), x0=Math.min(...xs), x1=Math.max(...xs), W=760, Hs=150, sx=(W-160)/Math.max(0.5,x1-x0), X=x=>80+(x-x0)*sx, Y=y=>y<1e-6?104:44;
   let sv=`<svg viewBox="0 0 ${W} ${Hs}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif" font-size="10.5"><text x="10" y="16" font-weight="700" fill="#114088">Repérage des appuis (vue en plan)</text><rect x="${X(0)}" y="${Y(1)}" width="${X(Gm.L)-X(0)}" height="60" fill="#eef2f7" stroke="#c8ccd2"/>`;
@@ -335,8 +337,8 @@ function ddcAfficher(){ if(!RES) return; const {A,V}=RES, Gm=A.Gm, mode=$('ddcMo
   if(mode!=='elu'){ const cas=PASS.CAS.filter(c=>A.sol[c]); t+=`<h3>Cas simples (valeurs caractéristiques)</h3><table class="ddc"><tr><th>Appui</th>${cas.map(c=>`<th class="n" colspan="3">${c}</th>`).join('')}</tr><tr><th></th>${cas.map(()=>'<th class="n">H<sub>X</sub></th><th class="n">H<sub>Y</sub></th><th class="n">V</th>').join('')}</tr>`+
     P.map(p=>`<tr><td><b>${p.rep}</b></td>${p.cas.map(c=>`<td class="n">${f(-c.R[0],2)}</td><td class="n">${f(-c.R[1],2)}</td><td class="n">${f(c.R[2],2)}</td>`).join('')}</tr>`).join('')+`</table><div class="note">${PASS.CAS.filter(c=>A.sol[c]).map(c=>net(PASS.NOMS[c])).join(' · ')}. Vent et Q<sub>h</sub> : sens positif (X vers la droite, Y de A vers B) ; à inverser pour le sens opposé.</div>`; }
   const nS=A.comb.ELU.filter(c=>c.sis).length, tabEnv=k=>`<table class="ddc"><tr><th>Appui</th><th class="n">V maxi (compression)</th><th class="n">V mini (soulèvement si &lt; 0)</th><th class="n">|H<sub>X</sub>| maxi</th><th class="n">|H<sub>Y</sub>| maxi</th>${enc?'<th class="n">M maxi (kN·m)</th>':''}</tr>`+
-    P.map(p=>`<tr><td><b>${p.rep}</b></td><td class="n"><b>${f(p[k].Vmax,1)}</b><div class="note">${h(net(p[k].cVmax.nom))}</div></td><td class="n"><b>${f(p[k].Vmin,1)}</b><div class="note">${h(net(p[k].cVmin.nom))}</div></td><td class="n"><b>${f(Math.abs(p[k].Hx),1)}</b></td><td class="n"><b>${f(Math.abs(p[k].Hy),1)}</b></td>${enc?`<td class="n">${f(p[k].Mmax,2)}</td>`:''}</tr>`).join('')+`</table>`;
-  if(mode!=='cas') t+=`<h3>Enveloppe ELU${nS?' – combinaisons fondamentales':''} (${A.comb.ELU.length-nS} combinaisons)</h3>`+tabEnv('env')+(nS?`<h3>Enveloppe sismique – G + ψ<sub>2</sub>·Q + E (${nS} combinaisons)</h3>`+tabEnv('envS')+`<div class="note">Situation sismique (NF EN 1990 éq. 6.12b) : à vérifier à part pour les ancrages (NF EN 1992-4 annexe C) et les fondations ; efforts déjà majorés pour la torsion accidentelle.</div>`:'')+`<div class="note">Ouvrage symétrique par rapport à son axe et croix modélisées par une seule diagonale : l'enveloppe est commune aux deux pieds (files A et B) d'une même ligne. Efforts horizontaux à considérer dans les deux sens.</div>`;
+    P.map(p=>`<tr><td><b>${p.rep}</b></td><td class="n"><b>${f(p[k].Vmax,1)}</b><div class="note">${h(net(p[k].cVmax.nom))}</div></td><td class="n"><b>${f(p[k].Vmin,1)}</b><div class="note">${h(net(p[k].cVmin.nom))}</div>${soulevPS1(p[k],enc)}</td><td class="n"><b>${f(Math.abs(p[k].Hx),1)}</b></td><td class="n"><b>${f(Math.abs(p[k].Hy),1)}</b></td>${enc?`<td class="n">${f(p[k].Mmax,2)}</td>`:''}</tr>`).join('')+`</table>`;
+  if(mode!=='cas') t+=`<h3>Enveloppe ELU${nS?' – combinaisons fondamentales':''} (${A.comb.ELU.length-nS} combinaisons)</h3>`+tabEnv('env')+(nS?`<h3>Enveloppe sismique – G + ψ<sub>2</sub>·Q + E (${nS} combinaisons)</h3>`+tabEnv('envS')+`<div class="note">Situation sismique (NF EN 1990 éq. 6.12b) : à vérifier à part pour les ancrages (NF EN 1992-4 annexe C) et les fondations ; efforts déjà majorés pour la torsion accidentelle.</div>`:'')+`<div class="note">Ouvrage symétrique par rapport à son axe et croix modélisées par une seule diagonale : l'enveloppe est commune aux deux pieds (files A et B) d'une même ligne. Efforts horizontaux à considérer dans les deux sens. F<sub>z</sub>+ : soulèvement maximal, avec les efforts concomitants de la même combinaison (G favorable à 1,0 – NF EN 1990, AN Tab. A1.2(B)).</div>`;
   $('rDdc').innerHTML=t; }
 $('ddcMode').addEventListener('change',ddcAfficher);
 /* ---------- assemblages : efforts enveloppes par attache et renvoi vers AS1 (diagonales), AS2 (nœuds), AN1 (pieds) ---------- */
@@ -442,10 +444,10 @@ const ok=charger(); srcSis(!ok); if(!ok) repC1(); else { const C=CH.lire('C'); S
 document.querySelectorAll('#form input, #form select').forEach(el=>el.addEventListener('change',()=>{ if(['loFam','trFam','poFam','liFam','cvEt','cvPt'].includes(el.id)) return; calc(); }));
 calc();
 </script>
-<script src="../commun/replier.js?v=4.11"></script>
-<script src="../commun/export.js?v=4.11"></script>
+<script src="../commun/replier.js?v=4.12"></script>
+<script src="../commun/export.js?v=4.12"></script>
 <script>EXPORT.init({code:'PS1',titre:'Passerelle droite et escaliers industriels – prédimensionnement',zones:()=>[...document.querySelectorAll('#res > .card')],donnees:()=>[document.getElementById('form')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.num||'passerelle'; }});</script>
-<script src="../commun/aide.js?v=4.11"></script>
-<script src="aide-ps1.js?v=4.11"></script>
+<script src="../commun/aide.js?v=4.12"></script>
+<script src="aide-ps1.js?v=4.12"></script>
 </body>
 </html>

@@ -4,34 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.11"></script>
-<script src="../commun/suivi.js?v=4.11"></script>
-<script src="../commun/projet.js?v=4.11"></script>
+<script src="../commun/auth.js?v=4.12"></script>
+<script src="../commun/suivi.js?v=4.12"></script>
+<script src="../commun/projet.js?v=4.12"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.11">
+<link rel="stylesheet" href="../commun/calc.css?v=4.12">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=4.11"></script>
-<script src="../commun/data/tuyauterie.js?v=4.11"></script>
-<script src="../commun/libertes.js?v=4.11"></script>
-<script src="../commun/acier.js?v=4.11"></script>
-<script src="../commun/assemblages.js?v=4.11"></script>
-<script src="../commun/platine-about.js?v=4.11"></script>
-<script src="../commun/poutre-tube.js?v=4.11"></script>
-<script src="../commun/poutre-soudee.js?v=4.11"></script>
-<script src="../commun/conception.js?v=4.11"></script>
-<script src="../commun/barres3d.js?v=4.11"></script>
-<script src="../commun/data/gabarit-a3.js?v=4.11"></script>
-<script src="../commun/data/gabarit-a2.js?v=4.11"></script>
-<script src="../commun/dessin.js?v=4.11"></script>
-<script src="../commun/zip.js?v=4.11"></script>
-<script src="../commun/coefvent.js?v=4.11"></script>
-<script src="../commun/cahier.js?v=4.11"></script>
-<script src="../commun/chevilles.js?v=4.11"></script>
-<script src="../commun/topo.js?v=4.11"></script>
+<script src="../commun/data/profils.js?v=4.12"></script>
+<script src="../commun/data/tuyauterie.js?v=4.12"></script>
+<script src="../commun/libertes.js?v=4.12"></script>
+<script src="../commun/acier.js?v=4.12"></script>
+<script src="../commun/assemblages.js?v=4.12"></script>
+<script src="../commun/platine-about.js?v=4.12"></script>
+<script src="../commun/poutre-tube.js?v=4.12"></script>
+<script src="../commun/poutre-soudee.js?v=4.12"></script>
+<script src="../commun/conception.js?v=4.12"></script>
+<script src="../commun/barres3d.js?v=4.12"></script>
+<script src="../commun/data/gabarit-a3.js?v=4.12"></script>
+<script src="../commun/data/gabarit-a2.js?v=4.12"></script>
+<script src="../commun/dessin.js?v=4.12"></script>
+<script src="../commun/zip.js?v=4.12"></script>
+<script src="../commun/coefvent.js?v=4.12"></script>
+<script src="../commun/cahier.js?v=4.12"></script>
+<script src="../commun/chevilles.js?v=4.12"></script>
+<script src="../commun/topo.js?v=4.12"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -701,7 +701,7 @@ function calc(){
     <div class="kpi ${ok?'ok':'ko'}"><div class="l">Verdict — ${escH(TYPES[D.typ].n)} · ${escH(profs)} ${$('nuance').value}</div><div class="v">${ok?'● CONFORME':'▲ NON VÉRIFIÉ'}</div></div>
     <div class="kpi"><div class="l">Taux maximal</div><div class="v">${f(V.gov.r*100,0)} %</div></div>
     <div class="kpi"><div class="l">Critère dimensionnant</div><div class="v" style="font-size:15px;color:var(--fip-rouge)">▲ ${V.gov.n}</div></div>
-    <div class="kpi"><div class="l">|F<sub>z</sub>| max ELU sur un appui</div><div class="v">${f(Fz,2)} kN</div><div class="l">masse acier ${f(masse,1)} kg</div></div></div>
+    <div class="kpi"><div class="l">|F<sub>z</sub>| max ELU sur un appui</div><div class="v">${f(Fz,2)} kN</div><div class="l">${(m=>m>=0.005?`soulèvement maxi F<sub>z</sub>+ = <b>${f(m,2)} kN</b>`:'pas de soulèvement ELU')(Math.max(...env.map(E=>E.UP.ELU?E.UP.ELU.v[2]:0)))} · masse acier ${f(masse,1)} kg</div></div></div>
     ${alerteTaux(V.lignes,D.cible)}
     ${V.cl4?'<div class="msg bad">Section de classe 4 : non couverte (aire efficace EN 1993-1-5). Choisir un profilé plus épais.</div>':''}
     ${V.Gm.B.some(b=>/^LI?$/.test(b.p.f))?'<div class="msg info">Cornière : vérification élastique dans les axes principaux u (grand) et v (petit), classe 3 au mieux (Tab. 5.2). Déversement non vérifié.</div>':''}
@@ -1121,14 +1121,21 @@ function tableFix(D,V){
 const COMP=['F<sub>x</sub> (kN)','F<sub>y</sub> (kN)','F<sub>z</sub> (kN)','M<sub>x</sub> (kNm)','M<sub>y</sub> (kNm)','M<sub>z</sub> (kNm)'];
 function enveloppe(V){
   return V.Gm.appuis.map((a,ia)=>{
-    const out={a,ELU:[],SIS:[]};
+    const out={a,ELU:[],SIS:[],UP:{}};                                               // UP : cas de soulèvement maximal (F_z+), efforts concomitants
     for(const [k,typ] of [['ELU','ELU'],['SIS','Sismique']]){
       const rs=V.res.filter(r=>r.c.type===typ);
       for(let i=0;i<6;i++){let best={v:0,c:'—'};rs.forEach(r=>{const v=-r.Rb[ia][i];if(Math.abs(v)>Math.abs(best.v))best={v,c:r.c.nom};});out[k].push(best);}
+      out.UP[k]=casSoulevement(rs.map(r=>({v:r.Rb[ia].map(x=>-x),c:r.c.nom})));
     }
     return out;
   });
 }
+/* lignes « soulèvement maximal F_z+ » d'un appui (écran S1 et note de calcul) : [libellé, valeurs concomitantes, combinaison, soulèvement réel] */
+function lignesSoulevement(E){
+  return [['ELU','ELU'],['SIS','Sismique']].filter(([k])=>E.UP[k]).map(([k,n])=>{ const u=E.UP[k];
+    return {lib:u.up?`${n} – soulèvement maxi F<sub>z</sub>+`:`${n} – F<sub>z</sub> le moins descendant (pas de soulèvement)`,v:u.v,c:u.c,up:u.up}; });
+}
+const NOTE_SOULEV=`Cas de soulèvement F<sub>z</sub>+ : combinaison qui donne le plus grand F<sub>z</sub> vers le haut à l'appui, avec ses efforts <b>concomitants</b> (même combinaison) ; G pris à 1,0 quand il s'oppose au soulèvement, à 1,35 quand il y contribue (NF EN 1990 §6.4.3.2, éq. 6.10, et AN Tab. A1.2(B)). Le fluide en service est compris dans G : la situation « tuyauterie vide », qui peut soulever davantage, n'est pas étudiée. Équilibre statique (EQU, 0,9·G, Tab. A1.2(A)) à vérifier à part.`;
 function ddc(V,env){
   const cas=[['G','G – permanentes (tuyaux + profilés + équipements)'],['T','T – température (frottement, dilatation) ±'],['S','S – neige'],['WY','W<sub>y</sub> – vent transversal ±'],['WX','W<sub>x</sub> – vent longitudinal ±'],['FL','G<sub>fl</sub> – fluide en service (compris dans G, remplacé par l\'eau à l\'épreuve)'],['EP','E<sub>P</sub> – eau d\'épreuve (lignes à fluide moins dense que l\'eau)'],['EX','E<sub>x</sub> – séisme longitudinal ±'],['EY','E<sub>y</sub> – séisme transversal ±']];
   let h=`<div class="msg warn">⚠ Valeurs de <b>prédimensionnement (phase APS/APD)</b> : non valables pour exécution, à confirmer par les études d'exécution (efforts concomitants, détails d'assemblage, chevilles retenues).</div><div class="note">Efforts exercés <b>par le support sur l'ouvrage</b> à chaque appui, repère global : X = axe des tuyaux, Y = horizontal transversal, Z = vertical ↑ (F<sub>z</sub> &lt; 0 : vers le bas). Moments au point d'appui (nuls pour les rotations libres d'un appui articulé).</div>`;
@@ -1139,8 +1146,10 @@ function ddc(V,env){
       <tr class="key"><td>ELU fondamentale</td>${E.ELU.map(e=>`<td class="n">${f(e.v,2)}</td>`).join('')}</tr>
       ${V.res.some(r=>r.c.type==='Sismique')?`<tr><td>Situation sismique</td>${E.SIS.map(e=>`<td class="n">${f(e.v,2)}</td>`).join('')}</tr>`:''}
       <tr><td class="note">Combinaison ELU</td>${E.ELU.map(e=>`<td class="note" style="font-size:10.5px">${e.c}</td>`).join('')}</tr></table>`;
+    h+=`<table class="ddc" style="margin-top:6px"><tr><th>Soulèvement (efforts concomitants)</th>${COMP.map(c=>`<th class="n">${c}</th>`).join('')}</tr>`+
+      lignesSoulevement(E).map(l=>`<tr${l.up?' class="key"':''}><td>${l.lib}<div class="note" style="font-size:10.5px">${l.c}</div></td>${l.v.map(x=>`<td class="n">${f(Math.abs(x)<0.005?0:x,2)}</td>`).join('')}</tr>`).join('')+'</table>';
   });
-  h+=`<div class="note">Les valeurs d'enveloppe ne sont pas forcément concomitantes : chaque composante est maximisée indépendamment (approche enveloppe, prudente pour les platines et les chevilles).</div>`;
+  h+=`<div class="note">Les valeurs d'enveloppe ne sont pas forcément concomitantes : chaque composante est maximisée indépendamment (approche enveloppe, prudente pour les platines et les chevilles).<br>${NOTE_SOULEV}</div>`;
   $('rDDC').innerHTML=h;
 }
 function charges(V,D){
@@ -1740,11 +1749,13 @@ function specDessin(D,V,opt={}){
   const iso={w:mural?[1,1,1]:[1,-1,1],solides:Gm.T.map(t=>{ const r=t.P.De/2000, c=t.c; return DESSIN.cylindre([c[0]-Lp,c[1],c[2]],[c[0]+Lp,c[1],c[2]],r,r-(t.P.en||Math.max(t.P.De*0.05,3))/1000,{trait:0.25}); })};
   // --- descente de charges sur la planche : repérage des appuis A1, A2… et tableau dans le repère SCU
   let tableaux=[], appuisL=null;
-  if(opt.ddc){ const env=Array.isArray(opt.ddc)?opt.ddc:enveloppe(V).map(E=>({lib:E.a.lib,ELU:E.ELU.map(e=>e.v),SIS:V.res.some(r=>r.c.type==='Sismique')?E.SIS.map(e=>e.v):null}));
+  if(opt.ddc){ const env=Array.isArray(opt.ddc)?opt.ddc:enveloppe(V).map(E=>({lib:E.a.lib,ELU:E.ELU.map(e=>e.v),SIS:V.res.some(r=>r.c.type==='Sismique')?E.SIS.map(e=>e.v):null,UP:E.UP}));
     appuisL=Gm.appuis.map((a,i)=>({p:a.pt,n:'A'+(i+1),vues:['face']}));
-    const fv=v=>f(v,2), rows=[]; env.forEach((E,i)=>{ rows.push(['A'+(i+1),'ELU',...E.ELU.map(fv)]); if(E.SIS) rows.push(['','Sism.',...E.SIS.map(fv)]); });
+    const fv=v=>f(v,2), rows=[]; env.forEach((E,i)=>{ const U=E.UP||{}, up=(k,n)=>{ if(U[k]&&U[k].up) rows.push(['',n,...U[k].v.map(x=>fv(Math.abs(x)<0.005?0:x))]); };
+      rows.push(['A'+(i+1),'ELU',...E.ELU.map(fv)]); up('ELU','ELU Fz+'); if(E.SIS) rows.push(['','Sism.',...E.SIS.map(fv)]); up('SIS','Sism. Fz+'); });
+    const sansUp=env.map((E,i)=>E.UP&&E.UP.ELU&&!E.UP.ELU.up?'A'+(i+1):'').filter(Boolean);
     tableaux.push({titre:'Descente de charges sur l\'ouvrage – repère SCU, par support (prédimensionnement)',cols:['Appui','Comb.','Fx (kN)','Fy (kN)','Fz (kN)','Mx (kN·m)','My (kN·m)','Mz (kN·m)'],larg:[0.9,0.9,1,1,1,1.1,1.1,1.1],rows,
-      note:`${env.map((E,i)=>'A'+(i+1)+' : '+E.lib).join(' ; ')}. Efforts du support sur l'ouvrage, enveloppes non concomitantes ; Fz < 0 : descendant.`}); }
+      note:`${env.map((E,i)=>'A'+(i+1)+' : '+E.lib).join(' ; ')}. Efforts du support sur l'ouvrage, enveloppes non concomitantes ; Fz < 0 : descendant. Lignes « Fz+ » : soulèvement maximal, efforts concomitants.${sansUp.length?' Pas de soulèvement ELU : '+sansUp.join(', ')+'.':''}`}); }
   if(opt.tableau) tableaux.push(opt.tableau);
   const phase=opt.phase||(CAHIER.affaire().phase||(CAHIER.existe()?'APS':'APS/APD'));
   const TRN={galva:'Traitement de surface : galvanisation à chaud après fabrication (NF EN ISO 1461:2022 ; épaisseur moyenne minimale 85 µm pour un acier > 6 mm, 70 µm de 3 à 6 mm, 55 µm de 1,5 à 3 mm, Tab. 3).',peinture:'Traitement de surface : peinture (système à préciser selon NF EN ISO 12944-5, catégorie de corrosivité du site C1 à CX selon NF EN ISO 12944-2).'};
@@ -2082,13 +2093,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=4.11"></script>
-<script src="../commun/aide.js?v=4.11"></script>
-<script src="../commun/notes.js?v=4.11"></script>
-<script src="ndc-s1.js?v=4.11"></script>
+<script src="../commun/replier.js?v=4.12"></script>
+<script src="../commun/aide.js?v=4.12"></script>
+<script src="../commun/notes.js?v=4.12"></script>
+<script src="ndc-s1.js?v=4.12"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=4.11"></script>
-<script src="../commun/export.js?v=4.11"></script>
+<script src="aide-s1.js?v=4.12"></script>
+<script src="../commun/export.js?v=4.12"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>

@@ -285,7 +285,7 @@ const PORTIQUE = (() => {
     // descente de charges (pieds) : cas élémentaires (caractéristiques) et enveloppe ELU
     const ddc = { cas: [], env: [] };
     for (const c of Object.values(A.C)) ddc.cas.push({ id: c.id, nom: c.nom, R: Gm.pieds.map((nd) => reactions(A, { f: { [c.id]: 1 } }, nd)) });
-    Gm.pieds.forEach((nd, i) => { const e = { Hmax: -1e9, Hmin: 1e9, Vmax: -1e9, Vmin: 1e9 }; K.ELU.forEach((c) => { const [h, v] = reactions(A, c, nd); if (h > e.Hmax) { e.Hmax = h; e.cHmax = c.nom; } if (h < e.Hmin) { e.Hmin = h; e.cHmin = c.nom; } if (v > e.Vmax) { e.Vmax = v; e.cVmax = c.nom; } if (v < e.Vmin) { e.Vmin = v; e.cVmin = c.nom; } }); ddc.env.push(e); });
+    Gm.pieds.forEach((nd, i) => { const e = { Hmax: -1e9, Hmin: 1e9, Vmax: -1e9, Vmin: 1e9 }; K.ELU.forEach((c) => { const [h, v] = reactions(A, c, nd); if (h > e.Hmax) { e.Hmax = h; e.cHmax = c.nom; } if (h < e.Hmin) { e.Hmin = h; e.cHmin = c.nom; } if (v > e.Vmax) { e.Vmax = v; e.cVmax = c.nom; } if (v < e.Vmin) { e.Vmin = v; e.cVmin = c.nom; e.HVmin = h; } }); ddc.env.push(e); });
     res.ddc = ddc;
     res.lignes = lignes; res.gov = lignes.reduce((a, l) => (l.r > a.r ? l : a), { r: 0 });
     return res;
