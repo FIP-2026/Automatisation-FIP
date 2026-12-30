@@ -4,7 +4,8 @@
    Cherche l'assemblage le plus simple qui passe sous toutes les combinaisons, pour trois nœuds types d'AS2 :
      'pp'   platine d'about boulonnée, poutre en I ou H sur la semelle d'un poteau en I ou H (PLAB.calculer) ;
      'tete' poteau en I ou H sous poutre en I ou H, platine de tête boulonnée (PLAB.tete) ;
-     'sou'  poutre en U soudée sur la semelle d'un poteau en U, I ou H raidi (PSO.calculer).
+     'sou'  poutre en U soudée sur la semelle d'un poteau en U, I ou H raidi (PSO.calculer) ; poutre en I, H ou U soudée sur un poteau
+            en tube carré ou rectangulaire, sans raidisseur (4.07, PTU) : si le nœud ne passe pas, la poutre ou le tube qui passerait est cherché.
    Aucune formule de résistance ici : les moteurs d'AS2 vérifient chaque disposition essayée (NF EN 1993-1-8 + AN, ou méthode FIP pour les U).
    Une disposition est retenue si le taux est ≤ taux visé et si le moteur n'émet aucune alerte (pinces et entraxes du Tab. 3.3, gorges du §4.5.2, élancements).
    Ordre de préférence (choix FIP, à confirmer), du plus simple au plus lourd à fabriquer :
@@ -12,21 +13,21 @@
      soudé    : gorges de 3 mm augmentées une à une là où le cordon gouverne ; raidisseurs de l'épaisseur de tôle ≥ aile de la poutre.
    Efforts C : ceux de la liaison S1 → AS2 (daN, daN·m) ; type 'sou' : au nu de la semelle du poteau.
    Résultat : { ok, u, k (combinaison déterminante), D (données du moteur), champs (saisie de la page AS2), desc, essais, motif (si échec), variantes }.
-   Dépend de commun/data/profils.js, acier.js, assemblages.js, platine-about.js, poutre-soudee.js.
+   Dépend de commun/data/profils.js, acier.js, assemblages.js, platine-about.js, poutre-tube.js, poutre-soudee.js.
    ===================================================================== */
 const CONC = (() => {
   const DIAM = ["M12", "M16", "M20", "M24"], TOLES = [8, 10, 12, 15, 20, 25], TOLES_R = [6, 8, 10, 12, 15, 20, 25, 30];
   const c5 = (v) => Math.ceil(v / 5 - 1e-9) * 5, f5 = (v) => Math.floor(v / 5 + 1e-9) * 5;
   const P = (n) => PROFILS.find((p) => p.n === n);
-  const estU = (p) => !!p && /^UP[NE]$/.test(p.f || ""), estH = (p) => !!p && ["IPE", "HEA", "HEB", "HEM"].includes(p.f);
+  const estU = (p) => !!p && /^UP[NE]$/.test(p.f || ""), estH = (p) => !!p && ["IPE", "HEA", "HEB", "HEM"].includes(p.f), estT = (p) => !!p && (p.f === "SHS" || p.f === "RHS");
   /* type de nœud selon les profilés : null si aucun moteur ne couvre le couple */
-  const typeNoeud = (poutre, poteau, tete) => (tete ? (estH(poutre) && estH(poteau) ? "tete" : null) : estH(poutre) && estH(poteau) ? "pp" : estU(poutre) && (estU(poteau) || estH(poteau)) ? "sou" : null);
+  const typeNoeud = (poutre, poteau, tete) => (tete ? (estH(poutre) && estH(poteau) ? "tete" : null) : estH(poutre) && estH(poteau) ? "pp" : (estU(poutre) && (estU(poteau) || estH(poteau))) || ((estU(poutre) || estH(poutre)) && estT(poteau)) ? "sou" : null);
 
   /* taux d'une disposition sous toutes les combinaisons : mêmes appels que la page AS2 */
   function evaluer(type, D, C) {
     let u = -1, k = 0, r = null; const al = new Set();
     for (let i = 0; i < C.length; i++) { const c = C[i], M = (c.M || 0) * 1e4, V = (c.V || 0) * 10, N = (c.N || 0) * 10;
-      const x = type === "sou" ? PSO.calculer({ ...D, MEd: M, VEd: V, NEd: N }) : type === "tete" ? PLAB.tete({ ...D, NEd: N, MEd: M, VEd: V, Mb: (c.Mb || 0) * 1e4 })
+      const x = type === "sou" ? PSO.calculer({ ...D, MEd: M, VEd: V, NEd: N, s0: c.s0 || 0 }) : type === "tete" ? PLAB.tete({ ...D, NEd: N, MEd: M, VEd: V, Mb: (c.Mb || 0) * 1e4 })
         : PLAB.calculer({ ...D, beta: D.deux ? PLAB.betaTab(M, (c.M2 ?? c.M) * 1e4) : 1, MEd: M, VEd: V, kwc: 1 });
       if (x.err) return { err: x.err, u: Infinity, k: i, r: x, alertes: [x.err] };
       (x.alertes || []).forEach((t) => al.add(t)); const ux = isFinite(x.uMax) ? x.uMax : Infinity; if (ux > u) { u = ux; k = i; r = x; } }
@@ -73,8 +74,24 @@ const CONC = (() => {
     return { typ: type, pot: o.poteau, pou: o.poutre, nu: o.nuance, cfg: D.deux ? "2" : "1", ang: "0", jOn: false, tOn: false, tp: String(D.platine.tp), bp: String(D.platine.bp), dh: String(D.platine.haut), db: String(+(D.platine.hp - D.platine.haut - D.hb).toFixed(1)),
       boulon: D.boulon, classe: D.classe, w: String(D.w), rg: D.rangees.join(" ; "), af: String(D.af), aw: String(D.aw), ts: String(s.ts), ...(type === "tete" ? { rdT: s.raid } : { raid: s.raid }) }; }
 
+  /* ---- poutre soudée sur un poteau en tube (4.07) : cordons de pleine résistance, aucun raidisseur ; la seule variable est le choix des profilés ---- */
+  function donTube(o, pb, pc) { const nu = o.nuance, g = PTU.gorges(pb, nu); return { sou: true, poutre: pb, att: pb, poteau: pc, angle: 0, alpha: 0, nuB: nu, nuC: nu, nuR: nu, af: g.af, aw: g.aw, face: o.face === "h" ? "h" : "b" }; }
+  function soudeTube(o) {
+    const pb = P(o.poutre), pc = P(o.poteau), essai = (b, c) => { const D = donTube(o, b, c), E = evaluer("sou", D, o.C); return { D, E, ok: !E.err && E.u <= o.cible && !E.alertes.length }; }, R = essai(pb, pc); let n = 1;
+    if (R.E.err) return { ok: false, type: "sou", essais: 1, motif: R.E.err };
+    const base = { type: "sou", u: R.E.u, k: R.E.k, D: R.D, desc: descS(R.D), variantes: [], champs: { typ: "sou", pot: o.poteau, pou: o.poutre, nu: o.nuance, cfg: "1", ang: "0", jOn: false, tOn: false, sAng: "0", sFace: R.D.face, sAf: String(R.D.af), sAw: String(R.D.aw), sOk: "1" } };
+    if (R.ok) return { ...base, ok: true, essais: n, motif: "" };
+    /* profilés voisins qui passeraient, efforts inchangés : même famille, le plus léger */
+    const cherche = (L, f) => { for (const x of L.sort((a, b) => a.m - b.m)) { n++; const t = f(x); if (t.ok) return { x, u: t.E.u }; } return null; };
+    const b2 = cherche(PROFILS.filter((p) => p.f === pb.f && p.h >= pb.h && p.n !== pb.n && p.b <= (R.D.face === "h" ? pc.h : pc.b)), (p) => essai(p, pc));
+    const c2 = cherche(PROFILS.filter((p) => p.f === pc.f && p.n !== pc.n && p.h <= pc.h && p.Wely >= 0.8 * pc.Wely), (p) => essai(pb, p));
+    const pr = [b2 && `poutre ${b2.x.n} (${Math.round(b2.u * 100)} %)`, c2 && `poteau ${c2.x.n} (${Math.round(c2.u * 100)} %)`].filter(Boolean), dom = R.E.r.dom && R.E.r.dom.find((d) => !d.ok), l = R.E.r.lignes.reduce((x, y) => (y.u > x.u ? y : x), { u: -1, n: "" });
+    return { ...base, ok: false, essais: n, conseil: { poutre: b2 ? b2.x.n : null, poteau: c2 ? c2.x.n : null }, motif: (dom ? `hors du domaine de la norme, ${dom.n} (ici ${dom.v.toFixed(2).replace(".", ",")}) ; ${dom.ref}` : R.E.u > o.cible ? `${l.n} à ${Math.round(R.E.u * 100)} % (visé : ${Math.round(o.cible * 100)} %)` : "dispositions constructives non respectées : " + R.E.alertes[0]) + (pr.length ? `. Avec les mêmes efforts, passerait : ${pr.join(" ou ")}, à recalculer dans le support.` : ". Aucun profilé voisin ne passe : poteau en I ou H raidi, ou tube plus épais.") };
+  }
+
   /* ---- poutre en U soudée ---- */
   function soude(o) {
+    if (estT(P(o.poteau))) return soudeTube(o);
     const pb = P(o.poutre), pc = P(o.poteau), nu = o.nuance, f7 = (t) => Math.max(3, Math.floor(0.7 * t + 0.25)), ts0 = TOLES_R.find((t) => t >= pb.tf - 0.01) || 30;
     let g = { af: 3, aw: 3, a: 3, aa: 3, ts: ts0 }, n = 0, E, D, pos = "g";
     const don = () => ({ sou: true, poutre: pb, att: pb, poteau: pc, angle: 0, alpha: 0, nuB: nu, nuC: nu, nuR: nu, af: g.af, aw: g.aw, rh: { ts: g.ts, a: g.a, aa: g.aa, dbl: true }, rb: { ts: g.ts, a: g.a, aa: g.aa, dbl: true }, pos });
@@ -91,7 +108,7 @@ const CONC = (() => {
     return { ok, u: E.u, k: E.k, D, type: "sou", essais: n + 1, desc: descS(D), variantes: [], champs: { typ: "sou", pot: o.poteau, pou: o.poutre, nu, cfg: "1", ang: "0", jOn: false, tOn: false, sAng: "0", sPos: pos, sAf: String(g.af), sAw: String(g.aw), sHt: String(g.ts), sHa: String(g.a), sHaa: String(g.aa), sHd: "2", sBt: String(g.ts), sBa: String(g.a), sBaa: String(g.aa), sBd: "2", sOk: "1" },
       motif: ok ? "" : E.u > o.cible ? `${l.n.replace(/<[^>]+>/g, "")} à ${Math.round(E.u * 100)} % (visé : ${Math.round(o.cible * 100)} %), gorges au maximum de 0,7·t : augmenter un profilé.` : "dispositions constructives non respectées : " + E.alertes[0] };
   }
-  const descS = (D) => `soudé, cordons a ${D.af} mm (ailes) et ${D.aw} mm (âme), ${estH(D.poteau) ? 4 : 2} raidisseurs ${D.rh.ts} mm, a ${D.rh.a} mm (ailes) et ${D.rh.aa} mm (âme)`;
+  const descS = (D) => estT(D.poteau) ? `soudé sur tube, cordons a ${D.af} mm (ailes) et ${D.aw} mm (âme), sans raidisseur` : `soudé, cordons a ${D.af} mm (ailes) et ${D.aw} mm (âme), ${estH(D.poteau) ? 4 : 2} raidisseurs ${D.rh.ts} mm, a ${D.rh.a} mm (ailes) et ${D.rh.aa} mm (âme)`;
 
   /* o = { type (facultatif), poutre, poteau (noms du catalogue), nuance, C, cible (taux visé, 0,9 par défaut), deux, angle, bout, classe, diametres } */
   function concevoir(o) {
@@ -110,19 +127,20 @@ const CONC = (() => {
   /* combinaisons extrêmes à efforts concomitants (mêmes critères que l'envoi S1 → AS2) */
   function extremes(type, L, deux) {
     const crit = type === "tete" ? [(c) => c.N, (c) => -c.N, (c) => c.M, (c) => -c.M, (c) => c.V, (c) => Math.abs(c.Mb)]
-      : [(c) => c.M, (c) => -c.M, (c) => c.V, (c) => Math.abs(c.N), (c) => c.Mz, (c) => c.T, ...(deux ? [(c) => Math.abs(c.M - c.M2)] : [])], C = [];
+      : [(c) => c.M, (c) => -c.M, (c) => c.V, (c) => Math.abs(c.N), (c) => c.Mz, (c) => c.T, (c) => c.s0 || 0, ...(deux ? [(c) => Math.abs(c.M - c.M2)] : [])], C = [];
     crit.forEach((k) => { if (!L.length) return; const b = L.reduce((x, c) => (k(c) > k(x) ? c : x)); if (k(b) > 0 && !C.includes(b)) C.push(b); }); if (!C.length && L.length) C.push(L[0]); return C;
   }
   /* conception d'un nœud envoyé (même objet que l'envoi à AS2) et enregistrement du résultat dans fip.as2.retour, comme si AS2 l'avait renvoyé.
      Un nœud déjà vérifié, à jour et ≤ 100 %, est gardé (saisie faite à la main dans AS2) sauf forcer. */
   function enregistrer(pre, cible, forcer) {
     const anc = ASM.LIEN.retour(pre.cle); if (!forcer && anc && anc.emp === pre.emp && !anc.modifie && anc.u <= 1) return { garde: true, ok: true, u: anc.u, desc: anc.desc };
-    const type = pre.type || "pp", R = concevoir({ type, poutre: pre.poutre, poteau: pre.poteau, nuance: pre.nuance, C: pre.C, cible, deux: pre.deux, angle: pre.angle, bout: pre.bout }); if (!R.D) return R;
-    const nc = [nonCouverts(type, pre.poutre, pre.poteau, R.champs.nu, pre.C), pre.angle && type === "pp" ? "nœud d'angle" : "", pre.bout ? "extrémité de poutre" : ""].filter(Boolean).join(", ");
+    const type = pre.type || "pp", R = concevoir({ type, poutre: pre.poutre, poteau: pre.poteau, nuance: pre.nuance, C: pre.C, cible, deux: pre.deux, angle: pre.angle, bout: pre.bout, face: pre.face }); if (!R.D) return R;
+    const nc = [nonCouverts(type, pre.poutre, pre.poteau, R.champs.nu, pre.C), pre.angle && (type === "pp" || estT(P(pre.poteau))) ? "nœud d'angle" : "", pre.bout ? "extrémité de poutre" : ""].filter(Boolean).join(", ");
     ASM.LIEN.renvoyer(pre.cle, { t: Date.now(), u: R.u, emp: pre.emp, type, auto: true, desc: R.desc, comb: pre.C[R.k].nom, modifie: false, partiel: !!nc, nonCouverts: nc, champs: R.champs, poutre: pre.poutre, poteau: pre.poteau, qt: quantites(R.D, type) }); return R;
   }
   /* pièces d'un nœud pour la nomenclature : { tole: [[désignation, nombre]], boulons: [désignation, nombre] | null } */
   function quantites(D, type) {
+    if (type === "sou" && estT(D.poteau)) return { tole: [], boulons: null };
     if (type === "sou") { const pc = D.poteau, h = estU(pc), n = h ? 1 : 2, b = Math.floor(h ? pc.b - pc.tw : (pc.b - pc.tw) / 2), l = Math.floor(pc.h - 2 * pc.tf); return { tole: [D.rh, D.rb].map((r) => [`Raidisseur ${b} × ${l} × ${r.ts} (poteau ${pc.n})`, n]), boulons: null }; }
     const S = type === "tete" ? D.poutre : D.poteau, k = D.deux ? 2 : 1, tole = [[`${type === "tete" ? "Platine de tête" : "Platine d'about"} ${D.platine.bp} × ${Math.round(D.platine.hp)} × ${D.platine.tp}`, 1]], rd = D.raid && (type === "tete" || D.raid.c || D.raid.t);
     if (rd) tole.push([`Raidisseur ${Math.floor((S.b - S.tw) / 2)} × ${Math.floor(S.h - 2 * S.tf)} × ${D.raid.ts} (${S.n})`, (type === "tete" ? 4 : 2 * ((D.raid.t ? 1 : 0) + (D.raid.c ? 1 : 0))) / k]);

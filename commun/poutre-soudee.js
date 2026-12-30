@@ -34,11 +34,13 @@
    son cordon sur la semelle chargée reprend max(f ; F_i/l) par mm (l'effort passe droit à travers la semelle, sans étalement : valeur prudente),
    plus le cisaillement Q_i = F_i·e_i/h_s (e_i : du nu de l'âme au milieu de la partie en vis-à-vis) ; cordon d'âme : F_i en cisaillement ;
    cordon de la semelle opposée : Q_i. Panneau d'âme : (6.7) avec l'aire de cisaillement du profilé et le complément (6.8) des raidisseurs.
+   Poteau en tube carré ou rectangulaire (4.07) : poutre en I, H ou U, sans raidisseur, voir commun/poutre-tube.js (objet PTU).
    Les ailes de la poutre, décalées de l'âme du poteau, tordent localement le poteau entre les raidisseurs (F·y_f) : affiché, non vérifié.
    ===================================================================== */
 const PSO = (() => {
   const estU = (p) => !!p && /^UP/.test(p.f || "");
-  const estH = (p) => !!p && !estU(p) && p.h > 0 && p.b > 0 && p.tw > 0 && p.tf > 0;   // poteau en I ou H (laminé ou PRS), 3.76
+  const estT = (p) => !!p && (p.f === "SHS" || p.f === "RHS");   // poteau en tube carré ou rectangulaire (4.07) : calcul par PTU (commun/poutre-tube.js)
+  const estH = (p) => !!p && !estU(p) && !estT(p) && p.h > 0 && p.b > 0 && p.tw > 0 && p.tf > 0;   // poteau en I ou H (laminé ou PRS), 3.76
   const taux = (Ed, Rd) => (Rd > 0 ? Ed / Rd : Ed > 0 ? Infinity : 0);
   const vg = (v, n = 1) => v.toFixed(n).replace(".", ",");
   const R3 = Math.sqrt(3), R2 = Math.SQRT2;
@@ -54,6 +56,7 @@ const PSO = (() => {
   function geo(o) {
     const pb = o.poutre, pc = o.poteau;
     if (!pb || !pc) return { err: "profilé de la poutre ou du poteau manquant." };
+    if (estT(pc)) return PTU.geo(o);
     const colH = estH(pc);
     if (!estU(pb) || (!estU(pc) && !colH)) return { err: "poutre soudée sur poteau : la poutre doit être un profilé en U (UPN, UPE) et le poteau un profilé en U ou, depuis la version 3.76, en I ou H ; une poutre en I ou H soudée sur un poteau n'est pas couverte dans cette version." };
     const al = +o.alpha || 0, af = +o.af || 0, aw = +o.aw || 0;
@@ -79,6 +82,7 @@ const PSO = (() => {
   }
 
   function calculer(o) {
+    if (estT(o.poteau)) return PTU.calculer(o);
     const G = geo(o); if (G.err) return { err: G.err };
     const { pb, pc, ca, sa, af, aw, R, z, Af, A, Aw, Slf, lw, lsf, lsw, hs, es } = G, gM0 = ASM.GAMMA.M0, gM2 = ASM.GAMMA.M2;
     const nuB = o.nuB || "S235", nuC = o.nuC || nuB, nuR = o.nuR || nuB;
@@ -172,6 +176,6 @@ const PSO = (() => {
     return { geo: G, taux: T, uMax, lignes, alertes: G.colH ? [...new Set(alertes)] : alertes, info, dispo: [], cordons, raid, ailes, Fh, Fb, Fmax, Nw, Mx, QT, sigB, VwpRd, Vwp0, VwpAdd, FfRd, VbRd, ey: G.ey };
   }
 
-  return { calculer, geo, estU, estH, ysU, AvU };
+  return { calculer, geo, estU, estH, estT, ysU, AvU };
 })();
 if (typeof module !== "undefined") module.exports = PSO;
