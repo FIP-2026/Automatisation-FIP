@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.08"></script>
-<script src="../commun/suivi.js?v=4.08"></script>
-<script src="../commun/projet.js?v=4.08"></script>
+<script src="../commun/auth.js?v=4.10"></script>
+<script src="../commun/suivi.js?v=4.10"></script>
+<script src="../commun/projet.js?v=4.10"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — NH Note d'hypothèses</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.08">
-<script src="../commun/apps.js?v=4.08"></script>
-<script src="../commun/cahier.js?v=4.08"></script>
-<script src="../climat/data/zonage.js?v=4.08"></script>
-<script src="../commun/data/tuyauterie.js?v=4.08"></script>
-<script src="../commun/charges.js?v=4.08"></script>
-<script src="../commun/notes.js?v=4.08"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=4.10">
+<script src="../commun/apps.js?v=4.10"></script>
+<script src="../commun/cahier.js?v=4.10"></script>
+<script src="../climat/data/zonage.js?v=4.10"></script>
+<script src="../commun/data/tuyauterie.js?v=4.10"></script>
+<script src="../commun/charges.js?v=4.10"></script>
+<script src="../commun/notes.js?v=4.10"></script>
+<script src="../commun/statuts.js?v=4.10"></script>
 <style>
   main{grid-template-columns:minmax(300px,380px) 1fr}
   .src{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:13px}
@@ -62,13 +63,15 @@
     <div class="actions"><button type="button" id="voir">👁 Mettre à jour l'aperçu</button></div>
     <div class="note">Sorties : boutons « Word » (trame FIP dès que l'affaire est renseignée dans le cahier : page de garde, révisions, en-tête, pied de page) et « Imprimer / PDF » en haut de page.</div></div>
 </div>
-<section><div class="card"><div id="nh" class="nh"></div></div></section>
+<section><div class="card noprint" id="cStat"><h2>Statut et source des hypothèses</h2><div id="stat"></div><datalist id="lSrc"></datalist>
+  <div class="note">Une hypothèse est « à confirmer » tant que sa source n'est pas indiquée et sa valeur confirmée. Si la valeur change ensuite dans C1, G1, Q1 ou NH, elle repasse « à confirmer ». Les éléments non cochés « note » dans G1 et Q1 ne sont pas listés.</div></div>
+<div class="card"><div id="nh" class="nh"></div></div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id), f=CH.fx, h=CH.esc;
-const GEN0={objet:"Présente note définit les hypothèses de calcul (actions, combinaisons, matériaux) retenues pour le dimensionnement des ouvrages de l'affaire.",duree:'4',cc:'CC2',acier:'S355',boul:'8.8',beton:'',fleche:'NF EN 1993-1-1/NA §7.2, Tab. 7.1 (selon l\'usage des éléments)',rem:'',secs:{gen:true,G:true,Q:true,C:true,comb:true}};
-let gen={...GEN0,...(CH.lire('gen')||{})}; gen.secs={docs:true,unites:true,...GEN0.secs,...(gen.secs||{})}; gen.docs=gen.docs||[];
-const SECS=[['docs','Documents de référence'],['unites','Unités et conventions'],['gen','Hypothèses générales'],['G','Charges permanentes (G1)'],['Q','Charges d\'exploitation (Q1)'],['C','Charges climatiques et sismiques (C1)'],['comb','Combinaisons d\'actions']];
+const GEN0={objet:"Présente note définit les hypothèses de calcul (actions, combinaisons, matériaux) retenues pour le dimensionnement des ouvrages de l'affaire.",...STATUTS.DEF,secs:{gen:true,G:true,Q:true,C:true,comb:true}};
+let gen={...GEN0,...(CH.lire('gen')||{})}; gen.secs={docs:true,unites:true,stat:true,...GEN0.secs,...(gen.secs||{})}; gen.docs=gen.docs||[];
+const SECS=[['docs','Documents de référence'],['unites','Unités et conventions'],['gen','Hypothèses générales'],['G','Charges permanentes (G1)'],['Q','Charges d\'exploitation (Q1)'],['C','Charges climatiques et sismiques (C1)'],['comb','Combinaisons d\'actions'],['stat','Statut et source des hypothèses']];
 document.querySelectorAll('[data-g]').forEach(el=>{ el.value=gen[el.dataset.g]??''; el.addEventListener('input',()=>{ gen[el.dataset.g]=el.value; CH.ecrire('gen',gen); rendre(); }); });
 $('secs').innerHTML=SECS.map(([k,l])=>`<label class="chk" style="display:block"><input type="checkbox" data-s="${k}" ${gen.secs[k]?'checked':''}> ${l}</label>`).join('');
 $('secs').addEventListener('change',e=>{ gen.secs[e.target.dataset.s]=e.target.checked; CH.ecrire('gen',gen); rendre(); });
@@ -82,9 +85,29 @@ rendreDocs();
 const dt=d=>d?new Date(d).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'';
 function sources(){ const S=[['C1','Climat et séisme','../climat/',CH.lire('C')],['G1','Charges permanentes','../charges-permanentes/',CH.lire('G')],['Q1','Charges d\'exploitation','../charges-exploitation/',CH.lire('Q')]];
   $('src').innerHTML=S.map(([c,n,u,o])=>`<span class="${o?'ok':'ko'}">${o?'✔':'○'}</span><a href="${u}">${c} – ${n}</a><span class="note">${o?dt(o.date):'non renseigné'}</span>`).join(''); }
+/* ---------- statut et source des hypothèses (registre gen.statuts, commun/statuts.js) ---------- */
+let statIds='';
+function rendreStat(){ const E=STATUTS.etats({gen}), b=STATUTS.bilan(E), T=$('stat');
+  $('lSrc').innerHTML=gen.docs.filter(d=>d.ref||d.titre).map(d=>`<option value="${h([d.type,d.ref,d.ind&&'ind. '+d.ind,d.titre].filter(Boolean).join(' – '))}"></option>`).join('');
+  const ids=E.map(e=>e.id).join('|');
+  if(ids!==statIds){ statIds=ids;
+    T.innerHTML=`<div data-bilan style="margin:0 0 6px"></div><div style="overflow-x:auto"><table class="ed" style="font-size:12px"><tr><th>Outil</th><th>Hypothèse</th><th>Valeur actuelle</th><th>Source (document, mail, norme…)</th><th>Statut</th><th></th></tr>`+E.map(e=>`<tr data-h="${h(e.id)}"><td>${e.mod}</td><td data-n></td><td data-v></td><td style="min-width:200px"><input data-src list="lSrc" placeholder="à indiquer"><div data-err role="alert" class="note" style="color:#c0141c"></div></td><td data-e style="min-width:110px"></td><td><button type="button" class="sec" data-st style="padding:2px 8px;white-space:nowrap"></button></td></tr>`).join('')+'</table></div>'; }
+  const B=T.querySelector('[data-bilan]'); B.className='msg '+(b.n?'warn':'info'); B.textContent=b.txt+'.';
+  // lignes mises à jour en place : le bouton reste cliquable quand la source vient d'être saisie
+  T.querySelectorAll('tr[data-h]').forEach((tr,i)=>{ const e=E[i], q=x=>tr.querySelector(x), src=q('[data-src]');
+    q('[data-n]').textContent=e.nom; q('[data-v]').innerHTML=STATUTS.sub(e.val); src.setAttribute('aria-label','Source : '+e.nom); if(src!==document.activeElement) src.value=e.source;
+    q('[data-e]').innerHTML=STATUTS.badge(e)+(e.ok?`<div class="note">${h([e.par,STATUTS.dt(e.date)].filter(Boolean).join(', '))}</div>`:''); q('[data-st]').textContent=e.ok?'À confirmer':'✔ Confirmer'; }); }
+function poserStat(tr,patch){ const r=STATUTS.poser(gen,tr.dataset.h,patch); CH.ecrire('gen',gen); rendre(); tr.querySelector('[data-err]').textContent=r.erreur||''; return r; }
+$('stat').addEventListener('input',e=>{ if(e.target.matches('[data-src]')) e.target.closest('tr').querySelector('[data-err]').textContent=''; });   // dès la frappe : pas de décalage du bouton pendant le clic
+$('stat').addEventListener('change',e=>{ if(e.target.matches('[data-src]')) poserStat(e.target.closest('tr'),{source:e.target.value}); });
+$('stat').addEventListener('click',e=>{ const b=e.target.closest('[data-st]'); if(!b) return; const tr=b.closest('tr'), id=tr.dataset.h, src=tr.querySelector('[data-src]').value, ok=STATUTS.etats({gen}).find(x=>x.id===id).ok;
+  const r=poserStat(tr,{source:src,statut:ok?STATUTS.ATT:STATUTS.OK});
+  if(!r.ok) tr.querySelector('[data-src]').focus(); });
+document.addEventListener('fip-statuts',()=>{ gen.statuts=(CH.lire('gen')||{}).statuts; rendre(); });            // registre écrit par un script (STATUTS.enregistrer)
+window.addEventListener('storage',e=>{ if(/^fip\.hyp\.[CGQ]$/.test(e.key||'')) rendre(); });                        // C1, G1 ou Q1 modifié dans un autre onglet
 /* ---------- note ---------- */
 function rendre(){
-  sources();
+  sources(); rendreStat();
   const niv=$('niv').value, K=CAHIER.affaire(), G=CH.lire('G'), Q=CH.lire('Q'), C=CH.lire('C'), S=gen.secs; let n=0; const T2=t=>`<h2>${++n}. ${t}</h2>`;
   let x=`<h1>Note d'hypothèses${niv==='simple'?' (simplifiée)':''}</h1><table>`+[['Affaire',CAHIER.libAffaire(K)||'—','Client',K.client||'—'],['Site',[K.site,C&&C.res&&C.res.lieu].filter(Boolean).join(' – ')||'—','Phase',K.phase||'—'],['N° de document',K.doc||'—','Indice / date',`${K.indice||'—'} du ${K.date?new Date(K.date).toLocaleDateString('fr-FR'):'—'}`],['Réalisé',K.realise||'—','Contrôlé / approuvé',[K.controle,K.approuve].filter(Boolean).join(' / ')||'—']].map(r=>`<tr><th style="width:16%">${r[0]}</th><td>${h(r[1])}</td><th style="width:16%">${r[2]}</th><td>${h(r[3])}</td></tr>`).join('')+'</table>';
   x+=T2('Objet')+`<p>${h(gen.objet).replace(/\n/g,'<br>')}</p>`;
@@ -99,7 +122,7 @@ function rendre(){
   if(S.docs) x+=T2('Documents de référence')+NOTES.docs('<p><i>Aucun document de référence saisi.</i></p>');
   x+=T2('Références normatives')+(niv==='simple'?`<p>${R.map(r=>r[0]).join(' ; ')}.</p>`:`<table>${R.map(r=>`<tr><td style="width:36%"><b>${h(r[0])}</b></td><td>${h(r[1])}</td></tr>`).join('')}</table>`);
   if(S.unites) x+=T2('Unités et conventions')+NOTES.unites('nh');
-  if(S.gen){ const D={1:'10 ans',2:'25 ans',3:'25 ans',4:'50 ans',5:'100 ans'}[gen.duree];
+  if(S.gen){ const D=STATUTS.DUREES[gen.duree];
     x+=T2('Hypothèses générales')+(niv==='simple'?`<p>Durée d'utilisation de projet ${D} (catégorie ${gen.duree}) ; classe de conséquences ${gen.cc} ; acier ${gen.acier}, boulons classe ${gen.boul}${gen.beton?' ; béton '+h(gen.beton):''} ; limites de déformation : ${h(gen.fleche)}.${gen.rem?' '+h(gen.rem):''}</p>`:
       `<table><tr><td style="width:36%">Durée d'utilisation de projet</td><td>Catégorie ${gen.duree} – ${D} (NF EN 1990/NA Tab. 2.1(NF))</td></tr><tr><td>Classe de conséquences</td><td>${gen.cc} (NF EN 1990 Annexe B)</td></tr>
       <tr><td>Acier de construction</td><td>${gen.acier} – f<sub>y</sub> = ${({S235:235,S275:275,S355:355})[gen.acier]} MPa (t ≤ 40 mm), E = 210 000 MPa (NF EN 1993-1-1 Tab. 3.1)</td></tr><tr><td>Boulonnerie</td><td>Classe ${gen.boul} – f<sub>ub</sub> = ${({'4.6':400,'5.6':500,'8.8':800,'10.9':1000})[gen.boul]} MPa (NF EN 1993-1-8 Tab. 3.1)</td></tr>
@@ -123,6 +146,7 @@ function rendre(){
       <tr><td>ELS caractéristique</td><td>G<sub>k</sub> + Q<sub>k,1</sub> + Σ ψ<sub>0,i</sub>·Q<sub>k,i</sub></td><td>éq. 6.14b</td></tr><tr><td>ELS fréquent</td><td>G<sub>k</sub> + ψ<sub>1,1</sub>·Q<sub>k,1</sub> + Σ ψ<sub>2,i</sub>·Q<sub>k,i</sub></td><td>éq. 6.15b</td></tr><tr><td>ELS quasi permanent</td><td>G<sub>k</sub> + Σ ψ<sub>2,i</sub>·Q<sub>k,i</sub></td><td>éq. 6.16b</td></tr></table>
       <h3>Coefficients ψ (NF EN 1990 Tab. A1.1 + AN)</h3><table><tr><th>Action</th><th class="n">ψ<sub>0</sub></th><th class="n">ψ<sub>1</sub></th><th class="n">ψ<sub>2</sub></th></tr>${lig.map(l=>`<tr><td>${l[0]}</td><td class="n">${l[1]}</td><td class="n">${l[2]}</td><td class="n">${l[3]}</td></tr>`).join('')}</table>
       ${niv==='complet'?`<p class="pied">Règles de combinaison : chaque action variable est tour à tour dominante ; les actions d'un même groupe (vent selon les directions, cas de neige) ne sont pas cumulées ; la charge d'entretien des toitures inaccessibles (catégorie H) n'est cumulée ni avec la neige ni avec le vent (AN). L'utilisation des expressions 6.10a/6.10b n'est pas retenue (6.10 prudente).</p>`:''}`; }
+  if(S.stat) x+=T2('Statut et source des hypothèses')+STATUTS.note(niv==='simple',{gen});
   x+=`<p class="pied">Note générée par FIP Études (${typeof CALC_VERSION!=='undefined'?CALC_VERSION:''}) le ${new Date().toLocaleString('fr-FR')} – hypothèses à valider par l'ingénieur responsable de l'affaire.</p>`;
   $('nh').innerHTML=x;
 }
@@ -138,16 +162,18 @@ function imprimerNH(){ rendre(); const w=window.open('','_blank'); if(!w) return
 /* export Word : bouton « Word » de l'en-tête (EXPORT.init) */
 rendre();
 </script>
-<script src="../commun/replier.js?v=4.08"></script>
-<script src="../commun/export.js?v=4.08"></script>
+<script src="../commun/replier.js?v=4.10"></script>
+<script src="../commun/export.js?v=4.10"></script>
 <script>EXPORT.init({code:'NH',titre:'Note d\'hypothèses',excel:false,avant:()=>rendre(),zones:()=>[document.getElementById('nh')],nom:()=>{ const K=CAHIER.affaire(); return K.doc||K.num||'affaire'; }});</script>
-<script src="../commun/aide.js?v=4.08"></script>
+<script src="../commun/aide.js?v=4.10"></script>
 <script>AIDE.init({titre:"Aide – NH Note d'hypothèses",manuel:"nh",intro:"NH rassemble les hypothèses saisies dans C1 (climat, séisme), G1 (charges permanentes) et Q1 (charges d'exploitation), complétées des hypothèses générales, et produit la note d'hypothèses de l'affaire.",
   etapes:[{t:"Vérifier les sources",html:"Le tableau « Sources » indique si C1, G1 et Q1 sont renseignés (date de dernière mise à jour). Cliquer pour compléter.",cible:"#src"},
     {t:"Hypothèses générales",html:"Objet, durée d'utilisation, classe de conséquences, matériaux, limites de déformation, remarques.",cible:"#cGen"},
     {t:"Documents de référence",html:"« ➕ Document » : plans, CCTP, notes, rapports, fiches fabricants, mails ou comptes rendus (type, référence, désignation, indice, date, émetteur). Ils sont repris dans la note d'hypothèses et dans les notes de calcul S1 et du cahier.",cible:"#cDocs"},
+    {t:"Statut et source",html:"Pour chaque hypothèse, indiquer la <b>source</b> (les documents de référence saisis sont proposés), puis « ✔ Confirmer ». Sans source, la confirmation est refusée. Une valeur modifiée ensuite repasse « à confirmer », avec le rappel de la valeur confirmée.",cible:"#cStat"},
     {t:"Choisir le modèle et sortir la note",html:"Simplifiée (rédigée), classique (tableaux et schémas) ou complète (détail des calculs) ; sections au choix (dont documents de référence et tableau des unités) ; sortie par les boutons « Word » et « Imprimer / PDF » de l'en-tête.",cible:"#cOpt"}],
-  faq:[{q:"Situation accidentelle : ψ<sub>1,1</sub> ou ψ<sub>2,1</sub> ?",r:"ψ<sub>2,1</sub> (valeur quasi permanente), sauf indication contraire de l'annexe nationale de l'action concernée ; en incendie, ψ<sub>1,1</sub> (NF EN 1990/NA clause A1.3.2 ; NF EN 1991-1-2/NA clause 4.3.1(2))."},
+  faq:[{q:"Hypothèse « à confirmer » alors qu'elle l'était ?",r:"Sa valeur a changé dans C1, G1, Q1 ou NH depuis la confirmation : la valeur confirmée est rappelée. Vérifier la nouvelle valeur et sa source, puis confirmer de nouveau. Renommer un élément ne change pas son statut."},
+    {q:"Situation accidentelle : ψ<sub>1,1</sub> ou ψ<sub>2,1</sub> ?",r:"ψ<sub>2,1</sub> (valeur quasi permanente), sauf indication contraire de l'annexe nationale de l'action concernée ; en incendie, ψ<sub>1,1</sub> (NF EN 1990/NA clause A1.3.2 ; NF EN 1991-1-2/NA clause 4.3.1(2))."},
     {q:"D'où viennent les valeurs ?",r:"De la dernière saisie de chaque outil dans ce navigateur. Pour C1, ouvrir l'outil sur le site du projet met à jour vent, neige et séisme."},
     {q:"La trame FIP ?",r:"L'export Word suit la trame FIP des documents : page de garde (adresse FIP, client, site, projet et phase, titre, logo du client, tableau des révisions 0 à 5, mention d'approbation tacite à 10 jours, N° de document et révision), en-tête (client, projet, titre, logo FIP) et pied de page (Rév, N° de document, Page x de y). Les champs viennent de l'affaire du cahier de supportage."}]});</script>
 </body>

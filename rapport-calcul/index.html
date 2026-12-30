@@ -4,24 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.08"></script>
-<script src="../commun/suivi.js?v=4.08"></script>
-<script src="../commun/projet.js?v=4.08"></script>
+<script src="../commun/auth.js?v=4.10"></script>
+<script src="../commun/suivi.js?v=4.10"></script>
+<script src="../commun/projet.js?v=4.10"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — RC Rapport de calcul</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.08">
-<script src="../commun/apps.js?v=4.08"></script>
-<script src="../commun/cahier.js?v=4.08"></script>
-<script src="../commun/acier.js?v=4.08"></script>
-<script src="../climat/data/zonage.js?v=4.08"></script>
-<script src="../commun/data/tuyauterie.js?v=4.08"></script>
-<script src="../commun/charges.js?v=4.08"></script>
-<script src="../commun/notes.js?v=4.08"></script>
-<script src="../commun/ident.js?v=4.08"></script>
-<script src="../commun/pictos-s1.js?v=4.08"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=4.10">
+<script src="../commun/apps.js?v=4.10"></script>
+<script src="../commun/cahier.js?v=4.10"></script>
+<script src="../commun/acier.js?v=4.10"></script>
+<script src="../climat/data/zonage.js?v=4.10"></script>
+<script src="../commun/data/tuyauterie.js?v=4.10"></script>
+<script src="../commun/charges.js?v=4.10"></script>
+<script src="../commun/notes.js?v=4.10"></script>
+<script src="../commun/statuts.js?v=4.10"></script>
+<script src="../commun/ident.js?v=4.10"></script>
+<script src="../commun/pictos-s1.js?v=4.10"></script>
 <style>
   main{grid-template-columns:minmax(300px,380px) 1fr}
   .src{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:13px}.src .ok{color:#1d7a36;font-weight:700}.src .ko{color:#b26a00;font-weight:700}
@@ -112,7 +113,8 @@ function rendre(){ sources();
     else { const r=C&&C.res; x+=`<p>Hypothèses détaillées dans la note d'hypothèses de l'affaire (outil NH). Synthèse :</p><ul>`+
       (r&&r.vent?`<li>Vent (NF EN 1991-1-4 + AN) : zone ${h(r.vent.zone)}${r.vent.vb0imp?`, v<sub>b,0</sub> = ${r.vent.vb0.toLocaleString('fr-FR',{maximumFractionDigits:2})} m/s imposé par le projet`:''}, q<sub>p</sub> = ${f(r.vent.qp,3)} kN/m² (z<sub>e</sub> = ${f(r.vent.ze,1)} m).</li>`:'')+
       (r&&r.neige?`<li>Neige (NF EN 1991-1-3 + AN) : région ${h(r.neige.zone)}, s<sub>k</sub> = ${f(r.neige.sk,2)} kN/m²${r.neige.sAd?`, s<sub>Ad</sub> = ${f(r.neige.sAd,2)} kN/m²`:''}.</li>`:'')+
-      (r&&r.seisme?`<li>Séisme (NF EN 1998-1 + AN) : zone ${r.seisme.zone}, a<sub>g</sub> = ${f(r.seisme.ag,2)} m/s², sol ${h(r.seisme.sol)}.</li>`:'')+'</ul>'+(!r&&!G&&!Q?'<p><i>Hypothèses non renseignées (C1, G1, Q1).</i></p>':''); } }
+      (r&&r.seisme?`<li>Séisme (NF EN 1998-1 + AN) : zone ${r.seisme.zone}, a<sub>g</sub> = ${f(r.seisme.ag,2)} m/s², sol ${h(r.seisme.sol)}.</li>`:'')+'</ul>'+(!r&&!G&&!Q?'<p><i>Hypothèses non renseignées (C1, G1, Q1).</i></p>':''); }
+    x+=T3('Statut et source des hypothèses')+STATUTS.note(!cpl); }
   if(S('crit')){ x+=T2('Critères de vérification')+`<ul><li>ELU : taux de travail ≤ 100 % – résistance des sections (NF EN 1993-1-1 §6.2), stabilité des barres : flambement, déversement, flexion composée (§6.3.1 à §6.3.3, annexe B).</li>
       <li>Stabilité d'ensemble : α<sub>cr</sub> (§5.2.1) ; imperfections et effets du second ordre pris en compte si α<sub>cr</sub> &lt; 10 (§5.2.2, §5.3).</li>
       <li>ELS : déplacements comparés aux limites retenues dans chaque module (NF EN 1993-1-1/NA §7.2 ; cahier des charges).</li>
@@ -169,17 +171,18 @@ async function imprimerRC(){ await avantExport(); const w=window.open('','_blank
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Rapport de calcul</title><link rel="stylesheet" href="../commun/calc.css"><style>${document.querySelector('style').textContent}@page{size:A4;margin:12mm}body{background:#fff}</style></head><body><div class="rc">${$('rc').innerHTML}</div></body></html>`); w.document.close(); setTimeout(()=>w.print(),600); }
 rendre(); PROJET.barre('projet','../');
 </script>
-<script src="../commun/replier.js?v=4.08"></script>
-<script src="../commun/export.js?v=4.08"></script>
+<script src="../commun/replier.js?v=4.10"></script>
+<script src="../commun/export.js?v=4.10"></script>
 <script>EXPORT.init({code:'RC',titre:'Rapport de calcul',excel:false,avant:()=>avantExport(),zones:()=>[document.getElementById('rc')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.num||'ouvrage'; }});</script>
-<script src="../commun/aide.js?v=4.08"></script>
+<script src="../commun/aide.js?v=4.10"></script>
 <script>AIDE.init({titre:"Aide – RC Rapport de calcul",manuel:"rc",intro:"RC assemble le rapport de calcul de l'ouvrage à partir des résultats enregistrés par les modules : hypothèses (C1, G1, Q1, NH), ossature (A1, futur bâtiment fermé), supportage (cahier, S1) et assemblages (AS1). Modèle simplifié, complet ou au choix ; sortie Word ou PDF.",
   etapes:[{t:"Identification",html:"Champs de la trame FIP : client, site, projet, phase, N° de document, révision et motif, auteur / vérifié / approuvé, logo du client (page de garde Word) ; « 📌 Archiver l'indice » alimente le tableau des révisions.",cible:"#cIdent"},
     {t:"Sources",html:"État des résultats disponibles dans ce navigateur et liens vers les modules pour les compléter : A1 enregistre à chaque calcul, AS1 par « Ajouter au rapport de calcul ».",cible:"#cSrc"},
     {t:"Contenu",html:"Objet, modèle (simplifié : synthèses et taux ; complet : détail des vérifications ; au choix : sections cochées).",cible:"#cOpt"},
     {t:"Notes des supports",html:"Options des notes détaillées des supports (modèle, configurations, DDC, formules) et génération.",cible:"#cSup"},
     {t:"Assemblages",html:"Liste des attaches enregistrées depuis AS1 ; ✕ pour en retirer une.",cible:"#cAs"}],
-  faq:[{q:"Projeteur et calculateur sur deux postes ?",r:"« ⬇ Exporter le projet » enregistre toutes les données d'affaire du navigateur (cahier, hypothèses, A1, AS1, rapport, identifications) dans un fichier .json ; l'autre poste l'importe (« ⬆ Importer un projet »), fait sa part, puis réexporte. L'import remplace le projet en cours du navigateur. Fichier à conserver sur le réseau FIP / SharePoint."},
+  faq:[{q:"Hypothèses « à confirmer » dans le rapport ?",r:"Le statut et la source de chaque hypothèse se saisissent dans <a href=\"../note-hypotheses/\">NH</a>. Le rapport les reprend : liste des hypothèses à confirmer (simplifié) ou tableau complet. Une valeur modifiée après confirmation y repasse « à confirmer »."},
+    {q:"Projeteur et calculateur sur deux postes ?",r:"« ⬇ Exporter le projet » enregistre toutes les données d'affaire du navigateur (cahier, hypothèses, A1, AS1, rapport, identifications) dans un fichier .json ; l'autre poste l'importe (« ⬆ Importer un projet »), fait sa part, puis réexporte. L'import remplace le projet en cours du navigateur. Fichier à conserver sur le réseau FIP / SharePoint."},
     {q:"Le plan du rapport ?",r:"Celui de la trame FIP des notes de calcul : 1 Introduction, 2 Objectif, 3 Règlements utilisés (déduits des modules employés), 4 Documents de référence, 5 Unités, 6 Caractéristiques des matériaux, 7 Logiciels, 8 Hypothèses de charge (8.1 à 8.4), 9 Critères de vérification, 10 Modèles de calculs, 11 Chargements, 12 Combinaisons, 13 Résultats (globaux, barres, supports, assemblages, descentes de charges), 14 Conclusion, 15 Annexes. Le modèle simplifié omet 5, 6, 7, 11 et 12. Le sommaire Word se met à jour à l'ouverture (accepter la mise à jour des champs)."},
     {q:"Pourquoi séparer rapport de calcul et cahier de supportage ?",r:"Le cahier gère les supports, le repérage, les quantités et les plans ; le rapport récapitule les calculs de l'ouvrage (ossature, supportage, assemblages) dans un document unique, avec la même identification."},
     {q:"Les notes détaillées des supports ?",r:"Section « Supportage – notes de calcul détaillées » : une note par support type (configuration la plus sollicitée) ou par configuration, simplifiée ou complète, calculée par le moteur S1 à partir du cahier de supportage ; bouton « ⚙ Générer » ou génération automatique à l'export. Le cahier conserve la gestion des supports, les quantités, les plans et le DXF."}]});</script>
