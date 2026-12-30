@@ -10,7 +10,7 @@
    vignette : petit schéma SVG affiché sur la carte (facultatif)
    marqueur de catégorie : ● ▬ → ■ ◆ … (couleur d'accent FIP)
    ===================================================================== */
-const CALC_VERSION = "v4.09";
+const CALC_VERSION = "v4.10";
 
 const CALC_CATEGORIES = [
   { id: "clim", nom: "Hypothèses de charges", sousTitre: "Charges climatiques et sismiques, permanentes et d'exploitation de l'affaire · NF EN 1990, NF EN 1991-1-1 / 1-3 / 1-4, NF EN 1998-1 + AN, arrêté du 22/10/2010", couleur: "#e30009", marqueur: "▬" },
@@ -407,7 +407,7 @@ const CALC_APPS = [
   {
     code: "NH",
     titre: "Note d'hypothèses",
-    description: "Rassemble C1, G1, Q1 et les hypothèses générales (durée d'utilisation, classe de conséquences, matériaux) ; combinaisons ; note simplifiée, classique ou complète, Word ou PDF.",
+    description: "Rassemble C1, G1, Q1 et les hypothèses générales (durée d'utilisation, classe de conséquences, matériaux) ; combinaisons ; statut (confirmée, à confirmer) et source de chaque hypothèse ; note simplifiée, classique ou complète, Word ou PDF.",
     url: "note-hypotheses/",
     categorie: "rap",
     normes: ["NF EN 1990 + AN"],
