@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.07"></script>
-<script src="../commun/suivi.js?v=4.07"></script>
-<script src="../commun/projet.js?v=4.07"></script>
+<script src="../commun/auth.js?v=4.08"></script>
+<script src="../commun/suivi.js?v=4.08"></script>
+<script src="../commun/projet.js?v=4.08"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — RC Rapport de calcul</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.07">
-<script src="../commun/apps.js?v=4.07"></script>
-<script src="../commun/cahier.js?v=4.07"></script>
-<script src="../commun/acier.js?v=4.07"></script>
-<script src="../climat/data/zonage.js?v=4.07"></script>
-<script src="../commun/data/tuyauterie.js?v=4.07"></script>
-<script src="../commun/charges.js?v=4.07"></script>
-<script src="../commun/notes.js?v=4.07"></script>
-<script src="../commun/ident.js?v=4.07"></script>
-<script src="../commun/pictos-s1.js?v=4.07"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=4.08">
+<script src="../commun/apps.js?v=4.08"></script>
+<script src="../commun/cahier.js?v=4.08"></script>
+<script src="../commun/acier.js?v=4.08"></script>
+<script src="../climat/data/zonage.js?v=4.08"></script>
+<script src="../commun/data/tuyauterie.js?v=4.08"></script>
+<script src="../commun/charges.js?v=4.08"></script>
+<script src="../commun/notes.js?v=4.08"></script>
+<script src="../commun/ident.js?v=4.08"></script>
+<script src="../commun/pictos-s1.js?v=4.08"></script>
 <style>
   main{grid-template-columns:minmax(300px,380px) 1fr}
   .src{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:13px}.src .ok{color:#1d7a36;font-weight:700}.src .ko{color:#b26a00;font-weight:700}
@@ -96,7 +96,7 @@ function rendre(){ sources();
   /* plan aligné sur la trame FIP des notes de calcul (1 Introduction … 15 Annexes) */
   x+=T2('Introduction')+`<p>${h($('objet').value).replace(/\n/g,'<br>')||'<i>Objet à décrire (carte « Contenu du rapport »).</i>'}</p>`;
   x+=T2('Objectif du document')+`<p>La présente note de calcul a pour but de justifier le prédimensionnement ${[A1?'de l\'ossature (toiture isolée)':'',K&&K.types.length?'des supports de tuyauterie':'',AS.length?'des assemblages':''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' et $1')||'des ouvrages'} de l'affaire citée au §1${I.phase?`, en phase ${h(I.phase)}`:''}.</p>`;
-  if(S('regl')){ x+=T2('Règlements utilisés')+'<ul>'+[['NF EN 1990 et NF EN 1990/NA','Bases de calcul des structures',1],['NF EN 1991-1-1 et NF P 06-111-2 (AN)','Poids volumiques, poids propres, charges d\'exploitation',G||Q||A1],['NF EN 1991-1-3 et NF EN 1991-1-3/NA','Charges de neige',(r&&r.neige)||A1],['NF EN 1991-1-4 et NF EN 1991-1-4/NA','Actions du vent',(r&&r.vent)||A1],['NF EN 1998-1 et NF EN 1998-1/NA','Calcul des structures pour leur résistance aux séismes',(r&&r.seisme)||(RA&&RA.seis)],['NF EN 1993-1-1 et NF EN 1993-1-1/NA','Calcul des structures en acier – règles générales',1],['NF EN 1993-1-3 et NF EN 1993-1-3/NA','Profilés et plaques formés à froid',sadef],['NF EN 1993-1-8 et NF EN 1993-1-8/NA','Calcul des assemblages',AS.length||(K&&K.types.length)],['NF E 85-015','Moyens d\'accès permanents industriels : escaliers, échelles, garde-corps',catQ.some(c=>/^(E85|ESC-I)/.test(c))],['NF EN ISO 14122-2 et -3','Moyens d\'accès permanents aux machines',catQ.some(c=>c==='PASS'||c==='ISO')]].filter(z=>z[2]).map(([n,t])=>`<li><b>${n}</b> – ${t}</li>`).join('')+'</ul>'; }
+  if(S('regl')){ x+=T2('Règlements utilisés')+'<ul>'+[['NF EN 1990 et NF EN 1990/NA','Bases de calcul des structures',1],['NF EN 1991-1-1 et NF P 06-111-2 (AN)','Poids volumiques, poids propres, charges d\'exploitation',G||Q||A1],['NF EN 1991-1-3 et NF EN 1991-1-3/NA','Charges de neige',(r&&r.neige)||A1],['NF EN 1991-1-4 et NF EN 1991-1-4/NA','Actions du vent',(r&&r.vent)||A1],['NF EN 1998-1 et NF EN 1998-1/NA','Calcul des structures pour leur résistance aux séismes',(r&&r.seisme)||(RA&&RA.seis)],['NF EN 1993-1-1 et NF EN 1993-1-1/NA','Calcul des structures en acier – règles générales',1],['NF EN 1993-1-3 et NF EN 1993-1-3/NA','Profilés et plaques formés à froid',sadef],['NF EN 1993-1-8 et NF EN 1993-1-8/NA','Calcul des assemblages',AS.length||(K&&K.types.length)],['NF E 85-015','Moyens d\'accès permanents industriels : escaliers, échelles, garde-corps',catQ.some(c=>/^(E85|ESC-I)/.test(c))],['NF E 85-014','Moyens d\'accès permanents industriels : passerelles et plates-formes',catQ.some(c=>c==='PASS')],['NF EN ISO 14122-2 et -3','Moyens d\'accès permanents aux machines',catQ.some(c=>c==='PASS'||c==='ISO')]].filter(z=>z[2]).map(([n,t])=>`<li><b>${n}</b> – ${t}</li>`).join('')+'</ul>'; }
   if(S('docs')) x+=T2('Documents de référence')+NOTES.docs('<p><i>Aucun document de référence (à saisir dans la note d\'hypothèses).</i></p>');
   if(S('unites')&&cpl) x+=T2('Unités')+NOTES.unites('nh');
   if(S('regl')&&cpl){ x+=T2('Caractéristiques des matériaux')+`<p>Acier (NF EN 1993-1-1 §3.2.6) : E = 210 000 N/mm² ; G ≈ 81 000 N/mm² ; ν = 0,3 ; α = 12×10<sup>-6</sup> K<sup>-1</sup> ; ρ = 7 850 kg/m³.</p>
@@ -169,10 +169,10 @@ async function imprimerRC(){ await avantExport(); const w=window.open('','_blank
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Rapport de calcul</title><link rel="stylesheet" href="../commun/calc.css"><style>${document.querySelector('style').textContent}@page{size:A4;margin:12mm}body{background:#fff}</style></head><body><div class="rc">${$('rc').innerHTML}</div></body></html>`); w.document.close(); setTimeout(()=>w.print(),600); }
 rendre(); PROJET.barre('projet','../');
 </script>
-<script src="../commun/replier.js?v=4.07"></script>
-<script src="../commun/export.js?v=4.07"></script>
+<script src="../commun/replier.js?v=4.08"></script>
+<script src="../commun/export.js?v=4.08"></script>
 <script>EXPORT.init({code:'RC',titre:'Rapport de calcul',excel:false,avant:()=>avantExport(),zones:()=>[document.getElementById('rc')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.num||'ouvrage'; }});</script>
-<script src="../commun/aide.js?v=4.07"></script>
+<script src="../commun/aide.js?v=4.08"></script>
 <script>AIDE.init({titre:"Aide – RC Rapport de calcul",manuel:"rc",intro:"RC assemble le rapport de calcul de l'ouvrage à partir des résultats enregistrés par les modules : hypothèses (C1, G1, Q1, NH), ossature (A1, futur bâtiment fermé), supportage (cahier, S1) et assemblages (AS1). Modèle simplifié, complet ou au choix ; sortie Word ou PDF.",
   etapes:[{t:"Identification",html:"Champs de la trame FIP : client, site, projet, phase, N° de document, révision et motif, auteur / vérifié / approuvé, logo du client (page de garde Word) ; « 📌 Archiver l'indice » alimente le tableau des révisions.",cible:"#cIdent"},
     {t:"Sources",html:"État des résultats disponibles dans ce navigateur et liens vers les modules pour les compléter : A1 enregistre à chaque calcul, AS1 par « Ajouter au rapport de calcul ».",cible:"#cSrc"},
