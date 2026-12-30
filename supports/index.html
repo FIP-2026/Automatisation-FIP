@@ -4,33 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.06"></script>
-<script src="../commun/suivi.js?v=4.06"></script>
-<script src="../commun/projet.js?v=4.06"></script>
+<script src="../commun/auth.js?v=4.07"></script>
+<script src="../commun/suivi.js?v=4.07"></script>
+<script src="../commun/projet.js?v=4.07"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.06">
+<link rel="stylesheet" href="../commun/calc.css?v=4.07">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=4.06"></script>
-<script src="../commun/data/tuyauterie.js?v=4.06"></script>
-<script src="../commun/libertes.js?v=4.06"></script>
-<script src="../commun/acier.js?v=4.06"></script>
-<script src="../commun/assemblages.js?v=4.06"></script>
-<script src="../commun/platine-about.js?v=4.06"></script>
-<script src="../commun/poutre-soudee.js?v=4.06"></script>
-<script src="../commun/conception.js?v=4.06"></script>
-<script src="../commun/barres3d.js?v=4.06"></script>
-<script src="../commun/data/gabarit-a3.js?v=4.06"></script>
-<script src="../commun/data/gabarit-a2.js?v=4.06"></script>
-<script src="../commun/dessin.js?v=4.06"></script>
-<script src="../commun/zip.js?v=4.06"></script>
-<script src="../commun/coefvent.js?v=4.06"></script>
-<script src="../commun/cahier.js?v=4.06"></script>
-<script src="../commun/chevilles.js?v=4.06"></script>
-<script src="../commun/topo.js?v=4.06"></script>
+<script src="../commun/data/profils.js?v=4.07"></script>
+<script src="../commun/data/tuyauterie.js?v=4.07"></script>
+<script src="../commun/libertes.js?v=4.07"></script>
+<script src="../commun/acier.js?v=4.07"></script>
+<script src="../commun/assemblages.js?v=4.07"></script>
+<script src="../commun/platine-about.js?v=4.07"></script>
+<script src="../commun/poutre-tube.js?v=4.07"></script>
+<script src="../commun/poutre-soudee.js?v=4.07"></script>
+<script src="../commun/conception.js?v=4.07"></script>
+<script src="../commun/barres3d.js?v=4.07"></script>
+<script src="../commun/data/gabarit-a3.js?v=4.07"></script>
+<script src="../commun/data/gabarit-a2.js?v=4.07"></script>
+<script src="../commun/dessin.js?v=4.07"></script>
+<script src="../commun/zip.js?v=4.07"></script>
+<script src="../commun/coefvent.js?v=4.07"></script>
+<script src="../commun/cahier.js?v=4.07"></script>
+<script src="../commun/chevilles.js?v=4.07"></script>
+<script src="../commun/topo.js?v=4.07"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -1002,8 +1003,8 @@ function noeudsAS2S1(V){ const Gm=V.Gm, L=[], IH=p=>['IPE','HEA','HEB','HEM'].in
   const bouts=b=>[[b.A,0,1],[b.B,b.L,-1]];                                          // extrémité, abscisse, sens sortant du nœud
   Gm.B.forEach((b,bi)=>{ if(b.role!=='t'||b.art) return; bouts(b).forEach(([P,s,sg])=>{ const m=Gm.B.find(o=>o.role==='m'&&sur(o,P)!==null); if(!m) return; const sm=sur(m,P);
     let opp=-1, sOpp=0; Gm.B.forEach((o,oi)=>{ if(oi===bi||o.role!=='t'||o.art||o.p.n!==b.p.n) return; bouts(o).forEach(([Q,so,sgo])=>{ if(d3(P,Q)<1e-6&&sg*sgo*(b.dir[0]*o.dir[0]+b.dir[1]*o.dir[1]+b.dir[2]*o.dir[2])<-0.9){ opp=oi; sOpp=so; } }); });
-    const surSemelle=Math.abs(m.vz[0]*b.dir[0]+m.vz[1]*b.dir[1]+m.vz[2]*b.dir[2])>0.9;
-    L.push({bi,b,m,s,opp,sOpp,angle:sm<1e-6||sm>m.L-1e-6,lib:b.lib+' sur '+m.lib.toLowerCase(),type:CONC.typeNoeud(b.p,m.p,false)==='sou'?'sou':undefined,hors:!CONC.typeNoeud(b.p,m.p,false)?`${b.p.n} sur ${m.p.n} : pas de nœud type AS2 (couverts : I ou H sur I ou H ; UPN ou UPE sur UPN, UPE, I ou H)`:!surSemelle?'poutre sur l\'âme du poteau : nœud type à venir':opp>=0&&estU2(b.p)?'deux traverses en U soudées de part et d\'autre du montant : non couvert par AS2':''}); }); });
+    const vzM=Math.abs(m.vz[0]*b.dir[0]+m.vz[1]*b.dir[1]+m.vz[2]*b.dir[2])>0.9, tubM=PTU.estT(m.p), surSemelle=vzM||tubM;   // tube (4.07) : face de largeur b si la traverse est dans le plan de la hauteur h du tube, sinon face de largeur h
+    L.push({bi,b,m,s,opp,sOpp,angle:sm<1e-6||sm>m.L-1e-6,lib:b.lib+' sur '+m.lib.toLowerCase(),type:CONC.typeNoeud(b.p,m.p,false)==='sou'?'sou':undefined,sm,face:tubM?(vzM?'b':'h'):undefined,hors:!CONC.typeNoeud(b.p,m.p,false)?`${b.p.n} sur ${m.p.n} : pas de nœud type AS2 (couverts : I ou H sur I ou H ; UPN ou UPE sur UPN, UPE, I ou H ; I, H, UPN ou UPE sur tube carré ou rectangulaire)`:!surSemelle?'poutre sur l\'âme du poteau : nœud type à venir':opp>=0&&(estU2(b.p)||tubM)?'deux traverses soudées de part et d\'autre du montant : non couvert par AS2':''}); }); });
   /* nœuds à excentricité (double U décalé boulonné, liaisons rigides, 3.44) : traverse posée sur la tête d'un montant → « poteau sous poutre » d'AS2 (platine de tête) ;
      montant haut éclissé sur l'âme de la traverse basse : boulons vérifiés dans S1 (tablePiedsUUd), pas de nœud type AS2 */
   (Gm.rigInfo||[]).forEach(l=>{ const b=Gm.B[l.bt], m=Gm.B[l.bm];
@@ -1014,18 +1015,21 @@ function noeudsAS2S1(V){ const Gm=V.Gm, L=[], IH=p=>['IPE','HEA','HEB','HEM'].in
 function effortsAS2S1(V,bi,s){ const Gm=V.Gm, b=Gm.B[bi], k=Gm.elemBarre.findIndex(e=>e.bi===bi&&(s<1e-9?e.s0<1e-9:Math.abs(e.s0+e.L-b.L)<1e-6)), sl=s<1e-9?0:Gm.elemBarre[k].L;
   return rc=>dgCombo(V,rc.c.b,r=>Barres3D.interne(r.elems[k],sl))||[0,0,0,0,0,0]; }
 /* traverse soudée (type 'sou', 4.05) : efforts lus au nu de la semelle du montant (demi-hauteur du montant depuis l'axe), au centre de gravité de la traverse ; N, V, M */
-function effortsNuS1(V,nd){ const Gm=V.Gm, dm=Math.min((nd.m.p.h||0)/2000,nd.b.L/2), s=nd.s<1e-9?dm:nd.b.L-dm, k=Gm.elemBarre.findIndex(e=>e.bi===nd.bi&&s>=e.s0-1e-9&&s<=e.s0+e.L+1e-9), sl=s-Gm.elemBarre[k].s0;
+function effortsNuS1(V,nd){ const Gm=V.Gm, dm=Math.min(((nd.face==='h'?nd.m.p.b:nd.m.p.h)||0)/2000,nd.b.L/2), s=nd.s<1e-9?dm:nd.b.L-dm, k=Gm.elemBarre.findIndex(e=>e.bi===nd.bi&&s>=e.s0-1e-9&&s<=e.s0+e.L+1e-9), sl=s-Gm.elemBarre[k].s0;
   return rc=>dgCombo(V,rc.c.b,r=>Barres3D.interne(r.elems[k],sl))||[0,0,0,0,0,0]; }
+/* montant en tube (4.07) : contrainte de compression maximale du montant au nœud, de part et d'autre (NF EN 1993-1-8 §7.2.1 (3), (7.1)) ; N/A, M_y/W_el,y, M_z/W_el,z ; kN, kN·m, cm → N/mm² */
+function sigma0S1(V,nd){ const Gm=V.Gm, bm=Gm.B.indexOf(nd.m), p=nd.m.p, E=Gm.elemBarre.map((e,k)=>({e,k})).filter(({e})=>e.bi===bm&&(Math.abs(e.s0-nd.sm)<1e-6||Math.abs(e.s0+e.L-nd.sm)<1e-6));
+  return rc=>Math.max(0,...E.map(({e,k})=>{ const F=dgCombo(V,rc.c.b,r=>Barres3D.interne(r.elems[k],Math.abs(e.s0-nd.sm)<1e-6?0:e.L))||[0,0,0,0,0,0]; return -F[0]/p.A*10+Math.abs(F[4])/p.Wely*1000+Math.abs(F[5])/p.Welz*1000; })); }
 function preAS2S1(j){ const {V}=dernier, nd=noeudsAS2S1(V)[j]; if(!nd||nd.hors) return null; const r1=x=>Math.round(x*10)/10, so=nd.type==='sou';
   if(nd.type==='tete') return preTeteAS2S1(V,nd);
-  const F=so?effortsNuS1(V,nd):effortsAS2S1(V,nd.bi,nd.s), F2=nd.opp>=0?effortsAS2S1(V,nd.opp,nd.sOpp):null;
+  const S0=so&&nd.face?sigma0S1(V,nd):null, F=so?effortsNuS1(V,nd):effortsAS2S1(V,nd.bi,nd.s), F2=nd.opp>=0?effortsAS2S1(V,nd.opp,nd.sOpp):null;
   const L=V.res.filter(r=>r.c.type==='ELU'||r.c.type==='Sismique').map(rc=>{ const e=F(rc), e2=F2&&F2(rc);
-    return {nom:String(rc.c.nom).replace(/<[^>]+>/g,''),M:r1(SG_AS2*e[4]*100),V:r1(Math.abs(e[2])*100),...(e2?{M2:r1(SG_AS2*e2[4]*100)}:{}),N:r1(e[0]*100),Vy:r1(Math.abs(e[1])*100),Mz:r1(Math.abs(e[5])*100),T:r1(Math.abs(e[3])*100),sis:rc.c.type==='Sismique'}; });
-  const crit=[c=>c.M,c=>-c.M,c=>c.V,c=>Math.abs(c.N),c=>c.Mz,c=>c.T,...(F2?[c=>Math.abs(c.M-c.M2)]:[])], C=[];
+    return {nom:String(rc.c.nom).replace(/<[^>]+>/g,''),M:r1(SG_AS2*e[4]*100),V:r1(Math.abs(e[2])*100),...(e2?{M2:r1(SG_AS2*e2[4]*100)}:{}),N:r1(e[0]*100),Vy:r1(Math.abs(e[1])*100),Mz:r1(Math.abs(e[5])*100),T:r1(Math.abs(e[3])*100),...(S0?{s0:r1(S0(rc))}:{}),sis:rc.c.type==='Sismique'}; });
+  const crit=[c=>c.M,c=>-c.M,c=>c.V,c=>Math.abs(c.N),c=>c.Mz,c=>c.T,...(S0?[c=>c.s0]:[]),...(F2?[c=>Math.abs(c.M-c.M2)]:[])], C=[];
   crit.forEach(k=>{ if(!L.length) return; const b=L.reduce((x,c)=>k(c)>k(x)?c:x); if(k(b)>0&&!C.includes(b)) C.push(b); }); if(!C.length&&L.length) C.push(L[0]);
   const rep=$('repere').value||'';
-  return {t:Date.now(),...(so?{type:'sou'}:{}),src:'S1 – '+(rep?rep+' – ':'')+nd.lib,srcCourt:'S1',retour:'../supports/',cle:'S1|'+rep+'|'+nd.lib,emp:ASM.LIEN.empreinte(C),poutre:nd.b.p.n,poteau:nd.m.p.n,nuance:$('nuance').value,deux:!!F2,angle:nd.angle,C,
-    info:`Combinaisons ELU${C.some(c=>c.sis)?' et sismiques':''} extrêmes (M des deux signes, V, N, moment hors plan, torsion${F2?', déséquilibre des deux poutres':''}) parmi ${L.length} ; efforts de la poutre pris ${so?'au nu de la semelle du montant':'à l\'axe du poteau'}.`}; }
+  return {t:Date.now(),...(so?{type:'sou'}:{}),src:'S1 – '+(rep?rep+' – ':'')+nd.lib,srcCourt:'S1',retour:'../supports/',cle:'S1|'+rep+'|'+nd.lib,emp:ASM.LIEN.empreinte(C),poutre:nd.b.p.n,poteau:nd.m.p.n,nuance:$('nuance').value,deux:!!F2,angle:nd.angle,...(nd.face?{face:nd.face}:{}),C,
+    info:`Combinaisons ELU${C.some(c=>c.sis)?' et sismiques':''} extrêmes (M des deux signes, V, N, moment hors plan, torsion${F2?', déséquilibre des deux poutres':''}) parmi ${L.length} ; efforts de la poutre pris ${so?(nd.face?'au nu de la face du tube ; σ₀ : compression maximale du montant au nœud':'au nu de la semelle du montant'):'à l\'axe du poteau'}.`}; }
 /* nœud « poteau sous poutre » (AS2, type tete) : efforts du montant au droit de la platine (extrémité du montant, excentricité comprise), N > 0 traction, M et V dans le plan du support ;
    M_b : moment de la traverse au nœud (côté le plus sollicité) ; kN → daN, kN·m → daN·m */
 function preTeteAS2S1(V,nd){ const Gm=V.Gm, l=nd.l, r1=x=>Math.round(x*10)/10;
@@ -1042,7 +1046,7 @@ function preTeteAS2S1(V,nd){ const Gm=V.Gm, l=nd.l, r1=x=>Math.round(x*10)/10;
 function ouvrirAS2(j){ if(!enrAvantAN1()) return; const pre=preAS2S1(j); if(!pre) return; pre.retour=lienRetourS1(); if(ASM.LIEN.envoyer(pre)) location.href='../assemblages/'; }
 function blocAssemblagesAS2(V){ const el=$('bAsAS2'); if(!el) return; const N=noeudsAS2S1(V); el.hidden=!N.length; if(!N.length) return;
   const PR=N.map((nd,j)=>nd.hors?null:preAS2S1(j)), n=PR.filter(Boolean).length;
-  el.innerHTML=`<b>Assemblages traverse – montant : conçus et vérifiés par AS2.</b> Profilés en I ou H : platine d'about ou platine de tête boulonnée ; traverse en U : soudée, montant raidi. S1 envoie les profilés et les efforts au nœud, AS2 renvoie l'assemblage et son taux.`+
+  el.innerHTML=`<b>Assemblages traverse – montant : conçus et vérifiés par AS2.</b> Profilés en I ou H : platine d'about ou platine de tête boulonnée ; traverse en U : soudée, montant raidi ; montant en tube carré ou rectangulaire : traverse soudée sans raidisseur. S1 envoie les profilés et les efforts au nœud, AS2 renvoie l'assemblage et son taux.`+
     (n?`<div class="actions" style="margin-top:4px"><button type="button" id="oConcS1" onclick="concevoirS1()">⚙️ Concevoir ${n>1?'les '+n+' assemblages':'l\'assemblage'}</button><span class="note" style="margin-left:8px">taux visé : ${Math.round(dernier.D.cible*100)} % (taux cible du support) ; un assemblage déjà vérifié et à jour est gardé.</span></div>`:'')+
     N.map((nd,j)=>{ if(nd.hors) return `<div class="note" style="margin-top:4px">${escH(nd.lib)} : ${nd.hors}.</div>`; const pre=PR[j], e=pre&&CONC_KO[pre.cle];
       return `<div class="actions" style="align-items:center;margin-top:4px"><button type="button" class="sec" onclick="ouvrirAS2(${j})">🔩 ${escH(nd.lib)} → AS2</button> ${pre?ASM.LIEN.badge(pre.cle,pre.emp):''}${e&&e.emp===pre.emp?`<div class="note" style="color:#c0141c">Pas de solution automatique : ${escH(e.motif)}</div>`:''}</div>`; }).join(''); }
@@ -2008,7 +2012,7 @@ function resumeS1(){                                     // résultats synthéti
       cas:Object.fromEntries(['G','FL','T','S','WY','WX','EP','EX','EY'].filter(c=>V.R[c]).map(c=>[c,V.R[c].reactions[E.a.n].map(x=>-x)]))})),
     an1:V.Gm.appuis.map((a,ia)=>({a,ia})).filter(({a})=>chevillable(a.k))
       .map(({a,ia})=>{ const p=preAN1S1(ia); return p?{ia,lib:a.lib.replace(/<[^>]+>/g,''),k:a.k,C:p.C,A:p.A,plaque:p.plaque,profil:p.profil,parois:p.parois,info:p.info}:null; }).filter(Boolean),
-    as2:noeudsAS2S1(V).map((nd,j)=>{ const p=preAS2S1(j); return p?{lib:nd.lib,type:p.type,poutre:p.poutre,poteau:p.poteau,nuance:p.nuance,deux:p.deux,angle:p.angle,bout:p.bout,C:p.C,cible:D.cible}:{lib:nd.lib,hors:nd.hors}; }),
+    as2:noeudsAS2S1(V).map((nd,j)=>{ const p=preAS2S1(j); return p?{lib:nd.lib,type:p.type,poutre:p.poutre,poteau:p.poteau,nuance:p.nuance,deux:p.deux,angle:p.angle,bout:p.bout,...(p.face?{face:p.face}:{}),C:p.C,cible:D.cible}:{lib:nd.lib,hors:nd.hors}; }),
     platines:platinesS1(D,V),pieces:piecesS1(D,V),
     lignes:V.lignes.map(l=>({n:l.n.replace(/<[^>]+>/g,''),r:l.r})),date:new Date().toISOString()};
 }
@@ -2077,13 +2081,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=4.06"></script>
-<script src="../commun/aide.js?v=4.06"></script>
-<script src="../commun/notes.js?v=4.06"></script>
-<script src="ndc-s1.js?v=4.06"></script>
+<script src="../commun/replier.js?v=4.07"></script>
+<script src="../commun/aide.js?v=4.07"></script>
+<script src="../commun/notes.js?v=4.07"></script>
+<script src="ndc-s1.js?v=4.07"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=4.06"></script>
-<script src="../commun/export.js?v=4.06"></script>
+<script src="aide-s1.js?v=4.07"></script>
+<script src="../commun/export.js?v=4.07"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>
