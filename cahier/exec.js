@@ -15,6 +15,7 @@ const EXEC = (() => {
     K.types.forEach((T, ti) => {
       if (T.kind !== "s1" || !T.etat) return;
       let G = []; try { G = an1Type(T); } catch (e) { G = []; }
+      try { as2Type(T).forEach((o) => { if (T.configs.some((c) => c.resume && +c.qte)) avert.push({ rep: T.nom, ti, lib: o.lib, as2: true, msg: !o.C ? o.hors : !o.r ? "non conçu dans AS2" : !o.jour ? "résultat AS2 à relancer (efforts modifiés)" : !(o.r.u <= 1) ? "non conforme dans AS2" : "conçu dans AS2 : " + (o.r.desc || "") }); }); } catch (e) { /* résumé antérieur à la 4.05 */ }
       T.configs.forEach((c) => {
         const R = c.resume, qc = +c.qte || 0; if (!R || !qc) return;
         const rep = CAHIER.repere(T, c), kinds = {}, nuance = R.nuance || "S235"; supports.push({ T, c, rep, qc });
