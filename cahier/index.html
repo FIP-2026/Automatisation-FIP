@@ -4,30 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.04"></script>
-<script src="../commun/suivi.js?v=4.04"></script>
-<script src="../commun/projet.js?v=4.04"></script>
+<script src="../commun/auth.js?v=4.05"></script>
+<script src="../commun/suivi.js?v=4.05"></script>
+<script src="../commun/projet.js?v=4.05"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — CS Cahier de supportage</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.04">
-<script src="../commun/acier.js?v=4.04"></script>
-<script src="../commun/cahier.js?v=4.04"></script>
-<script src="../commun/libertes.js?v=4.04"></script>
-<script src="../commun/fipsup.js?v=4.04"></script>
-<script src="../commun/pictos-s1.js?v=4.04"></script>
-<script src="../commun/notes.js?v=4.04"></script>
-<script src="../commun/ident.js?v=4.04"></script>
-<script src="../commun/data/gabarit-a3.js?v=4.04"></script>
-<script src="../commun/data/gabarit-a2.js?v=4.04"></script>
-<script src="../commun/dessin.js?v=4.04"></script>
-<script src="../commun/topo.js?v=4.04"></script>
-<script src="../commun/zip.js?v=4.04"></script>
-<script src="../commun/laser.js?v=4.04"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=4.05">
+<script src="../commun/acier.js?v=4.05"></script>
+<script src="../commun/data/profils.js?v=4.05"></script>
+<script src="../commun/assemblages.js?v=4.05"></script>
+<script src="../commun/platine-about.js?v=4.05"></script>
+<script src="../commun/poutre-soudee.js?v=4.05"></script>
+<script src="../commun/conception.js?v=4.05"></script>
+<script src="../commun/cahier.js?v=4.05"></script>
+<script src="../commun/libertes.js?v=4.05"></script>
+<script src="../commun/fipsup.js?v=4.05"></script>
+<script src="../commun/pictos-s1.js?v=4.05"></script>
+<script src="../commun/notes.js?v=4.05"></script>
+<script src="../commun/ident.js?v=4.05"></script>
+<script src="../commun/data/gabarit-a3.js?v=4.05"></script>
+<script src="../commun/data/gabarit-a2.js?v=4.05"></script>
+<script src="../commun/dessin.js?v=4.05"></script>
+<script src="../commun/topo.js?v=4.05"></script>
+<script src="../commun/zip.js?v=4.05"></script>
+<script src="../commun/laser.js?v=4.05"></script>
 <script src="../commun/lib/xlsx/xlsx.mini.min.js"></script>
-<script src="exec.js?v=4.04"></script>
+<script src="exec.js?v=4.05"></script>
 <style>
   .picto{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;border:1px solid var(--line);border-radius:6px;padding:2px 8px 2px 2px;background:#fff;font-size:12.5px;cursor:default}
   .picto.choix{cursor:pointer;border-color:#1f6fd1}.picto svg{width:44px;height:35px}.picto.mini{padding:0;border:0;background:none}.picto.mini svg{width:30px;height:24px}
@@ -126,7 +131,7 @@
   <div class="card" id="secCart"><h2>Identification</h2><div id="rCartouche"></div></div>
   <div class="card noprint" id="cGestion"><h2>Supports du cahier</h2>
     <div class="actions" style="margin-top:0">
-      <a href="../supports/?v=4.04"><button type="button" title="Créer et calculer un support type dans S1, puis « Ajouter au cahier »">➕ Type calculé (S1)</button></a>
+      <a href="../supports/?v=4.05"><button type="button" title="Créer et calculer un support type dans S1, puis « Ajouter au cahier »">➕ Type calculé (S1)</button></a>
       <button class="sec" id="addNC" type="button" title="Réserver un type (quantités, repères) à calculer plus tard dans S1">➕ Type à calculer</button>
       <button class="sec" id="addSPE" type="button" title="Support spécial dessiné à part (AutoCAD, Plant 3D, Advance Steel)">➕ Support spécial</button>
       <button class="sec" id="recalc" type="button">⟳ Recalculer tout</button>
@@ -395,10 +400,11 @@ function gestion(){ setTimeout(schemasManquants,200);
         <td class="n"><input data-cq="${ti}|${ci}" type="number" min="0" step="1" value="${+c.qte||0}" style="width:56px"></td><td><input data-cr="${ti}|${ci}" value="${h(c.reperes||'')}"></td><td><input data-cl="${ti}|${ci}" value="${h(c.lignes||'')}"></td>
         ${spe?'':`<td class="n">${c.resume?f(c.resume.taux*100,0)+' %':'—'}</td><td>${BADGE[stConf(T,c)]}</td>`}
         <td class="act">${spe?'':`<a href="${lienS1(T,c)}"><button type="button" title="Ouvrir cette configuration dans S1">✎</button></a>`}<button class="sec" type="button" data-cdup="${ti}|${ci}" title="Nouvelle configuration (copie)">⧉</button><button class="sec" type="button" data-cdel="${ti}|${ci}" title="Supprimer" style="color:var(--bad)">✕</button></td></tr>`).join('')+'</table>';
-    return `<div class="typeBloc ${spe?'spe':''}" data-tb="${ti}">${tete}${blocSchema(T,ti,defs)}${blocPlan(T)}${tab}${ligneAN1(T,ti)}</div>`; }).join('')+
+    return `<div class="typeBloc ${spe?'spe':''}" data-tb="${ti}">${tete}${blocSchema(T,ti,defs)}${blocPlan(T)}${tab}${ligneAN1(T,ti)}${ligneAS2(T,ti)}</div>`; }).join('')+
     `<div class="note">Cotes en mm ; une cote sur fond jaune est propre à la configuration (sinon valeur du type). Cotes saisies depuis la platine ; sur les plans et dans les tableaux imprimés, les positions des tuyauteries et la hauteur du montant sont comptées depuis le sol, le plafond ou le mur fini (valeur saisie + épaisseur de platine de AN1, 12 mm à défaut). Une modification de cote rend la configuration « à recalculer ». Pour changer profilé, tuyauterie ou actions : ✎ S1 sur le type (commun à toutes ses configurations).</div>`;
   const ix=s=>s.split('|').map((x,i)=>i<2?+x:x), on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(el=>el.addEventListener(ev,()=>fn(el)));
   on('[data-tpk]','click',el=>choisirType(el));
+  on('[data-as2]','click',el=>ouvrirAS2CS(+el.dataset.as2,el.dataset.as2l)); on('[data-conc]','click',el=>concevoirCS(+el.dataset.conc));
   on('[data-an1]','click',el=>ouvrirAN1CS(+el.dataset.an1,el.dataset.an1l));
   on('[data-tn]','change',el=>{ const T=K.types[+el.dataset.tn], v=el.value.trim(); if(!v||K.types.some(t=>t!==T&&t.nom===v)){ alert('Repère vide ou déjà utilisé.'); el.value=T.nom; return; } T.nom=v; enr(); tout(); });
   on('[data-td]','change',el=>{ K.types[+el.dataset.td].designation=el.value; enr(); tout(); });
@@ -567,7 +573,7 @@ function listing(){
 
 /* ---------------- BOM ---------------- */
 function bom(){
-  const P={}, E={}, PL={}, FX={}, SP=[]; let nPl=0, manq=[];
+  const P={}, E={}, PL={}, FX={}, SP=[]; let nPl=0, nAs=0, manq=[];
   const LIB={sol:'Platine de pied',mur:'Platine murale',plafond:'Platine de plafond',murArt:'Patte d\'appui mural articulé',murPied:'Patte de pied de jambe de force (articulée)'};
   K.types.forEach(T=>T.configs.forEach(c=>{ const q=+c.qte||0, rep=repere(T,c);
     if(T.kind==='spe'){ SP.push({rep,des:T.designation||'Support spécial',plan:T.plan,q,m:T.masse===''||T.masse==null?null:+T.masse}); return; }
@@ -577,6 +583,8 @@ function bom(){
       if(t.liaison&&t.liaison!=='etrier'){ const k=`Patin ${LN[t.liaison]} pour ${dn}`; E[k]=(E[k]||0)+q; if(t.guide&&t.guide!=='non'){ const kg=`Guide latéral (${GN[t.guide]}) pour ${dn}`; E[kg]=(E[kg]||0)+2*q; } }
       if(t.cale){ const kc=`Cale PTFE ép. 10 ${t.liaison&&t.liaison!=='etrier'?'sous patin':'percée au passage de l\'étrier'} pour ${dn}`; E[kc]=(E[kc]||0)+q; }
       if(!t.d) return; const k=`Étrier M${t.d} pour ${dn}`; E[k]=(E[k]||0)+q; });
+    as2Type(T).forEach(o=>{ if(!o.C||!q||!(r.as2||[]).some(x=>x.lib===o.lib&&x.C)) return; if(!o.r||!o.r.qt){ nAs+=q; return; } const av=o.jour&&o.r.u<=1?'':' (AS2 : à relancer)';
+      o.r.qt.tole.forEach(([d,n])=>{ PL[d+av]=(PL[d+av]||0)+n*q; }); if(o.r.qt.boulons){ const [d,n]=o.r.qt.boulons; FX[d+av]=(FX[d+av]||0)+n*q; } });
     const AN=r.an1?an1Type(T):[];
     (r.appuis||[]).forEach(a=>{ const fm=(r.fix||{}).mode||'chev';
       if(a.k==='app'){ const ap=r.fix.app||{nr:1,poteau:''}, pt=ap.poteau?' '+ap.poteau:'';      // console en applique (S1) : pas de platine ; fixations de part et d'autre de la semelle du poteau existant
@@ -598,7 +606,7 @@ function bom(){
   html+=`<h3>Profilés</h3>`+(L.length?`<table><tr><th>Profilé</th><th>Nuance</th><th>Détail (repère : qté × longueur)</th><th class="n">Longueur totale (m)</th><th class="n">kg/m</th><th class="n">Masse (kg)</th></tr>`+
     L.map(o=>`<tr><td><b>${h(o.profil)}</b></td><td>${h(o.nuance||'')}</td><td style="font-size:12px">${o.det.map(h).join(' ; ')}</td><td class="n">${f(o.L,2)}</td><td class="n">${f(o.m,2)}</td><td class="n">${f(o.L*o.m,1)}</td></tr>`).join('')+
     `<tr><td colspan="5"><b>Total profilés</b></td><td class="n"><b>${f(tot,1)} kg</b></td></tr><tr><td colspan="5">Majoration platines, goussets, boulonnerie, soudures (${maj} %)</td><td class="n">${f(tot*maj/100,1)} kg</td></tr></table>`:'<div class="note">—</div>');
-  const acc=[...Object.entries(PL).map(([k,n])=>[k,n,'u']),...Object.entries(FX).map(([k,n])=>[k,n,'u']),...(nPl?[[`Platines chevillées non vérifiées dans AN1 (chevilles comptées après vérification)`,nPl,'u']]:[]),...Object.entries(E).sort().map(([k,n])=>[k,n,'u'])];
+  const acc=[...Object.entries(PL).map(([k,n])=>[k,n,'u']),...Object.entries(FX).map(([k,n])=>[k,n,'u']),...(nPl?[[`Platines chevillées non vérifiées dans AN1 (chevilles comptées après vérification)`,nPl,'u']]:[]),...(nAs?[[`Assemblages traverse – montant non conçus dans AS2 (pièces comptées après conception)`,nAs,'u']]:[]),...Object.entries(E).sort().map(([k,n])=>[k,n,'u'])];
   html+=`<h3>Platines, fixations et étriers</h3>`+(acc.length?`<table><tr><th>Désignation</th><th class="n">Quantité</th></tr>${acc.map(([k,n])=>`<tr><td>${h(k)}</td><td class="n">${n}</td></tr>`).join('')}</table><div class="note">Platines et chevilles à dimensionner (hors périmètre S1). Un étrier par tuyauterie et par support ; diamètre automatique indicatif ou saisi dans S1.</div>`:'<div class="note">—</div>');
   const TR={}; K.types.forEach(T=>{ const q=qteT(T); if(q) TR[traitementT(T)]=(TR[traitementT(T)]||[]).concat(T.nom); });
   html+=`<h3>Traitement de surface</h3><table><tr><th>Traitement</th><th>Types</th></tr>${Object.entries(TR).map(([k,L])=>`<tr><td>${h(TRAIT[k])}</td><td>${L.map(h).join(', ')}</td></tr>`).join('')||'<tr><td colspan="2">—</td></tr>'}</table>`;
@@ -607,6 +615,29 @@ function bom(){
   html+=`<table style="margin-top:10px"><tr><td><b>Masse acier totale estimée</b> (profilés + majoration${mSp?' + spéciaux renseignés':''})</td><td class="n" style="width:140px"><b>${f(totG,0)} kg</b></td></tr></table><div class="note">Longueurs d'axe des barres du modèle S1 (hors coupes, chutes et recouvrements). Masses linéiques catalogue.</div>`;
   $('rBom').innerHTML=html;
 }
+
+/* ---------------- assemblages traverse – montant (lien AS2, 4.05) ----------------
+   Par type et par nœud : combinaisons de toutes les configurations calculées (S1 resume.as2), extrêmes retenus (CONC.extremes) ; conception automatique ici (CONC) ou
+   ouverture dans AS2 ; retour : fip.as2.retour[clé], clé CS|affaire|id du type|nœud. Un résultat obtenu depuis S1 (clé S1|repère du type|nœud) est repris si le type
+   n'a qu'une configuration et si les efforts sont les mêmes ; sinon il ne vaut pas pour l'enveloppe. */
+function as2Type(T){ const par={};
+  T.configs.forEach(c=>(c.resume?.as2||[]).forEach(p=>{ const o=par[p.lib]||(par[p.lib]={...p,L:[],src:[],confs:[]}); if(p.hors){ return; } delete o.hors; o.confs.push(repere(T,c)); o.src.push(p.C); o.L.push(...p.C.map(x=>({...x,nom:repere(T,c)+' – '+x.nom}))); }));
+  return Object.values(par).map(o=>{ if(!o.L.length) return o; const C=CONC.extremes(o.type,o.L,o.deux), emp=ASM.LIEN.empreinte(C), cleCS='CS|'+(K.affaire.num||'')+'|'+T.id+'|'+o.lib, cleS1='S1|'+T.nom+'|'+o.lib, R=[], cs=ASM.LIEN.retour(cleCS), s1=ASM.LIEN.retour(cleS1), seul=T.configs.length===1, empS1=ASM.LIEN.empreinte(o.src[0]);
+    if(cs) R.push({cle:cleCS,emp,r:cs,ok:cs.emp===emp}); if(s1&&seul) R.push({cle:cleS1,emp:empS1,r:s1,ok:s1.emp===empS1});
+    const b=R.sort((x,y)=>(y.ok-x.ok)||(y.r.t-x.r.t))[0];
+    return {...o,C,cleCS,empCS:emp,cle:b?b.cle:cleCS,emp:b?b.emp:emp,r:b?b.r:null,jour:!!(b&&b.ok)}; }); }
+const preAS2CS=(T,o)=>({t:Date.now(),...(o.type?{type:o.type}:{}),src:`cahier ${K.affaire.num?K.affaire.num+' – ':''}${T.nom} – ${o.lib}`,srcCourt:'cahier',retour:'../cahier/',cle:o.cleCS,emp:o.empCS,poutre:o.poutre,poteau:o.poteau,nuance:o.nuance,deux:o.deux,angle:o.angle,bout:o.bout,C:o.C,
+  info:`enveloppe de ${o.confs.length} configuration(s) (${o.confs.join(', ')}).`});
+/* ouverture dans AS2 : la saisie déjà faite pour ce nœud (depuis S1) est reprise sous la clé du cahier */
+function ouvrirAS2CS(ti,lib){ const T=K.types[ti], o=as2Type(T).find(x=>x.lib===lib); if(!o||!o.C) return; if(o.r&&o.cle!==o.cleCS&&!ASM.LIEN.retour(o.cleCS)) ASM.LIEN.renvoyer(o.cleCS,{...o.r,emp:o.jour?o.empCS:o.r.emp}); if(ASM.LIEN.envoyer(preAS2CS(T,o))) location.href='../assemblages/'; }
+let CONC_KO={};
+function concevoirCS(ti){ const T=K.types[ti]; as2Type(T).forEach(o=>{ if(!o.C||(o.jour&&o.r.u<=1)) return; const R=CONC.enregistrer(preAS2CS(T,o),o.cible||0.9); if(R.ok) delete CONC_KO[o.cleCS]; else CONC_KO[o.cleCS]={emp:o.empCS,motif:R.motif}; }); tout(); }
+const texteAS2=o=>!o.C?h(o.hors||''):!o.r?'non conçu':`${h(o.r.desc||'')} – taux ${isFinite(o.r.u)?f(o.r.u*100,0)+' %':'—'}${o.r.partiel?' (non couverts : '+h(o.r.nonCouverts||'')+')':''}${o.jour?'':' – <b>à relancer</b> (efforts modifiés)'}`;
+function ligneAS2(T,ti){ if(T.kind==='spe'||!resumeT(T)) return ''; const C=T.configs.filter(c=>c.resume); if(!C.length) return ''; const t='<b>🔩 Assemblages (AS2)</b>';
+  if(C.some(c=>!c.resume.as2)) return `<div class="an1">${t} : <span class="note">« ⟳ Recalculer tout » pour activer le lien avec AS2</span></div>`;
+  const L=as2Type(T); if(!L.length) return ''; const N=L.filter(o=>o.C), aF=N.filter(o=>!(o.jour&&o.r.u<=1)).length;
+  return `<div class="an1">${t} ${aF?`<button type="button" class="sec" data-conc="${ti}" title="Cherche l'assemblage le plus simple qui passe sous l'enveloppe de toutes les configurations du type">⚙️ Concevoir (${aF})</button>`:''}${T.configs.length>C.length?` <span class="note">(${T.configs.length-C.length} configuration(s) à recalculer : enveloppe incomplète)</span>`:''}${L.map(o=>!o.C?`<div class="an1l"><span class="note">${h(o.lib)} : ${h(o.hors)}</span></div>`:
+    `<div class="an1l"><button type="button" class="sec" data-as2="${ti}" data-as2l="${h(o.lib)}">${h(o.lib)} → AS2</button> ${ASM.LIEN.badge(o.cle,o.emp)}${CONC_KO[o.cleCS]&&CONC_KO[o.cleCS].emp===o.empCS?`<span class="note" style="color:#c0141c">Pas de solution automatique : ${h(CONC_KO[o.cleCS].motif)}</span>`:''}</div>`).join('')}</div>`; }
 
 /* ---------------- fiches par type ---------------- */
 function fiches(){
@@ -624,6 +655,7 @@ function fiches(){
       else if(S.plans) s+=`<div class="vuesType"><div>${T.vues?.face||'<div class="note">Vues non générées.</div>'}</div><div>${T.vues?.cote||''}</div><div>${IMG[T.id]?`<img src="${IMG[T.id]}" alt="Perspective ${h(T.nom)}">`:'<div class="note">Perspective : « 🖼 Générer plans et perspectives ».</div>'}</div></div>`;
       s+=`<table style="margin-top:6px"><tr><td style="width:22%">Profilés</td><td>${r.barres.map(b=>`${h(b.lib)} : <b>${h(b.profil)}</b>`).join(' · ')} — ${h(r.nuance||'')}</td></tr>
         <tr><td>Tuyauteries</td><td>${(r.tuyaux||[]).map(t=>`${h(t.nom)}${t.ligne&&T.configs.length===1?` (${h(t.ligne)})`:''} : ${h(t.desc)} sur ${h((t.barre||'').toLowerCase())}${t.d?` — étrier M${t.d}`:''}`).join('<br>')}</td></tr>
+        ${(()=>{ const L=as2Type(T); return L.length?`<tr><td>Assemblages traverse – montant (AS2, NF EN 1993-1-8)</td><td>${L.map(o=>`${h(o.lib)} : ${texteAS2(o)}`).join('<br>')}</td></tr>`:''; })()}
         ${(()=>{ const L=an1Type(T); return L.length?`<tr><td>Chevillage (AN1, NF EN 1992-4)</td><td>${L.map(o=>`${h(o.lib)} : ${texteAN1(o).txt}`).join('<br>')}</td></tr>`:''; })()}</table>`;
     }
     // tableau des configurations
@@ -646,6 +678,8 @@ function execCarte(){
   if(!D.supports.length){ $('rExec').innerHTML='<div class="msg info">Aucun support calculé : « ⟳ Recalculer tout ».</div>'; return; }
   const fab=EXEC.lignesFab(D), secs=[...new Set(fab.map(r=>r.sec))], tot=D.plats.reduce((s,p)=>s+p.qte,0);
   let t=D.problemes.length?`<div class="msg bad"><b>⛔ ${D.problemes.length} platine(s) à vérifier dans AN1 avant la fabrication</b> (ni plans d'exécution, ni DXF laser tant que ce n'est pas fait) :<ul>${D.problemes.map(p=>`<li><b>${h(p.rep)}</b> – ${h(p.lib)} : ${h(p.msg)} <button type="button" class="sec" data-exan="${p.ti}|${h(p.glib)}" style="padding:1px 8px;font-size:12px">→ AN1</button></li>`).join('')}</ul></div>`:'<div class="msg ok">✅ Toutes les platines chevillées sont vérifiées dans AN1 (résultat à jour).</div>';
+  const aAs=D.avert.filter(a=>a.as2); D.avert=D.avert.filter(a=>!a.as2);
+  if(aAs.length) t+=`<div class="msg jaune">⚠ Assemblages traverse – montant : platines, raidisseurs et boulons d'AS2 <b>ni repris dans la liste de fabrication, ni dans les DXF</b> (à dessiner à part) : ${aAs.map(a=>h(a.rep+' – '+a.lib+' : '+a.msg)).join(' ; ')}.</div>`;
   if(D.avert.length) t+=`<div class="msg jaune">⚠ Platines non justifiées par AN1 (épaisseur par défaut) : ${[...new Set(D.avert.map(a=>a.rep+' – '+a.lib+' : '+a.msg))].map(h).join(' ; ')}.</div>`;
   t+=`<div class="actions"><button type="button" id="exZip" ${D.problemes.length||!D.plats.length?'disabled':''}>⬇ DXF des platines + classeur Excel (ZIP)</button></div>
     <h3>Platines à découper (${D.plats.length} fichier${D.plats.length>1?'s':''}, ${tot} pièce${tot>1?'s':''})</h3><table><tr><th>Repère</th><th>Fichier DXF</th><th>Matière</th><th class="n">e (mm)</th><th class="n">L × l (mm)</th><th class="n">Trous</th><th class="n">Qté totale</th><th>Origine</th><th>Supports</th></tr>${D.plats.map(p=>`<tr><td><b>${h(p.id)}</b></td><td style="font-size:12px">${h(p.fichier)}</td><td>${h(p.nuance)}</td><td class="n">${p.tp}</td><td class="n">${p.lx} × ${p.ly}</td><td class="n">${p.trous.length?p.trous.length+' × Ø'+p.trous[0].d:'—'}</td><td class="n"><b>${p.qte}</b></td><td style="font-size:12px">${h(p.origine)}</td><td style="font-size:12px">${h(p.sup.join(', '))}</td></tr>`).join('')||'<tr><td colspan="9">—</td></tr>'}</table>`;
@@ -669,10 +703,10 @@ window.addEventListener('storage',e=>{ if(e.key===CAHIER.CLE||e.key==='fip.clima
 if(!CAHIER.existe()) enr(); else enr();               // enregistre la migration éventuelle (v1 → v2)
 initRevs(); demarrer();
 </script>
-<script src="../commun/replier.js?v=4.04"></script>
-<script src="../commun/aide.js?v=4.04"></script>
-<script src="aide-cs.js?v=4.04"></script>
-<script src="../commun/export.js?v=4.04"></script>
+<script src="../commun/replier.js?v=4.05"></script>
+<script src="../commun/aide.js?v=4.05"></script>
+<script src="aide-cs.js?v=4.05"></script>
+<script src="../commun/export.js?v=4.05"></script>
 <script>EXPORT.init(CFG);</script>
 </body>
 </html>
