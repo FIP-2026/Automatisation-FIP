@@ -24,7 +24,7 @@ const SUIVI = (() => {
     ["ID", "Identification du projet", [IDENT], "accueil.html"],
     ["C1", "Charges climatiques et sismiques", ["fip.hyp.C", "fip.climat"], "climat/"], ["G1", "Charges permanentes", ["fip.hyp.G"], "charges-permanentes/"],
     ["Q1", "Charges d'exploitation", ["fip.hyp.Q"], "charges-exploitation/"], ["CS", "Cahier de supportage", ["fip.cahier"], "cahier/"],
-    ["S1", "Supports standards", ["fip.s1.ndc", "fip.reactions"], "supports/"], ["A1", "Toiture isolée (auvent)", ["fip.a1", "fip.a1.res", "fip.ident.A1"], "auvent/"], ["PS1", "Passerelle et escaliers", ["fip.ps1", "fip.ps1.res", "fip.ident.PS1"], "passerelle/"],
+    ["S1", "Supports standards", ["fip.s1.cours", "fip.s1.ndc", "fip.reactions"], "supports/"], ["A1", "Toiture isolée (auvent)", ["fip.a1", "fip.a1.res", "fip.ident.A1"], "auvent/"], ["PS1", "Passerelle et escaliers", ["fip.ps1", "fip.ps1.res", "fip.ident.PS1"], "passerelle/"],
     ["AS1", "Barres tendues", ["fip.ident.AS1", "fip.rc.as1", "fip.as1.retour"], "barres-tendues/"], ["AS2", "Assemblages", ["fip.as2", "fip.ident.AS2", "fip.as2.retour"], "assemblages/"], ["AN1", "Ancrages", ["fip.an1", "fip.ident.AN1", "fip.an1.retour"], "ancrages/"],
     ["NH", "Note d'hypothèses", ["fip.hyp.gen"], "note-hypotheses/"], ["RC", "Rapport de calcul", ["fip.rc", "fip.ident.RC"], "rapport-calcul/"]];
   const PAGES = { climat: "C1", "charges-permanentes": "G1", "charges-exploitation": "Q1", cahier: "CS", supports: "S1", auvent: "A1", passerelle: "PS1", "barres-tendues": "AS1", assemblages: "AS2",
