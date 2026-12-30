@@ -49,6 +49,11 @@ function casSoulevement(L) {
   const b = L.reduce((a, o) => (!a || o.v[2] > a.v[2] + e || (o.v[2] > a.v[2] - e && (H(o) > H(a) + e || (H(o) > H(a) - e && M(o) > M(a) + e))) ? o : a), null);
   return b && { ...b, up: b.v[2] >= 0.005 };
 }
+/* situation transitoire « tuyauterie vide » (montage, vidange ; NF EN 1990 §3.2, éq. 6.10, AN Tab. A1.2(B)(NF)) : mêmes combinaisons ELU, G sans le fluide.
+   L = ELU de genererCombinaisons ; exclut : actions liées au fluide (épreuve). f garde le coefficient de G, vide : true = fluide à retirer avec ce coefficient */
+function combinaisonsVide(L, exclut = []) {
+  return L.filter((c) => !exclut.some((k) => c.f[k])).map((c) => ({ ...c, nom: c.nom.replace("·G", "·G<sub>vide</sub>"), vide: true }));
+}
 function genererCombinaisons(vars) {
   const etats = [];             // 0 = absente, 1 = accompagnement, 2 = dominante
   const rec = (i, cur) => {
