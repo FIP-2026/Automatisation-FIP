@@ -4,48 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.05"></script>
-<script src="../commun/suivi.js?v=4.05"></script>
-<script src="../commun/projet.js?v=4.05"></script>
+<script src="../commun/auth.js?v=4.06"></script>
+<script src="../commun/suivi.js?v=4.06"></script>
+<script src="../commun/projet.js?v=4.06"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — Manuel technique</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.05">
-<script src="../commun/apps.js?v=4.05"></script>
-<script src="../commun/data/profils.js?v=4.05"></script>
-<script src="../commun/barres3d.js?v=4.05"></script>
-<script src="../commun/acier.js?v=4.05"></script>
-<script src="../commun/data/tuyauterie.js?v=4.05"></script>
-<script src="../commun/charges.js?v=4.05"></script>
-<script src="../commun/coefvent.js?v=4.05"></script>
-<script src="../commun/icpe.js?v=4.05"></script>
-<script src="../commun/assemblages.js?v=4.05"></script>
-<script src="../commun/platine-about.js?v=4.05"></script>
-<script src="../commun/eclissage.js?v=4.05"></script>
-<script src="../commun/attache.js?v=4.05"></script>
-<script src="../commun/plat-ame-u.js?v=4.05"></script>
-<script src="../commun/tete-u.js?v=4.05"></script>
-<script src="../commun/ame-ame.js?v=4.05"></script>
-<script src="../commun/ailes-cornieres.js?v=4.05"></script>
-<script src="../commun/poutre-soudee.js?v=4.05"></script>
-<script src="../commun/conception.js?v=4.05"></script>
-<script src="../commun/tendues.js?v=4.05"></script>
-<script src="../commun/portique.js?v=4.05"></script>
-<script src="../commun/passerelle.js?v=4.05"></script>
-<script src="../commun/chevilles.js?v=4.05"></script>
-<script src="../commun/prescellements.js?v=4.05"></script>
-<script src="../commun/cbfem.js?v=4.05"></script>
-<script src="../commun/isovaleurs.js?v=4.05"></script>
-<script src="../commun/topo.js?v=4.05"></script>
-<script src="../commun/zip.js?v=4.05"></script>
-<script src="../commun/laser.js?v=4.05"></script>
-<script src="../commun/fluides.js?v=4.05"></script>
-<script src="../commun/libertes.js?v=4.05"></script>
-<script src="../commun/fipsup.js?v=4.05"></script>
-<script src="../commun/cahier.js?v=4.05"></script>
-<script src="../commun/formation.js?v=4.05"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=4.06">
+<script src="../commun/apps.js?v=4.06"></script>
+<script src="../commun/data/profils.js?v=4.06"></script>
+<script src="../commun/barres3d.js?v=4.06"></script>
+<script src="../commun/acier.js?v=4.06"></script>
+<script src="../commun/data/tuyauterie.js?v=4.06"></script>
+<script src="../commun/charges.js?v=4.06"></script>
+<script src="../commun/coefvent.js?v=4.06"></script>
+<script src="../commun/icpe.js?v=4.06"></script>
+<script src="../commun/assemblages.js?v=4.06"></script>
+<script src="../commun/platine-about.js?v=4.06"></script>
+<script src="../commun/eclissage.js?v=4.06"></script>
+<script src="../commun/attache.js?v=4.06"></script>
+<script src="../commun/plat-ame-u.js?v=4.06"></script>
+<script src="../commun/tete-u.js?v=4.06"></script>
+<script src="../commun/ame-ame.js?v=4.06"></script>
+<script src="../commun/ailes-cornieres.js?v=4.06"></script>
+<script src="../commun/poutre-soudee.js?v=4.06"></script>
+<script src="../commun/conception.js?v=4.06"></script>
+<script src="../commun/nastran-noeud.js?v=4.06"></script>
+<script src="../commun/tendues.js?v=4.06"></script>
+<script src="../commun/portique.js?v=4.06"></script>
+<script src="../commun/passerelle.js?v=4.06"></script>
+<script src="../commun/chevilles.js?v=4.06"></script>
+<script src="../commun/prescellements.js?v=4.06"></script>
+<script src="../commun/cbfem.js?v=4.06"></script>
+<script src="../commun/isovaleurs.js?v=4.06"></script>
+<script src="../commun/topo.js?v=4.06"></script>
+<script src="../commun/zip.js?v=4.06"></script>
+<script src="../commun/laser.js?v=4.06"></script>
+<script src="../commun/fluides.js?v=4.06"></script>
+<script src="../commun/libertes.js?v=4.06"></script>
+<script src="../commun/fipsup.js?v=4.06"></script>
+<script src="../commun/cahier.js?v=4.06"></script>
+<script src="../commun/formation.js?v=4.06"></script>
 <style>
   main{grid-template-columns:minmax(230px,290px) 1fr}
   nav.toc{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}
@@ -1081,6 +1082,15 @@ K = E/(1/k<sub>11</sub> + 1/k<sub>12,barre</sub> + 1/k<sub>12,gousset</sub>) ; <
 <p>Poteau ou poutre « PRS (soudée) » : saisie de h, b, t<sub>w</sub>, t<sub>f</sub> et de la gorge a des soudures âme – semelles (<code>ASM.sectionPRS</code>). Propriétés sans congé, mêmes formules que les PRS d'A1 (<code>PORTIQUE.sectionI</code>, test en direct) : A = 2·b·t<sub>f</sub> + h<sub>w</sub>·t<sub>w</sub>, I<sub>y</sub> = [b·h³ − (b − t<sub>w</sub>)·h<sub>w</sub>³]/12, W<sub>pl,y</sub> = b·t<sub>f</sub>·(h − t<sub>f</sub>) + t<sub>w</sub>·h<sub>w</sub>²/4… Le congé r d'un laminé est remplacé par s = √2·a dans toutes les formules de la NF EN 1993-1-8 qui distinguent laminés et soudés (b<sub>eff,c,wc</sub> et d<sub>wc</sub> du §6.2.6.2, m du Tab. 6.2, largeur d'appui, longueur droite d'âme pour les soudures). A<sub>vz</sub> = h<sub>w</sub>·t<sub>w</sub> (NF EN 1993-1-1 §6.2.6 (3) d) avec η = 1 : permis quelle que soit la nuance par la NF EN 1993-1-5/NA, clause 5.1 (2), relue en 3.89 ; 1,2 recommandé jusqu'à S460 : côté sécurité). Classe en flexion (Tab. 5.2 de la NF EN 1993-1-1 ; semelle en console c = (b − t<sub>w</sub>)/2 − √2·a, âme c = h − 2·t<sub>f</sub> − 2·√2·a) : classe 3 → M<sub>c,Rd</sub> de la poutre avec W<sub>el,y</sub> ; classe 4 → signalé, résistance non couverte. Saisie incohérente (h ≤ 2·t<sub>f</sub>…) : calcul bloqué. Les soudures âme – semelles de la PRS ne sont pas vérifiées.</p>
 <p><b>Écart à un laminé de mêmes dimensions</b> : PRS 190 × 200 × 6,5 × 10 (s = 18 mm) à la place du HEA 200 sous N-AP 1 (IPE 220, M = 25 kN·m, poutre aussi remplacée par sa PRS équivalente) : taux 91 % contre 83 %, M<sub>j,Rd</sub> 27,5 contre 30,1 kN·m, le panneau d'âme du poteau limitant dans les deux cas (A<sub>vc</sub> = 11,1 cm² contre 18,1 cm² pour le laminé, congés et part des semelles compris).</p>
 <p><b>Liaison A1 → AS2 → A1 (3.62).</b> A1 envoie ses nœuds traverse – poteau (type poutre – poteau, nœud d'angle) et son faîtage (type continuité) par le même mécanisme (<code>ASM.LIEN</code>) ; l'envoi peut porter le type <code>cont</code>, la pente (<code>pente</code>, °), le jarret (<code>jarret</code> : h, l, t<sub>f</sub>, t<sub>w</sub>) et des sections PRS (<code>prs.pot</code>, <code>prs.pou</code>), que la réception applique au formulaire (réimposés à la réouverture d'un nœud déjà saisi) ; conventions et formules au chapitre 10 bis. Un envoi sans ces champs (S1) est traité comme avant.</p>
+<h3>Modèle Nastran du nœud (4.06)</h3>
+<p><b>Objet.</b> Moteur <code>commun/nastran-noeud.js</code> (<code>NASTR.modele</code>) : fichier de données Nastran (N, mm, MPa), un par combinaison, pour la platine d'about poutre – poteau et la tête de poteau (I ou H) et pour la poutre en U soudée. Une poutre, sans pente ni jarret. Démarche « éléments finis + composants » : le modèle donne les efforts, l'Eurocode donne les résistances.</p>
+<table><tr><th>Élément</th><th>Modèle</th><th>Référence</th></tr>
+<tr><td>Tôles</td><td>coques CQUAD4 au plan moyen, maille d'environ 10 mm près du nœud ; f<sub>y</sub>/γ<sub>M0</sub>, écrouissage E/10 000 ; congés négligés</td><td>NF EN 1993-1-5 annexe C, §C.6 ; choix FIP</td></tr>
+<tr><td>Boulons</td><td>barre CBAR de raideur axiale E·A<sub>s</sub>/L<sub>b</sub>, même L<sub>b</sub> que le modèle en plaques d'AS2 ; tête et écrou rigides sur la rondelle</td><td>choix FIP</td></tr>
+<tr><td>Contact</td><td>tiges actives en compression seule, de raideur E·A/L entre plans moyens</td><td>essai du 28/12/2026</td></tr>
+<tr><td>Soudures</td><td>nœuds communs ; éléments de chaque cordon repérés dans le fichier (<code>$FIP,CORDEL</code>)</td><td>§4.5.3.2 pour la vérification</td></tr>
+<tr><td>Efforts et appuis</td><td>M, V, N à la face du support, appliqués au centre de gravité en bout de barre (M − V·x) ; support encastré en pied, libre en tête ; tête de poteau : poutre encastrée aux deux bouts</td><td>statique</td></tr></table>
+<p><b>Contrôle hors Nastran</b> : <code>outils/controle-nastran.js</code> relit le fichier et le résout en élastique avec contact (solveur indépendant). Sur quatre nœuds fictifs, le modèle est sans mécanisme, les réactions équilibrent les efforts appliqués et la somme des cordons de la barre égale l'effort transmis. <b>Le calcul élasto-plastique dans Nastran n'a pas encore été fait sur ces modèles</b> : à qualifier. Les résultats ne sont pas relus par AS2. La charge de ruine n'est pas une résistance (tronçon en T : 17 % au-dessus du Tab. 6.2 de la NF EN 1993-1-8).</p>
 <h3>Conception automatique (4.05)</h3>
 <p><b>Objet.</b> Moteur <code>commun/conception.js</code> (<code>CONC.concevoir</code>) : recherche de l'assemblage le plus simple pour la platine d'about poutre – poteau et la tête de poteau (I ou H), et pour la poutre en U soudée sur un poteau en U, I ou H. <b>Aucune formule de résistance nouvelle</b> : chaque disposition est vérifiée par le moteur du type (<code>PLAB.calculer</code>, <code>PLAB.tete</code>, <code>PSO.calculer</code>) sous toutes les combinaisons. Elle est retenue si le taux est inférieur ou égal au taux visé (90 % par défaut dans AS2, taux cible du support dans S1) et si le moteur n'émet aucune alerte.</p>
 <table><tr><th>Paramètre</th><th>Règle de la recherche</th><th>Référence</th></tr>
@@ -1266,6 +1276,7 @@ Import (export de la maquette en JSON, CSV ou Excel avec les noms exacts des pro
 
 <article class="card" id="journal"><div class="theme">Qualification</div><h2>17. Journal des modifications ayant un impact sur les résultats</h2>
 <table><tr><th>Version</th><th>Module</th><th>Modification</th><th>Impact</th></tr>
+<tr><td>4.06</td><td>AS2</td><td><b>Export d'un modèle Nastran du nœud</b> (demande de l'utilisateur du 30/12/2026) : un fichier .nas par combinaison, script de lancement et notice, pour la platine d'about, la tête de poteau et la poutre en U soudée. Contrôle hors Nastran : <code>outils/controle-nastran.js</code>.</td><td><b>Aucun</b> : formules et taux inchangés. Modèles à qualifier dans Nastran.</td></tr>
 <tr><td>4.05</td><td>AS2, S1, CS</td><td><b>Conception automatique des assemblages traverse – montant</b> (demande de l'utilisateur du 30/12/2026). AS2 cherche l'assemblage le plus simple qui passe sous toutes les combinaisons (platine d'about, tête de poteau, poutre en U soudée) ; S1 conçoit tous les nœuds d'un support en un clic ; le cahier reprend ou conçoit les assemblages sur l'enveloppe des configurations et les ajoute à la nomenclature. Lien S1 → AS2 étendu à la traverse en U soudée sur un montant en U, I ou H, efforts au nu de la semelle. Le retour d'AS2 rouvre le support S1 en cours, comme pour AN1 (4.04).</td><td><b>Formules inchangées.</b> Ordre de préférence des dispositions : choix FIP, à confirmer. La nomenclature du cahier compte des pièces nouvelles (platines, raidisseurs, boulons des nœuds) ; cahiers antérieurs : « Recalculer tout ». Tubes, support en T et cornières non couverts.</td></tr>
 <tr><td>4.04</td><td>AN1, S1</td><td><b>Retour d'AN1 vers le support en cours et lien AN1 → cahier</b> (demande de l'utilisateur du 30/12/2026). Pour un support qui n'était pas encore dans le cahier, « ← Retour à S1 » ouvrait un support vierge : S1 garde maintenant le support en partant vers AN1 et le rouvre tel quel (aussi avec le bouton « précédent » du navigateur ; bandeau de reprise si S1 est ouvert depuis l'accueil). Un support ajouté au cahier puis modifié revient avec ses modifications. AN1 : boutons « 📋 Cahier de supportage » et « ➕ Ajouter au cahier » (support S1 lié pas encore enregistré). L'aide « ❓ » d'AN1, qui ne s'affichait plus (balise non fermée en fin de page), est rétablie.</td><td><b>Formules inchangées.</b> Un support perdu avant la 4.04 est à ressaisir ; son résultat AN1 est retrouvé si le repère et l'appui sont les mêmes.</td></tr>
 <tr><td>4.03</td><td>CS, S1, AN1</td><td><b>Chevillage AN1 affiché dans le cahier après une vérification lancée de S1</b> (demande de l'utilisateur du 29/12/2026). Le cahier ne lisait que les vérifications AN1 lancées de sa propre ligne « Chevillage » : une platine vérifiée depuis S1 y restait « non vérifié dans AN1 ». Le résultat de S1 est maintenant repris, avec les efforts contrôlés ; pour un type à plusieurs configurations ou plusieurs platines identiques, il est affiché « à vérifier ici pour l'enveloppe ». « ← Retour à S1 » dans AN1 rouvre le support du cahier (avant : un support vierge). Après une vérification, la ligne disparaissait jusqu'à « Recalculer tout » quand l'épaisseur de platine changeait : le recalcul est lancé seul. AN1 ouvert du cahier reprend la conception faite depuis S1.</td><td><b>Formules inchangées.</b> Nomenclature et cahier d'exécution : chevilles et platines vérifiées depuis S1 prises en compte si elles sont à jour.</td></tr>
@@ -1983,6 +1994,11 @@ function tests(){
               ajout('AS2 N-TM 2 – domaine : refus et acceptation','raidisseur absent sur un poteau en I ou H (1) ; U 240 × 90 sur IPE 200, centre de gravité dans l\'axe : la poutre déborde de la semelle de 100 mm (1), acceptée si elle est centrée (1) ; poutre plus large que la semelle, IPE 160 (1) ; poutre en I (1) ; pente de 35° (1)',[{...o16,rh:null},{...o16,poteau:Ps('IPE 200')},{...o16,poteau:Ps('IPE 160'),pos:'c'},{...o16,poutre:Ps('IPE 200')},{...o16,alpha:35}].filter(o=>PSO.calculer(o).err).length+(PSO.calculer({...o16,poteau:Ps('IPE 200'),pos:'c'}).err?0:1),6,'',1e-9);
               { const rT=PSO.calculer({...o16,rh:{ts:10,a:5,aa:5,dbl:false}}), rP=PSO.calculer({...o16,alpha:10}), c10=Math.cos(Math.PI/18), s10=Math.sin(Math.PI/18);
               ajout('AS2 N-TM 2 – platine de tête (un seul cordon) et pente de 10°','un seul cordon en haut : n = f = 2 898,6 N/mm, t = 27 930/78,75 = 354,7 ; σ_w = 829,0 N/mm² : 190,3 %, alerte « un seul côté » (1) ; pente de 10° : cordons des ailes n = F·cos α/162,4, v = F·sin α/162,4 : 614,7 N/mm² : 141,1 %',lg(rT,'rEnt').u+(rT.alertes.some(x=>/un seul côté/.test(x))?1:0)+rP.uMax,sw(f16,0,QB/78.75,5)/fw16+1+sw(F16*c10/162.4,F16*s10/162.4,QT16/162.4,4)/fw16,'',1e-9); } }
+            if(typeof NASTR!=='undefined'&&typeof CONC!=='undefined'){ const cN={nom:'1',M:2000,V:1500,N:300}, dN=CONC.concevoir({poutre:'IPE 220',poteau:'HEA 200',nuance:'S235',C:[cN]}).D, mN=NASTR.modele(dN,cN), cU={nom:'1',M:400,V:500,N:0}, dU=CONC.concevoir({poutre:'UPN 100',poteau:'UPN 100',nuance:'S235',C:[cU]}).D, mU=NASTR.modele(dU,cU), somme=(m,r)=>m.pieces.filter(p=>r.test(p.nom)).reduce((s,p)=>s+p.el.reduce((a,e)=>a+e.a,0),0);
+              ajout('AS2 Nastran – efforts en bout de barre ramenés à la face du support','IPE 220 sur HEA 200, M = 20 kN·m, V = 15 kN : M_bout + V·x_L = 20 kN·m',(mN.F.moment[1]-mN.F.charge[2]*mN.xL)/1e6,20,'kN·m',1e-9);
+              ajout('AS2 Nastran – aire maillée de la platine','b_p × h_p de la disposition retenue (écart admis : calage des lignes de maillage, 2 %)',somme(mN,/^Platine/),dN.platine.bp*dN.platine.hp,'mm²',0.02);
+              ajout('AS2 Nastran – cordons et boulons repérés','longueur du cordon de semelle = b de l\'IPE 220 (110 mm) ; nombre de boulons ajouté',mN.cordons[0].el.reduce((s,e)=>s+e[1],0)+mN.boulons.length,110+2*dN.rangees.length,'',0.02);
+              ajout('AS2 Nastran – poutre en U : excentrement de l\'effort','UPN 100, trois rectangles sans congés (même règle que le moteur de la poutre soudée) : y_s = (50² × 8,5 + 83 × 6²/2)/(2 × 50 × 8,5 + 83 × 6) = 16,87 mm du dos de l\'âme',mU.noeuds[mU.charge-1][1],(2500*8.5+83*18)/(850+498),'mm',1e-6); }
             if(typeof CONC!=='undefined'){ const comb=(M,V,N=0)=>[{nom:'1',M,V,N},{nom:'2',M:-0.3*M,V:0.5*V,N}], S=(a,b,C,x={})=>CONC.concevoir({poutre:a,poteau:b,nuance:'S235',C,...x}),
                 c1=S('IPE 160','HEA 140',comb(800,900)), c2=S('IPE 220','HEA 200',comb(2500,1500)), c2n=S('IPE 220','HEA 200',comb(-2500,1500)), c3=S('UPN 100','UPN 100',comb(400,500)), c4=S('UPN 100','UPN 100',comb(700,500)), c5=S('UPN 120','UPN 100',comb(100,100)), c6=S('HEA 140','HEA 120',[{nom:'1',N:-3000,M:200,V:300,Mb:300}],{type:'tete'});
               ajout('AS2 CONC – conception automatique (4.05) : le taux annoncé est celui du moteur','IPE 160 sur HEA 140, M = 8 kN·m, V = 9 kN : PLAB.calculer relancé sur la disposition retenue, sous la même combinaison',c1.u,PLAB.calculer({...c1.D,beta:1,MEd:8e6,VEd:9e3,kwc:1}).uMax,'',1e-9);
@@ -2486,6 +2502,6 @@ postMessage({pret:1}); try{ postMessage({T:tests()}); }catch(e){ postMessage({er
 }
 lancerTests();
 </script>
-<script src="../commun/replier.js?v=4.05"></script>
+<script src="../commun/replier.js?v=4.06"></script>
 </body>
 </html>
