@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.19"></script>
-<script src="../commun/suivi.js?v=4.19"></script>
-<script src="../commun/projet.js?v=4.19"></script>
+<script src="../commun/auth.js?v=4.21"></script>
+<script src="../commun/suivi.js?v=4.21"></script>
+<script src="../commun/projet.js?v=4.21"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AN1 Ancrages</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.19">
+<link rel="stylesheet" href="../commun/calc.css?v=4.21">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/apps.js?v=4.19"></script>
-<script src="../commun/data/profils.js?v=4.19"></script>
-<script src="../commun/ident.js?v=4.19"></script>
-<script src="../commun/acier.js?v=4.19"></script>
-<script src="../commun/assemblages.js?v=4.19"></script>
-<script src="../commun/chevilles.js?v=4.19"></script>
-<script src="../commun/prescellements.js?v=4.19"></script>
-<script src="../commun/cbfem.js?v=4.19"></script>
-<script src="../commun/export.js?v=4.19"></script>
+<script src="../commun/apps.js?v=4.21"></script>
+<script src="../commun/data/profils.js?v=4.21"></script>
+<script src="../commun/ident.js?v=4.21"></script>
+<script src="../commun/acier.js?v=4.21"></script>
+<script src="../commun/assemblages.js?v=4.21"></script>
+<script src="../commun/chevilles.js?v=4.21"></script>
+<script src="../commun/prescellements.js?v=4.21"></script>
+<script src="../commun/cbfem.js?v=4.21"></script>
+<script src="../commun/export.js?v=4.21"></script>
 <style>
   /* mise en page type logiciel : panneau de saisie | vues | résultats, combinaisons en bas */
   main.app{display:grid;grid-template-columns:380px minmax(0,1fr) 300px;grid-template-rows:auto auto;gap:12px;max-width:none;padding:12px}
@@ -477,7 +477,7 @@ function regles(){ if(PROD[$('fam').value].diam.indexOf($('diam').value)<0) retu
     else if(C.some(c=>c.Vx||c.Vy)&&!pr.beche) inf('Effort tranchant repris par les tiges : une bêche est recommandée dès que le frottement ne suffit pas (recommandations CNC2M §6 (7)).');
     if(pr.beche){ const q=pr.beche; if(q.L<60||q.L>1.5*q.h) av(`Bêche : longueur L = ${f(q.L,0)} mm hors de 60 mm à 1,5·h = ${f(1.5*q.h,0)} mm (Lescouarc'h p. 82).`); if(q.b>20*q.tf) av('Bêche : b &gt; 20·t<sub>f</sub> (flexion locale des semelles, Lescouarc\'h p. 83).'); if(pa&&q.h>0.4*pa.h) inf(`Bêche haute (h = ${f(q.h,0)} mm &gt; 0,4·h<sub>c</sub> = ${f(0.4*pa.h,0)} mm) : elle tend à encastrer le pied.`); }
     inf('Tige préscellée : partie acier selon les recommandations CNC2M §6 ; béton (cône, bord, effet de levier, éclatement) selon la NF EN 1992-4 avec les valeurs indicatives sans ETE (k<sub>1</sub> = 8,9 / 12,7 ; k<sub>2</sub> = 7,5 / 10,5) ; le ferraillage du massif relève d\'un calcul de béton armé. Rondelle soudée et bêche : méthodes à valider (manuel technique).'); }
-  const fck=+$('classe').value; if(fck<20||fck>50) av('Classe de béton hors du domaine courant des ETE (C20/25 à C50/60) : à vérifier dans l\'ETE.');
+  const fck=+$('classe').value; if(fck<20&&PROD[$('fam').value].sousC20) inf('Béton C12/15 à C16/20 : résistances propres à ces classes (ETA-21/0878 Tab. C2 et C5), plus faibles qu\'en C20/25.'); else if(fck<20||fck>50) av('Classe de béton hors du domaine courant des ETE (C20/25 à C50/60) : à vérifier dans l\'ETE.');
   if($('meth').value==='cbfem'&&C.some(c=>c.N<0&&RES[C.indexOf(c)]&&RES[C.indexOf(c)].cb&&RES[C.indexOf(c)].cb.C>5*Math.max(1,...RES[C.indexOf(c)].T))) av('Combinaison fortement comprimée : les faibles tractions dues au relèvement des bords de la platine sont sous-estimées par le CBFEM de AN1 (notes de comparaison : 439 daN pour 125 calculés, 122 pour 75). Prévoir une marge sur les chevilles ou saisir une raideur de béton plus faible (h<sub>c</sub> plus grand).');
   if($('meth').value==='cbfem'&&(parseInt($('diam').value.slice(1))||0)<=24&&C.some((c,i)=>c.N>0&&RES[i]&&RES[i].T&&RES[i].T.length&&Math.min(...RES[i].T)>0)) av('Traction sur toutes les chevilles (platine soulevée) : le CBFEM d\'AN1 sous-estime de 3 à 9 % l\'effort de la cheville la plus tendue par rapport aux notes de comparaison (5 notes de contrôle M8 à M24, platine de 10 mm, effet de levier plus marqué dans ces notes ; au-delà de M24, 3 notes M27-M30 : résultats du côté sécuritaire). Majorer de 10 % ou vérifier la combinaison avec le logiciel du fournisseur.');
   if($('meth').value==='cbfem'&&PROD[$('fam').value].chimique&&$('diam').value==='M20') av('Scellement chimique M20 : sur quatre notes de comparaison (h_ef 90 à 200 mm, platines de 10 à 20 mm) le CBFEM d\'AN1 sous-estime de 8 à 15 % l\'effort de la cheville la plus tendue (effet de levier plus marqué dans ces notes). Majorer de 15 % ou vérifier avec le logiciel du fournisseur.');
@@ -550,7 +550,7 @@ function resultats(){ const r=RES[actif], F=efforts(), Nmax=Math.max(...F.map(x=
         `<div class="note" style="padding:2px 12px 6px">Cheville la plus tendue : ${daN(Tf)} daN en platine flexible contre ${daN(Tr)} daN en platine rigide (×${f(Tr>0?Tf/Tr:1,2)}) ; taux des chevilles en rigide : ${isFinite(r.uRig)?f(r.uRig*100,0)+' %':'—'}. Maillage ${f(F.h,0)} mm, ${F.nddl} inconnues, ${F.it} itérations${F.conv?'':' – NON CONVERGÉ'}.</div>`; } }
   const m=r.modes.find(x=>x.id===modeSel), cle=modeSel&&(CLE_AIDE[modeSel]||(/^Vc[xy]/.test(modeSel)?'bord':null));
   const alertes=(r.alertes||[]).concat(r.dls&&(r.dls.rN<1||r.dls.rV<1)?[`Réduction DLS (§C.6, éq. C.11) : δ_N,eq = ${r.dls.dN} mm, δ_V,eq = ${r.dls.dV} mm pour δ_req = ${r.dls.dNreq} / ${r.dls.dVreq} mm → ×${f(r.dls.rN,3)} (traction), ×${f(r.dls.rV,3)} (cisaillement).`]:[]).concat(hefInfo?[hefInfo]:[]);
-  $('aideMode').innerHTML=`<div style="padding:6px 12px;font-size:13px">${r.nv?'<b style="color:var(--bad)">Non vérifiable (performance sismique non couverte par l\'ETE) ; taux indicatifs ci-dessus</b>':`<b style="color:${r.uMax>1?'var(--bad)':'var(--ok)'}">Taux maxi ${f(r.uMax*100,0)} % ${r.uMax>1?'✘':'✔'}</b>`} – ${h((C[actif]||{}).nom||'')}${(C[actif]||{}).sis?' (sismique '+$('sCat').value+')':''}<br><span class="note">γ<sub>Ms,N</sub> = ${f(r.g.gMsN,2)} ; γ<sub>Ms,V</sub> = ${f(r.g.gMsV,2)} ; γ<sub>Mc</sub> = ${f(r.g.gMc,2)}</span></div>`+
+  $('aideMode').innerHTML=`<div style="padding:6px 12px;font-size:13px">${r.nv?'<b style="color:var(--bad)">Non vérifiable ('+r.nv+') ; taux indicatifs ci-dessus</b>':`<b style="color:${r.uMax>1?'var(--bad)':'var(--ok)'}">Taux maxi ${f(r.uMax*100,0)} % ${r.uMax>1?'✘':'✔'}</b>`} – ${h((C[actif]||{}).nom||'')}${(C[actif]||{}).sis?' (sismique '+$('sCat').value+')':''}<br><span class="note">γ<sub>Ms,N</sub> = ${f(r.g.gMsN,2)} ; γ<sub>Ms,V</sub> = ${f(r.g.gMsV,2)} ; γ<sub>Mc</sub> = ${f(r.g.gMc,2)}</span></div>`+
     alertes.map(t=>`<div class="msg warn" style="margin:4px 12px;font-size:12px">${h(t)}</div>`).join('')+
     (modeSel?`<div class="aideMode"><b>${m?m.lib:(AIDE_MODES[cle]||[''])[0]}</b>${m?` – ${h(m.ref)}`:''}${detailMode(m)}${cle&&AIDE_MODES[cle]?`<div style="margin-top:4px">${AIDE_MODES[cle][1]}</div>`:''}</div>`:'<div class="note" style="padding:6px 12px">Cliquer sur un mode de rupture : valeurs intermédiaires, référence et pistes d\'amélioration.</div>');
   $('tF').innerHTML=`<tr><th>#</th><th class="n">N (daN)</th>${r.cb?'<th class="n">N rigide</th>':''}<th class="n">V (daN)</th></tr>`+F.map((x,i)=>`<tr${x.N===Nmax&&Nmax>0?' style="background:var(--gov)"':''}><td>${i+1}</td><td class="n">${f(x.N,1)}</td>${r.cb?`<td class="n note">${f(r.Trig[i]/10,1)}</td>`:''}<td class="n">${f(x.V,1)}</td></tr>`).join('')+(r.Cres&&r.Cres.C>0?`<tr><td colspan="4" class="note">Compression sous la platine : ${daN(r.Cres.C)} daN en (${f(r.Cres.x,0)} ; ${f(r.Cres.y,0)}) mm</td></tr>`:''); }
@@ -1118,7 +1118,7 @@ if(CH0){ ['diam','cl'].forEach(k=>{ if(CH0[k]&&[...$(k).options].some(o=>o.value
 PRET=true; majCheville();
 </script>
 <script>EXPORT.init({code:'AN1',titre:'Note de calcul – ancrage de platine',excel:false,avant:()=>preparerNote(),zones:()=>[$('note')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.repere||K.num||'ancrage'; }});</script>
-<script src="../commun/aide.js?v=4.19"></script>
+<script src="../commun/aide.js?v=4.21"></script>
 <script>AIDE.init({titre:"Aide – AN1 Ancrages",manuel:"an1",intro:"AN1 vérifie les ancrages d'une platine sur béton (chevilles mécaniques et chimiques) selon la NF EN 1992-4 et son annexe nationale, avec les données des ETE : répartition des efforts en platine rigide, tous les modes de rupture en traction et en cisaillement, interactions, situation sismique (annexe C) et h_ef optimale. Prédimensionnement APS/APD : la platine rigide est une hypothèse à justifier, ou à contrôler avec la méthode CBFEM (platine flexible en éléments finis)",
   etapes:[{t:"Saisie",html:"Panneau de gauche : identification, béton (NF EN 1992-1-1 Tab. 3.1), bords, cheville (données de l'ETE, schéma de pose coté : tige ou goujon, trou de platine, perçage, résine ou clip d'expansion, h<sub>ef</sub>, t<sub>fix</sub>, h), disposition, platine et profilé, méthode. Les conditions de pose (température, perçage, état du trou, durée d'utilisation, espace annulaire, α<sub>sus</sub>, armatures) sont regroupées dans un bloc replié « Conditions de pose » de la carte Cheville, avec leur résumé ; valeurs par défaut : plage I, perforateur, trou sec, 50 ans, espace annulaire comblé, ψ<sub>re,N</sub> = 1. Elles figurent dans les hypothèses de la cheville des notes.",cible:"#pSaisie"},
     {t:"Vues",html:"Vue 3D cotée (rotation et zoom à la souris ; chaînes de cotes platine / chevilles, l<sub>x</sub>, l<sub>y</sub>, épaisseur h, distances aux bords finis en rouge ; SCU X/Y/Z placé hors de la platine) ou plan 2D coté (mêmes cotes, bords du béton : trait fort si fini, trait mixte si infini ou lointain) . Barre d'outils du plan 2D : « ↖ Sélection » (cliquer une cheville ou le profilé puis glisser, accrochage au quadrillage), « ＋ Chevilles » (clic pour poser), « ✕ Supprimer » (retire la cheville sélectionnée, sinon chaque cheville cliquée ensuite) ou touche Suppr, « ↺ / ↻ 90° » pour tourner le profilé.",cible:"#v3d"},
@@ -1151,6 +1151,7 @@ PRET=true; majCheville();
     {q:"Quand combler l'espace annulaire ?",r:"Le jeu entre la cheville et le trou de la platine répartit mal le cisaillement : près d'un bord, seule la rangée la plus proche du bord est comptée, et la norme ne couvre que 1, 2 ou 4 chevilles (NF EN 1992-4 Fig. 1.2) ; en séisme les résistances au cisaillement sont divisées par deux (α<sub>gap</sub> = 0,5). AN1 le signale et propose « Combler l'espace annulaire » : rondelle de remplissage avec injection, ou trou rempli de mortier. La disposition doit alors figurer sur les plans."},
     {q:"Que ne vérifie pas le CBFEM de AN1 ?",r:"Les soudures et les raidisseurs ne sont vérifiés qu'à titre indicatif (soudure verticale des raidisseurs sur le profilé et voilement de leur bord libre non vérifiés) ; ne sont pas vérifiés : la pression diamétrale des trous, la section du profilé au-delà de la contrainte en pied de paroi, les platines non rectangulaires ou décollées (mortier, calage), la répartition du cisaillement en platine flexible (reprise du calcul rigide)."},
     {q:"D'où vient la distance c<sub>cr,sp</sub> du fendage pour la HST4 ?",r:"De la formule de l'ETA-21/0878 (Tab. C1, Tab. C2 sous C20/25) : une aire de béton A<sub>rqd</sub> est tirée de la résistance N⁰<sub>Rk,sp</sub> de la cheville en béton non fissuré, puis convertie en distance au bord avec l'épaisseur minimale h<sub>min</sub> de l'ETE. Jusqu'à la version 4.18, AN1 prenait 1,9·h<sub>ef</sub> pour tous les diamètres, ce qui n'était pas toujours prudent (M16 à h<sub>ef</sub> = 85 mm : 168 mm au lieu de 162). Les notes HST4 dont le fendage est proche de 100 % sont à recalculer."},
+    {q:"Peut-on fixer une HST4 dans un béton C12/15 ou C16/20 ?",r:"Oui, l'ETA-21/0878 le prévoit avec des résistances plus faibles (Tab. C2 en traction, Tab. C5 en cisaillement), appliquées automatiquement par AN1 depuis la version 4.21 : extraction, coefficient k₁ du cône, acier en cisaillement et coefficient k<sub>8</sub>. Exception : le M20 en béton fissuré n'est pas évalué à l'extraction, AN1 affiche « non vérifiable ». Le scellement HIT-HY 200-A n'a pas de données intégrées sous C20/25."},
     {q:"Quels coefficients partiels ?",r:"AN Tab. 4.1 : acier en traction 1,2·f<sub>uk</sub>/f<sub>yk</sub> ≥ 1,4 (1,5 pour 5.8 et 8.8 ; 1,4 pour HST4 selon l'ETE) ; acier en cisaillement 1,0·f<sub>uk</sub>/f<sub>yk</sub> ≥ 1,25 ; béton γ<sub>Mc</sub> = γ<sub>c</sub>·γ<sub>inst</sub> avec γ<sub>c</sub> = 1,5 (1,3 en sismique)."}]});</script>
 </body>
 </html>
