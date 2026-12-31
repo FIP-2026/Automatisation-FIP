@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.25"></script>
-<script src="../commun/suivi.js?v=4.25"></script>
-<script src="../commun/projet.js?v=4.25"></script>
+<script src="../commun/auth.js?v=4.26"></script>
+<script src="../commun/suivi.js?v=4.26"></script>
+<script src="../commun/projet.js?v=4.26"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — AN1 Ancrages</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.25">
+<link rel="stylesheet" href="../commun/calc.css?v=4.26">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/apps.js?v=4.25"></script>
-<script src="../commun/data/profils.js?v=4.25"></script>
-<script src="../commun/ident.js?v=4.25"></script>
-<script src="../commun/acier.js?v=4.25"></script>
-<script src="../commun/assemblages.js?v=4.25"></script>
-<script src="../commun/chevilles.js?v=4.25"></script>
-<script src="../commun/prescellements.js?v=4.25"></script>
-<script src="../commun/cbfem.js?v=4.25"></script>
-<script src="../commun/export.js?v=4.25"></script>
+<script src="../commun/apps.js?v=4.26"></script>
+<script src="../commun/data/profils.js?v=4.26"></script>
+<script src="../commun/ident.js?v=4.26"></script>
+<script src="../commun/acier.js?v=4.26"></script>
+<script src="../commun/assemblages.js?v=4.26"></script>
+<script src="../commun/chevilles.js?v=4.26"></script>
+<script src="../commun/prescellements.js?v=4.26"></script>
+<script src="../commun/cbfem.js?v=4.26"></script>
+<script src="../commun/export.js?v=4.26"></script>
 <style>
   /* mise en page type logiciel : panneau de saisie | vues | résultats, combinaisons en bas */
   main.app{display:grid;grid-template-columns:380px minmax(0,1fr) 300px;grid-template-rows:auto auto;gap:12px;max-width:none;padding:12px}
@@ -454,11 +454,13 @@ function regles(){ if(PROD[$('fam').value].diam.indexOf($('diam').value)<0) retu
   { const pf=PROFILS.find(q=>q.n===$('pnom').value);
     if(pf){ const ca=Math.cos(PR.a*Math.PI/180), sa=Math.sin(PR.a*Math.PI/180), loc=(x,y)=>{ const dx=x-PR.x, dy=y-PR.y; return [dx*ca+dy*sa,-dx*sa+dy*ca]; }, mr=d;   // marge ≈ rayon de l'écrou / rondelle
       const I=/^(HE|IP)/.test(pf.f), Lx=I?pf.h:pf.b, Ly=I?pf.b:pf.h;
+      const tube=/HS$/.test(pf.f), dedans=tube?A.map((a,j)=>{ const [u,v]=loc(a.x,a.y); return (pf.f==='CHS'?Math.hypot(u,v)<=pf.h/2-pf.t-mr:Math.abs(u)<=Lx/2-pf.t-mr&&Math.abs(v)<=Ly/2-pf.t-mr)?j+1:0; }).filter(Boolean):[];      // 4.26
+      if(dedans.length) av(`Cheville(s) ${dedans.join(', ')} à l'intérieur du tube : pose et serrage impossibles une fois le profilé soudé. Écarter les chevilles au-delà du profilé.`);
       const touche=A.map((a,j)=>{ const [u,v]=loc(a.x,a.y), au=Math.abs(u), av=Math.abs(v);
         if(pf.f==='CHS'){ const r=Math.hypot(u,v); return r<pf.h/2+mr&&r>pf.h/2-pf.t-mr?j+1:0; }
         if(I) return (av<Ly/2+mr&&au<Lx/2+mr&&(au>Lx/2-pf.tf-mr||av<pf.tw/2+mr))?j+1:0;
         return (au<Lx/2+mr&&av<Ly/2+mr&&(au>Lx/2-pf.t-mr||av>Ly/2-pf.t-mr))?j+1:0; }).filter(Boolean);
-      if(touche.length) av(`Cheville(s) ${touche.join(', ')} sous l'acier du profilé ou trop près (écrou et rondelle, marge ≈ d) : déplacer les chevilles ou le profilé.`); else ok('Aucune cheville sous le profilé (marge écrou / rondelle ≈ d).');
+      if(touche.length) av(`Cheville(s) ${touche.join(', ')} sous l'acier du profilé ou trop près (écrou et rondelle, marge ≈ d) : déplacer les chevilles ou le profilé.`); else if(!dedans.length) ok('Aucune cheville sous le profilé (marge écrou / rondelle ≈ d).');
       const coins=[[-Lx/2,-Ly/2],[Lx/2,-Ly/2],[Lx/2,Ly/2],[-Lx/2,Ly/2]].map(([u,v])=>[PR.x+u*ca-v*sa,PR.y+u*sa+v*ca]);
       if(coins.some(([x,y])=>Math.abs(x)>lx/2+.1||Math.abs(y)>ly/2+.1)) av('Le profilé déborde de la platine.');
       if(PR.x||PR.y) inf(`Profilé excentré (e_x = ${PR.x} mm, e_y = ${PR.y} mm) : efforts saisis au centre du profilé, reportés au centre de la platine (M_x' = M_x + N·e_y ; M_y' = M_y − N·e_x ; M_z' = M_z + e_x·V_y − e_y·V_x).`); } }
@@ -1118,7 +1120,7 @@ if(CH0){ ['diam','cl'].forEach(k=>{ if(CH0[k]&&[...$(k).options].some(o=>o.value
 PRET=true; majCheville();
 </script>
 <script>EXPORT.init({code:'AN1',titre:'Note de calcul – ancrage de platine',excel:false,avant:()=>preparerNote(),zones:()=>[$('note')],affaire:()=>IDENT.lire(),nom:()=>{ const K=IDENT.lire(); return K.doc||K.repere||K.num||'ancrage'; }});</script>
-<script src="../commun/aide.js?v=4.25"></script>
+<script src="../commun/aide.js?v=4.26"></script>
 <script>AIDE.init({titre:"Aide – AN1 Ancrages",manuel:"an1",intro:"AN1 vérifie les ancrages d'une platine sur béton (chevilles mécaniques et chimiques) selon la NF EN 1992-4 et son annexe nationale, avec les données des ETE : répartition des efforts en platine rigide, tous les modes de rupture en traction et en cisaillement, interactions, situation sismique (annexe C) et h_ef optimale. Prédimensionnement APS/APD : la platine rigide est une hypothèse à justifier, ou à contrôler avec la méthode CBFEM (platine flexible en éléments finis)",
   etapes:[{t:"Saisie",html:"Panneau de gauche : identification, béton (NF EN 1992-1-1 Tab. 3.1), bords, cheville (données de l'ETE, schéma de pose coté : tige ou goujon, trou de platine, perçage, résine ou clip d'expansion, h<sub>ef</sub>, t<sub>fix</sub>, h), disposition, platine et profilé, méthode. Les conditions de pose (température, perçage, état du trou, durée d'utilisation, espace annulaire, α<sub>sus</sub>, armatures) sont regroupées dans un bloc replié « Conditions de pose » de la carte Cheville, avec leur résumé ; valeurs par défaut : plage I, perforateur, trou sec, 50 ans, espace annulaire comblé, ψ<sub>re,N</sub> = 1. Elles figurent dans les hypothèses de la cheville des notes.",cible:"#pSaisie"},
     {t:"Vues",html:"Vue 3D cotée (rotation et zoom à la souris ; chaînes de cotes platine / chevilles, l<sub>x</sub>, l<sub>y</sub>, épaisseur h, distances aux bords finis en rouge ; SCU X/Y/Z placé hors de la platine) ou plan 2D coté (mêmes cotes, bords du béton : trait fort si fini, trait mixte si infini ou lointain) . Barre d'outils du plan 2D : « ↖ Sélection » (cliquer une cheville ou le profilé puis glisser, accrochage au quadrillage), « ＋ Chevilles » (clic pour poser), « ✕ Supprimer » (retire la cheville sélectionnée, sinon chaque cheville cliquée ensuite) ou touche Suppr, « ↺ / ↻ 90° » pour tourner le profilé.",cible:"#v3d"},
