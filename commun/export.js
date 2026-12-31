@@ -3,10 +3,13 @@
    Bibliothèques chargées à la demande : docx 9.5.1 (MIT), SheetJS 0.18.5 (Apache-2.0)
    Utilisation dans une page :
      EXPORT.init({ code:'P1', titre:'…', zones:()=>[éléments], donnees:()=>[racines], avant:()=>{}, nom:()=>'repère' })
+     palette:'fip' (facultatif, NH seule à ce jour) : tableaux Word aux bleus de la trame commune FIP (PALETTES) ; sans cette option, aspect d'origine
    ===================================================================== */
 const EXPORT = (() => {
   const BASE = (document.currentScript && document.currentScript.src.replace(/export\.js.*$/, "")) || "../commun/";
   let cfg = null;
+  /* couleurs des tableaux Word : en-tête, lignes alternées, totaux et libellés, traits (trame commune, 31/12/2026) */
+  const PALETTES = { fip: { tete: "2F5597", texteTete: "FFFFFF", paire: "EEF4FB", libelle: "D6E7F5", texteLibelle: "1B3A6B", trait: "8EAADB" } };
 
   /* ---------- outils ---------- */
   const charger = (src) => new Promise((ok, ko) => {
@@ -65,7 +68,9 @@ const EXPORT = (() => {
   async function word(o = {}) {                                // o : { zones, titre, fichier } pour exporter un document précis (ex. note de calcul)
     const D = window.docx;
     const { Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ImageRun, ShadingType, AlignmentType, Header, Footer, PageNumber, BorderStyle, HeadingLevel, VerticalAlign, HeightRule } = D;
-    const ENCRE = "171A1E";
+    const ENCRE = "171A1E", PAL = PALETTES[cfg.palette] || null;
+    const fondDe = (c) => (c ? { type: ShadingType.CLEAR, fill: c, color: "auto" } : undefined);
+    const traits = (c) => { const b = { style: BorderStyle.SINGLE, size: 4, color: c }; return { top: b, bottom: b, left: b, right: b, insideHorizontal: b, insideVertical: b }; };
     let TRAME = false, nbTitres = 0;   // trame FIP (page de garde, révisions, en-tête et pied de page, sommaire) dès qu'une identification existe
     const runs = (node, fmt = {}) => {
       if (node.nodeType === 3) {
@@ -80,6 +85,7 @@ const EXPORT = (() => {
       if (tag === "B" || tag === "STRONG" || node.classList.contains("badge") || node.matches("th")) f.bold = true;
       if (tag === "SUB") f.sub = true; if (tag === "SUP") f.sup = true;
       const col = hex(getComputedStyle(node).color); if (col && col !== ENCRE && col !== "000000") f.color = col; else delete f.color;
+      if (fmt.impose) f.color = fmt.impose;                    // texte d'en-tête ou de libellé (palette)
       if (node.classList.contains("badge")) return [new TextRun({ text: " [" + net(texte(node)) + "] ", bold: true, color: f.color, size: 16 })];
       return [...node.childNodes].flatMap((n) => runs(n, f));
     };
@@ -126,22 +132,26 @@ const EXPORT = (() => {
       return new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [new TableRow({ children: kpis.map((k) => new TableCell({ shading: { type: ShadingType.CLEAR, fill: "F6F7F9", color: "auto" }, children: [...k.children].map((c) => new Paragraph({ children: runs(c, c.classList.contains("v") ? { bold: true, size: 26 } : { size: 16 }) })) })) })] });
     }
     async function tableau(t) {
-      const rows = [];
+      const rows = [], sansTete = PAL && ![...t.rows].some((r) => [...r.cells].some((c) => c.tagName === "TH")); let rang = 0;
       for (const tr of t.rows) {
         if (ignorer(tr)) continue;
+        const tete = [...tr.cells].every((c) => c.tagName === "TH"), total = !tete && (tr.matches(".key,.gov") || /^\s*total\b/i.test(tr.cells[0] ? tr.cells[0].textContent : "")), paire = !tete && rang++ % 2 === 1;
+        // palette : en-tête ; total ou libellé (TH en tête de ligne, 1re colonne d'un tableau sans en-tête) ; sinon lignes alternées
+        const style = (td, k) => (tete ? { fond: PAL.tete, texte: PAL.texteTete } : total || td.tagName === "TH" || (sansTete && k === 0 && tr.cells.length > 1) ? { fond: PAL.libelle, texte: PAL.texteLibelle } : { fond: paire ? PAL.paire : null });
         const cs = getComputedStyle(tr), fondTr = tr.matches(".gov,.key") ? hex([...tr.cells].map((c) => getComputedStyle(c).backgroundColor).find((b) => !/rgba\(0, 0, 0, 0\)|transparent/.test(b))) : null;
         const cells = [];
         for (const td of tr.cells) {
           if (ignorer(td)) continue;
-          let contenu = await blocs(td, { fmt: { size: 17, bold: tr.matches(".key,.gov") || td.tagName === "TH" }, echelle: 0.5 });
+          const st = PAL ? style(td, [...tr.cells].indexOf(td)) : null;
+          let contenu = await blocs(td, { fmt: { size: 17, bold: tr.matches(".key,.gov") || td.tagName === "TH" || !!(st && total), ...(st && st.texte ? { impose: st.texte, color: st.texte } : {}) }, echelle: 0.5 });
           if (!contenu.length) contenu = [new Paragraph({ text: "" })];
           cells.push(new TableCell({ children: contenu, columnSpan: td.colSpan > 1 ? td.colSpan : undefined,
-            shading: td.tagName === "TH" ? { type: ShadingType.CLEAR, fill: "EEF1F5", color: "auto" } : fondTr ? { type: ShadingType.CLEAR, fill: fondTr, color: "auto" } : undefined,
+            shading: st ? fondDe(st.fond) : td.tagName === "TH" ? { type: ShadingType.CLEAR, fill: "EEF1F5", color: "auto" } : fondTr ? { type: ShadingType.CLEAR, fill: fondTr, color: "auto" } : undefined,
             margins: { top: 40, bottom: 40, left: 80, right: 80 } }));
         }
-        if (cells.length && cs.display !== "none") rows.push(new TableRow({ children: cells, cantSplit: true, tableHeader: rows.length === 0 && [...tr.cells].every((c) => c.tagName === "TH") }));
+        if (cells.length && cs.display !== "none") rows.push(new TableRow({ children: cells, cantSplit: true, tableHeader: rows.length === 0 && tete }));
       }
-      return new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows });
+      return new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: PAL ? traits(PAL.trait) : undefined, rows });
     }
 
     // ---- contenu
@@ -159,8 +169,8 @@ const EXPORT = (() => {
       const dt = aff.date ? new Date(aff.date).toLocaleDateString("fr-FR") : "", lib = [aff.num, aff.intitule].filter(Boolean).join(" – ");
       const L = [["Affaire", lib, "Client", aff.client], ["Site", aff.site, "Phase", aff.phase], ["N° de document", aff.doc, "Indice / date", [aff.indice, dt].filter(Boolean).join(" du ")],
         ["Réalisé", aff.realise, "Contrôlé", aff.controle], ["Approuvé", aff.approuve, "Outil", cfg.code + " – FIP Études"]].concat(aff.repere ? [["Repère", aff.repere, "", ""]] : []);
-      const cel = (t, gras, w) => new TableCell({ width: { size: w, type: WidthType.PERCENTAGE }, shading: gras ? undefined : { type: ShadingType.CLEAR, fill: "EEF2F7", color: "auto" }, children: [new Paragraph({ children: [new TextRun({ text: String(t || "—"), size: 17, bold: !!gras, color: gras ? ENCRE : "5F6670" })] })] });
-      if (!TRAME) { enfants.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: L.map((r) => new TableRow({ cantSplit: true, children: [cel(r[0], 0, 16), cel(r[1], 1, 34), cel(r[2], 0, 16), cel(r[3], 1, 34)] })) }));
+      const cel = (t, gras, w) => new TableCell({ width: { size: w, type: WidthType.PERCENTAGE }, shading: gras ? undefined : fondDe(PAL ? PAL.libelle : "EEF2F7"), children: [new Paragraph({ children: [new TextRun({ text: String(t || "—"), size: 17, bold: !!gras, color: gras ? ENCRE : PAL ? PAL.texteLibelle : "5F6670" })] })] });
+      if (!TRAME) { enfants.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: PAL ? traits(PAL.trait) : undefined, rows: L.map((r) => new TableRow({ cantSplit: true, children: [cel(r[0], 0, 16), cel(r[1], 1, 34), cel(r[2], 0, 16), cel(r[3], 1, 34)] })) }));
         enfants.push(new Paragraph({ text: "", spacing: { after: 120 } })); }
     }
     if (!o.zones && !TRAME) enfants.splice(posTitre, 0, titreP());
@@ -210,7 +220,7 @@ const EXPORT = (() => {
             ...(aff.repere ? [P(aff.repere, { size: 20, color: "5F6670" }, AlignmentType.CENTER, { before: 80 })] : []), ...vide(3),
             ...(logoClient && dimCl ? [new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ type: "png", data: logoClient, transformation: dimCl })] })] : []), ...vide(2)], 100, { span: 3, va: VerticalAlign.TOP })] })], [35, 30, 35]),
         T([...[5, 4, 3, 2, 1, 0].map((k) => { const r = R[k] || {}; return new TableRow({ cantSplit: true, children: [C(P(r.rev ?? k, { size: 16 }, AlignmentType.LEFT), 8), C(P(r.desc || "", { size: 16 }, AlignmentType.LEFT), 36), C(P(r.par || "", { size: 16 }), 14), C(P(r.verif || (R[k] ? "-" : ""), { size: 16 }), 14), C(P(r.appr || (R[k] ? "-" : ""), { size: 16 }), 14), C(P(r.date || "", { size: 16 }), 14)] }); }),
-          new TableRow({ cantSplit: true, children: ["Révision", "Motif de l'émission", "Auteur", "Vérifié", "Approuvé", "Date"].map((t, i) => C(P(t, { size: 14 }), [8, 36, 14, 14, 14, 14][i], { fond: "EEF1F5" })) }),
+          new TableRow({ cantSplit: true, children: ["Révision", "Motif de l'émission", "Auteur", "Vérifié", "Approuvé", "Date"].map((t, i) => C(P(t, PAL ? { size: 14, bold: true, color: PAL.texteTete } : { size: 14 }), [8, 36, 14, 14, 14, 14][i], { fond: PAL ? PAL.tete : "EEF1F5" })) }),
           new TableRow({ children: [C(P("Sans commentaire sous 10 jours calendaires, le document sera considéré approuvé.", { size: 16, bold: true, italics: true, color: "1F6FD1" }), 100, { span: 6 })] })], [8, 36, 14, 14, 14, 14]),
         T([new TableRow({ children: [C(P("Ce document est un copyright et ne peut être reproduit sans la permission de FIP", { size: 14 }, AlignmentType.LEFT), 35, { va: VerticalAlign.TOP }),
           C([P("Document", { size: 14 }, AlignmentType.LEFT), P(numDoc, { bold: true, size: 30 }, AlignmentType.CENTER, { before: 60, after: 60 })], 50),
