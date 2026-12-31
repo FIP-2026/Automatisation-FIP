@@ -194,5 +194,12 @@ const ASM = (() => {
     return { k11, k12, kc, K, kNotes, Kpr: K / kNotes, glis: (o.d0 || d) - d };
   }
 
-  return { LIM_TUBE, limTaux, rigAttache, LIEN, LIEN1, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, jeuN, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, crapaud, fileCrapauds, bloc, dispositions };
+  /* ---- crapauds du catalogue (4.28) : effort par crapaud, 4 crapauds. M : moment en travers du profilé existant, repris sur sa semelle de largeur b (et non sur l'entraxe
+     des boulons, plus grand) : ΔN = 3·M/b pour les 4 boulons (ETE-13/0300 §4.2.2.3, formule à vérifier sur le PDF) ; équilibre simple, pivot au bord : M/(2b) par crapaud, dépassé
+     de 50 %. Ml : moment le long du profilé, repris par l'entraxe sL des boulons */
+  const crapaudCat = ({ N = 0, M = 0, b, Ml = 0, sL = 1 }) => Math.max(N, 0) / 4 + 3 * Math.abs(M) / (4 * b) + Math.abs(Ml) / (2 * sL);
+  /* Lindapter types A et B, boulon 8.8 : charges utiles du fabricant, coefficient de sécurité 5 (fiches produit en ligne, lues le 31/12/2026). T : traction par boulon (kN) ;
+     V2 : glissement pour 2 boulons (kN) ; C : couple, filetage non lubrifié (N·m). M8 et M10 : pas de glissement publié, donc non proposés */
+  const LINDAPTER = { 12: { T: 5.8, V2: 0.9, C: 69 }, 16: { T: 8.5, V2: 1.7, C: 147 }, 20: { T: 14.7, V2: 3.0, C: 285 }, 24: { T: 19.7, V2: 4.5, C: 491 } };
+  return { LIM_TUBE, limTaux, rigAttache, LIEN, LIEN1, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, jeuN, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, crapaud, fileCrapauds, crapaudCat, LINDAPTER, bloc, dispositions };
 })();
