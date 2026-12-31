@@ -115,7 +115,7 @@ Toute modification de ces fichiers : non-régression complète et mention dans l
    - traction centrée non sécuritaire (alerte) ;
    - qualification « sans raidisseur » et torsion à compléter avec les notes Hilti PROFIS annoncées par l'utilisateur ;
    - ε_pl indicative (pointes locales sous-estimées).
-6. **HST4** : performances sismiques non intégrées ; c_cr,sp = 1,9·h_ef (borne haute de l'ETE, prudent ; formule non intégrée) ; s_min et c_min à confirmer selon h_ef et h.
+6. **HST4** : performances sismiques non intégrées ; c_cr,sp selon la formule de l'ETE (Tab. C1 et C2) depuis la 4.19 ; sous C20/25, N_Rk,p, k_1, V⁰_Rk,s et k_8 restent ceux du béton ≥ C20/25 (Tab. C2 et C5 non intégrés) ; s_min et c_min à confirmer selon h_ef et h.
 7. **Rapport de calcul RC** : AN1 n'y figure pas (AN1 a sa propre note Word / PDF). Liaison à prévoir avec la session qui gère RC.
 8. Hors périmètre déclaré : plus de 3 × 3 chevilles hors méthode étendue, platines décollées, rails, fatigue, feu.
 

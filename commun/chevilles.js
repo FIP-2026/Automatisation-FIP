@@ -6,6 +6,19 @@
    Les efforts par cheville peuvent être imposés (ex. efforts CBFEM d'un logiciel tiers) pour la qualification.
    ===================================================================== */
 const CHEV = (() => {
+  /* HST4, distance au bord caractéristique de fendage (ETA-21/0878 du 09/10/2025, Tab. C1 et C2, annexes C2 et C4). M8 à M16 :
+     A_rqd = (N⁰_Rk,sp,C20 − b)/a (kN, mm²), N⁰_Rk,sp = min(N_Rk,p ; N⁰_Rk,c) en béton NON fissuré ;
+     c_cr,sp = min[(A_rqd + 0,8·(h_min − h_ef)²)/(3,41·h_min − 0,59·h_ef) ; A_rqd/(h_min·√8)], ≥ 1,5·h_ef si le cône est déterminant dans N⁰_Rk,sp (note 5) ;
+     h_min : épaisseur minimale associée à h_ef (note 4), et non l'épaisseur réelle. M20 : 1,9·h_ef (2,0·h_ef sous C20/25), pas de formule.
+     Béton < C20/25 (Tab. C2) : N_Rk,p et N⁰_Rk,c en C12/15, lecture qui retrouve la fiche technique du fabricant. */
+  function ccrspHST4(i, hef, fck) {
+    const bas = fck < 20; if (i === 4) return (bas ? 2.0 : 1.9) * hef;
+    const P = PROD.HST4, hm = P.hmin(i, hef, fck), T = bas ? { a: [0.0003, 0.0002, 0.0002, 0.0005], b: [-0.6015, 2.4208, 4.6409, 4.2255], p: [10.7, 14.6, 21.5, 27.9], k: 11.0, f: 12 }
+      : { a: [0.00099, 0.00109, 0.00109, 0.0006], b: [-4.7072, -8.7141, -11.678, 3.7791], p: P.nrkp.ucr, k: P.k1.ucr[i], f: 20 };
+    const Nc = T.k * Math.sqrt(T.f) * Math.pow(hef, 1.5) / 1000, Np = T.p[i], Ar = (Math.min(Nc, Np) - T.b[i]) / T.a[i];
+    const c = Math.min((Ar + 0.8 * (hm - hef) ** 2) / (3.41 * hm - 0.59 * hef), Ar / (hm * Math.sqrt(8)));
+    return Nc <= Np ? Math.max(c, 1.5 * hef) : c;
+  }
   /* ---------------- produits (valeurs caractéristiques des ETE) ---------------- */
   const AS = { M8: 36.6, M10: 58, M12: 84.3, M16: 157, M20: 245, M24: 353, M27: 459, M30: 561 };   // sections résistantes (mm²)
   const rep = (v, n) => Array(n).fill(v);
@@ -44,7 +57,8 @@ const CHEV = (() => {
       nom: "HST4 (goujon d'ancrage, acier électrozingué, perçage au marteau)", eta: "ETA-21/0878 du 09/10/2025", chimique: false,
       diam: ["M8", "M10", "M12", "M16", "M20"], d: [8, 10, 12, 16, 20], d0: [8, 10, 12, 16, 20],
       hef: [[30, 90], [30, 100], [40, 125], [65, 160], [101, 180]],
-      hmin: (i, hef) => [Math.max(80, 1.5 * hef), Math.max(80, 1.5 * hef), Math.max(100, 1.5 * hef), Math.max(120, 1.5 * hef), 160 + hef - 101][i],
+      // épaisseur minimale (ETE Tab. B6 à B8) : max(80 à 120 mm ; 1,5·h_ef) et h_min ≥ h_1 + h_b (note 2 du Tab. B6 ; trou percé au marteau et nettoyé : h_1 = h_ef + 9 / 12 / 13 / 18, h_b = 21 / 27 / 32 / 34 mm) ; M20 : 160 + h_ef − 101, au moins 200 mm sous C20/25 (note 3)
+      hmin: (i, hef, fck = 25) => (i === 4 ? Math.max(160 + hef - 101, fck < 20 ? 200 : 0) : Math.max([80, 80, 100, 120][i], 1.5 * hef, hef + [30, 39, 45, 52][i])),
       smin: [35, 40, 50, 65, 90], cmin: [40, 45, 55, 65, 80],
       // fendage à la pose (ETE Tab. B7, B8, B9) : aire de fendage A_sp,ef ≥ A_sp,req (mm²) ; béton C12/15 à C16/20 : Tab. B8 (c_min du M20 = 120 mm)
       asp: { c20: { cr: [13667, 22279, 32228, 44350, 61000], ucr: [18910, 27082, 41557, 57997, 79800], cmin: [40, 45, 55, 65, 80] },
@@ -54,7 +68,7 @@ const CHEV = (() => {
       v0rks: (i, hef) => [16.3, 24.8, Math.min(0.166 * hef + 27.49, 37.4), 62.9, 83.9][i] * 1000,   // Tab. C4 (béton ≥ C20/25)
       k1: { cr: [7.7, 8.9, 8.9, 8.9, 7.7], ucr: [11.0, 11.8, 12.7, 12.7, 11.0] }, k7: 1.0,
       k8: (i, hef) => [[[39, 2.05], [90, 2.76]], [[39, 1.86], [100, 2.00]], [[49, 2.5], [125, 2.74]], [[160, 3.0]], [[180, 3.2]]][i].find(([m]) => hef <= m)?.[1] ?? 2.0,
-      ccrN: (hef) => 1.5 * hef, ccrsp: (hef) => 1.9 * hef,   // borne haute du Tab. C1 (formule A_rqd non intégrée : prudent)
+      ccrN: (hef) => 1.5 * hef, ccrsp: (hef, h, i, fck = 25) => ccrspHST4(i, hef, fck),
       psiC: (fck) => Math.min(Math.pow(fck / 20, 0.5), 1.58), gInst: () => 1.0,
       sis: null,   // performances sismiques du HST4 non intégrées
     },
@@ -191,7 +205,7 @@ const CHEV = (() => {
         ajout({ id: "Np", t: "N", lib: "Rupture par extraction-glissement", ref: "§7.2.1.5 (N_Rk,p de l'ETE · ψ_c)" + (sis ? ", §C.5" : ""), Ed: iM.N, Rd: nrkp * aeq("p") / G.gMp * rN, det: { NRk_p: nrkp, psiC: P.psiC(fck), gMp: G.gMp, cheville: iM.k + 1 } });
       }
       // fendage (§7.2.1.7)
-      const ccrsp = P.ccrsp ? P.ccrsp(hef, h) : NaN, hmin = P.hmin(i, hef), lim = A.length > 1 ? 1.2 * ccrsp : ccrsp;
+      const ccrsp = P.ccrsp ? P.ccrsp(hef, h, i, fck) : NaN, hmin = P.hmin(i, hef, fck), lim = A.length > 1 ? 1.2 * ccrsp : ccrsp;
       if (pc && !(po.spRe && cr)) { ajout({ id: "Nsp", t: "N", lib: "Rupture par fendage : non vérifiée (pas d'ETE)", ref: "§7.2.1.7 (2) b) : béton fissuré et armature reprenant les efforts de fendage à prévoir", Ed: 0, Rd: 1, sans: true });
         out.alertes.push(`Fendage du béton non vérifié (tige préscellée sans ETE : c_cr,sp inconnu) : calculer en béton fissuré avec une armature reprenant les efforts de fendage et limitant les fissures à 0,3 mm (case « Armature limitant les fissures »), NF EN 1992-4 §7.2.1.7 (2) b) ; section indicative ΣA_s,re = 0,5·ΣN_Ed/(f_yk/γ_s) = ${Math.round(0.5 * NEd / (500 / 1.15))} mm² (éq. (7.22), k_4 = 0,5, acier B500).`); }
       else if (po.spRe && cr) ajout({ id: "Nsp", t: "N", lib: "Rupture par fendage", ref: "§7.2.1.7 (2) b) 2) : armature limitant w_k ≤ 0,3 mm", Ed: 0, Rd: 1, sans: true });
@@ -280,9 +294,15 @@ const CHEV = (() => {
           return { Rd: VRkc * agap * aeq("e") / G.gc * rV, det: { c1, ...(mince ? { c1p: c1e } : {}), k9, lf, alpha: al, beta: be, V0Rk_c: V0, AcV, Ac0V, psiS, psiH, psiA, psiEc: psiEcV, eV: eV1, alphaV: alphaV * 180 / Math.PI, n: F.length } }; };
         // composantes vers le bord (somme algébrique) et parallèles au bord (somme des valeurs absolues, prudent – Fig. 7.12)
         const Vperp = A.reduce((s2, _, k) => s2 + V[k].x * ux + V[k].y * uy, 0), Vpar = A.reduce((s2, _, k) => s2 + Math.abs(V[k].x * uy - V[k].y * ux), 0);
+        /* excentricité du groupe : e_V = |M_g|/V, projetée le long du bord (× |V⊥|/V), V = résultante des chevilles.
+           4.19 – chevilles à contresens (torsion) : la résultante peut être presque nulle alors que V_Ed (somme des |V∥|) ne l'est pas ; |M_g|/V devenait énorme (1 N d'arrondi : taux de plusieurs milliers).
+           e_V et sa projection sont alors rapportées au même effort que la vérification, V_Ed = √(V⊥² + V∥²) : e_V = |M_g|·|V⊥|/V_Ed², continue jusqu'à la résultante nulle. S'y ajoute le calcul avec la seule résultante
+           (V_Ed = V, e_V = |M_g|·|V⊥|/V², borné : V·e_V = moment), sauf résultante négligeable (≤ 1/1000 de la somme des cisaillements, arrondi des efforts) ; la plus défavorable est retenue. Sans contresens : inchangé. */
         let L = null;
-        if (Vperp > 1e-6 || Vpar > 1e-6) { const alphaV = Vperp > 1e-6 ? Math.atan2(Vpar, Vperp) : Math.PI / 2, r = resBord(front, alphaV, ux ? ey : ex);
-          L = { Ed: Vperp > 1e-6 ? Math.hypot(Vperp, Vpar) : Vpar, Rd: r.Rd, det: r.det }; }
+        if (Vperp > 1e-6 || Vpar > 1e-6) { const alphaV = Vperp > 1e-6 ? Math.atan2(Vpar, Vperp) : Math.PI / 2, eB = tors ? Math.abs(Mg * Vperp) / (Vperp ** 2 + Vpar ** 2) : ux ? ey : ex, r = resBord(front, alphaV, eB);
+          L = { Ed: Vperp > 1e-6 ? Math.hypot(Vperp, Vpar) : Vpar, Rd: r.Rd, det: r.det };
+          if (tors && VT > 1e-3 * sVi) { const Vl = Math.abs(VxT * uy - VyT * ux), av = Vperp > 1e-6 ? Math.atan2(Vl, Vperp) : Math.PI / 2, r2 = resBord(front, av, Math.abs(Mg * Vperp) / (VT * VT)), E2 = Vperp > 1e-6 ? VT : Vl;
+            if (E2 * r.Rd > L.Ed * r2.Rd) L = { Ed: E2, Rd: r2.Rd, det: r2.det }; } }
         /* 3.84 – efforts de sens opposés (torsion) : la somme algébrique du groupe annule les composantes vers le bord. Rangée la plus proche du bord vérifiée avec ses propres efforts :
            composantes perpendiculaires au bord en valeur absolue (prudent), composantes parallèles en somme algébrique, e_V = moment des efforts de la rangée par rapport à son centre / V_Ed
            (convention recoupée en boîte noire sur deux notes de torsion seule ; §6.2.2.2 (1) a) 3) et note 2, Fig. 6.5, relus en 3.89 : toutes les fixations actives sous torsion, la norme ne détaille pas ce cas près d'un bord – convention FIP prudente). On retient la plus défavorable des deux vérifications. */
@@ -338,7 +358,7 @@ const CHEV = (() => {
       const Aef = L * D, Areq = (o.cr ? T.cr : T.ucr)[i];
       if (!asp || Aef / Areq < asp.Aef / asp.Areq) asp = { j, c: cj, s: sj, L, D, Aef, Areq, ok: Aef >= Areq, tab: o.fck < 20 ? "Tab. B8 et B9" : "Tab. B7 et B9" };
     });
-    return { smin: P.smin[i], cmin, hmin: P.hmin(i, o.hef), s, c, asp };
+    return { smin: P.smin[i], cmin, hmin: P.hmin(i, o.hef, o.fck), s, c, asp };
   }
   /* h_ef optimale : plus petite profondeur de la plage ETE vérifiant toutes les combinaisons */
   function hefOpti(base, combs, pas = 5) {
