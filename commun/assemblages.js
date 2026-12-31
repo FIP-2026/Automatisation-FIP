@@ -65,6 +65,14 @@ const ASM = (() => {
   const FpC = (b, cl) => 0.7 * classe(cl).fub * boulon(b).As;
   const FsRd = (o) => { const { b, cl, mu, ks = 1, n = 1, FtEd = 0, gM = gM3 } = o; return ks * n * mu * (FpC(b, cl) - 0.8 * FtEd) / gM; };
 
+  /* ---- crapaud « maison » (4.24) : levier appuyé sur la semelle existante (à a du boulon) et sur son talon (à b du boulon). F : effort d'arrachement
+     repris par la semelle au droit du crapaud. Équilibre : traction du boulon T = F·(a + b)/b (effet de levier à inclure dans F_t,Ed, §3.11 et Tab. 3.4) ;
+     serrage transmis à la semelle N_c = F_p,C·b/(a + b) ; F_s,Rd = k_s·n·μ·(F_p,C − 0,8·T)/γ_M3 · b/(a + b) = k_s·n·μ·(N_c − 0,8·F)/γ_M3. a = 0 : boulon seul ---- */
+  const crapaud = (o) => { const { b, cl, F = 0, ca = 0, cb = 1 } = o, kT = (ca + cb) / cb, T = kT * F; return { kT, T, Nc: FpC(b, cl) / kT, FsRd: FsRd({ ...o, FtEd: T }) / kT, FtRd: FtRd(b, cl) }; };
+  /* arrachement d'une file de crapauds (moment M en travers du profilé existant, arrachement N ≥ 0) : sLat = entraxe des boulons, w = demi-largeur de semelle ;
+     les deux files tirent : bras de levier entre appuis des crapauds, sLat − 2a ; une seule file tire : pivot sur le bord opposé de la semelle */
+  const fileCrapauds = ({ N = 0, M = 0, sLat, w, ca }) => { const n = Math.max(N, 0), m = Math.abs(M), z2 = Math.max(sLat - 2 * ca, 0.001), z1 = Math.max(sLat / 2 + w - ca, 0.001); return m / z2 <= n / 2 ? n / 2 + m / z2 : (m + n * w) / z1; };
+
   /* ---- cisaillement de bloc (§3.10.2) : (3.9) centré f_u·A_nt/γ_M2 + f_y·A_nv/(√3·γ_M0) ; (3.10) excentré 0,5·f_u·A_nt/γ_M2 + … ---- */
   const bloc = (o) => (o.excentre ? 0.5 * o.fu : o.fu) * o.Ant / gM2 + o.fy * o.Anv / Math.sqrt(3) / gM0;
 
@@ -186,5 +194,5 @@ const ASM = (() => {
     return { k11, k12, kc, K, kNotes, Kpr: K / kNotes, glis: (o.d0 || d) - d };
   }
 
-  return { LIM_TUBE, limTaux, rigAttache, LIEN, LIEN1, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, jeuN, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, bloc, dispositions };
+  return { LIM_TUBE, limTaux, rigAttache, LIEN, LIEN1, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, jeuN, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, crapaud, fileCrapauds, bloc, dispositions };
 })();
