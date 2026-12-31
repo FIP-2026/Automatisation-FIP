@@ -314,17 +314,19 @@ const CHEV = (() => {
           if (tors && VT > 1e-3 * sVi) { const Vl = Math.abs(VxT * uy - VyT * ux), av = Vperp > 1e-6 ? Math.atan2(Vl, Vperp) : Math.PI / 2, r2 = resBord(front, av, Math.abs(Mg * Vperp) / (VT * VT)), E2 = Vperp > 1e-6 ? VT : Vl;
             if (E2 * r.Rd > L.Ed * r2.Rd) L = { Ed: E2, Rd: r2.Rd, det: r2.det }; } }
         /* 3.84 – efforts de sens opposés (torsion) : la somme algébrique du groupe annule les composantes vers le bord. Rangée la plus proche du bord vérifiée avec ses propres efforts :
-           composantes perpendiculaires au bord en valeur absolue (prudent), composantes parallèles en somme algébrique, e_V = moment des efforts de la rangée par rapport à son centre / V_Ed
-           (convention recoupée en boîte noire sur deux notes de torsion seule ; §6.2.2.2 (1) a) 3) et note 2, Fig. 6.5, relus en 3.89 : toutes les fixations actives sous torsion, la norme ne détaille pas ce cas près d'un bord – convention FIP prudente). On retient la plus défavorable des deux vérifications. */
-        if (tors) { const iR = A.map((a, j) => j).filter((j) => cOf(A[j]) <= c1 + 1), vp = (j) => V[j].x * ux + V[j].y * uy, vl = (j) => V[j].x * uy - V[j].y * ux;
-          /* 4.23 – chevilles de la rangée poussant les unes vers le bord (S_out), les autres vers l'intérieur (S_in) : l'effort vers l'intérieur est porté au moins à S_out
-             (V⊥ = S_out + max(S_out ; S_in), leviers conservés pour e_V) ; recoupé sur la note R11 (torsion + effort tranchant) et sur R9, R10 (torsion seule, S_out = S_in : inchangé) */
-          const So = iR.reduce((s2, j) => s2 + Math.max(0, vp(j)), 0), Si = iR.reduce((s2, j) => s2 + Math.max(0, -vp(j)), 0), fi = Si > 1e-3 * So ? Math.max(1, So / Si) : 1;
-          const Vp1 = So + fi * Si, Vl1 = Math.abs(iR.reduce((s2, j) => s2 + vl(j), 0)), VEd1 = Math.hypot(Vp1, Vl1);
-          if (VEd1 > 1e-6) { const gxR = iR.reduce((s2, j) => s2 + A[j].x, 0) / iR.length, gyR = iR.reduce((s2, j) => s2 + A[j].y, 0) / iR.length;
-            const MR = iR.reduce((s2, j) => s2 + (vp(j) < 0 ? fi : 1) * vp(j) * ((A[j].x - gxR) * uy - (A[j].y - gyR) * ux) + vl(j) * ((A[j].x - gxR) * -ux - (A[j].y - gyR) * uy), 0), r = resBord(rang, Math.atan2(Vl1, Vp1), Math.abs(MR) / VEd1);
+           composantes perpendiculaires au bord selon a) ou b) ci-dessous, composantes parallèles en somme algébrique, e_V = moment des composantes perpendiculaires par rapport au centre de la rangée / V_Ed
+           (convention recoupée en boîte noire sur quatre notes, dont deux avec effort tranchant ; §6.2.2.2 (1) a) 3) et note 2, Fig. 6.5, relus en 3.89 : toutes les fixations actives sous torsion, la norme ne détaille pas ce cas près d'un bord – convention FIP prudente). On retient la plus défavorable des deux vérifications. */
+        if (tors) { const tous = A.map((a, j) => j), iR = tous.filter((j) => cOf(A[j]) <= c1 + 1), vp = (j) => V[j].x * ux + V[j].y * uy, vl = (j) => V[j].x * uy - V[j].y * ux;
+          const m0 = iR.reduce((s2, j) => s2 + par(A[j]), 0) / iR.length, Vl1 = Math.abs(iR.reduce((s2, j) => s2 + vl(j), 0));
+          /* 4.30 – deux lectures, la plus défavorable est retenue :
+             a) V⊥ = somme des composantes dirigées vers le bord de TOUTES les chevilles (reprises par la rangée de bord), celles dirigées vers l'intérieur étant négligées ; V∥ = somme algébrique de la rangée ;
+                e_V = Σ(V⊥,i · distance au centre de la rangée, le long du bord) / V_Ed. Retrouve V_Ed, α_V et e_V des quatre notes R9, R10, R11, R12 ;
+             b) composantes de la seule rangée en valeur absolue (3.84), prudente quand l'effort s'éloigne du bord. */
+          [[tous, (j) => Math.max(0, vp(j))], [iR, (j) => Math.abs(vp(j)), vp]].forEach(([I, f, g = f]) => {
+            const Vp1 = I.reduce((s2, j) => s2 + f(j), 0), VEd1 = Math.hypot(Vp1, Vl1); if (VEd1 <= 1e-6) return;
+            const r = resBord(rang, Math.atan2(Vl1, Vp1), Math.abs(I.reduce((s2, j) => s2 + g(j) * (par(A[j]) - m0), 0)) / VEd1);
             const u1 = r.Rd > 0 ? VEd1 / r.Rd : Infinity, u0 = L ? (L.Rd > 0 ? L.Ed / L.Rd : Infinity) : -1;
-            if (u1 > u0) L = { Ed: VEd1, Rd: r.Rd, det: { ...r.det, rangee: iR.map((j) => j + 1).join(", ") }, tors: true }; } }
+            if (u1 > u0) L = { Ed: VEd1, Rd: r.Rd, det: { ...r.det, rangee: iR.map((j) => j + 1).join(", ") }, tors: true }; }); }
         if (!L) return;
         ajout({ id: "Vc" + k, t: "V", lib: `Rupture du bord du béton (${lab})` + (L.tors ? " – rangée de bord (torsion)" : ""), ref: "§7.2.2.5, éq. (7.40) à (7.48)" + (L.det.c1p ? ", c₁' §7.2.2.5 (14), éq. (7.50)" : "") + (L.tors ? " ; efforts de la rangée de bord (convention FIP, §6.2.2.2)" : "") + (sis ? ", §C.5" : ""), Ed: L.Ed, Rd: L.Rd, det: L.det });
       });
