@@ -4,35 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.24"></script>
-<script src="../commun/suivi.js?v=4.24"></script>
-<script src="../commun/projet.js?v=4.24"></script>
+<script src="../commun/auth.js?v=4.25"></script>
+<script src="../commun/suivi.js?v=4.25"></script>
+<script src="../commun/projet.js?v=4.25"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.24">
+<link rel="stylesheet" href="../commun/calc.css?v=4.25">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=4.24"></script>
-<script src="../commun/data/tuyauterie.js?v=4.24"></script>
-<script src="../commun/libertes.js?v=4.24"></script>
-<script src="../commun/acier.js?v=4.24"></script>
-<script src="../commun/assemblages.js?v=4.24"></script>
-<script src="../commun/platine-about.js?v=4.24"></script>
-<script src="../commun/poutre-tube.js?v=4.24"></script>
-<script src="../commun/poutre-soudee.js?v=4.24"></script>
-<script src="../commun/trusquinage.js?v=4.24"></script>
-<script src="../commun/conception.js?v=4.24"></script>
-<script src="../commun/barres3d.js?v=4.24"></script>
-<script src="../commun/data/gabarit-a3.js?v=4.24"></script>
-<script src="../commun/data/gabarit-a2.js?v=4.24"></script>
-<script src="../commun/dessin.js?v=4.24"></script>
-<script src="../commun/zip.js?v=4.24"></script>
-<script src="../commun/coefvent.js?v=4.24"></script>
-<script src="../commun/cahier.js?v=4.24"></script>
-<script src="../commun/chevilles.js?v=4.24"></script>
-<script src="../commun/topo.js?v=4.24"></script>
+<script src="../commun/data/profils.js?v=4.25"></script>
+<script src="../commun/data/tuyauterie.js?v=4.25"></script>
+<script src="../commun/libertes.js?v=4.25"></script>
+<script src="../commun/acier.js?v=4.25"></script>
+<script src="../commun/assemblages.js?v=4.25"></script>
+<script src="../commun/platine-about.js?v=4.25"></script>
+<script src="../commun/poutre-tube.js?v=4.25"></script>
+<script src="../commun/poutre-soudee.js?v=4.25"></script>
+<script src="../commun/trusquinage.js?v=4.25"></script>
+<script src="../commun/conception.js?v=4.25"></script>
+<script src="../commun/barres3d.js?v=4.25"></script>
+<script src="../commun/data/gabarit-a3.js?v=4.25"></script>
+<script src="../commun/data/gabarit-a2.js?v=4.25"></script>
+<script src="../commun/dessin.js?v=4.25"></script>
+<script src="../commun/zip.js?v=4.25"></script>
+<script src="../commun/coefvent.js?v=4.25"></script>
+<script src="../commun/cahier.js?v=4.25"></script>
+<script src="../commun/chevilles.js?v=4.25"></script>
+<script src="../commun/topo.js?v=4.25"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -1110,7 +1110,7 @@ function tablePiedsUUd(D,V){ const P=piedsUUd(D,V); if(!P) return ''; const nm=c
     <tr class="key"><td>Interaction F<sub>v,Ed</sub>/F<sub>v,Rd</sub> + F<sub>t,Ed</sub>/(1,4·F<sub>t,Rd</sub>) ≤ 1</td><td class="n">${f(o.rI*100,0)} %</td><td>${badgeTaux(o.rI,D.cible)} <span class="note">${nm(o.w.I.c)}</span></td></tr></table>`).join('')+
     `<div class="note">Montants hauts éclissés sur l'âme de la traverse basse (âmes dos à dos) : assemblage <b>encastré</b> (2 paires de boulons) ; efforts du montant au droit du groupe de boulons, moments ramenés au plan de contact (excentricité hors plan comprise). Flexion locale des âmes sous la traction des boulons (effet de levier) : à justifier ; la torsion de la traverse basse due à l'excentricité est dans le modèle.</div>`; }
 /* ligne « levier du crapaud » des tableaux de fixations (4.24) */
-const ligneLev=M=>{ const nm=c=>escH(String(c||'').replace(/<[^>]+>/g,'')); return M.lev?`<tr><td>Levier du crapaud : a = ${f(M.lev.a*1000,0)} mm, b = ${f(M.lev.b*1000,0)} mm ; T = F·(a + b)/b = ${f(M.kT,2)} × ${f(M.F,2)} kN ; serrage de la semelle N<sub>c</sub> = F<sub>p,C</sub>·b/(a + b) = ${f(M.Nc,1)} kN</td><td class="n"><b>${f(M.T,2)} kN</b></td><td class="note">${nm(M.ct)} ; équilibre du crapaud, NF EN 1993-1-8 §3.11 (à vérifier) ; F : effort sur la semelle, bras de levier entre appuis en travers du profilé</td></tr>`:''; };
+const ligneLev=M=>{ const nm=c=>escH(String(c||'').replace(/<[^>]+>/g,'')); return M.lev?`<tr><td>Levier du crapaud : a = ${f(M.lev.a*1000,0)} mm, b = ${f(M.lev.b*1000,0)} mm ; T = F·(a + b)/b = ${f(M.kT,2)} × ${f(M.F,2)} kN ; serrage de la semelle N<sub>c</sub> = F<sub>p,C</sub>·b/(a + b) = ${f(M.Nc,1)} kN</td><td class="n"><b>${f(M.T,2)} kN</b></td><td class="note">${nm(M.ct)} ; équilibre du crapaud, NF EN 1993-1-8 §3.11 (1) ; F : effort sur la semelle, bras de levier entre appuis en travers du profilé</td></tr>`:''; };
 function tableFix(D,V){
   const L=fixations(D,V), nm=c=>escH(String(c||'').replace(/<[^>]+>/g,''));
   if(!L.length) return '<div class="note">Pas de platine encastrée.</div>';
@@ -1259,7 +1259,7 @@ function alertes(D,V){
   if($('fix').value==='crap'&&$('crType').value==='maison'&&$('crRot').value!=='90'){ const L=crLev(), vus=new Set(), pr=PROFILS.find(x=>x.n===$('crProf').value)||{};
     Gm.appuis.filter(a=>surExist(a.k)||a.k==='plafond'||a.k==='app').forEach(a=>{ const G=a.k==='app'?{sLat:D.app.a1,w:D.app.wF/2}:fixGeo(a,0.012), mi=(G.sLat/2-G.w)*1000, ma=(G.sLat/2)*1000-(pr.tw||8)/2, k=mi.toFixed(1); if(vus.has(k)) return; vus.add(k);
       if(L.a*1000<mi||L.a*1000>ma) add('bloq',`Crapaud : appui hors de la semelle – ${escH(a.lib)}`,`a = ${f(L.a*1000,0)} mm : l'axe du boulon est à ${f(mi,0)} mm du bord de la semelle et à ${f(ma,0)} mm de l'âme ; a doit être compris entre ces deux valeurs.`,'Disposition constructive'); });
-    add('info','Crapaud maison : levier et cotes a, b',`Traction du boulon = ${f(L.kT,2)} × l'effort repris, serrage de la semelle = ${f(100/L.kT,0)} % de F<sub>p,C</sub> (a = ${f(L.a*1000,0)} mm, b = ${f(L.b*1000,0)} mm, à confirmer sur le plan du crapaud ; une seule face de frottement comptée, prudent). Non vérifiés : flexion du crapaud, soudure du talon.`,'NF EN 1993-1-8 §3.11 (à vérifier), Tab. 3.4 et §3.9'); }
+    add('info','Crapaud maison : levier et cotes a, b',`Traction du boulon = ${f(L.kT,2)} × l'effort repris, serrage de la semelle = ${f(100/L.kT,0)} % de F<sub>p,C</sub> (a = ${f(L.a*1000,0)} mm, b = ${f(L.b*1000,0)} mm, à confirmer sur le plan du crapaud ; une seule face de frottement comptée, prudent). Non vérifiés : flexion du crapaud, soudure du talon.`,'NF EN 1993-1-8 §3.11 (1), Tab. 3.4 et §3.9'); }
   /* crapauds : il faut une semelle à pincer, à bord libre (3.34) : profilé existant tourné de 90° → aucune semelle contre la platine / la console ; U → bord côté âme non pinçable */
   if($('fix').value==='crap'&&Gm.appuis.some(a=>surExist(a.k)||a.k==='plafond'||a.k==='app')){ const pr=PROFILS.find(x=>x.n===$('crProf').value)||{n:$('crProf').value,f:''}, cible=D.typ==='murA'?'la console':'la platine';
     if($('crRot').value==='90') add('bloq',`Crapauds sur un profilé existant tourné de 90°`,`Le ${escH(pr.n)} présente à ${cible} la tranche de ses semelles : les crapauds n'ont aucune semelle à pincer. Remettre la semelle contre ${cible} (« Semelle contre ${cible} ») ou passer en sandwich (tiges de part et d'autre du profilé et contre-plaque sur la face opposée).`,'Disposition constructive');
@@ -2123,13 +2123,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=4.24"></script>
-<script src="../commun/aide.js?v=4.24"></script>
-<script src="../commun/notes.js?v=4.24"></script>
-<script src="ndc-s1.js?v=4.24"></script>
+<script src="../commun/replier.js?v=4.25"></script>
+<script src="../commun/aide.js?v=4.25"></script>
+<script src="../commun/notes.js?v=4.25"></script>
+<script src="ndc-s1.js?v=4.25"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=4.24"></script>
-<script src="../commun/export.js?v=4.24"></script>
+<script src="aide-s1.js?v=4.25"></script>
+<script src="../commun/export.js?v=4.25"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>
