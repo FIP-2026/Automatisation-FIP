@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.21"></script>
-<script src="../commun/suivi.js?v=4.21"></script>
-<script src="../commun/projet.js?v=4.21"></script>
+<script src="../commun/auth.js?v=4.22"></script>
+<script src="../commun/suivi.js?v=4.22"></script>
+<script src="../commun/projet.js?v=4.22"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — NH Note d'hypothèses</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.21">
-<script src="../commun/apps.js?v=4.21"></script>
-<script src="../commun/cahier.js?v=4.21"></script>
-<script src="../climat/data/zonage.js?v=4.21"></script>
-<script src="../commun/data/tuyauterie.js?v=4.21"></script>
-<script src="../commun/charges.js?v=4.21"></script>
-<script src="../commun/notes.js?v=4.21"></script>
-<script src="../commun/statuts.js?v=4.21"></script>
+<link rel="stylesheet" href="../commun/calc.css?v=4.22">
+<script src="../commun/apps.js?v=4.22"></script>
+<script src="../commun/cahier.js?v=4.22"></script>
+<script src="../climat/data/zonage.js?v=4.22"></script>
+<script src="../commun/data/tuyauterie.js?v=4.22"></script>
+<script src="../commun/charges.js?v=4.22"></script>
+<script src="../commun/notes.js?v=4.22"></script>
+<script src="../commun/statuts.js?v=4.22"></script>
 <style>
   main{grid-template-columns:minmax(300px,380px) 1fr}
   .src{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:13px}
@@ -162,10 +162,10 @@ function imprimerNH(){ rendre(); const w=window.open('','_blank'); if(!w) return
 /* export Word : bouton « Word » de l'en-tête (EXPORT.init) */
 rendre();
 </script>
-<script src="../commun/replier.js?v=4.21"></script>
-<script src="../commun/export.js?v=4.21"></script>
-<script>EXPORT.init({code:'NH',titre:'Note d\'hypothèses',excel:false,avant:()=>rendre(),zones:()=>[document.getElementById('nh')],nom:()=>{ const K=CAHIER.affaire(); return K.doc||K.num||'affaire'; }});</script>
-<script src="../commun/aide.js?v=4.21"></script>
+<script src="../commun/replier.js?v=4.22"></script>
+<script src="../commun/export.js?v=4.22"></script>
+<script>EXPORT.init({code:'NH',titre:'Note d\'hypothèses',excel:false,palette:'fip',avant:()=>rendre(),zones:()=>[document.getElementById('nh')],nom:()=>{ const K=CAHIER.affaire(); return K.doc||K.num||'affaire'; }});</script>
+<script src="../commun/aide.js?v=4.22"></script>
 <script>AIDE.init({titre:"Aide – NH Note d'hypothèses",manuel:"nh",intro:"NH rassemble les hypothèses saisies dans C1 (climat, séisme), G1 (charges permanentes) et Q1 (charges d'exploitation), complétées des hypothèses générales, et produit la note d'hypothèses de l'affaire.",
   etapes:[{t:"Vérifier les sources",html:"Le tableau « Sources » indique si C1, G1 et Q1 sont renseignés (date de dernière mise à jour). Cliquer pour compléter.",cible:"#src"},
     {t:"Hypothèses générales",html:"Objet, durée d'utilisation, classe de conséquences, matériaux, limites de déformation, remarques.",cible:"#cGen"},
@@ -176,6 +176,7 @@ rendre();
     {q:"Hypothèse « à confirmer » alors qu'elle l'était ?",r:"Sa valeur a changé dans C1, G1, Q1 ou NH depuis la confirmation : la valeur confirmée est rappelée. Vérifier la nouvelle valeur et sa source, puis confirmer de nouveau. Renommer un élément ne change pas son statut."},
     {q:"Situation accidentelle : ψ<sub>1,1</sub> ou ψ<sub>2,1</sub> ?",r:"ψ<sub>2,1</sub> (valeur quasi permanente), sauf indication contraire de l'annexe nationale de l'action concernée ; en incendie, ψ<sub>1,1</sub> (NF EN 1990/NA clause A1.3.2 ; NF EN 1991-1-2/NA clause 4.3.1(2))."},
     {q:"D'où viennent les valeurs ?",r:"De la dernière saisie de chaque outil dans ce navigateur. Pour C1, ouvrir l'outil sur le site du projet met à jour vent, neige et séisme."},
+    {q:"Couleurs des tableaux dans Word ?",r:"Bleus de la trame commune FIP (4.22) : en-têtes sur fond bleu, texte blanc ; lignes alternées ; totaux, libellés et valeurs clés sur fond bleu clair, en gras pour les totaux et valeurs clés. Les statuts restent écrits en toutes lettres (✔ Confirmée, ○ À confirmer) : une impression en noir et blanc garde l'information. L'aperçu et la sortie « Imprimer / PDF » ne changent pas."},
     {q:"La trame FIP ?",r:"L'export Word suit la trame FIP des documents : page de garde (adresse FIP, client, site, projet et phase, titre, logo du client, tableau des révisions 0 à 5, mention d'approbation tacite à 10 jours, N° de document et révision), en-tête (client, projet, titre, logo FIP) et pied de page (Rév, N° de document, Page x de y). Les champs viennent de l'affaire du cahier de supportage."}]});</script>
 </body>
 </html>
