@@ -317,9 +317,12 @@ const CHEV = (() => {
            composantes perpendiculaires au bord en valeur absolue (prudent), composantes parallèles en somme algébrique, e_V = moment des efforts de la rangée par rapport à son centre / V_Ed
            (convention recoupée en boîte noire sur deux notes de torsion seule ; §6.2.2.2 (1) a) 3) et note 2, Fig. 6.5, relus en 3.89 : toutes les fixations actives sous torsion, la norme ne détaille pas ce cas près d'un bord – convention FIP prudente). On retient la plus défavorable des deux vérifications. */
         if (tors) { const iR = A.map((a, j) => j).filter((j) => cOf(A[j]) <= c1 + 1), vp = (j) => V[j].x * ux + V[j].y * uy, vl = (j) => V[j].x * uy - V[j].y * ux;
-          const Vp1 = iR.reduce((s2, j) => s2 + Math.abs(vp(j)), 0), Vl1 = Math.abs(iR.reduce((s2, j) => s2 + vl(j), 0)), VEd1 = Math.hypot(Vp1, Vl1);
+          /* 4.23 – chevilles de la rangée poussant les unes vers le bord (S_out), les autres vers l'intérieur (S_in) : l'effort vers l'intérieur est porté au moins à S_out
+             (V⊥ = S_out + max(S_out ; S_in), leviers conservés pour e_V) ; recoupé sur la note R11 (torsion + effort tranchant) et sur R9, R10 (torsion seule, S_out = S_in : inchangé) */
+          const So = iR.reduce((s2, j) => s2 + Math.max(0, vp(j)), 0), Si = iR.reduce((s2, j) => s2 + Math.max(0, -vp(j)), 0), fi = Si > 1e-3 * So ? Math.max(1, So / Si) : 1;
+          const Vp1 = So + fi * Si, Vl1 = Math.abs(iR.reduce((s2, j) => s2 + vl(j), 0)), VEd1 = Math.hypot(Vp1, Vl1);
           if (VEd1 > 1e-6) { const gxR = iR.reduce((s2, j) => s2 + A[j].x, 0) / iR.length, gyR = iR.reduce((s2, j) => s2 + A[j].y, 0) / iR.length;
-            const MR = iR.reduce((s2, j) => s2 + (A[j].x - gxR) * V[j].y - (A[j].y - gyR) * V[j].x, 0), r = resBord(rang, Math.atan2(Vl1, Vp1), Math.abs(MR) / VEd1);
+            const MR = iR.reduce((s2, j) => s2 + (vp(j) < 0 ? fi : 1) * vp(j) * ((A[j].x - gxR) * uy - (A[j].y - gyR) * ux) + vl(j) * ((A[j].x - gxR) * -ux - (A[j].y - gyR) * uy), 0), r = resBord(rang, Math.atan2(Vl1, Vp1), Math.abs(MR) / VEd1);
             const u1 = r.Rd > 0 ? VEd1 / r.Rd : Infinity, u0 = L ? (L.Rd > 0 ? L.Ed / L.Rd : Infinity) : -1;
             if (u1 > u0) L = { Ed: VEd1, Rd: r.Rd, det: { ...r.det, rangee: iR.map((j) => j + 1).join(", ") }, tors: true }; } }
         if (!L) return;
