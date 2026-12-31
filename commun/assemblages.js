@@ -36,7 +36,7 @@ const ASM = (() => {
 
   const boulon = (b) => { const k = typeof b === "number" ? "M" + b : String(b), B = BOULONS[k]; if (!B) throw new Error(`ASM : boulon ${b} inconnu`); return { nom: k, d: B[0], d0: B[1], A: B[2], As: B[3] }; };
   const classe = (c) => { const C = CLASSES[String(c)]; if (!C) throw new Error(`ASM : classe ${c} inconnue`); return { classe: String(c), fyb: C[0], fub: C[1] }; };
-  /* diamètre de trou : d + jeu ; jeu normal (NF EN 1090-2 Tab. 11) : 1 mm jusqu'à M14 (M12 percé à 13 mm, choix de l'utilisateur du 31/12/2026), 2 mm jusqu'à M24, 3 mm au-delà */
+  /* diamètre de trou : d + jeu ; jeu normal (NF EN 1090-2 Tab. 11) : 1 mm jusqu'à M14 (M12 percé à 13 mm, M10 à 11 mm, choix de l'utilisateur du 31/12/2026), 2 mm jusqu'à M24, 3 mm au-delà */
   const jeuN = (d) => (d <= 14 ? 1 : d <= 24 ? 2 : 3);
   const d0 = (b, jeu) => { const d = boulon(b).d; return d + (jeu ?? jeuN(d)); };
 
