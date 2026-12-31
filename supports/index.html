@@ -4,35 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.28"></script>
-<script src="../commun/suivi.js?v=4.28"></script>
-<script src="../commun/projet.js?v=4.28"></script>
+<script src="../commun/auth.js?v=4.29"></script>
+<script src="../commun/suivi.js?v=4.29"></script>
+<script src="../commun/projet.js?v=4.29"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.28">
+<link rel="stylesheet" href="../commun/calc.css?v=4.29">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=4.28"></script>
-<script src="../commun/data/tuyauterie.js?v=4.28"></script>
-<script src="../commun/libertes.js?v=4.28"></script>
-<script src="../commun/acier.js?v=4.28"></script>
-<script src="../commun/assemblages.js?v=4.28"></script>
-<script src="../commun/platine-about.js?v=4.28"></script>
-<script src="../commun/poutre-tube.js?v=4.28"></script>
-<script src="../commun/poutre-soudee.js?v=4.28"></script>
-<script src="../commun/trusquinage.js?v=4.28"></script>
-<script src="../commun/conception.js?v=4.28"></script>
-<script src="../commun/barres3d.js?v=4.28"></script>
-<script src="../commun/data/gabarit-a3.js?v=4.28"></script>
-<script src="../commun/data/gabarit-a2.js?v=4.28"></script>
-<script src="../commun/dessin.js?v=4.28"></script>
-<script src="../commun/zip.js?v=4.28"></script>
-<script src="../commun/coefvent.js?v=4.28"></script>
-<script src="../commun/cahier.js?v=4.28"></script>
-<script src="../commun/chevilles.js?v=4.28"></script>
-<script src="../commun/topo.js?v=4.28"></script>
+<script src="../commun/data/profils.js?v=4.29"></script>
+<script src="../commun/data/tuyauterie.js?v=4.29"></script>
+<script src="../commun/libertes.js?v=4.29"></script>
+<script src="../commun/acier.js?v=4.29"></script>
+<script src="../commun/assemblages.js?v=4.29"></script>
+<script src="../commun/platine-about.js?v=4.29"></script>
+<script src="../commun/poutre-tube.js?v=4.29"></script>
+<script src="../commun/poutre-soudee.js?v=4.29"></script>
+<script src="../commun/trusquinage.js?v=4.29"></script>
+<script src="../commun/conception.js?v=4.29"></script>
+<script src="../commun/barres3d.js?v=4.29"></script>
+<script src="../commun/data/gabarit-a3.js?v=4.29"></script>
+<script src="../commun/data/gabarit-a2.js?v=4.29"></script>
+<script src="../commun/dessin.js?v=4.29"></script>
+<script src="../commun/zip.js?v=4.29"></script>
+<script src="../commun/coefvent.js?v=4.29"></script>
+<script src="../commun/cahier.js?v=4.29"></script>
+<script src="../commun/chevilles.js?v=4.29"></script>
+<script src="../commun/topo.js?v=4.29"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -158,10 +158,14 @@
         <div><label>Trous et sens du glissement (k<sub>s</sub>, Tab. 3.6)</label><select id="crKs" title="ks selon les trous et le sens du glissement (le long du profilé existant)"><option value="1">kₛ = 1,0 – trous normaux</option><option value="0.85">kₛ = 0,85 – surdimensionnés ou oblongs courts ⟂ au glissement</option><option value="0.7">kₛ = 0,7 – oblongs longs ⟂ au glissement</option><option value="0.76">kₛ = 0,76 – oblongs courts ∥ au glissement</option><option value="0.63" selected>kₛ = 0,63 – oblongs longs ∥ au glissement ou non maîtrisé (défaut)</option></select></div>
       </div>
       <div class="row" id="bCrLev">
+        <div><label>Forme du crapaud</label><select id="crForme"><option value="plat">Plat percé, rond ou carré soudé en talon</option><option value="corn">Cornière grugée</option></select></div>
+        <div><label>Épaisseur t (mm) / longueur L le long du profilé (mm)</label><div class="row"><input id="crEp" type="number" step="1" min="1" value="25"><input id="crLg" type="number" step="5" min="1" value="60" title="Longueur du crapaud le long du profilé existant"></div></div>
+        <div><label>Crapaud : nuance d'acier</label><select id="crAc"><option value="235">S235</option><option value="275">S275</option><option value="355">S355</option></select></div>
         <div><label>Crapaud : boulon – appui sur la semelle a (mm)</label><input id="crA" type="number" step="1" min="1" value="25"></div>
         <div><label>Crapaud : boulon – talon (cale) b (mm)</label><input id="crB" type="number" step="1" min="1" value="25"></div>
       </div>
       <div class="note" id="noteCat"></div>
+      <div id="schCrap" style="margin:6px 0"></div>
       <div class="note" id="noteLev"></div>
       <div class="note" id="noteKs">k<sub>s</sub> (NF EN 1993-1-8 §3.9.1, Tab. 3.6) dépend des trous du crapaud ou de la console et de leur sens par rapport au glissement, qui se fait <b>le long du profilé existant</b> (le long du poteau pour une console en applique). Trous ronds d + 2 percés en atelier : 1,0. Oblongs de réglage <b>en travers</b> du profilé (pour s'adapter à la largeur de la semelle, cas courant) : 0,85 (courts) ou 0,7 (longs). Oblongs <b>dans l'axe</b> du profilé : 0,76 ou 0,63. <b>Par défaut 0,63</b> (valeur la plus faible du tableau) : crapautage sur un profilé existant, perçage et serrage réalisés sur chantier, glissement non maîtrisé ; ne retenir une valeur plus élevée que si les trous sont dessinés et contrôlés.</div>
     </div>
@@ -685,8 +689,9 @@ function majFormulaire(){
   { const on=fx.value==='crap'&&$('crType').value==='cat', L=crLin(); ['crT','crV'].forEach(id=>{ $(id).readOnly=!!L; }); if(L){ $('crT').value=L.T; $('crV').value=L.V2/2; }   // crapaud du catalogue (4.28)
     $('noteCat').style.display=on?'':'none';
     if(on) $('noteCat').innerHTML=L?`<b>Lindapter type A ou B, M${crDia()}, boulon 8.8</b> : charges utiles du fabricant, coefficient de sécurité 5 compris : traction ${f(L.T,1)} kN par boulon, glissement ${f(L.V2,1)} kN pour 2 boulons, soit ${f(L.V2/2,2)} kN par crapaud ; couple de serrage ${L.C} N·m, filetage non lubrifié (<a href="https://www.lindapter.com/fr/product/crapaud-type-a?lang=fr" target="_blank" rel="noopener">fiche du fabricant</a>, lue le 31/12/2026). S1 compare les efforts ELU à ces charges utiles : prudent.`:'Résistances par crapaud à lire dans le catalogue. Attention : le glissement est souvent donné pour 2 boulons, saisir alors la moitié.'; }
-  { const on=fx.value==='crap'&&$('crType').value==='maison', L=crLev(); $('bCrLev').style.display=$('noteLev').style.display=on?'':'none';
-    if(on) $('noteLev').innerHTML=`Le crapaud travaille en levier : traction du boulon T = F·(a + b)/b = <b>${f(L.kT,2)}·F</b>, serrage reçu par la semelle = F<sub>p,C</sub>·b/(a + b) = <b>${f(100/L.kT,0)} %</b> de F<sub>p,C</sub>. a et b se mesurent depuis l'axe du boulon, sur le plan du crapaud (25 / 25 mm par défaut, à remplacer par les cotes réelles).`; }
+  { const on=fx.value==='crap'&&$('crType').value==='maison', L=crLev(); $('bCrLev').style.display=$('noteLev').style.display=$('schCrap').style.display=on?'':'none';
+    if(on) $('schCrap').innerHTML=svgCrapMaison(L);
+    if(on) $('noteLev').innerHTML=`Le crapaud travaille en levier : traction du boulon T = F·(a + b)/b = <b>${f(L.kT,2)}·F</b>, serrage reçu par la semelle = F<sub>p,C</sub>·b/(a + b) = <b>${f(100/L.kT,0)} %</b> de F<sub>p,C</sub>, au plus M<sub>Rd</sub>/a = <b>${f(L.Cmax/1000,1)} kN</b> (flexion du crapaud). Hauteur du talon h = épaisseur de la semelle existante, pour que le crapaud porte à plat. a et b se mesurent depuis l'axe du boulon, sur le plan du crapaud (25 / 25 mm par défaut, à remplacer par les cotes réelles, comme t et L).`; }
   $('noteFix').innerHTML={chev:'Platine fixée par des chevilles : produit, diamètre, disposition et platine sont définis et vérifiés dans AN1 (NF EN 1992-4) ; S1 en reprend les entraxes et donne les efforts par fixation.',tige:'Mur peu résistant ou mince : 4 tiges filetées traversantes, contre-plaque côté opposé (platine de la console et patte du pied de jambe de force). Tiges vérifiées NF EN 1993-1-8 Tab. 3.4 ; mur (écrasement sous contre-plaque) non vérifié.',sand:'Sandwich : la platine du support et une contre-plaque de l\'autre côté du profilé existant (poutre, poteau) sont reliées par 4 tiges filetées passant de part et d\'autre de la semelle (sans perçage du profilé). Tiges vérifiées NF EN 1993-1-8 Tab. 3.4 ; profilé existant (flexion locale de la semelle, effort tranchant) à justifier par ailleurs. Entraxe des tiges ≥ largeur de la semelle + diamètre + jeu ; profilé tourné de 90° possible.',crap:'Platine pincée par 4 crapauds sur la semelle d\'un profilé existant (sans perçage). Traction et glissement à comparer aux valeurs du catalogue (Lindapter, Kee Klamp…) ; le glissement le long du profilé est le point sensible, aggravé par l\'inclinaison θ.'}[fx.value]||'';
   $('labOr').textContent=typ==='TS'?'Orientation de la traverse':typ==='murA'?'Orientation de la console (imposée : aile ou âme plaquée sur la semelle)':['mur','murJ'].includes(typ)?'Orientation de la console (et de la jambe)':['plafond','Lplaf'].includes(typ)?'Orientation de la suspente':'Orientation du montant';
   $('bloc2').querySelector('label').textContent=typ==='murJ'?'Profilé de la jambe de force':['UU','UUd'].includes(typ)?'Profilé des traverses (haute et basse)':'Profilé de la traverse / des consoles';
@@ -955,7 +960,23 @@ function crLin(){ return $('fix').value==='crap'&&$('crType').value==='cat'?ASM.
 function crDia(){ return crLin()?+$('crLin').value:+$('crD').value||16; }
 function crNom(){ return crLin()?`Lindapter type A ou B, M${crDia()} classe 8.8, couple ${crLin().C} N·m`:'catalogue'; }
 /* levier du crapaud maison (4.24) : a (boulon – appui sur la semelle) et b (boulon – talon) en m ; kT = (a + b)/b */
-function crLev(){ const a=Math.max(num('crA',25),1)/1000, b=Math.max(num('crB',25),1)/1000; return {a,b,kT:(a+b)/b}; }
+function crLev(){ const a=Math.max(num('crA',25),1)/1000, b=Math.max(num('crB',25),1)/1000; const t=Math.max(num('crEp',25),1), Lc=Math.max(num('crLg',60),1), fy=+$('crAc').value||235, d=+$('crD').value||16;
+  return {a,b,kT:(a+b)/b,t,Lc,fy,corn:$('crForme').value==='corn',...ASM.crapaudFlex({b:d,a:a*1000,t,L:Lc,fy})}; }
+/* désignation du crapaud maison pour la nomenclature (4.29) */
+function crMais(L=crLev()){ return `${L.corn?'cornière grugée':'plat'} ép. ${f(L.t,0)} × ${f(L.Lc,0)} mm S${L.fy}${L.corn?'':', talon soudé'}`; }
+/* schéma coté du crapaud maison (4.29) : coupe en travers du profilé existant, à l'échelle */
+function svgCrapMaison(L=crLev()){
+  const p=PROFILS.find(x=>x.n===$('crProf').value)||{tf:10}, tf=p.tf||10, d=+$('crD').value||16, a=L.a*1000, b=L.b*1000, t=L.t, tp=12, hs=Math.min(d*0.8,14), wt=L.corn?t:Math.min(Math.max(tf,8),b), x0=-b-wt/2-32, x1=a+75, y0=-tp-16, y1=tf+t+hs+34, k=Math.min(360/(x1-x0),3), W=(x1-x0)*k, H=(y1-y0)*k+20;
+  const X=x=>(x-x0)*k, Y=y=>(y1-y)*k, R=(xa,ya,xb,yb,c,s='#171a1e')=>`<rect x="${X(xa)}" y="${Y(yb)}" width="${(xb-xa)*k}" height="${(yb-ya)*k}" fill="${c}" stroke="${s}"/>`, tx=(x,y,s,an='middle')=>`<text x="${x}" y="${y}" font-size="11" text-anchor="${an}" fill="#171a1e">${s}</text>`;
+  const cote=(xa,xb,y,s)=>`<line x1="${X(xa)}" y1="${y}" x2="${X(xb)}" y2="${y}" stroke="#171a1e"/>${[xa,xb].map(x=>`<line x1="${X(x)-3}" y1="${y+3}" x2="${X(x)+3}" y2="${y-3}" stroke="#171a1e"/><line x1="${X(x)}" y1="${y-5}" x2="${X(x)}" y2="${Y(tf+t)}" stroke="#9aa1ab" stroke-dasharray="3 3"/>`).join('')}${tx((X(xa)+X(xb))/2,y-5,s)}`;
+  const nez=Math.min(6,a/2), bord=a-Math.min(nez+4,a*0.45), yc=Y(tf+t+hs)-10, C='#c9dcf2';
+  let s=R(x0+4,-tp,x1-4,0,'#e4e7eb')+R(bord,0,x1-4,tf,'#c5ccd6');
+  if(L.corn) s+=`<path d="M${X(-b-t/2)},${Y(0)} L${X(-b+t/2)},${Y(0)} L${X(-b+t/2)},${Y(tf)} L${X(a)},${Y(tf)} L${X(a)},${Y(tf+t)} L${X(-b-t/2)},${Y(tf+t)}z" fill="${C}" stroke="#171a1e"/>`;
+  else s+=R(-b-wt/2,tf,a,tf+t,C)+(Math.abs(wt-tf)<0.5||wt<tf?`<ellipse cx="${X(-b)}" cy="${Y(tf/2)}" rx="${wt/2*k}" ry="${tf/2*k}" fill="${C}" stroke="#171a1e"/>`:R(-b-wt/2,0,-b+wt/2,tf,C));
+  s+=R(-d/2,-tp-4,d/2,tf+t,'#8a93a0')+R(-d*0.9,tf+t,d*0.9,tf+t+hs,'#8a93a0')+R(-d*0.9,-tp-10,d*0.9,-tp,'#8a93a0');
+  s+=cote(-b,0,yc,`b = ${f(b,0)}`)+cote(0,a,yc,`a = ${f(a,0)}`);
+  s+=tx(X(-b-wt/2)-4,Y(tf+t/2)+4,`t = ${f(t,0)}`,'end')+tx(X(-b-wt/2)-4,Y(tf/2)+4,`h = ${f(tf,1)}`,'end')+tx(X(x1-6),Y(tf/2)+4,'semelle','end')+tx(X(x1-6),Y(-tp/2)+4,$('crProf').value&&dernier&&dernier.D.typ==='murA'?'console':'platine','end');
+  return `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="width:100%;max-width:400px;height:auto" role="img" aria-label="Schéma coté du crapaud maison">${s}${tx(W/2,H-4,`${L.corn?'Cornière grugée':'Plat percé, talon soudé'} – longueur L = ${f(L.Lc,0)} mm, trou Ø ${ASM.d0(d)}`)}</svg>`; }
 /* console en applique (3.32) : fixations de part et d'autre de la semelle (appuis k = 'app'), nr rangées par côté.
    Repère : poteau existant du côté +X, n = [−1, 0, 0] (de l'ouvrage vers la console) ; F = effort de la console sur l'ouvrage (Fap).
    Traction par boulon : T = max(0, F·n)/nr + couple de torsion M_y (axe de la console) : 1 rangée → 2·|M_y|/h_f (pivot sur le bord de l'aile plaquée,
@@ -963,9 +984,9 @@ function crLev(){ const a=Math.max(num('crA',25),1)/1000, b=Math.max(num('crB',2
    Crapaud maison (4.24) : traction du boulon T·(a + b)/b et serrage de la semelle F_p,C·b/(a + b) (ASM.crapaud) ; tiges du sandwich : sans levier.
    Crapaud maison et sandwich : F_s,Rd = k_s·n·μ·(F_p,C − 0,8·F_t,Ed)/γ_M3 (§3.9, k_s saisi selon les trous – Tab. 3.6, 3.41 –, n = 1 prudent, serrage contrôlé) et F_t,Rd (Tab. 3.4) ; crapaud du commerce : résistances saisies. */
 /* boulon serré (crapaud maison, ou tige du sandwich en applique : lev = null) : taux de traction et de glissement les plus défavorables, chacun avec sa combinaison (4.24) */
-function majCrap(M,{d,cl,mu,ks,F,Sl,c,lev}){ const R=ASM.crapaud({b:d,cl,mu,ks,F:F*1000,ca:lev?lev.a:0,cb:lev?lev.b:1}), FsRd=Math.max(R.FsRd/1000,1e-6), FtRd=R.FtRd/1000, T=R.T/1000, rs=Sl/FsRd, rt=T/FtRd;
-  M=M||{rs:-1,rt:-1,FtRd,FpC:ASM.FpC(d,cl)/1000,Nc:R.Nc/1000,kT:R.kT,lev,mu,ks,d};
-  if(rs>M.rs) Object.assign(M,{rs,FsRd,Sl,Fs:F,c}); if(rt>M.rt) Object.assign(M,{rt,T,F,ct:c}); return M; }
+function majCrap(M,{d,cl,mu,ks,F,Sl,c,lev}){ const R=ASM.crapaud({b:d,cl,mu,ks,F:F*1000,ca:lev?lev.a:0,cb:lev?lev.b:1,Cmax:lev?lev.Cmax:Infinity}), FsRd=Math.max(R.FsRd/1000,1e-6), FtRd=R.FtRd/1000, T=R.T/1000, rs=Math.min(Sl/FsRd,99), rt=T/FtRd;
+  M=M||{rs:-1,rt:-1,FtRd,FpC:ASM.FpC(d,cl)/1000,Nc:R.Nc/1000,Np:R.Np/1000,Cmax:R.Cmax/1000,rf:0,kT:R.kT,lev,mu,ks,d};
+  if(rs>M.rs) Object.assign(M,{rs,FsRd,Sl,Fs:F,c}); if(rt>M.rt) Object.assign(M,{rt,T,F,ct:c,rf:R.rf}); return M; }
 function fixationsApp(D,V){ const A=D.app, mode=$('fix').value, b=V.Gm.B[0], hF=Math.max(b.ext([0,0,1]),0.01), out=[];
   const d=A.d, cl=A.sand?$('tCl').value:$('crCl').value, mu=+$('crMu').value||0.2, ks=+$('crKs').value||1, maison=A.sand||$('crType').value==='maison';
   V.Gm.appuis.forEach((ap,ia)=>{ if(ap.k!=='app') return; const w={T:{v:0},V:{v:0},S:{v:0},M:null};
@@ -973,7 +994,7 @@ function fixationsApp(D,V){ const A=D.app, mode=$('fix').value, b=V.Gm.B[0], hF=
       if(T>w.T.v) w.T={v:T,c:rc.c.nom,Vc:S}; if(S>w.S.v) w.S={v:S,c:rc.c.nom}; if(S>w.V.v) w.V={v:S,c:rc.c.nom,Tc:T};
       if(maison) w.M=majCrap(w.M,{d,cl,mu,ks,F:T,Sl:S,c:rc.c.nom,lev:A.sand?null:crLev()}); });
     const o={ap,ia,mode,app:true,nr:A.nr,a1:A.a1,a2:A.a2,hF,d,cl,maison,...w};
-    if(w.M){ o.rT=w.M.rt; o.rS=w.M.rs; } else { o.rT=w.T.v/Math.max(num('crT',5),0.01); o.rS=w.S.v/Math.max(num('crV',0.8),0.01); }
+    if(w.M){ o.rT=Math.max(w.M.rt,w.M.rf); o.rS=w.M.rs; } else { o.rT=w.T.v/Math.max(num('crT',5),0.01); o.rS=w.S.v/Math.max(num('crV',0.8),0.01); }
     out.push(o); });
   return out; }
 function fixations(D,V){
@@ -995,7 +1016,7 @@ function fixations(D,V){
         w.M=majCrap(w.M,{d:+$('crD').value,cl:$('crCl').value,mu:+$('crMu').value,ks:+$('crKs').value||1,F,Sl,c:rc.c.nom,lev:L}); }   // §3.9.1 : k_s saisi (Tab. 3.6), n = 1 ; γ_M3 = 1,1 (NF EN 1993-1-8/NA clause 2.2 (2), 3.27)
       if(mode==='tige'||mode==='sand'){ const d=+$('tD').value, cl=$('tCl').value, FtRd=ASM.FtRd(d,cl)/1000, FvRd=ASM.FvRd(d,cl,true)/1000, I=Vb/FvRd+T/(1.4*FtRd);
         if(I>w.I.v) w.I={v:I,c:rc.c.nom,FtRd,FvRd,rt:T/FtRd,rv:Vb/FvRd}; } });
-    const o={ap,ia,mode,a1,a2,th,...w}; if(mode==='crap'){ if(w.M){ o.rT=w.M.rt; o.rS=w.M.rs; o.maison=true; } else { o.rT=w.T.v/Math.max(num('crT',5),0.01); o.rS=w.S.v/Math.max(num('crV',0.8),0.01); } }
+    const o={ap,ia,mode,a1,a2,th,...w}; if(mode==='crap'){ if(w.M){ o.rT=Math.max(w.M.rt,w.M.rf); o.rS=w.M.rs; o.maison=true; } else { o.rT=w.T.v/Math.max(num('crT',5),0.01); o.rS=w.S.v/Math.max(num('crV',0.8),0.01); } }
     if((mode==='tige'&&MURAL(ap.k))||mode==='sand'){ o.d=+$('tD').value; o.cl=$('tCl').value; }
     out.push(o); });
   return out;
@@ -1128,8 +1149,10 @@ function tablePiedsUUd(D,V){ const P=piedsUUd(D,V); if(!P) return ''; const nm=c
     <tr class="key"><td>Traction F<sub>t,Ed</sub> / min(F<sub>t,Rd</sub> ; B<sub>p,Rd</sub>)</td><td class="n">${f(o.rT*100,0)} %</td><td>${badgeTaux(o.rT,D.cible)}</td></tr>
     <tr class="key"><td>Interaction F<sub>v,Ed</sub>/F<sub>v,Rd</sub> + F<sub>t,Ed</sub>/(1,4·F<sub>t,Rd</sub>) ≤ 1</td><td class="n">${f(o.rI*100,0)} %</td><td>${badgeTaux(o.rI,D.cible)} <span class="note">${nm(o.w.I.c)}</span></td></tr></table>`).join('')+
     `<div class="note">Montants hauts éclissés sur l'âme de la traverse basse (âmes dos à dos) : assemblage <b>encastré</b> (2 paires de boulons) ; efforts du montant au droit du groupe de boulons, moments ramenés au plan de contact (excentricité hors plan comprise). Flexion locale des âmes sous la traction des boulons (effet de levier) : à justifier ; la torsion de la traverse basse due à l'excentricité est dans le modèle.</div>`; }
+/* ligne « flexion du crapaud » (4.29) */
+const ligneFlex=(M,D)=>M.lev?`<tr class="key"><td>Flexion du crapaud (${crMais(M.lev)}) : F / (M<sub>Rd</sub>/a) = ${f(M.F,2)} / ${f(M.Cmax,1)} kN, M<sub>Rd</sub> = (L − d<sub>0</sub>)·t²/4·f<sub>y</sub>/γ<sub>M0</sub> = ${f(M.lev.MRd/1e6,2)} kN·m</td><td class="n">${f(M.rf*100,0)} %</td><td>${badgeTaux(M.rf,D.cible)} <span class="note">NF EN 1993-1-1 §6.2.5</span></td></tr>`:'';
 /* ligne « levier du crapaud » des tableaux de fixations (4.24) */
-const ligneLev=M=>{ const nm=c=>escH(String(c||'').replace(/<[^>]+>/g,'')); return M.lev?`<tr><td>Levier du crapaud : a = ${f(M.lev.a*1000,0)} mm, b = ${f(M.lev.b*1000,0)} mm ; T = F·(a + b)/b = ${f(M.kT,2)} × ${f(M.F,2)} kN ; serrage de la semelle N<sub>c</sub> = F<sub>p,C</sub>·b/(a + b) = ${f(M.Nc,1)} kN</td><td class="n"><b>${f(M.T,2)} kN</b></td><td class="note">${nm(M.ct)} ; équilibre du crapaud, NF EN 1993-1-8 §3.11 (1) ; F : effort sur la semelle, bras de levier entre appuis en travers du profilé</td></tr>`:''; };
+const ligneLev=M=>{ const nm=c=>escH(String(c||'').replace(/<[^>]+>/g,'')); return M.lev?`<tr><td>Levier du crapaud : a = ${f(M.lev.a*1000,0)} mm, b = ${f(M.lev.b*1000,0)} mm ; T = F·(a + b)/b = ${f(M.kT,2)} × ${f(M.F,2)} kN ; serrage de la semelle N<sub>c</sub> = min(F<sub>p,C</sub>·b/(a + b) ; M<sub>Rd</sub>/a) = min(${f(M.Np,1)} ; ${f(M.Cmax,1)}) = ${f(M.Nc,1)} kN</td><td class="n"><b>${f(M.T,2)} kN</b></td><td class="note">${nm(M.ct)} ; équilibre du crapaud, NF EN 1993-1-8 §3.11 (1) ; F : effort sur la semelle, bras de levier entre appuis en travers du profilé</td></tr>`:''; };
 function tableFix(D,V){
   const L=fixations(D,V), nm=c=>escH(String(c||'').replace(/<[^>]+>/g,''));
   if(!L.length) return '<div class="note">Pas de platine encastrée.</div>';
@@ -1138,9 +1161,9 @@ function tableFix(D,V){
       <tr><td>${sand?'Traction maximale par tige':'Effort d\'arrachement maximal par crapaud, sur la semelle'} (arrachement de la console + torsion ${n===2?'|M<sub>y</sub>|/p<sub>2</sub>':'2·|M<sub>y</sub>|/h<sub>f</sub>'}, h<sub>f</sub> = ${f(o.hF*1000,0)} mm)</td><td class="n"><b>${f(o.T.v,2)} kN</b></td><td class="note">${nm(o.T.c)} (glissement concomitant ${f(o.T.Vc,2)} kN)</td></tr>
       <tr><td>Glissement maximal par ${sand?'tige':'crapaud'} (effort dans le plan de la semelle : poids et effort le long de la console)</td><td class="n"><b>${f(o.S.v,2)} kN</b></td><td class="note">${nm(o.S.c)}</td></tr>`;
     if(o.M) h+=`<tr><td>${sand?'Tige':'Boulon du crapaud'} M${o.M.d} cl. ${o.cl} serré au couple, F<sub>p,C</sub> = 0,7·f<sub>ub</sub>·A<sub>s</sub> = ${f(o.M.FpC,1)} kN ; μ = ${f(o.M.mu,1)}</td><td class="n"></td><td class="note">NF EN 1993-1-8 §3.6.1 (3.7), §3.9.1 ; μ : Tab. 3.7 / NF EN 1090-2 ; serrage contrôlé obligatoire (NF EN 1090-2 §8.5)</td></tr>${ligneLev(o.M)}
-      <tr><td>Glissement / F<sub>s,Rd</sub> = k<sub>s</sub>·n·μ·${o.M.lev?'(N<sub>c</sub> − 0,8·F)':'(F<sub>p,C</sub> − 0,8·F<sub>t,Ed</sub>)'}/γ<sub>M3</sub></td><td class="n"><b>${f(o.M.Sl,2)} / ${f(o.M.FsRd,2)} kN</b></td><td class="note">${nm(o.M.c)} ; k<sub>s</sub> = ${f(o.M.ks,2)} (Tab. 3.6), n = 1 surface (prudent), γ<sub>M3</sub> = 1,1 (AN clause 2.2 (2))</td></tr>
+      <tr><td>Glissement / F<sub>s,Rd</sub> = k<sub>s</sub>·n·μ·${o.M.lev?'min(F<sub>p,C</sub>·b/(a + b) − 0,8·F ; M<sub>Rd</sub>/a − F)':'(F<sub>p,C</sub> − 0,8·F<sub>t,Ed</sub>)'}/γ<sub>M3</sub></td><td class="n"><b>${f(o.M.Sl,2)} / ${f(o.M.FsRd,2)} kN</b></td><td class="note">${nm(o.M.c)} ; k<sub>s</sub> = ${f(o.M.ks,2)} (Tab. 3.6), n = 1 surface (prudent), γ<sub>M3</sub> = 1,1 (AN clause 2.2 (2))</td></tr>
       <tr class="key"><td>Glissement / résistance</td><td class="n">${f(o.rS*100,0)} %</td><td>${badgeTaux(o.rS,D.cible)}</td></tr>
-      <tr class="key"><td>${o.M.lev?'Traction du boulon, levier compris,':'Traction'} F<sub>t,Ed</sub> / F<sub>t,Rd</sub> = ${f(o.M.T,2)} / ${f(o.M.FtRd,1)} kN</td><td class="n">${f(o.rT*100,0)} %</td><td>${badgeTaux(o.rT,D.cible)}</td></tr>`;
+      <tr class="key"><td>${o.M.lev?'Traction du boulon, levier compris,':'Traction'} F<sub>t,Ed</sub> / F<sub>t,Rd</sub> = ${f(o.M.T,2)} / ${f(o.M.FtRd,1)} kN</td><td class="n">${f(o.M.rt*100,0)} %</td><td>${badgeTaux(o.M.rt,D.cible)}</td></tr>${ligneFlex(o.M,D)}`;
     else h+=`<tr class="key"><td>Traction / résistance du commerce (${f(num('crT',5),2)} kN)</td><td class="n">${f(o.rT*100,0)} %</td><td>${badgeTaux(o.rT,D.cible)}</td></tr>
       <tr class="key"><td>Glissement / résistance du commerce (${f(num('crV',0.8),2)} kN)</td><td class="n">${f(o.rS*100,0)} %</td><td>${badgeTaux(o.rS,D.cible)}</td></tr>`;
     return h+'</table>'; }).join('')+`<div class="note">Console plaquée sur la semelle, sans platine : deux appuis (fixations de part et d'autre de la semelle), translations et torsion bloquées, flexion libre ; l'effort perpendiculaire à la semelle est repris en compression par contact et en traction par les fixations, l'effort dans le plan de la semelle uniquement par frottement (pas de butée). Non vérifiés : aile de la console autour du boulon, semelle et poteau existants (flexion locale, effort tranchant) – à justifier par ailleurs.</div>`;
@@ -1151,13 +1174,13 @@ function tableFix(D,V){
     if(m==='tige'||m==='sand') h+=`<tr><td>F<sub>t,Rd</sub> = 0,9·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> ; F<sub>v,Rd</sub> = 0,6·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub></td><td class="n">${f(o.I.FtRd,1)} / ${f(o.I.FvRd,1)} kN</td><td class="note">NF EN 1993-1-8 Tab. 3.4 (γ<sub>M2</sub> = 1,25, filetage dans le plan de cisaillement)</td></tr>
       <tr class="key"><td>Interaction F<sub>v,Ed</sub>/F<sub>v,Rd</sub> + F<sub>t,Ed</sub>/(1,4·F<sub>t,Rd</sub>) ≤ 1</td><td class="n">${f(o.I.v*100,0)} %</td><td>${badgeTaux(o.I.v,D.cible)} <span class="note">${nm(o.I.c)}</span></td></tr>`;
     if(m==='crap'&&o.maison) h+=`<tr><td>Crapaud maison : boulon M${o.M.d} cl. ${$('crCl').value} précontraint, F<sub>p,C</sub> = 0,7·f<sub>ub</sub>·A<sub>s</sub> = ${f(o.M.FpC,1)} kN ; μ = ${f(o.M.mu,1)}</td><td class="n"></td><td class="note">NF EN 1993-1-8 §3.6.1 (3.7), §3.9.1 ; μ : Tab. 3.7 / NF EN 1090-2 ; serrage contrôlé obligatoire (NF EN 1090-2 §8.5)</td></tr>${ligneLev(o.M)}
-      <tr><td>Glissement le long du profilé existant (par crapaud) / F<sub>s,Rd</sub> = k<sub>s</sub>·n·μ·(N<sub>c</sub> − 0,8·F)/γ<sub>M3</sub></td><td class="n"><b>${f(o.M.Sl,2)} / ${f(o.M.FsRd,2)} kN</b></td><td class="note">${nm(o.M.c)} ; k<sub>s</sub> = ${f(o.M.ks,2)} (Tab. 3.6), n = 1 surface (prudent), γ<sub>M3</sub> = 1,1 (AN clause 2.2 (2) ; éq. 3.6 et 3.8a)</td></tr>
+      <tr><td>Glissement le long du profilé existant (par crapaud) / F<sub>s,Rd</sub> = k<sub>s</sub>·n·μ·min(F<sub>p,C</sub>·b/(a + b) − 0,8·F ; M<sub>Rd</sub>/a − F)/γ<sub>M3</sub></td><td class="n"><b>${f(o.M.Sl,2)} / ${f(o.M.FsRd,2)} kN</b></td><td class="note">${nm(o.M.c)} ; k<sub>s</sub> = ${f(o.M.ks,2)} (Tab. 3.6), n = 1 surface (prudent), γ<sub>M3</sub> = 1,1 (AN clause 2.2 (2) ; éq. 3.6 et 3.8a)</td></tr>
       <tr class="key"><td>Glissement / résistance</td><td class="n">${f(o.rS*100,0)} %</td><td>${badgeTaux(o.rS,D.cible)}</td></tr>
-      <tr class="key"><td>Traction du boulon, levier compris, F<sub>t,Ed</sub> / F<sub>t,Rd</sub> = ${f(o.M.T,2)} / ${f(o.M.FtRd,1)} kN</td><td class="n">${f(o.rT*100,0)} %</td><td>${badgeTaux(o.rT,D.cible)}</td></tr>`;
+      <tr class="key"><td>Traction du boulon, levier compris, F<sub>t,Ed</sub> / F<sub>t,Rd</sub> = ${f(o.M.T,2)} / ${f(o.M.FtRd,1)} kN</td><td class="n">${f(o.M.rt*100,0)} %</td><td>${badgeTaux(o.M.rt,D.cible)}</td></tr>${ligneFlex(o.M,D)}`;
     else if(m==='crap') h+=`<tr><td>Glissement le long du profilé existant (par crapaud)</td><td class="n"><b>${f(o.S.v,2)} kN</b></td><td class="note">${nm(o.S.c)}</td></tr>
       <tr class="key"><td>Traction / résistance catalogue (${f(num('crT',5),2)} kN${crLin()?', charge utile':''})</td><td class="n">${f(o.rT*100,0)} %</td><td>${badgeTaux(o.rT,D.cible)}</td></tr>
       <tr class="key"><td>Glissement / résistance catalogue (${f(num('crV',0.8),2)} kN${crLin()?', charge utile':''})</td><td class="n">${f(o.rS*100,0)} %</td><td>${badgeTaux(o.rS,D.cible)}</td></tr>`;
-    return h+'</table>'+(m==='chev'?`<div class="note">${origineEntraxes(V,o)}</div><div class="actions noprint" style="align-items:center"><button type="button" class="sec" onclick="ouvrirAN1(${o.ia})">⚓ Vérifier les chevilles dans AN1 (NF EN 1992-4)</button> ${badgeAN1S1(o.ia)}</div>`:''); }).join('')+`<div class="note">Modèle prudent : platine rigide, 4 fixations aux angles d'un rectangle a<sub>1</sub> × a<sub>2</sub>, traction = N/4 + M<sub>1</sub>/(2·a<sub>2</sub>) + M<sub>2</sub>/(2·a<sub>1</sub>) (axe neutre au centre du groupe, sans soulagement par la compression ; crapauds du catalogue : moment en travers du profilé repris sur la largeur b de sa semelle, 3·M/(4·b) par crapaud), cisaillement = V/4 + M<sub>t</sub>/(4·r). Toutes les combinaisons ELU et sismiques sont parcourues. Platine, soudures et support existant non vérifiés.</div>`;
+    return h+'</table>'+(m==='chev'?`<div class="note">${origineEntraxes(V,o)}</div><div class="actions noprint" style="align-items:center"><button type="button" class="sec" onclick="ouvrirAN1(${o.ia})">⚓ Vérifier les chevilles dans AN1 (NF EN 1992-4)</button> ${badgeAN1S1(o.ia)}</div>`:''); }).join('')+`<div class="note">Modèle prudent : platine rigide, 4 fixations aux angles d'un rectangle a<sub>1</sub> × a<sub>2</sub>, traction = N/4 + M<sub>1</sub>/(2·a<sub>2</sub>) + M<sub>2</sub>/(2·a<sub>1</sub>) (axe neutre au centre du groupe, sans soulagement par la compression ; crapauds du catalogue : moment en travers du profilé repris sur la largeur b de sa semelle, 3·M/(4·b) par crapaud, règle de l'ETE-13/0300 §4.2.2.3, échue depuis le 31/05/2018, à confirmer sur l'ETE-20/0918), cisaillement = V/4 + M<sub>t</sub>/(4·r). Toutes les combinaisons ELU et sismiques sont parcourues. Platine, soudures et support existant non vérifiés.</div>`;
 }
 /* ---------- descente de charges (par appui) ---------- */
 const COMP=['F<sub>x</sub> (kN)','F<sub>y</sub> (kN)','F<sub>z</sub> (kN)','M<sub>x</sub> (kNm)','M<sub>y</sub> (kNm)','M<sub>z</sub> (kNm)'];
@@ -1281,7 +1304,10 @@ function alertes(D,V){
   if($('fix').value==='crap'&&$('crType').value==='maison'&&$('crRot').value!=='90'){ const L=crLev(), vus=new Set(), pr=PROFILS.find(x=>x.n===$('crProf').value)||{};
     Gm.appuis.filter(a=>surExist(a.k)||a.k==='plafond'||a.k==='app').forEach(a=>{ const G=a.k==='app'?{sLat:D.app.a1,w:D.app.wF/2}:fixGeo(a,0.012), mi=(G.sLat/2-G.w)*1000, ma=(G.sLat/2)*1000-(pr.tw||8)/2, k=mi.toFixed(1); if(vus.has(k)) return; vus.add(k);
       if(L.a*1000<mi||L.a*1000>ma) add('bloq',`Crapaud : appui hors de la semelle – ${escH(a.lib)}`,`a = ${f(L.a*1000,0)} mm : l'axe du boulon est à ${f(mi,0)} mm du bord de la semelle et à ${f(ma,0)} mm de l'âme ; a doit être compris entre ces deux valeurs.`,'Disposition constructive'); });
-    add('info','Crapaud maison : levier et cotes a, b',`Traction du boulon = ${f(L.kT,2)} × l'effort repris, serrage de la semelle = ${f(100/L.kT,0)} % de F<sub>p,C</sub> (a = ${f(L.a*1000,0)} mm, b = ${f(L.b*1000,0)} mm, à confirmer sur le plan du crapaud ; une seule face de frottement comptée, prudent). Non vérifiés : flexion du crapaud, soudure du talon.`,'NF EN 1993-1-8 §3.11 (1), Tab. 3.4 et §3.9'); }
+    add('info','Crapaud maison : levier et cotes a, b',`Traction du boulon = ${f(L.kT,2)} × l'effort repris, serrage de la semelle = ${f(100/L.kT,0)} % de F<sub>p,C</sub> (a = ${f(L.a*1000,0)} mm, b = ${f(L.b*1000,0)} mm, à confirmer sur le plan du crapaud ; une seule face de frottement comptée, prudent). Forme : ${crMais(L)}, à confirmer. Non vérifiés : ${L.corn?'aile grugée en compression, stabilité du talon':'soudure du talon'}, flexion locale de la semelle existante.`,'NF EN 1993-1-8 §3.11 (1), Tab. 3.4 et §3.9');
+    { const d=+$('crD').value||16, cl=$('crCl').value, Np=ASM.FpC(d,cl)/L.kT, d0=ASM.d0(d), tn=L.net>0?Math.sqrt(4*Np*L.a*1000/(L.net*L.fy)):0;
+      if(L.Lc<2.4*d0) add('bloq','Crapaud maison : longueur insuffisante',`L = ${f(L.Lc,0)} mm &lt; 2 × 1,2·d<sub>0</sub> = ${f(2.4*d0,0)} mm : pinces trop faibles de part et d'autre du trou.`,'NF EN 1993-1-8 Tab. 3.3');
+      else if(L.Cmax<Np) add('warn','Crapaud maison : plie avant le serrage complet',`Serrage complet du M${d} classe ${cl} : ${f(Np/1000,1)} kN sur la semelle, le crapaud plie à ${f(L.Cmax/1000,1)} kN. S1 limite le serrage compté à cette valeur. Limiter la précontrainte du boulon à ${f(L.Cmax*L.kT/1000,1)} kN au lieu de ${f(ASM.FpC(d,cl)/1000,1)} kN, couple à définir, ou prendre t ≥ ${f(Math.ceil(tn),0)} mm.`,'NF EN 1993-1-1 §6.2.5 ; NF EN 1993-1-8 §3.6.1 (2) et §3.9 (serrage partiel : à vérifier)'); } }
   /* crapaud du catalogue (4.28) */
   if($('fix').value==='crap'&&$('crType').value==='cat'&&$('crRot').value!=='90'){ const L=crLin();
     add('info',`Crapauds du catalogue${L?` : Lindapter type A ou B, M${crDia()}`:''}`,`${D.typ==='murA'?'':'Moment en travers du profilé existant repris sur la largeur de sa semelle : 3·M/b pour les 4 crapauds. '}${L?`Couple ${L.C} N·m, filetage non lubrifié. Boulon contre la semelle (entraxe = largeur + d<sub>0</sub>). Talon court, moyen ou long et cales à choisir selon l'épaisseur de la semelle, sans jeu sous le crapaud. Semelle inclinée (IPN, UPN) : accord du support technique Lindapter.`:'Résistances saisies : vérifier leur nature (charge utile ou résistance de calcul), le nombre de boulons et le couple de serrage.'}`,L?'Fiche Lindapter types A et B ; ETE-13/0300 §4.2.2.3 (échue en 2018, à vérifier sur l\'ETE-20/0918)':'Catalogue fabricant ; ETE-13/0300 §4.2.2.3 (à vérifier)'); }
@@ -1341,11 +1367,13 @@ function alertes(D,V){
   }
   fixations(D,V).forEach(o=>{ const lib=escH(o.ap.lib);
     if(o.app){ const q=o.mode==='sand'?'Tiges (sandwich)':'Crapauds';
-      if(o.rT>1) add('bloq',`${q} : traction dépassée – ${lib}`,o.M?`Traction ${f(o.M.T,2)} kN &gt; F<sub>t,Rd</sub> = ${f(o.M.FtRd,1)} kN (arrachement de la console et torsion${o.M.lev?`, effet de levier du crapaud × ${f(o.M.kT,2)}`:''}) : augmenter le diamètre, passer à 2 rangées ou réduire le frottement des tuyaux (cale PTFE).`:`${f(o.T.v,2)} kN &gt; ${f(num('crT',5),2)} kN (catalogue).`,o.M?'NF EN 1993-1-8 Tab. 3.4':'Catalogue fabricant');
+      if(o.M&&o.M.rf>1) add('bloq',`Crapaud maison : flexion dépassée – ${lib}`,`Effort sur la semelle ${f(o.M.F,2)} kN &gt; M<sub>Rd</sub>/a = ${f(o.M.Cmax,1)} kN : augmenter l'épaisseur t ou la longueur L, réduire a.`,'NF EN 1993-1-1 §6.2.5');
+      if((o.M?o.M.rt:o.rT)>1) add('bloq',`${q} : traction dépassée – ${lib}`,o.M?`Traction ${f(o.M.T,2)} kN &gt; F<sub>t,Rd</sub> = ${f(o.M.FtRd,1)} kN (arrachement de la console et torsion${o.M.lev?`, effet de levier du crapaud × ${f(o.M.kT,2)}`:''}) : augmenter le diamètre, passer à 2 rangées ou réduire le frottement des tuyaux (cale PTFE).`:`${f(o.T.v,2)} kN &gt; ${f(num('crT',5),2)} kN (catalogue).`,o.M?'NF EN 1993-1-8 Tab. 3.4':'Catalogue fabricant');
       if(o.rS>1) add('bloq',`${q} : risque de glissement le long du poteau – ${lib}`,`${f(o.S.v,2)} kN &gt; ${o.M?`F<sub>s,Rd</sub> = ${f(o.M.FsRd,2)} kN`:`${f(num('crV',0.8),2)} kN (catalogue)`} : le poids des tuyaux n'est repris que par frottement. Rapprocher les tuyaux du poteau, augmenter le diamètre ou la classe, traiter les surfaces (μ), percer des trous normaux (k<sub>s</sub>${o.M?` = ${f(o.M.ks,2)}`:''}), passer à 2 rangées, ou prévoir une butée sous la console.`,o.M?'NF EN 1993-1-8 §3.9.1':'Catalogue fabricant');
       return; }
     if(o.I&&o.I.v>1) add('bloq',`Tiges filetées insuffisantes – ${lib}`,`Interaction traction + cisaillement ${f(o.I.v*100,0)} % : augmenter le diamètre, la classe ou l'entraxe.`,'NF EN 1993-1-8 Tab. 3.4');
-    if(o.rT>1) add('bloq',`Crapauds : traction dépassée – ${lib}`,o.maison?`Traction du boulon, effet de levier compris (T = ${f(o.M.kT,2)}·F), ${f(o.M.T,2)} kN &gt; F<sub>t,Rd</sub> = ${f(o.M.FtRd,1)} kN.`:`${f(o.T.v,2)} kN par crapaud &gt; ${f(num('crT',5),2)} kN (catalogue).`,o.maison?'NF EN 1993-1-8 Tab. 3.4':'Catalogue fabricant');
+    if(o.maison&&o.M.rf>1) add('bloq',`Crapaud maison : flexion dépassée – ${lib}`,`Effort sur la semelle ${f(o.M.F,2)} kN &gt; M<sub>Rd</sub>/a = ${f(o.M.Cmax,1)} kN : augmenter l'épaisseur t ou la longueur L, réduire a.`,'NF EN 1993-1-1 §6.2.5');
+    if((o.maison?o.M.rt:o.rT)>1) add('bloq',`Crapauds : traction dépassée – ${lib}`,o.maison?`Traction du boulon, effet de levier compris (T = ${f(o.M.kT,2)}·F), ${f(o.M.T,2)} kN &gt; F<sub>t,Rd</sub> = ${f(o.M.FtRd,1)} kN.`:`${f(o.T.v,2)} kN par crapaud &gt; ${f(num('crT',5),2)} kN (catalogue).`,o.maison?'NF EN 1993-1-8 Tab. 3.4':'Catalogue fabricant');
     if(o.rS>1) add('bloq',`Crapauds : risque de glissement – ${lib}`,o.maison?`${f(o.M.Sl,2)} kN par crapaud le long du profilé &gt; F<sub>s,Rd</sub> = ${f(o.M.FsRd,2)} kN. Augmenter le boulon, traiter les surfaces (μ), percer des trous normaux (k<sub>s</sub> = ${f(o.M.ks,2)}), éloigner le talon du boulon (b) ou prévoir une butée.`:`${f(o.S.v,2)} kN par crapaud le long du profilé &gt; ${f(num('crV',0.8),2)} kN (catalogue)${o.th?` ; inclinaison θ = ${f(o.th*180/Math.PI,0)}° défavorable`:''}. Prévoir une butée soudée ou boulonnée, ou des crapauds anti-glissement.`,o.maison?'NF EN 1993-1-8 §3.9.1':'Catalogue fabricant'); });
   if(D.typ==='murA'){ const A=D.app, hF=V.Gm.B[0].ext([0,0,1])*1000, e2=1.2*A.d0, p1=2.2*A.d0, hb=(A.nr===2?A.a2*1000:0)+2*e2;     // console en applique : pinces et entraxes dans l'aile de la console
     if(A.nr===2&&A.a2*1000<p1-0.5) add('bloq','Rangées de fixations trop rapprochées',`p<sub>2</sub> = ${f(A.a2*1000,0)} mm &lt; 2,2·d<sub>0</sub> = ${f(p1,0)} mm (d<sub>0</sub> = ${A.d0} mm).`,'NF EN 1993-1-8 Tab. 3.3');
@@ -1772,7 +1800,7 @@ function specDessin(D,V,opt={}){
   const gp=new Map(); pl.forEach(p=>{ const n0=LIBPL[p.k]||'Platine', E=exA(p.a), k=n0+(E?'|'+E.id:''); p.key=k; gp.set(k,{k:n0,E,n:(gp.get(k)?.n||0)+1}); });
   [...gp.values()].forEach(p=>{ rep++; p.rep=rep; const E=p.E; nom.push([rep,p.n,E?`${p.k} ${E.id} – ${E.lx} × ${E.ly} × ${E.tp} mm`:`${p.k} – dimensions selon note de chevillage`,$('nuance').value,'—','—']); });
   if(D.typ==='murA'){ const A=D.app, n=2*A.nr, pr=$('crProf').value, cl=A.sand?$('tCl').value:$('crCl').value; rep++;
-    nom.push([rep,n,A.sand?`Tige filetée M${A.d} cl. ${cl} + 2 écrous, rondelles (sandwich de la semelle du poteau ${pr})`:`Crapaud ${$('crType').value==='maison'?'maison, boulon M'+A.d+' cl. '+cl+' précontraint':crNom()} sur semelle du poteau ${pr}`,A.sand?'—':$('nuance').value,'—','—']);
+    nom.push([rep,n,A.sand?`Tige filetée M${A.d} cl. ${cl} + 2 écrous, rondelles (sandwich de la semelle du poteau ${pr})`:`Crapaud ${$('crType').value==='maison'?'maison, '+crMais()+', boulon M'+A.d+' cl. '+cl+' précontraint':crNom()} sur semelle du poteau ${pr}`,A.sand?'—':$('nuance').value,'—','—']);
     reperes.push({vue:'face',p:[0,A.a1/2,Gm.B[0].A[2]],n:String(rep),dx:1,dy:-1});
     if(A.sand){ rep++; nom.push([rep,1,`Contre-plaque ${Math.round((A.a1+0.06)*1000)} × ${Math.round((A.a2+0.06)*1000)} × 12 percée ${n} × Ø${A.d0} (face opposée du poteau ${pr}${A.rot?' tourné de 90°':''})`,$('nuance').value,'—','—']); } }
   { const P=geoPiedUUd(Gm); if(P){ rep++; nom.push([rep,8,`Boulon M${P.d} cl. ${P.cl} + écrou, rondelles (montants hauts sur l'âme de la traverse basse, trous Ø${P.d0})`,'—','—','—']); } }
@@ -1782,7 +1810,7 @@ function specDessin(D,V,opt={}){
   if(pm&&!crap&&opt.platEx) pl.filter((p,i)=>p.k===pm.k&&p.a&&p.key!==(pl.find(q=>q.k===pm.k)||{}).key&&pl.findIndex(q=>q.key===p.key)===i).forEach(p=>{ const P=p.a.pt; reperes.push({vue:'face',p:pm.k==='mur'?[0,-ep/2,P[2]-cz/2]:[0,P[1]+cz/2,P[2]+(pm.k==='sol'?-ep/2:ep/2)],n:String(gp.get(p.key).rep),dx:1,dy:pm.k==='plafond'?-1:1}); });
   Gm.appuis.filter(a=>a.k==='murPied'||a.k==='murArt').forEach(a=>reperes.push({vue:'face',p:[0,a.pt[1]+(a.k==='murArt'?0.005:-0.005),a.pt[2]-0.07],n:repPl(a.k),dx:a.k==='murArt'?1:-1,dy:1}));
   const nP=pl.filter(p=>!p.e).length;
-  if(nP){ rep++; const L=sandE?`Tiges filetées M${$('tD').value} cl. ${$('tCl').value} + écrous, rondelles (sandwich du profilé existant ${$('crProf').value})`:crapN?`Crapauds sur profilé existant ${$('crProf').value} (${$('crType').value==='maison'?'maison, boulon précontraint':crNom()})`:fixM==='tige'?'Tiges filetées traversantes + écrous, rondelles':crap?`Crapauds (${$('crType').value==='maison'?'maison, boulon précontraint':crNom()})`:'Chevilles d\'ancrage';
+  if(nP){ rep++; const L=sandE?`Tiges filetées M${$('tD').value} cl. ${$('tCl').value} + écrous, rondelles (sandwich du profilé existant ${$('crProf').value})`:crapN?`Crapauds sur profilé existant ${$('crProf').value} (${$('crType').value==='maison'?'maison, '+crMais()+', boulon précontraint':crNom()})`:fixM==='tige'?'Tiges filetées traversantes + écrous, rondelles':crap?`Crapauds (${$('crType').value==='maison'?'maison, '+crMais()+', boulon précontraint':crNom()})`:'Chevilles d\'ancrage';
     nom.push([rep,'—',L+' – '+(opt.chevEx&&!sandE&&!crapN&&fixM!=='tige'?opt.chevEx:'selon note de chevillage'),'—','—','—']);
     if(pm&&!crap){ const P=pm.pt; reperes.push(pm.k==='mur'?{vue:vCote,p:[cx*0.3,0,P[2]+cz*0.3],n:String(rep),dx:-1,dy:-1}:{vue:'dessus',p:[cx*0.3,P[1]-cz*0.3,P[2]],n:String(rep),dx:-1,dy:1}); }
     const PXM=opt.platEx&&Object.values(opt.platEx).find(q=>q.k==='mur');
@@ -2014,6 +2042,7 @@ function appliquerDefauts(typ){
 function init(){
   $('dgV').addEventListener('click',e=>{ const b=e.target.closest('button[data-v]'); if(!b) return; dgEtat.v=b.dataset.v; if(dernier) diagrammes(dernier.D,dernier.V); });
   $('dgK').addEventListener('click',e=>{ const b=e.target.closest('button[data-k]'); if(!b) return; dgEtat.k=b.dataset.k; if(dernier) diagrammes(dernier.D,dernier.V); });
+  $('crForme').addEventListener('change',()=>{ const c=$('crForme').value==='corn', e=$('crEp'); if(+e.value===(c?25:10)) e.value=c?10:25; calc(); });   // épaisseur proposée à l'essai, modifiable (4.29)
   $('dgC').addEventListener('change',e=>{ e.stopPropagation(); const i=+$('dgC').value; dgEtat.c=i===dgDefaut(dernier.V)?null:dernier.V.ELU[i].nom; diagrammes(dernier.D,dernier.V); });
   $('dgE').addEventListener('change',e=>{ e.stopPropagation(); const i=+$('dgE').value; dgEtat.e=dernier.V.CAR[i]===dernier.V.eD.c?null:dernier.V.CAR[i].nom; diagrammes(dernier.D,dernier.V); });
   const fams=familles(true);
@@ -2050,7 +2079,7 @@ function etatS1(){                                       // données d'entrée d
 }
 function chargerEtat(E){
   const r=document.querySelector(`input[name=type][value="${E.type}"]`); if(r) r.checked=true; majFormulaire();
-  const C={crA:'25',crB:'25',crLin:'',...(E.champs||{})};                    // supports d'avant la 4.24 : a et b du crapaud par défaut
+  const C={crA:'25',crB:'25',crForme:'plat',crEp:'25',crLg:'60',crAc:'235',crLin:'',...(E.champs||{})};                    // supports d'avant la 4.24 : a et b du crapaud par défaut
   if(C.fam){$('fam').value=C.fam; remplirProfils(C.prof);} if(C.fam2){$('fam2').value=C.fam2; remplirProfils(C.prof2,'2');} if(C.crFam){$('crFam').value=C.crFam; remplirCr(C.crProf);}
   Object.entries(C).forEach(([id,v])=>{ const el=$(id); if(!el||['fam','fam2','prof','prof2','crFam','crProf'].includes(id)) return; if(el.type==='checkbox') el.checked=!!v; else el.value=v; });
   if(Array.isArray(E.tuyaux)&&E.tuyaux.length) tuyaux=normaliserNoms(JSON.parse(JSON.stringify(E.tuyaux)));
@@ -2080,7 +2109,7 @@ function resumeS1(){                                     // résultats synthéti
     barres:V.Gm.B.map(b=>({lib:b.lib,profil:b.p.n,f:b.p.f,L:b.L,m:b.p.m})),masse:V.Gm.B.reduce((s,b)=>s+b.p.m*b.L,0),
     taux:V.gov.r,critere:V.gov.n.replace(/<[^>]+>/g,''),statut,bloq:nb,warn:nw,alertes:A.filter(a=>a.niv!=='info').map(a=>(a.niv==='bloq'?'⛔ ':'⚠ ')+a.titre.replace(/<[^>]+>/g,'')),
     tuyaux:V.Gm.T.map(t=>({nom:t.nom,ligne:t.ligne||'',desc:t.P.desc,G:V.CC.detail[V.Gm.T.indexOf(t)].G,barre:V.Gm.B[t.bi].lib,d:avecEtrier(t)?diamEtrier(t):0,liaison:liaisonT(t),guide:t.guide||'non',hl:hLiaison(t,D),cale:caleT(t),dn:t.mode==='base'?+t.dn:null,De:t.P.De})),
-    fix:D.typ==='murA'?{mode:$('fix').value,d:D.app.d,cl:D.app.sand?$('tCl').value:$('crCl').value,app:{nr:D.app.nr,p1:Math.round(D.app.a1*1000),p2:Math.round(D.app.a2*1000),poteau:D.app.p.n,maison:D.app.sand||$('crType').value==='maison',cat:crLin()?crNom():''}}:{mode:$('fix').value||'chev',d:+$('tD').value,cl:$('tCl').value},appuis:env.map(E=>({lib:E.a.lib,k:E.a.k,profil:(V.Gm.B.find(b=>[b.A,b.B].some(P=>Math.hypot(...P.map((v,i)=>v-E.a.pt[i]))<1e-6))||V.Gm.B[0]).p.n,ELU:E.ELU.map(e=>e.v),SIS:V.res.some(r=>r.c.type==='Sismique')?E.SIS.map(e=>e.v):null,
+    fix:D.typ==='murA'?{mode:$('fix').value,d:D.app.d,cl:D.app.sand?$('tCl').value:$('crCl').value,app:{nr:D.app.nr,p1:Math.round(D.app.a1*1000),p2:Math.round(D.app.a2*1000),poteau:D.app.p.n,maison:D.app.sand||$('crType').value==='maison',cat:crLin()?crNom():'',mais:$('fix').value==='crap'&&$('crType').value==='maison'?crMais():''}}:{mode:$('fix').value||'chev',d:+$('tD').value,cl:$('tCl').value},appuis:env.map(E=>({lib:E.a.lib,k:E.a.k,profil:(V.Gm.B.find(b=>[b.A,b.B].some(P=>Math.hypot(...P.map((v,i)=>v-E.a.pt[i]))<1e-6))||V.Gm.B[0]).p.n,ELU:E.ELU.map(e=>e.v),SIS:V.res.some(r=>r.c.type==='Sismique')?E.SIS.map(e=>e.v):null,
       cas:Object.fromEntries(['G','VI','FL','T','TV','S','WY','WX','EP','EX','EY'].filter(c=>V.R[c]).map(c=>[c,V.R[c].reactions[E.a.n].map(x=>-x)]))})),
     an1:V.Gm.appuis.map((a,ia)=>({a,ia})).filter(({a})=>chevillable(a.k))
       .map(({a,ia})=>{ const p=preAN1S1(ia); return p?{ia,lib:a.lib.replace(/<[^>]+>/g,''),k:a.k,C:p.C,A:p.A,plaque:p.plaque,profil:p.profil,parois:p.parois,info:p.info}:null; }).filter(Boolean),
@@ -2153,13 +2182,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=4.28"></script>
-<script src="../commun/aide.js?v=4.28"></script>
-<script src="../commun/notes.js?v=4.28"></script>
-<script src="ndc-s1.js?v=4.28"></script>
+<script src="../commun/replier.js?v=4.29"></script>
+<script src="../commun/aide.js?v=4.29"></script>
+<script src="../commun/notes.js?v=4.29"></script>
+<script src="ndc-s1.js?v=4.29"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=4.28"></script>
-<script src="../commun/export.js?v=4.28"></script>
+<script src="aide-s1.js?v=4.29"></script>
+<script src="../commun/export.js?v=4.29"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>

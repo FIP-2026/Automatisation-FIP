@@ -68,7 +68,11 @@ const ASM = (() => {
   /* ---- crapaud « maison » (4.24) : levier appuyé sur la semelle existante (à a du boulon) et sur son talon (à b du boulon). F : effort d'arrachement
      repris par la semelle au droit du crapaud. Équilibre : traction du boulon T = F·(a + b)/b (effet de levier à inclure dans F_t,Ed, §3.11 et Tab. 3.4) ;
      serrage transmis à la semelle N_c = F_p,C·b/(a + b) ; F_s,Rd = k_s·n·μ·(F_p,C − 0,8·T)/γ_M3 · b/(a + b) = k_s·n·μ·(N_c − 0,8·F)/γ_M3. a = 0 : boulon seul ---- */
-  const crapaud = (o) => { const { b, cl, F = 0, ca = 0, cb = 1 } = o, kT = (ca + cb) / cb, T = kT * F; return { kT, T, Nc: FpC(b, cl) / kT, FsRd: FsRd({ ...o, FtEd: T }) / kT, FtRd: FtRd(b, cl) }; };
+  const crapaud = (o) => { const { b, cl, F = 0, ca = 0, cb = 1, Cmax = Infinity } = o, kT = (ca + cb) / cb, T = kT * F, Np = FpC(b, cl) / kT, plein = FsRd({ ...o, FtEd: T }) / kT;
+    return { kT, T, Np, Nc: Math.min(Np, Cmax), Cmax, rf: F / Cmax, FtRd: FtRd(b, cl), FsRd: Cmax === Infinity ? plein : Math.max(Math.min(plein, FsRd({ ...o, FtEd: 0 }) / FpC(b, cl) * (Cmax - F)), 0) }; };
+  /* flexion du crapaud (4.29), au droit du boulon, section nette L − d0 : M_Rd = (L − d0)·t²/4·f_y/γM0 (NF EN 1993-1-1 §6.2.5). L'appui sur la semelle ne peut dépasser Cmax = M_Rd/a :
+     il plafonne le serrage (N_c ≤ Cmax) et, une fois l'arrachement F appliqué, le contact semelle – platine qui frotte (Cmax − F). a, t, L en mm ; N */
+  const crapaudFlex = ({ b, a, t, L, fy }) => { const net = Math.max(L - d0(b), 0), MRd = net * t * t / 4 * fy / GAMMA.M0; return { net, MRd, Cmax: MRd / a }; };
   /* arrachement d'une file de crapauds (moment M en travers du profilé existant, arrachement N ≥ 0) : sLat = entraxe des boulons, w = demi-largeur de semelle ;
      les deux files tirent : bras de levier entre appuis des crapauds, sLat − 2a ; une seule file tire : pivot sur le bord opposé de la semelle */
   const fileCrapauds = ({ N = 0, M = 0, sLat, w, ca }) => { const n = Math.max(N, 0), m = Math.abs(M), z2 = Math.max(sLat - 2 * ca, 0.001), z1 = Math.max(sLat / 2 + w - ca, 0.001); return m / z2 <= n / 2 ? n / 2 + m / z2 : (m + n * w) / z1; };
@@ -201,5 +205,5 @@ const ASM = (() => {
   /* Lindapter types A et B, boulon 8.8 : charges utiles du fabricant, coefficient de sécurité 5 (fiches produit en ligne, lues le 31/12/2026). T : traction par boulon (kN) ;
      V2 : glissement pour 2 boulons (kN) ; C : couple, filetage non lubrifié (N·m). M8 et M10 : pas de glissement publié, donc non proposés */
   const LINDAPTER = { 12: { T: 5.8, V2: 0.9, C: 69 }, 16: { T: 8.5, V2: 1.7, C: 147 }, 20: { T: 14.7, V2: 3.0, C: 285 }, 24: { T: 19.7, V2: 4.5, C: 491 } };
-  return { LIM_TUBE, limTaux, rigAttache, LIEN, LIEN1, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, jeuN, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, crapaud, fileCrapauds, crapaudCat, LINDAPTER, bloc, dispositions };
+  return { LIM_TUBE, limTaux, rigAttache, LIEN, LIEN1, TORS, sectionPRS, BOULONS, CLASSES, GAMMA, BETA_W, TETES, dm, acier, limSoudure, boulon, classe, d0, alphaV, jeuN, FvRd, FtRd, BpRd, interactionVT, FbRd, FpC, FsRd, crapaud, crapaudFlex, fileCrapauds, crapaudCat, LINDAPTER, bloc, dispositions };
 })();
