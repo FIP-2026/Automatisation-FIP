@@ -13,7 +13,7 @@ const CHEV = (() => {
      Béton < C20/25 (Tab. C2) : N_Rk,p et N⁰_Rk,c en C12/15, lecture qui retrouve la fiche technique du fabricant. */
   function ccrspHST4(i, hef, fck) {
     const bas = fck < 20; if (i === 4) return (bas ? 2.0 : 1.9) * hef;
-    const P = PROD.HST4, hm = P.hmin(i, hef, fck), T = bas ? { a: [0.0003, 0.0002, 0.0002, 0.0005], b: [-0.6015, 2.4208, 4.6409, 4.2255], p: [10.7, 14.6, 21.5, 27.9], k: 11.0, f: 12 }
+    const P = PROD.HST4, hm = P.hmin(i, hef, fck), T = bas ? { a: [0.0003, 0.0002, 0.0002, 0.0005], b: [-0.6015, 2.4208, 4.6409, 4.2255], p: P.sousC20.nrkp.ucr, k: P.sousC20.k1.ucr, f: 12 }
       : { a: [0.00099, 0.00109, 0.00109, 0.0006], b: [-4.7072, -8.7141, -11.678, 3.7791], p: P.nrkp.ucr, k: P.k1.ucr[i], f: 20 };
     const Nc = T.k * Math.sqrt(T.f) * Math.pow(hef, 1.5) / 1000, Np = T.p[i], Ar = (Math.min(Nc, Np) - T.b[i]) / T.a[i];
     const c = Math.min((Ar + 0.8 * (hm - hef) ** 2) / (3.41 * hm - 0.59 * hef), Ar / (hm * Math.sqrt(8)));
@@ -71,6 +71,11 @@ const CHEV = (() => {
       ccrN: (hef) => 1.5 * hef, ccrsp: (hef, h, i, fck = 25) => ccrspHST4(i, hef, fck),
       psiC: (fck) => Math.min(Math.pow(fck / 20, 0.5), 1.58), gInst: () => 1.0,
       sis: null,   // performances sismiques du HST4 non intégrées
+      /* béton C12/15 à C16/20 (ETE Tab. C2 et C5) : valeurs qui remplacent celles du béton ≥ C20/25. N_Rk,p en C12/15, ψ_c = (f_ck/12)^0,5 ; null : performance non évaluée */
+      sousC20: {
+        nrkp: { cr: [7.7, 12.8, 19.9, 28.7, null], ucr: [10.7, 14.6, 21.5, 27.9, 34.8] }, k1: { cr: 7.7, ucr: 11.0 }, psiC: (fck) => Math.sqrt(fck / 12),
+        v0rks: (i, hef) => [13.9, 18.4, Math.min(0.32 * hef + 11.56, 34.9), 52.5, 83.1][i] * 1000, k8: (i, hef) => (i <= 2 && hef < 60 ? 1.0 : 2.0),
+      },
     },
   };
   /* ---------------- coefficients partiels (NF EN 1992-4/NA Tab. 4.1) ---------------- */
@@ -122,10 +127,13 @@ const CHEV = (() => {
       for (let r = 0; r < 3; r++) if (r !== c) { const k = A[r][c] / A[c][c]; for (let k2 = c; k2 < 4; k2++) A[r][k2] -= k * A[c][k2]; } } return A.map((r, i) => r[3] / r[i]); }
   /* ---------------- vérifications ---------------- */
   function verifier(inp) {
-    const P = PROD[inp.prod], i = P.diam.indexOf(inp.diam), d = P.d[i], hef = inp.hef, B = inp.beton, fck = B.fck, cr = B.fiss, E = B.bords, h = B.h, po = inp.pose || {}, cl = inp.cl;
+    const P0 = PROD[inp.prod], P = P0.sousC20 && inp.beton.fck < 20 ? { ...P0, ...P0.sousC20 } : P0;   // HST4 sous C20/25 : Tab. C2 et C5 de l'ETE
+    const i = P.diam.indexOf(inp.diam), d = P.d[i], hef = inp.hef, B = inp.beton, fck = B.fck, cr = B.fiss, E = B.bords, h = B.h, po = inp.pose || {}, cl = inp.cl;
     const S = inp.comb, sis = !!S.sis, Q = inp.sis || {}, cat = Q.cat || "C2", SI = sis && P.sis ? P.sis[cat] : null, G = gammas(P, cl, po.eau, sis, Q.gAcier || "durable");
     const out = { modes: [], alertes: [], g: G };
     if (sis && (!P.sis || !SI || !SI.ok(i, cl))) out.alertes.push(`Situation sismique : performance ${cat} non couverte par l'ETE pour ${inp.diam}${cl && cl !== "acier" ? " " + cl : ""} (${P.eta}).`);
+    if (P.nrkp && P.nrkp[cr ? "cr" : "ucr"][i] === null) { out.nv = "béton fissuré < C20/25 non évalué par l'ETE pour ce diamètre";
+      out.alertes.push(`${inp.diam} en béton fissuré de classe inférieure à C20/25 : résistance à l'extraction non évaluée par l'ETE (${P.eta}, Tab. C2), et cisaillement non donné par la fiche du fabricant : non vérifiable. Choisir un autre diamètre ou une autre cheville.`); }
     const amp = sis ? (Q.amp || 1) : 1;
     const hors = inp.A.map((a, k) => (cMin(a, E) <= 0 ? k + 1 : 0)).filter(Boolean);
     if (hors.length) { out.err = `Cheville(s) ${hors.join(", ")} hors du béton (au-delà d'un bord).`; out.T = inp.A.map(() => 0); out.V = inp.A.map(() => ({ x: 0, y: 0 })); out.Cres = { C: 0 }; out.uMax = NaN; return out; }
@@ -200,6 +208,8 @@ const CHEV = (() => {
             const s2 = n > 1 ? Math.min(4 * c1, (Math.max(...row.map(par)) - Math.min(...row.map(par))) / (n - 1)) : 0, psiG = n > 1 ? Math.max(1, Math.sqrt(n) + (1 - Math.sqrt(n)) * s2 / (4 * c1)) : 1;
             const N0 = (cr ? 8.7 : 12.2) * c1 * Math.sqrt(Ah) * Math.sqrt(fck), NRk = N0 * Ab / (16 * c1 * c1) * Math.min(1, 0.7 + 0.3 * c2 / (2 * c1)) * psiG;
             ajout({ id: "Ncb" + k, t: "N", lib: `Éclatement latéral du béton (${lab})`, ref: "§7.2.1.8, éq. (7.25) à (7.30)", Ed: row.reduce((s2_, a) => s2_ + a.N, 0), Rd: NRk * aeq("c") / G.gMc * rN, det: { c1, N0Rk_cb: N0, Ab, psiG, NRk_cb: NRk, n } }); }); }
+      } else if (P.nrkp[cr ? "cr" : "ucr"][i] === null) {
+        ajout({ id: "Np", t: "N", lib: "Rupture par extraction-glissement : non évaluée par l'ETE", ref: "§7.2.1.5 ; ETA-21/0878 Tab. C2", Ed: 0, Rd: 1, sans: true });
       } else {
         const nrkp = P.nrkp[cr ? "cr" : "ucr"][i] * 1000 * P.psiC(fck), iM = ten.reduce((m, a) => (a.N > m.N ? a : m), ten[0]);
         ajout({ id: "Np", t: "N", lib: "Rupture par extraction-glissement", ref: "§7.2.1.5 (N_Rk,p de l'ETE · ψ_c)" + (sis ? ", §C.5" : ""), Ed: iM.N, Rd: nrkp * aeq("p") / G.gMp * rN, det: { NRk_p: nrkp, psiC: P.psiC(fck), gMp: G.gMp, cheville: iM.k + 1 } });
@@ -213,7 +223,7 @@ const CHEV = (() => {
       else {
         const scrsp = 2 * ccrsp, Asp = aireUnion(ten.map((a) => [a.x - ccrsp, a.y - ccrsp, a.x + ccrsp, a.y + ccrsp]), bornes(E)), A0sp = scrsp * scrsp;
         const c1 = cm, psiH = Math.min(Math.pow(h / hmin, 2 / 3), Math.max(1, Math.pow((hef + 1.5 * c1) / hmin, 2 / 3)), 2);
-        const N0 = P.chimique ? out.modes.find((m) => m.id === "Np").det.N0Rk_p : Math.min(P.nrkp[cr ? "cr" : "ucr"][i] * 1000 * P.psiC(fck), N0c);   // §7.2.1.7 NOTE
+        const N0 = P.chimique ? out.modes.find((m) => m.id === "Np").det.N0Rk_p : Math.min((P.nrkp[cr ? "cr" : "ucr"][i] ?? Infinity) * 1000 * P.psiC(fck), N0c);   // §7.2.1.7 NOTE
         const NRksp = N0 * Asp / A0sp * Math.min(1, 0.7 + 0.3 * cm / ccrsp) * psiRe * psiEc(eN1, scrsp) * psiEc(eN2, scrsp) * psiH;
         ajout({ id: "Nsp", t: "N", lib: "Rupture par fendage", ref: "§7.2.1.7, éq. (7.23), (7.24)" + (sis ? ", §C.5" : ""), Ed: NEd, Rd: NRksp * aeq("sp") / G.gMsp * rN, det: { ccrsp, hmin, Asp, A0sp, psiH, N0Rk_sp: N0, NRk_sp: NRksp } });
       }
@@ -333,7 +343,8 @@ const CHEV = (() => {
     }
     if (pc && out.prescInter) { out.inter = out.inter || { beton: { u: 0, ref: "sans objet" } }; out.inter.acier = out.prescInter; }   // tiges préscellées : interaction de la tige selon les recommandations CNC2M
     out.uMax = Math.max(0, ...Ms.map((m) => m.u), out.inter ? out.inter.acier.u : 0, out.inter ? out.inter.beton.u : 0);
-    if (sis && (!P.sis || !SI || !SI.ok(i, cl))) { out.nv = true; out.uMax = NaN; }   // performance sismique non couverte : non vérifiable
+    if (out.nv) out.uMax = NaN;
+    if (sis && (!P.sis || !SI || !SI.ok(i, cl))) { out.nv = "performance sismique non couverte par l'ETE"; out.uMax = NaN; }   // performance sismique non couverte : non vérifiable
     return out;
   }
   /* Minima de pose de l'ETE (NF EN 1992-4 §7.2.1.7 (1) : c_min, s_min, h_min de la spécification technique européenne).
