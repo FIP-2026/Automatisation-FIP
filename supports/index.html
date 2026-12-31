@@ -689,7 +689,7 @@ function autoEntraxes(){ const m=$('fix').value, auto=(m==='crap'||m==='sand')&&
   ['fa1','fa2','fp1','fp2'].forEach(id=>{ if($(id)){ $(id).readOnly=!!auto; $(id).title=auto?'Calculé automatiquement (crapautage / sandwich), arrondi à 10 mm':''; } });
   if(!auto) return; const Gm=dernier.V.Gm, r10=v=>Math.ceil(v/10)*10, dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
   Gm.appuis.filter(a=>surExist(a.k)||(a.k==='plafond'&&m!=='chev')).forEach(ap=>{ const G=fixGeo(ap,0.012), P=ap.pn||ap.pt, b=Gm.B.find(b=>[b.A,b.B].some(Q=>Math.hypot(...Q.map((v,i)=>v-P[i]))<1e-6))||Gm.B[0];
-    const d=m==='sand'?+$('tD').value:+$('crD').value||16, d0=d+(d<=24?2:3), w=G.w*1000;
+    const d=m==='sand'?+$('tD').value:+$('crD').value||16, d0=ASM.d0(d), w=G.w*1000;
     const sEx=r10(Math.max(b.ext(G.ex)*1000+3*d0,ap.k==='murPied'?60:100)), sLat=r10(m==='sand'?2*w+d0+20:2*w+24);
     const x1=ap.k==='plafond'||Math.abs(dt(G.ex,[1,0,0]))>0.7, [i1,i2]=ap.k==='murPied'?['fp1','fp2']:['fa1','fa2'];
     $(i1).value=x1?sEx:sLat; $(i2).value=x1?sLat:sEx; }); }
@@ -1067,7 +1067,7 @@ function concevoirS1(){ if(!dernier) return; const {V,D}=dernier; CONC_KO={}; no
    Cisaillement (plan Y–Z) : F_Y/4, F_Z/4 et M_X par répartition polaire, boulon le plus chargé ; traction : |F_X|/4 + |M_Y|/(2·a_z) + |M_Z|/(2·a_y) ;
    F_t,Rd, B_p,Rd (âme la plus mince), F_v,Rd (plan dans le filetage), F_b,Rd (pince d'extrémité du montant, entraxes), interaction (NF EN 1993-1-8 Tab. 3.4). */
 function geoPiedUUd(Gm){ if(typeSup()!=='UUd'||$('uuEx').value==='0'||Gm.B.length<6||Gm.B[4].sB==null) return null;
-  const d=+$('uuD').value||12, cl=$('uuCl').value||'8.8', d0=d+(d<=24?2:3), tb=Gm.B[3], pt=tb.p, ht=pt.h||100, tfT=pt.tf||pt.t||8, rT=pt.r||0, twT=pt.tw||pt.t||5;
+  const d=+$('uuD').value||12, cl=$('uuCl').value||'8.8', d0=ASM.d0(d), tb=Gm.B[3], pt=tb.p, ht=pt.h||100, tfT=pt.tf||pt.t||8, rT=pt.r||0, twT=pt.tw||pt.t||5;
   const libre=(h,tf,r)=>h-2*(tf+r)-2*0.9*d, fl=v=>Math.floor(v/5)*5, azMin=Math.ceil(2.2*d0/5)*5, az=Math.max(fl(libre(ht,tfT,rT)),azMin);     // écrou et rondelle (≈ 0,9·d) hors des congés
   const R=[4,5].map(bi=>{ const m=Gm.B[bi], pm=m.p, hp=m.ext([0,1,0])*1000, ay=Math.max(fl(libre(hp,pm.tf||pm.t||8,pm.r||0)),Math.ceil(2.4*d0/5)*5), y=m.A[1];
     return {bi,m,ay,az,serre:fl(libre(hp,pm.tf||pm.t||8,pm.r||0))<Math.ceil(2.4*d0/5)*5,eEnd:ht/2-az/2,tw:Math.min(twT,pm.tw||pm.t||5),wX:m.ext([1,0,0]),xi:m.A[0]+m.ext([1,0,0])/2,
