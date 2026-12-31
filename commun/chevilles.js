@@ -276,7 +276,8 @@ const CHEV = (() => {
         NRkpV = psiSus * tau * Math.PI * d * hef * ApN / (scrNp * scrNp) * psiG * Math.min(1, 0.7 + 0.3 * cmA / (scrNp / 2)) * psiRe * Math.min(1, 1 / (1 + 2 * ex / scrNp)) * Math.min(1, 1 / (1 + 2 * ey / scrNp));
         if (tors) A.forEach((a, k) => { NRkp1[k] = (psiSus * tau * Math.PI * d * hef * aireTrib(k, scrNp / 2) / (scrNp * scrNp) * Math.min(1, 0.7 + 0.3 * cMin(a, E) / (scrNp / 2)) * psiRe); }); }
       const k8 = P.k8(i, hef), VRkcp = k8 * Math.min(NRkcV, NRkpV);
-      if (!sansBetonV) ajout({ id: "Vcp", t: "V", lib: "Rupture du béton par effet de levier", ref: "§7.2.2.4, éq. (7.39" + (P.chimique ? "c" : "a") + ")" + (sis ? ", §C.5" : ""), Ed: VT, Rd: VRkcp * agap * aeq("cp") / G.gc * rV,   // γ_inst = 1,0 en cisaillement (AN Tab. 4.1)
+      /* 4.30 – efforts de sens opposés : le groupe est sans objet (sa résultante, avec e_V = |M_g|/V, n'est l'effort d'aucun cône) ; remplacé par la cheville la plus défavorable (Vcp1), §7.2.2.4 (4). Recoupé sur les notes R8, R11, R12, R13 */
+      if (!sansBetonV) ajout({ id: "Vcp", t: "V", lib: "Rupture du béton par effet de levier" + (tors ? " (groupe)" : ""), ...(tors ? { sans: true } : {}), ref: tors ? "§7.2.2.4 (4) : efforts de sens opposés (torsion), remplacé par la vérification de la cheville la plus défavorable" : "§7.2.2.4, éq. (7.39" + (P.chimique ? "c" : "a") + ")" + (sis ? ", §C.5" : ""), Ed: tors ? 0 : VT, Rd: VRkcp * agap * aeq("cp") / G.gc * rV,   // γ_inst = 1,0 en cisaillement (AN Tab. 4.1)
         det: { k8, NRk_c: NRkcV, NRk_p: NRkpV, AcN, eV, VRk_cp: VRkcp, agap, aeq: aeq("cp") } });
       /* efforts de cisaillement de sens opposés (torsion) : la résultante du groupe ne représente plus l'effort des chevilles ; cheville la plus défavorable vérifiée seule */
       if (!sansBetonV && tors) { let w = { u: -1 }; A.forEach((_, k) => { const Rd = k8 * Math.min(NRk1[k], NRkp1[k]) * agap * aeq("cp") / G.gc * rV, u = Rd > 0 ? Vi[k] / Rd : (Vi[k] > 1e-6 ? Infinity : 0); if (u > w.u) w = { u, k, Rd }; });
@@ -315,12 +316,12 @@ const CHEV = (() => {
             if (E2 * r.Rd > L.Ed * r2.Rd) L = { Ed: E2, Rd: r2.Rd, det: r2.det }; } }
         /* 3.84 – efforts de sens opposés (torsion) : la somme algébrique du groupe annule les composantes vers le bord. Rangée la plus proche du bord vérifiée avec ses propres efforts :
            composantes perpendiculaires au bord selon a) ou b) ci-dessous, composantes parallèles en somme algébrique, e_V = moment des composantes perpendiculaires par rapport au centre de la rangée / V_Ed
-           (convention recoupée en boîte noire sur quatre notes, dont deux avec effort tranchant ; §6.2.2.2 (1) a) 3) et note 2, Fig. 6.5, relus en 3.89 : toutes les fixations actives sous torsion, la norme ne détaille pas ce cas près d'un bord – convention FIP prudente). On retient la plus défavorable des deux vérifications. */
+           (convention recoupée en boîte noire sur cinq notes (R9 à R13), dont trois avec effort tranchant ; §6.2.2.2 (1) a) 3) et note 2, Fig. 6.5, relus en 3.89 : toutes les fixations actives sous torsion, la norme ne détaille pas ce cas près d'un bord – convention FIP prudente). On retient la plus défavorable des deux vérifications. */
         if (tors) { const tous = A.map((a, j) => j), iR = tous.filter((j) => cOf(A[j]) <= c1 + 1), vp = (j) => V[j].x * ux + V[j].y * uy, vl = (j) => V[j].x * uy - V[j].y * ux;
           const m0 = iR.reduce((s2, j) => s2 + par(A[j]), 0) / iR.length, Vl1 = Math.abs(iR.reduce((s2, j) => s2 + vl(j), 0));
           /* 4.30 – deux lectures, la plus défavorable est retenue :
              a) V⊥ = somme des composantes dirigées vers le bord de TOUTES les chevilles (reprises par la rangée de bord), celles dirigées vers l'intérieur étant négligées ; V∥ = somme algébrique de la rangée ;
-                e_V = Σ(V⊥,i · distance au centre de la rangée, le long du bord) / V_Ed. Retrouve V_Ed, α_V et e_V des quatre notes R9, R10, R11, R12 ;
+                e_V = Σ(V⊥,i · distance au centre de la rangée, le long du bord) / V_Ed. Retrouve V_Ed, α_V et e_V des cinq notes R9 à R13 ;
              b) composantes de la seule rangée en valeur absolue (3.84), prudente quand l'effort s'éloigne du bord. */
           [[tous, (j) => Math.max(0, vp(j))], [iR, (j) => Math.abs(vp(j)), vp]].forEach(([I, f, g = f]) => {
             const Vp1 = I.reduce((s2, j) => s2 + f(j), 0), VEd1 = Math.hypot(Vp1, Vl1); if (VEd1 <= 1e-6) return;
