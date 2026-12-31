@@ -11,6 +11,7 @@ const EXEC = (() => {
   const nom = (p) => `${p.id}_${p.nuance}_e${p.tp}_${p.lx}x${p.ly}.dxf`;
   function collecter() {
     const plats = new Map(), parConf = {}, problemes = [], avert = [], profils = new Map(), pieces = new Map(), boul = new Map(), supports = [];
+    /* parConf[type|configuration][libellé de l'appui] : platine de chaque appui (4.27, avant : par nature d'appui) */
     const cumul = (M, k, init, q) => { const o = M.get(k) || M.set(k, { ...init, q: 0 }).get(k); o.q += q; return o; };
     K.types.forEach((T, ti) => {
       if (T.kind !== "s1" || !T.etat) return;
@@ -32,7 +33,7 @@ const EXEC = (() => {
           } else avert.push({ rep, ti, lib: pl.lib, msg: pl.mode === "crap" ? "platine crapautée : épaisseur par défaut 12 mm, à justifier" : "platine non chevillée : épaisseur par défaut 12 mm, à justifier" });
           const k = cle(p), g = plats.get(k) || plats.set(k, { ...p, qte: 0, sup: new Set(), cles: k }).get(k);
           g.qte += qc * (pl.cp ? 2 : 1); g.sup.add(rep);
-          kinds[pl.k] = { cle: k, chev, lib: pl.lib };
+          kinds[pl.lib] = { k: pl.k, cle: k, chev, lib: pl.lib };
           if (pl.mode === "tige" || R.fix.mode === "sand") cumul(boul, `Tige filetée M${R.fix.d} cl. ${R.fix.cl} (écrous, rondelles)`, { cat: "Tiges" }, 4 * qc);
           if (pl.mode === "crap") cumul(boul, "Crapaud / pince-poutre (sur profilé existant)", { cat: "Crapauds" }, 4 * qc);
         });
@@ -68,7 +69,7 @@ const EXEC = (() => {
     const F = lignesFab(D);
     add("Nomenclature fabrication", [["Section", "Repère", "Désignation", "Matière", "L (mm)", "l (mm)", "e (mm)", "Quantité", "Masse unitaire (kg)", "Masse totale (kg)", "Supports concernés", "Fichier DXF"],
       ...F.map((r) => [r.sec, r.rep, r.des, r.nuance, r.L, r.l, r.e, r.q, r.mu, r.mu === "" ? "" : f1(r.mu * r.q), r.sup, r.dxf || ""])], [30, 9, 60, 14, 9, 9, 9, 10, 16, 16, 40, 38]);
-    add("Supports", [["Repère", "Quantité", "Profilés", "Platines"], ...D.supports.map((s) => [s.rep, s.qc, (s.c.resume.profils || []).join(" + "), Object.values(D.parConf[s.T.id + "|" + s.c.id] || {}).map((k) => k.id).join(", ")])], [16, 10, 40, 24]);
+    add("Supports", [["Repère", "Quantité", "Profilés", "Platines"], ...D.supports.map((s) => [s.rep, s.qc, (s.c.resume.profils || []).join(" + "), [...new Set(Object.values(D.parConf[s.T.id + "|" + s.c.id] || {}).map((k) => k.id))].join(", ")])], [16, 10, 40, 24]);
     add("Lisez-moi", [["Cahier d'exécution – " + (aff || "")], ["Platines : un fichier DXF de découpe laser par platine différente (calque DECOUPE : contour et trous, calque REPERE : repère à graver ou ignorer ; unité mm ; origine au coin inférieur gauche)."], ["Dimensions, épaisseurs et perçages des platines chevillées : valeurs vérifiées dans AN1 (NF EN 1992-4) ; aucune platine chevillée n'est sortie sans vérification AN1 à jour."], ["Longueurs de débit : longueurs d'axe du modèle de calcul, coupes d'extrémité à confirmer en fabrication."], ["Masses : acier 7 850 kg/m³, platines hors perçages de fixation éventuels non dessinés."]], [120]);
     return XLSX.write(wb, { bookType: "xlsx", type: "array", compression: true });
   }

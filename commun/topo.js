@@ -210,10 +210,16 @@ const TOPO = (() => {
   /* ---------- liens avec les modules d'assemblage (aller : fip.an1.pre ; retour : fip.an1.retour[clé]) ----------
      empreinte(x) : empreinte courte des efforts envoyés ; badge(cle, emp) : résultat renvoyé par AN1 pour cette clé */
   function empreinte(x) { const s = JSON.stringify(x); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  /* dispositions de chevilles renvoyées par AN1 pour les platines d'un support (4.27) : k[i] = nature de l'appui i (null : pas de chevilles), R[i] = retour AN1 de sa platine.
+     Chaque platine prend sa propre disposition ; sans résultat, celle de la première platine de même nature qui en a une ; e = [a1, a2] en m (encombrement), src = platine d'origine ;
+     e = null : la platine a sa disposition, mais sur une seule file dans une direction (entraxes provisoires du module) */
+  function dispositions(k, R) {
+    const E = R.map((r) => { if (!r || !Array.isArray(r.A) || !r.A.length) return undefined; const c = (q) => { const v = r.A.map((a) => +a[q]); return (Math.max(...v) - Math.min(...v)) / 1000; }, a1 = c("x"), a2 = c("y"); return a1 > 0.01 && a2 > 0.01 ? [a1, a2] : null; });
+    return k.map((n, i) => { if (!n) return null; if (E[i] !== undefined) return { e: E[i], src: i }; const j = k.findIndex((m, q) => m === n && E[q]); return j < 0 ? null : { e: E[j], src: j }; }); }
   function retour(cle) { try { return (JSON.parse(localStorage.getItem("fip.an1.retour")) || {})[cle] || null; } catch (e) { return null; } }
   function badge(cle, emp) { const r = retour(cle); if (!r) return '<span class="note">non vérifié dans AN1</span>';
     const ok = isFinite(r.u) && r.u <= 1, perime = emp && r.emp !== emp, d = new Date(r.t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     return `<span style="font-weight:700;color:${perime ? "#b26a00" : ok ? "#1d7a36" : "#c0141c"}">${perime ? "⚠" : ok ? "✔" : "✘"} AN1 : ${isFinite(r.u) ? Math.round(r.u * 100) + " %" : "non vérifiable"}</span> <span class="note">${esc(r.cheville || "")}${r.methode ? " – " + esc(r.methode) : ""} (${d})${r.modifie ? " – combinaisons modifiées dans AN1" : ""}${perime ? " – efforts modifiés depuis : à relancer" : ""}</span>`; }
-  return { construire, tableaux, etiquettes, typeLiaison, localiser, localiserSeg, chargesBarres, lignesRobot, exportRobot, texteSTR, exportSTR, sectionRobot, empreinte, retour, badge };
+  return { construire, tableaux, etiquettes, typeLiaison, localiser, localiserSeg, chargesBarres, lignesRobot, exportRobot, texteSTR, exportSTR, sectionRobot, empreinte, retour, dispositions, badge };
 })();
 if (typeof module !== "undefined") module.exports = TOPO;
