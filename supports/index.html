@@ -4,35 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="../commun/auth.js?v=4.26"></script>
-<script src="../commun/suivi.js?v=4.26"></script>
-<script src="../commun/projet.js?v=4.26"></script>
+<script src="../commun/auth.js?v=4.27"></script>
+<script src="../commun/suivi.js?v=4.27"></script>
+<script src="../commun/projet.js?v=4.27"></script>
 <script>calcProteger("../");</script>
 <title>FIP Études — S1 Supports de tuyauterie</title>
 <link rel="icon" href="../commun/img/picto-fip.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/calc.css?v=4.26">
+<link rel="stylesheet" href="../commun/calc.css?v=4.27">
 <script type="importmap">{"imports":{"three":"../commun/lib/three/three.module.min.js"}}</script>
-<script src="../commun/data/profils.js?v=4.26"></script>
-<script src="../commun/data/tuyauterie.js?v=4.26"></script>
-<script src="../commun/libertes.js?v=4.26"></script>
-<script src="../commun/acier.js?v=4.26"></script>
-<script src="../commun/assemblages.js?v=4.26"></script>
-<script src="../commun/platine-about.js?v=4.26"></script>
-<script src="../commun/poutre-tube.js?v=4.26"></script>
-<script src="../commun/poutre-soudee.js?v=4.26"></script>
-<script src="../commun/trusquinage.js?v=4.26"></script>
-<script src="../commun/conception.js?v=4.26"></script>
-<script src="../commun/barres3d.js?v=4.26"></script>
-<script src="../commun/data/gabarit-a3.js?v=4.26"></script>
-<script src="../commun/data/gabarit-a2.js?v=4.26"></script>
-<script src="../commun/dessin.js?v=4.26"></script>
-<script src="../commun/zip.js?v=4.26"></script>
-<script src="../commun/coefvent.js?v=4.26"></script>
-<script src="../commun/cahier.js?v=4.26"></script>
-<script src="../commun/chevilles.js?v=4.26"></script>
-<script src="../commun/topo.js?v=4.26"></script>
+<script src="../commun/data/profils.js?v=4.27"></script>
+<script src="../commun/data/tuyauterie.js?v=4.27"></script>
+<script src="../commun/libertes.js?v=4.27"></script>
+<script src="../commun/acier.js?v=4.27"></script>
+<script src="../commun/assemblages.js?v=4.27"></script>
+<script src="../commun/platine-about.js?v=4.27"></script>
+<script src="../commun/poutre-tube.js?v=4.27"></script>
+<script src="../commun/poutre-soudee.js?v=4.27"></script>
+<script src="../commun/trusquinage.js?v=4.27"></script>
+<script src="../commun/conception.js?v=4.27"></script>
+<script src="../commun/barres3d.js?v=4.27"></script>
+<script src="../commun/data/gabarit-a3.js?v=4.27"></script>
+<script src="../commun/data/gabarit-a2.js?v=4.27"></script>
+<script src="../commun/dessin.js?v=4.27"></script>
+<script src="../commun/zip.js?v=4.27"></script>
+<script src="../commun/coefvent.js?v=4.27"></script>
+<script src="../commun/cahier.js?v=4.27"></script>
+<script src="../commun/chevilles.js?v=4.27"></script>
+<script src="../commun/topo.js?v=4.27"></script>
 <style>
   .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .types label{margin:0;border:1px solid #cfd4db;border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;background:#fff}
@@ -925,25 +925,25 @@ function svgApp(X,Y,ih,quoi){ const Gm=Gm_courant(); if(!Gm||!Gm.appuis.some(a=>
   return s; }
 const MURAL=k=>k==='mur'||k==='murPied';
 /* entraxes des 4 fixations (m) : chevilles → disposition vérifiée dans AN1 (ENTR_AN1, encombrement des chevilles), sinon saisie (tiges, crapauds, ou chevilles pas encore vérifiées : 120 × 120 / 80 × 80) */
-let ENTR_AN1={}, SRC_AN1={};                                        // SRC_AN1[nature] : indice de l'appui dont vient la disposition (4.26)
-const entraxesAp=k=>($('fix').value==='chev'&&ENTR_AN1[k])?ENTR_AN1[k]:k==='murPied'?[Math.max(num('fp1',80),20)/1000,Math.max(num('fp2',80),20)/1000]:[Math.max(num('fa1',120),20)/1000,Math.max(num('fa2',120),20)/1000];
-/* après calcul : entraxes repris des platines vérifiées dans AN1 (retour fip.an1.retour) ; vrai si la disposition a changé (recalcul) */
-function majEntraxesAN1(V){ const R={}; SRC_AN1={}; if($('fix').value==='chev') V.Gm.appuis.forEach((a,ia)=>{ if(R[a.k]||!chevillable(a.k)) return; const r=TOPO.retour(cleAN1S1(ia));
-    if(r&&Array.isArray(r.A)&&r.A.length>1){ const X=r.A.map(c=>c.x), Y=r.A.map(c=>c.y), a1=(Math.max(...X)-Math.min(...X))/1000, a2=(Math.max(...Y)-Math.min(...Y))/1000; if(a1>0.01&&a2>0.01){ R[a.k]=[a1,a2]; SRC_AN1[a.k]=ia; } } });
+let ENTR_AN1=[];                                                     // par appui : { e : [a1, a2] (m) ou null, src : indice de la platine d'origine } (4.27, TOPO.dispositions)
+const entrAN1=ia=>$('fix').value==='chev'&&ia!=null&&ENTR_AN1[ia]&&ENTR_AN1[ia].e||null;
+const entraxesAp=(k,ia)=>entrAN1(ia)||(k==='murPied'?[Math.max(num('fp1',80),20)/1000,Math.max(num('fp2',80),20)/1000]:[Math.max(num('fa1',120),20)/1000,Math.max(num('fa2',120),20)/1000]);
+/* après calcul : entraxes repris des platines vérifiées dans AN1 (retour fip.an1.retour), chaque platine avec les siens ; vrai si la disposition a changé (recalcul) */
+function majEntraxesAN1(V){ const L=V.Gm.appuis, R=$('fix').value==='chev'?TOPO.dispositions(L.map(a=>chevillable(a.k)?a.k:null),L.map((a,ia)=>chevillable(a.k)?TOPO.retour(cleAN1S1(ia)):null)):[];
   const ch=JSON.stringify(R)!==JSON.stringify(ENTR_AN1); ENTR_AN1=R; return ch; }
-/* encombrement (mm) des chevilles pour les alertes (4.26) : disposition renvoyée par AN1 pour cette nature d'appui, même sur une seule file ; sinon entraxes de S1 */
-function encombrementAp(Gm,k){ const r=$('fix').value==='chev'&&!ENTR_AN1[k]?retoursAN1S1(Gm)[k]:null;
+/* encombrement (mm) des chevilles pour les alertes (4.26) : disposition renvoyée par AN1, même sur une seule file ; sinon entraxes de S1 */
+function encombrementAp(Gm,k,ia){ const RT=$('fix').value==='chev'&&!entrAN1(ia)?retoursAN1S1(Gm):{}, r=RT[libAp(Gm.appuis[ia])]||RT[k];
   if(r&&Array.isArray(r.A)&&r.A.length){ const e=c=>{ const v=r.A.map(a=>+a[c]); return Math.max(...v)-Math.min(...v); }; return {a1:e('x'),a2:e('y'),an1:true}; }
-  const [a1,a2]=entraxesAp(k).map(v=>v*1000); return {a1,a2,an1:$('fix').value==='chev'&&!!ENTR_AN1[k]}; }
+  const [a1,a2]=entraxesAp(k,ia).map(v=>v*1000); return {a1,a2,an1:!!entrAN1(ia)}; }
 /* origine des entraxes et état du résultat AN1 de la platine, écrits aussi dans la note (4.26) */
-function origineEntraxes(V,o){ const lib=i=>escH(V.Gm.appuis[i].lib.replace(/<[^>]+>/g,'')), pre=preAN1S1(o.ia), r=pre&&TOPO.retour(pre.cle), src=SRC_AN1[o.ap.k];
+function origineEntraxes(V,o){ const lib=i=>escH(V.Gm.appuis[i].lib.replace(/<[^>]+>/g,'')), pre=preAN1S1(o.ia), r=pre&&TOPO.retour(pre.cle), src=(ENTR_AN1[o.ia]||{}).src;
   const etat=!r?'⚠ pas de résultat AN1 lié à cette platine dans S1':r.emp!==pre.emp?'⚠ résultat AN1 à relancer (efforts modifiés depuis)':!isFinite(r.u)?'✘ non vérifiable dans AN1':`${r.u<=1?'✔':'✘'} résultat AN1 à jour, taux ${f(r.u*100,0)} %`;
-  const orig=!ENTR_AN1[o.ap.k]?(r?'valeurs provisoires de S1 (la disposition d\'AN1 n\'a pas deux files dans chaque direction)':'valeurs provisoires de S1, à définir dans AN1'):src===o.ia?'disposition définie dans AN1 pour cette platine':`disposition définie dans AN1 pour la platine « ${lib(src)} », appliquée ici`;
+  const orig=!entrAN1(o.ia)?(r?'valeurs provisoires de S1 (la disposition d\'AN1 n\'a pas deux files dans chaque direction)':'valeurs provisoires de S1, à définir dans AN1'):src===o.ia?'disposition définie dans AN1 pour cette platine':`disposition définie dans AN1 pour la platine « ${lib(src)} », appliquée ici`;
   return `Origine des entraxes : ${orig}. ${etat}${r?` : ${escH(r.cheville||'')}`:''}.`; }
 function blocChevillesAN1(V){ const el=$('bFixAN1'); if(!el) return; const on=$('fix').value==='chev'; el.hidden=!on; if(!on) return;
   const L=V.Gm.appuis.map((a,ia)=>({a,ia})).filter(({a})=>chevillable(a.k));
   el.innerHTML=`<b>Chevilles : définies et vérifiées dans AN1</b> (produit, diamètre, disposition, platine). S1 reprend leurs entraxes pour les efforts par fixation.`+
-    L.map(({a,ia})=>{ const [a1,a2]=entraxesAp(a.k).map(v=>Math.round(v*1000)); return `<div class="actions" style="align-items:center;margin-top:4px"><button type="button" class="sec" onclick="ouvrirAN1(${ia})">⚓ Vérifier les chevilles dans AN1 – ${escH(a.lib.replace(/<[^>]+>/g,''))}</button> ${badgeAN1S1(ia)} <span class="note">entraxes ${a1} × ${a2} mm${ENTR_AN1[a.k]?' (AN1)':' (provisoires, à vérifier dans AN1)'}</span></div>`; }).join(''); }
+    L.map(({a,ia})=>{ const [a1,a2]=entraxesAp(a.k,ia).map(v=>Math.round(v*1000)); return `<div class="actions" style="align-items:center;margin-top:4px"><button type="button" class="sec" onclick="ouvrirAN1(${ia})">⚓ Vérifier les chevilles dans AN1 – ${escH(a.lib.replace(/<[^>]+>/g,''))}</button> ${badgeAN1S1(ia)} <span class="note">entraxes ${a1} × ${a2} mm${entrAN1(ia)?ENTR_AN1[ia].src===ia?' (AN1)':' (AN1, repris de l\'autre platine)':' (provisoires, à vérifier dans AN1)'}</span></div>`; }).join(''); }
 /* levier du crapaud maison (4.24) : a (boulon – appui sur la semelle) et b (boulon – talon) en m ; kT = (a + b)/b */
 function crLev(){ const a=Math.max(num('crA',25),1)/1000, b=Math.max(num('crB',25),1)/1000; return {a,b,kT:(a+b)/b}; }
 /* console en applique (3.32) : fixations de part et d'autre de la semelle (appuis k = 'app'), nr rangées par côté.
@@ -972,7 +972,7 @@ function fixations(D,V){
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
   const out=[];
   V.Gm.appuis.forEach((ap,ia)=>{ if(!['sol','mur','plafond','murPied'].includes(ap.k)) return;
-    const [a1,a2]=entraxesAp(ap.k), r=Math.hypot(a1,a2)/2;
+    const [a1,a2]=entraxesAp(ap.k,ia), r=Math.hypot(a1,a2)/2;
     let n=ap.k==='sol'?[0,0,1]:MURAL(ap.k)?[0,1,0]:[0,0,-1], u1=[1,0,0], th=0;
     if((mode==='crap'||mode==='sand')&&ap.k==='plafond'){ const g=crapGeo(); th=g.th; n=g.n; u1=g.ex; } else if(mode==='crap'||mode==='sand'){ const g=fixGeo(ap,0.012); n=g.n; u1=[1,0,0]; }
     const u2=cross(n,u1), maison=mode==='crap'&&$('crType').value==='maison', L=crLev(), G=maison?fixGeo(ap,0.012):null, exU1=G&&Math.abs(dot(G.ex,u1))>0.7;   // exU1 : profilé existant le long de u1
@@ -998,7 +998,7 @@ function sabotParois(ap,plq,b){ const gauche=ap.pt[1]<1e-6, sg=gauche?-1:1, yb=s
   return {nom:'Sabot (butée côté −y ; sabot droit symétrique)',miroir:!gauche,parois:[{a:[-(plq.lx/2-20),-(plq.ly/2-12)],b:[plq.lx/2-20,-(plq.ly/2-12)],t},...[-1,1].map(x=>({a:[x*gx,-(plq.ly/2-12)],b:[x*gx,-(plq.ly/2-12)+100],t}))]}; }
 function preAN1S1(ia){ const {D,V}=dernier, ap=V.Gm.appuis[ia]; if(!ap) return null;
   const r1=x=>Math.round(x*10)/10;
-  const [a1,a2]=entraxesAp(ap.k).map(v=>Math.round(v*1000)), kAx=ap.k==='murPied'?'mur':ap.k;
+  const [a1,a2]=entraxesAp(ap.k,ia).map(v=>Math.round(v*1000)), kAx=ap.k==='murPied'?'mur':ap.k;
   const L=V.res.filter(r=>r.c.type==='ELU'||r.c.type==='Sismique').map(rc=>{ const e=CHEV.effortsPlatine(Fap(rc,V,ia),kAx);
     return {nom:String(rc.c.nom).replace(/<[^>]+>/g,''),...Object.fromEntries(Object.entries(e).map(([k,v])=>[k,r1(v*100)])),sis:rc.c.type==='Sismique'}; });
   const crit=[c=>c.N,c=>-c.N,c=>Math.hypot(c.Vx,c.Vy),c=>Math.abs(c.Mx),c=>Math.abs(c.My),c=>Math.abs(c.Mz),c=>c.N/4+Math.abs(c.Mx)*1000/(2*a2)+Math.abs(c.My)*1000/(2*a1)], C=[];
@@ -1262,8 +1262,11 @@ function alertes(D,V){
   { const L=Gm.T.filter(t=>t.P.videInconnu).map(t=>escH(t.nom)); if(L.length) add('warn',`Poids à vide non saisi – ${L.join(', ')}`,'Ligne en « q direct » sans « q tuyau vide » : elle reste comptée pleine dans la situation « tuyauterie vide », le soulèvement peut être sous-estimé. Saisir le poids à vide dans la carte de la tuyauterie.','NF EN 1990 §3.2 (situation transitoire), §6.4.3.2'); }
   // fixations de platine sous le profilé (accès écrou / soudure) : axe ≥ nu du profilé + 1,5·d dans au moins une direction
   if(!['crap','sand'].includes($('fix').value)) Gm.appuis.filter(a=>['sol','plafond','mur'].includes(a.k)).forEach(a=>{ const b=Gm.B.find(b=>[b.A,b.B].some(P=>Math.hypot(...P.map((v,i)=>v-a.pt[i]))<1e-6)); if(!b) return;
-    const {a1,a2,an1}=encombrementAp(Gm,a.k), d=$('fix').value==='tige'?+$('tD').value:12, c=1.5*d, e1=b.ext([1,0,0])*1000, e2=b.ext(a.k==='mur'?[0,0,1]:[0,1,0])*1000;
+    const {a1,a2,an1}=encombrementAp(Gm,a.k,Gm.appuis.indexOf(a)), d=$('fix').value==='tige'?+$('tD').value:12, c=1.5*d, e1=b.ext([1,0,0])*1000, e2=b.ext(a.k==='mur'?[0,0,1]:[0,1,0])*1000;
     if(a1/2<e1/2+c&&a2/2<e2/2+c) add('warn',`Fixations sous le profilé – ${escH(b.lib)}`,`Entraxes a<sub>1</sub> × a<sub>2</sub> = ${f(a1,0)} × ${f(a2,0)} mm${$('fix').value!=='chev'?'':an1?' (disposition AN1)':' (provisoires, à définir dans AN1)'} pour un ${escH(b.p.n)} de ${f(e1,0)} × ${f(e2,0)} mm d'emprise : les fixations tombent sous le profilé ou contre ses parois (serrage et soudure impossibles). Prendre a ≥ emprise + 3·d, soit a<sub>1</sub> ≥ ${f(e1+2*c,0)} mm ou a<sub>2</sub> ≥ ${f(e2+2*c,0)} mm, et une platine plus grande.`,'Règle de l\'art – accessibilité des fixations (voir le dessin industriel, vue de dessus)',b.role); });
+  /* platines d'épaisseurs différentes sur un même support (4.27) */
+  if($('fix').value==='chev'){ const RT=retoursAN1S1(Gm); ['sol','plafond','mur'].forEach(k=>{ const L=Gm.appuis.filter(a=>a.k===k&&RT[libAp(a)]&&+RT[libAp(a)].tp>0); if(new Set(L.map(a=>+RT[libAp(a)].tp)).size>1)
+    add('info','Platines d\'épaisseurs différentes',`${L.map(a=>`${escH(libAp(a))} : ${f(+RT[libAp(a)].tp,0)} mm`).join(' ; ')}. Les cotes du plan comptent l'épaisseur de la première : prévoir le calage de l'autre, ou retenir la même épaisseur.`,'Disposition constructive'); }); }
   /* crapaud maison (4.24) : l'appui (a) doit tomber sur la semelle, entre son bord et l'âme ; cotes à confirmer sur le plan du crapaud */
   if($('fix').value==='crap'&&$('crType').value==='maison'&&$('crRot').value!=='90'){ const L=crLev(), vus=new Set(), pr=PROFILS.find(x=>x.n===$('crProf').value)||{};
     Gm.appuis.filter(a=>surExist(a.k)||a.k==='plafond'||a.k==='app').forEach(a=>{ const G=a.k==='app'?{sLat:D.app.a1,w:D.app.wF/2}:fixGeo(a,0.012), mi=(G.sLat/2-G.w)*1000, ma=(G.sLat/2)*1000-(pr.tw||8)/2, k=mi.toFixed(1); if(vus.has(k)) return; vus.add(k);
@@ -1427,8 +1430,9 @@ let NUM=false; try{ NUM=localStorage.getItem('fip.s1.num')==='1'; }catch(e){}
 function topoS1(V){ const Gm=V.Gm, nu=$('nuance').value;
   return TOPO.construire({barres:Gm.B.map(b=>({lib:b.lib,A:b.A,B:b.B,section:b.p.n,mat:nu,rel:b.art?'articulée aux deux extrémités (effort normal seul)':''})).concat((Gm.rigInfo||[]).map(l=>({lib:'Liaison rigide – '+l.lib,A:l.A,B:l.B,section:'RIGIDE',mat:'',rel:'liaison rigide (excentricité d\'assemblage)'}))),
     appuis:Gm.appuis.map(a=>({pt:a.pn||a.pt,c:(Gm.app&&Gm.app[a.n]?Gm.app[a.n]:a.c).slice(),lib:a.lib}))}); }
-/* résultats AN1 des platines (épaisseur, dimensions, chevilles) par nature d'appui : retour de S1 lui-même, ou fourni par le cahier (opt.retourAN) */
-function retoursAN1S1(Gm){ const R={}; try{ Gm.appuis.forEach((a,i)=>{ if(R[a.k]) return; const r=TOPO.retour(cleAN1S1(i)); if(r) R[a.k]=r; }); }catch(e){} return R; }
+const libAp=a=>a?a.lib.replace(/<[^>]+>/g,''):'';
+/* résultats AN1 des platines (épaisseur, dimensions, chevilles) par nature d'appui, et par platine (clé = libellé de l'appui, 4.27) : retour de S1 lui-même, ou fourni par le cahier (opt.retourAN) */
+function retoursAN1S1(Gm){ const R={}; try{ Gm.appuis.forEach((a,i)=>{ const r=TOPO.retour(cleAN1S1(i)); if(!r) return; R[libAp(a)]=r; if(!R[a.k]) R[a.k]=r; }); }catch(e){} return R; }
 const epPlatine=(RET,Gm)=>{ const k=(Gm.appuis.find(a=>['sol','plafond','mur'].includes(a.k))||{}).k, r=k&&RET[k]; return r&&+r.tp>0?r.tp/1000:0.012; };
 /* cotes fonctionnelles (2.88) : positions des tuyauteries et hauteur du montant comptées depuis le sol, le plafond ou le mur fini (et non depuis la platine) */
 const surSol=typ=>['sol','L','U','UU','UUd','T','Lmur'].includes(typ), surPlaf=typ=>['plafond','Lplaf'].includes(typ), surMur=typ=>['mur','murJ'].includes(typ);
@@ -1659,36 +1663,36 @@ function specDessin(D,V,opt={}){
   // --- platines et fixations
   const a1=Math.max(num('fa1',120),20)/1000, a2=Math.max(num('fa2',120),20)/1000, dF=fixM==='tige'||fixM==='sand'?+$('tD').value:12, RET=opt.retourAN||retoursAN1S1(Gm), ep=epPlatine(RET,Gm), cx=Math.max(a1+0.08,0.15), cz=Math.max(a2+0.08,0.15);
   /* dimensions des platines : cahier d'exécution, sinon platine vérifiée dans AN1 (chevilles, 4.26), sinon entraxes + 80 mm */
-  const platAN=k=>{ const E=opt.platEx&&opt.platEx[k], r=RET[k]; return E||(fixM==='chev'&&r&&+r.lx>0&&+r.ly>0?r:null); };
+  const exA=a=>opt.platEx&&opt.platEx[libAp(a)], platAN=a=>{ const E=exA(a), r=RET[libAp(a)]||RET[a.k]; return E||(fixM==='chev'&&r&&+r.lx>0&&+r.ly>0?r:null); };
   const pl=[], trou=()=>{};                                   // platines : ni trous, ni entraxes, ni dimensions (relèvent de la note de chevillage)
-  Gm.appuis.forEach(a=>{ const P=a.pt, EX=platAN(a.k), cxp=EX?EX.lx/1000:cx, czp=EX?EX.ly/1000:cz;
-    if(a.k==='sol'){ S.push(boiteAA(P[0]-cxp/2,P[0]+cxp/2,P[1]-czp/2,P[1]+czp/2,P[2]-ep,P[2])); pl.push({k:a.k,d:[cxp,czp]}); [-1,1].forEach(i=>[-1,1].forEach(j=>trou([P[0]+i*a1/2,P[1]+j*a2/2,P[2]],[0,0,1])));
+  Gm.appuis.forEach(a=>{ const P=a.pt, EX=platAN(a), epA=EX&&+EX.tp>0?EX.tp/1000:ep, cxp=EX?EX.lx/1000:cx, czp=EX?EX.ly/1000:cz;
+    if(a.k==='sol'){ S.push(boiteAA(P[0]-cxp/2,P[0]+cxp/2,P[1]-czp/2,P[1]+czp/2,P[2]-epA,P[2])); pl.push({k:a.k,a,d:[cxp,czp]}); [-1,1].forEach(i=>[-1,1].forEach(j=>trou([P[0]+i*a1/2,P[1]+j*a2/2,P[2]],[0,0,1])));
       if(!exK('sol')) sols.push({a:[P[0]-0.3,P[1]-czp/2-0.06,P[2]-ep],b:[P[0]+0.3,P[1]+czp/2+0.06,P[2]-ep],mat:[P[0],P[1],P[2]-0.2],vues:['face','gauche','droite']}); }
-    if(a.k==='plafond'&&!crap){ S.push(boiteAA(P[0]-cxp/2,P[0]+cxp/2,P[1]-czp/2,P[1]+czp/2,P[2],P[2]+ep)); pl.push({k:a.k,d:[cxp,czp]}); [-1,1].forEach(i=>[-1,1].forEach(j=>trou([P[0]+i*a1/2,P[1]+j*a2/2,P[2]+ep],[0,0,1])));
+    if(a.k==='plafond'&&!crap){ S.push(boiteAA(P[0]-cxp/2,P[0]+cxp/2,P[1]-czp/2,P[1]+czp/2,P[2],P[2]+epA)); pl.push({k:a.k,a,d:[cxp,czp]}); [-1,1].forEach(i=>[-1,1].forEach(j=>trou([P[0]+i*a1/2,P[1]+j*a2/2,P[2]+ep],[0,0,1])));
       if(!sandE) sols.push({a:[P[0]-0.3,P[1]-czp/2-0.06,P[2]+ep],b:[P[0]+0.3,P[1]+czp/2+0.06,P[2]+ep],mat:[P[0],P[1],P[2]+0.2],vues:['face','gauche','droite']}); }
-    if(a.k==='mur'){ S.push(boiteAA(-cxp/2,cxp/2,-ep,0,P[2]-czp/2,P[2]+czp/2)); pl.push({k:a.k,d:[cxp,czp]}); [-1,1].forEach(i=>[-1,1].forEach(j=>trou([i*a1/2,0,P[2]+j*a2/2],[0,1,0])));
+    if(a.k==='mur'){ S.push(boiteAA(-cxp/2,cxp/2,-epA,0,P[2]-czp/2,P[2]+czp/2)); pl.push({k:a.k,a,d:[cxp,czp]}); [-1,1].forEach(i=>[-1,1].forEach(j=>trou([i*a1/2,0,P[2]+j*a2/2],[0,1,0])));
       if(tige){ const e=Math.max(num('eMur',200),20)/1000, zA=Math.min(z0,P[2]-czp/2)-0.15, zB=Math.max(z1,P[2]+czp/2)+0.1;
         murs.push({rect:[[0,-ep-e,zA],[0,-ep,zA],[0,-ep,zB],[0,-ep-e,zB]],vues:['face']},{rect:[[-0.3,-ep-e,0],[0.3,-ep-e,0],[0.3,-ep,0],[-0.3,-ep,0]],vues:['dessus']});
         S.push(boiteAA(-cxp/2,cxp/2,-2*ep-e,-ep-e,P[2]-czp/2,P[2]+czp/2));
         [-1,1].forEach(i=>[-1,1].forEach(j=>S.push(DESSIN.cylindre([i*a1/2,0.03,P[2]+j*a2/2],[i*a1/2,-2*ep-e-0.03,P[2]+j*a2/2],dF/2000,0)))); }
       else if(!exK('mur')){ sols.push({a:[0,-ep,Math.min(z0,P[2]-czp/2)-0.15],b:[0,-ep,Math.max(z1,P[2]+czp/2)+0.1],mat:[0,-0.2,P[2]],vues:['face']},{a:[-0.3,-ep,0],b:[0.3,-ep,0],mat:[0,-0.2,0],vues:['dessus']}); } }
-    if(a.k==='murPied'){ const [p1,p2]=entraxesAp('murPied'), EP=platAN('murPied'), c=EP?Math.max(EP.lx,EP.ly)/1000:Math.max(0.14,Math.max(p1,p2)+0.06); S.push(boiteAA(P[0]-c/2,P[0]+c/2,P[1]-0.01,P[1],P[2]-c/2,P[2]+c/2)); pl.push({k:a.k,d:[c,c],e:0.01});
+    if(a.k==='murPied'){ const [p1,p2]=entraxesAp('murPied',Gm.appuis.indexOf(a)), EP=platAN(a), c=EP?Math.max(EP.lx,EP.ly)/1000:Math.max(0.14,Math.max(p1,p2)+0.06); S.push(boiteAA(P[0]-c/2,P[0]+c/2,P[1]-0.01,P[1],P[2]-c/2,P[2]+c/2)); pl.push({k:a.k,a,d:[c,c],e:0.01});
       [-1,1].forEach(i=>[-1,1].forEach(j=>trou([P[0]+i*p1/2,P[1],P[2]+j*p2/2],[0,1,0])));
       if(tige){ const e=Math.max(num('eMur',200),20)/1000; S.push(boiteAA(P[0]-c/2,P[0]+c/2,-0.01-ep-e,-ep-e,P[2]-c/2,P[2]+c/2));
         [-1,1].forEach(i=>[-1,1].forEach(j=>S.push(DESSIN.cylindre([P[0]+i*p1/2,0.02,P[2]+j*p2/2],[P[0]+i*p1/2,-0.01-ep-e-0.03,P[2]+j*p2/2],dF/2000,0)))); } }
-    if(a.k==='murArt'){ const c=0.16; S.push(boiteAA(P[0]-c/2,P[0]+c/2,P[1],P[1]+0.01,P[2]-c/2,P[2]+c/2)); pl.push({k:a.k,d:[c,c],e:0.01});
+    if(a.k==='murArt'){ const c=0.16; S.push(boiteAA(P[0]-c/2,P[0]+c/2,P[1],P[1]+0.01,P[2]-c/2,P[2]+c/2)); pl.push({k:a.k,a,d:[c,c],e:0.01});
       sols.push({a:[0,P[1]+0.01,z0-0.05],b:[0,P[1]+0.01,z1+0.15],mat:[0,P[1]+0.3,z1],vues:['face']},{a:[-0.3,P[1]+0.01,z1],b:[0.3,P[1]+0.01,z1],mat:[0,P[1]+0.3,z1],vues:['dessus']}); } });
   // --- cahier d'exécution : trous des platines (cercles à axes), entraxes et dimensions de la platine, repère des trous
-  if(opt.platEx){ const fait={};
-    Gm.appuis.forEach(a=>{ const E=opt.platEx[a.k]; if(!E||!E.trous||!E.trous.length) return; const P=a.pt, haut=a.k==='sol'||a.k==='plafond', e0=a.k==='murPied'?0.01:ep;
+  if(opt.platEx){ const fait={}, nk={};
+    Gm.appuis.forEach(a=>{ const E=exA(a); if(!E||!E.trous||!E.trous.length) return; const P=a.pt, haut=a.k==='sol'||a.k==='plafond', e0=a.k==='murPied'?0.01:ep;
       const M=(x,y)=>a.k==='sol'?[P[0]+x,P[1]+y,P[2]]:a.k==='plafond'?[P[0]+x,P[1]-y,P[2]+e0]:[P[0]-x,P[1]-e0/2,P[2]+y], n=haut?[0,0,1]:[0,1,0], vue=haut?'dessus':'droite';
       E.trous.forEach(t=>cercles.push({c:M(t.x/1000,t.y/1000),r:t.d/2000,n,style:'fort',croix:true}));
-      if(fait[a.k]) return; fait[a.k]=1;
+      if(fait[a.k+E.id]) return; fait[a.k+E.id]=1; const dn=2*(nk[a.k]=(nk[a.k]??-1)+1);      // platines différentes d'un même support : chacune cotée (4.27)
       const xs=E.trous.map(t=>t.x/1000), ys=E.trous.map(t=>t.y/1000), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys), lx=E.lx/1000, ly=E.ly/1000, mm=v=>f(v*1000,0);
       const hy=haut?'bas':'bas', vx='droite';                   // entraxes puis dimensions hors tout : le long de y (horizontal sur 'dessus') et de x
       const cH=(y,z,niv,txt)=>cotes.push({vue,a:M(haut?x0:x0,y[0]),b:M(haut?x0:x0,y[1]),cote:'bas',niv,txt});
       if(haut){ if(y1>y0) cotes.push({vue,a:M(x1,y0),b:M(x1,y1),cote:'bas',niv:2,txt:`${mm(y1-y0)}`}); cotes.push({vue,a:M(lx/2,-ly/2),b:M(lx/2,ly/2),cote:'bas',niv:3,txt:`${mm(ly)}`});
-        if(x1>x0) cotes.push({vue,a:M(x0,y1),b:M(x1,y1),cote:'droite',niv:2,txt:`${mm(x1-x0)}`}); cotes.push({vue,a:M(-lx/2,ly/2),b:M(lx/2,ly/2),cote:'droite',niv:3,txt:`${mm(lx)}`}); }
+        if(x1>x0) cotes.push({vue,a:M(x0,y1),b:M(x1,y1),cote:'droite',niv:2+dn,txt:`${mm(x1-x0)}`}); cotes.push({vue,a:M(-lx/2,ly/2),b:M(lx/2,ly/2),cote:'droite',niv:3+dn,txt:`${mm(lx)}`}); }
       else { if(x1>x0) cotes.push({vue,a:M(x0,y0),b:M(x1,y0),cote:'bas',niv:2,txt:`${mm(x1-x0)}`}); cotes.push({vue,a:M(-lx/2,-ly/2),b:M(lx/2,-ly/2),cote:'bas',niv:3,txt:`${mm(lx)}`});
         if(y1>y0) cotes.push({vue,a:M(x1,y0),b:M(x1,y1),cote:'droite',niv:2,txt:`${mm(y1-y0)}`}); cotes.push({vue,a:M(lx/2,-ly/2),b:M(lx/2,ly/2),cote:'droite',niv:3,txt:`${mm(ly)}`}); }
       etiq.push({vue,p:M(xs[0],ys[0]),txt:`${E.trous.length} TROUS Ø${E.trous[0].d} – ${E.id}`,dx:16,dy:-14}); }); }
@@ -1752,8 +1756,8 @@ function specDessin(D,V,opt={}){
     const vert=b.vert, incl=!vert&&Math.abs(b.dir[2])>0.05, m=add3(b.A,mul3(b.dir,b.L*(vert?0.4:incl?0.5:0.78)));
     reperes.push(vert?{vue:'face',p:m,n:String(rep),dx:-1,dy:0.35}:incl?{vue:'face',p:m,n:String(rep),dx:Math.abs(b.dir[2]),dy:Math.abs(b.dir[1])}:{vue:'face',p:m,n:String(rep),dx:0.35,dy:1}); });
   const LIBPL={sol:'Platine de pied',plafond:'Platine de tête',mur:'Platine murale',murPied:'Platine de pied de jambe',murArt:'Platine d\'appui mural'};
-  const gp=new Map(); pl.forEach(p=>{ const k=LIBPL[p.k]||'Platine'; p.key=k; gp.set(k,{k,kind:p.k,n:(gp.get(k)?.n||0)+1}); });
-  [...gp.values()].forEach(p=>{ rep++; p.rep=rep; const E=opt.platEx&&opt.platEx[p.kind]; nom.push([rep,p.n,E?`${p.k} ${E.id} – ${E.lx} × ${E.ly} × ${E.tp} mm`:`${p.k} – dimensions selon note de chevillage`,$('nuance').value,'—','—']); });
+  const gp=new Map(); pl.forEach(p=>{ const n0=LIBPL[p.k]||'Platine', E=exA(p.a), k=n0+(E?'|'+E.id:''); p.key=k; gp.set(k,{k:n0,E,n:(gp.get(k)?.n||0)+1}); });
+  [...gp.values()].forEach(p=>{ rep++; p.rep=rep; const E=p.E; nom.push([rep,p.n,E?`${p.k} ${E.id} – ${E.lx} × ${E.ly} × ${E.tp} mm`:`${p.k} – dimensions selon note de chevillage`,$('nuance').value,'—','—']); });
   if(D.typ==='murA'){ const A=D.app, n=2*A.nr, pr=$('crProf').value, cl=A.sand?$('tCl').value:$('crCl').value; rep++;
     nom.push([rep,n,A.sand?`Tige filetée M${A.d} cl. ${cl} + 2 écrous, rondelles (sandwich de la semelle du poteau ${pr})`:`Crapaud ${$('crType').value==='maison'?'maison, boulon M'+A.d+' cl. '+cl+' précontraint':'catalogue'} sur semelle du poteau ${pr}`,A.sand?'—':$('nuance').value,'—','—']);
     reperes.push({vue:'face',p:[0,A.a1/2,Gm.B[0].A[2]],n:String(rep),dx:1,dy:-1});
@@ -1762,12 +1766,14 @@ function specDessin(D,V,opt={}){
   if(D.typ==='TS'){ rep++; nom.push([rep,2,'Butée d\'extrémité (plat ép. 8) + goussets du sabot – selon plan du sabot',$('nuance').value,'—','—']); }
   const repPl=k=>String((gp.get((pl.find(p=>p.k===k)||{}).key)||{}).rep||'');
   if(pm&&!crap){ const P=pm.pt; reperes.push({vue:'face',p:pm.k==='mur'?[0,-ep/2,P[2]-cz/2]:[0,P[1]-cz/2,P[2]+(pm.k==='sol'?-ep/2:ep/2)],n:repPl(pm.k),dx:pm.k==='mur'?1:-1,dy:pm.k==='plafond'?-1:1}); }
+  if(pm&&!crap&&opt.platEx) pl.filter((p,i)=>p.k===pm.k&&p.a&&p.key!==(pl.find(q=>q.k===pm.k)||{}).key&&pl.findIndex(q=>q.key===p.key)===i).forEach(p=>{ const P=p.a.pt; reperes.push({vue:'face',p:pm.k==='mur'?[0,-ep/2,P[2]-cz/2]:[0,P[1]+cz/2,P[2]+(pm.k==='sol'?-ep/2:ep/2)],n:String(gp.get(p.key).rep),dx:1,dy:pm.k==='plafond'?-1:1}); });
   Gm.appuis.filter(a=>a.k==='murPied'||a.k==='murArt').forEach(a=>reperes.push({vue:'face',p:[0,a.pt[1]+(a.k==='murArt'?0.005:-0.005),a.pt[2]-0.07],n:repPl(a.k),dx:a.k==='murArt'?1:-1,dy:1}));
   const nP=pl.filter(p=>!p.e).length;
   if(nP){ rep++; const L=sandE?`Tiges filetées M${$('tD').value} cl. ${$('tCl').value} + écrous, rondelles (sandwich du profilé existant ${$('crProf').value})`:crapN?`Crapauds sur profilé existant ${$('crProf').value} (${$('crType').value==='maison'?'maison, boulon précontraint':'catalogue'})`:fixM==='tige'?'Tiges filetées traversantes + écrous, rondelles':crap?`Crapauds (${$('crType').value==='maison'?'maison, boulon précontraint':'catalogue'})`:'Chevilles d\'ancrage';
     nom.push([rep,'—',L+' – '+(opt.chevEx&&!sandE&&!crapN&&fixM!=='tige'?opt.chevEx:'selon note de chevillage'),'—','—','—']);
     if(pm&&!crap){ const P=pm.pt; reperes.push(pm.k==='mur'?{vue:vCote,p:[cx*0.3,0,P[2]+cz*0.3],n:String(rep),dx:-1,dy:-1}:{vue:'dessus',p:[cx*0.3,P[1]-cz*0.3,P[2]],n:String(rep),dx:-1,dy:1}); }
-    if(tige){ rep++; nom.push([rep,nP+pl.filter(p=>p.k==='murPied').length,(opt.platEx&&opt.platEx.mur?'Contre-plaque '+opt.platEx.mur.id+' – '+opt.platEx.mur.lx+' × '+opt.platEx.mur.ly+' × '+opt.platEx.mur.tp+' mm':'Contre-plaque – dimensions selon note de chevillage'),$('nuance').value,'—','—']); }
+    const PXM=opt.platEx&&Object.values(opt.platEx).find(q=>q.k==='mur');
+    if(tige){ rep++; nom.push([rep,nP+pl.filter(p=>p.k==='murPied').length,(PXM?'Contre-plaque '+PXM.id+' – '+PXM.lx+' × '+PXM.ly+' × '+PXM.tp+' mm':'Contre-plaque – dimensions selon note de chevillage'),$('nuance').value,'—','—']); }
     if(sandE){ rep++; nom.push([rep,pl.filter(p=>['sol','mur','plafond','murPied'].includes(p.k)).length,(opt.platEx&&Object.values(opt.platEx)[0]?'Contre-plaque '+Object.values(opt.platEx)[0].id+' – '+Object.values(opt.platEx)[0].lx+' × '+Object.values(opt.platEx)[0].ly+' × '+Object.values(opt.platEx)[0].tp+' mm (face opposée du profilé existant)':'Contre-plaque (face opposée du profilé existant)'),$('nuance').value,'—','—']); } }
   const ge=new Map(); Gm.T.forEach(t=>{ if(!avecEtrier(t)) return; const d=diamEtrier(t), k=`Étrier (U-bolt) M${d} pour Ø${f(t.P.De,1)} – ${LIBERTES.bloque(t.fonc,'Lo')||t.fonc==='bilat'?'serré ('+LIBERTES.de(t.fonc).code+')':'avec jeu (guidé / glissant)'}`; ge.set(k,(ge.get(k)||0)+1); });
   const gl=new Map(), glM={}; Gm.T.forEach(t=>{ const l=liaisonT(t);
@@ -2046,13 +2052,13 @@ function appliquerParamsAffaire(){                        // paramètres communs
 }
 /* platines du support (dimensions de fabrication) : épaisseur et trous provisoires de S1 tant que AN1 n'a pas vérifié la platine (le cahier d'exécution prend alors les valeurs d'AN1) */
 function platinesS1(D,V){ const mode=$('fix').value||'chev', tD=+$('tD').value, dt=tD+(tD<=8?1:tD<=24?2:3);
-  return V.Gm.appuis.filter(a=>['sol','plafond','mur','murPied','murArt'].includes(a.k)).map(a=>{ const [a1,a2]=entraxesAp(a.k).map(v=>Math.round(v*1000)), pied=a.k==='murPied'||a.k==='murArt', tige=(mode==='tige'&&MURAL(a.k))||mode==='sand', crapaud=mode==='crap'&&a.k!=='murArt', chev=!tige&&!crapaud;
+  return V.Gm.appuis.filter(a=>['sol','plafond','mur','murPied','murArt'].includes(a.k)).map(a=>{ const [a1,a2]=entraxesAp(a.k,V.Gm.appuis.indexOf(a)).map(v=>Math.round(v*1000)), pied=a.k==='murPied'||a.k==='murArt', tige=(mode==='tige'&&MURAL(a.k))||mode==='sand', crapaud=mode==='crap'&&a.k!=='murArt', chev=!tige&&!crapaud;
     const d=tige?dt:crapaud?0:14, ho=d?[[-1,-1],[1,-1],[-1,1],[1,1]].map(([i,j])=>({x:i*a1/2,y:j*a2/2,d})):[];
     return {lib:a.lib.replace(/<[^>]+>/g,''),k:a.k,lx:Math.round(Math.max(a1+(pied?60:80),pied?120:150)),ly:Math.round(Math.max(a2+(pied?60:80),pied?120:150)),tp:12,trous:ho,mode:tige?'tige':crapaud?'crap':'chev',cp:tige&&a.k!=='murArt',aN1:chev&&chevillable(a.k)}; }); }
 /* pièces fabriquées autres que profilés et platines : L × l × e (mm), quantité par support */
 function piecesS1(D,V){ const L=[], Gm=V.Gm, add=(lib,l1,l2,e,q,mat)=>L.push({lib,L:Math.round(l1),l:Math.round(l2),e,q,nuance:mat||$('nuance').value});
   Gm.T.forEach(t=>{ piecesLiaison(liaisonT(t),t.P.De,hLiaison(t,D),t.guide,`${t.nom||'L'} Ø${f(t.P.De,1)}`,caleT(t),diamEtrier(t)).forEach(q=>L.push(q)); });
-  if(D.typ==='TS') Gm.appuis.forEach(a=>{ const lx=Math.round(Math.max(entraxesAp('sol')[0]*1000+80,150)); add(`Butée d'extrémité (vérifiée dans AN1) – ${a.lib.replace(/<[^>]+>/g,'')}`,lx-40,(a.h0+0.06)*1000,8,1); add(`Goussets du sabot (vérifiés dans AN1) – ${a.lib.replace(/<[^>]+>/g,'')}`,100,a.h0*1000+60,8,2); });
+  if(D.typ==='TS') Gm.appuis.forEach(a=>{ const lx=Math.round(Math.max(entraxesAp('sol',Gm.appuis.indexOf(a))[0]*1000+80,150)); add(`Butée d'extrémité (vérifiée dans AN1) – ${a.lib.replace(/<[^>]+>/g,'')}`,lx-40,(a.h0+0.06)*1000,8,1); add(`Goussets du sabot (vérifiés dans AN1) – ${a.lib.replace(/<[^>]+>/g,'')}`,100,a.h0*1000+60,8,2); });
   return L; }
 function resumeS1(){                                     // résultats synthétiques pour le cahier
   const {D,V}=dernier, A=alertes(D,V), env=enveloppe(V), nb=A.filter(a=>a.niv==='bloq').length, nw=A.filter(a=>a.niv==='warn').length;
@@ -2134,13 +2140,13 @@ function initCahier(){
 
 init();
 </script>
-<script src="../commun/replier.js?v=4.26"></script>
-<script src="../commun/aide.js?v=4.26"></script>
-<script src="../commun/notes.js?v=4.26"></script>
-<script src="ndc-s1.js?v=4.26"></script>
+<script src="../commun/replier.js?v=4.27"></script>
+<script src="../commun/aide.js?v=4.27"></script>
+<script src="../commun/notes.js?v=4.27"></script>
+<script src="ndc-s1.js?v=4.27"></script>
 <script>document.head.insertAdjacentHTML("beforeend",`<style>${NDC_CSS}</style>`); ndcUI();</script>
-<script src="aide-s1.js?v=4.26"></script>
-<script src="../commun/export.js?v=4.26"></script>
+<script src="aide-s1.js?v=4.27"></script>
+<script src="../commun/export.js?v=4.27"></script>
 <script>EXPORT.init({code:'S1',titre:'Support de tuyauterie',
   zones:()=>[...document.querySelectorAll('#res > .card')], donnees:()=>[document.getElementById('form')],
   avant:async()=>{calc();await perspective();}, nom:()=>document.getElementById('repere').value||document.getElementById('affaire').value});</script>
