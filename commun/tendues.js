@@ -15,7 +15,7 @@ const TENDUES = (() => {
   const fb = ASM.FbRd;   // pression diamétrale (Tab. 3.4) : direction de l'effort (« vert. ») et perpendiculaire (« hor. »)
   /* o = { type:'L'|'U', prof, nb, nuance, NEd (kN), boulon, classe, n (boulons par file), nr (files, UPN), jeu (mm), filete, e1, p1, e2, p2 (UPN), tg, e1g, e2g, nuanceG } */
   function calculer(o) {
-    const B = BOULONS[o.boulon] || BOULONS.M16, [d, d0n, Ab, As] = B, d0 = d + (o.jeu ?? (d <= 24 ? 2 : 3)), surd = d0 > d0n, kt = surd ? 0.8 : 1;
+    const B = BOULONS[o.boulon] || BOULONS.M16, [d, d0n, Ab, As] = B, d0 = d + (o.jeu ?? ASM.jeuN(d)), surd = d0 > d0n, kt = surd ? 0.8 : 1;
     const [, fub] = CLASSES[o.classe] || CLASSES["8.8"], n = Math.max(1, o.n | 0), nb = Math.max(1, o.nb | 0), nr = o.type === "U" ? Math.max(1, o.nr | 0) : 1;
     const p = o.prof, t = o.type === "U" ? p.tw : (p.t || p.tf), [fy, fu] = fyfu(o.nuance || "S235", t), [fyg, fug] = fyfu(o.nuanceG || "S235", o.tg);
     const A = p.A * 100 * nb, N = (o.NEd || 0) * 1000, av = ASM.alphaV(o.classe, o.filete);
@@ -38,7 +38,7 @@ const TENDUES = (() => {
       add("Cornière – section nette (attache par une aile)", "NF EN 1993-1-8 §3.10.3 (3.11 à 3.13)", R, txt); }
     // 4. pression diamétrale de la barre
     const P = fb({ e1, p1, e2, d0, d, t, fu, fub, kt });
-    let Rb; if (o.type === "U") { Rb = nb * nr * (P.vR + P.vI * (n - 1)); }
+    let RbG = Infinity, Rb; if (o.type === "U") { Rb = nb * nr * (P.vR + P.vI * (n - 1)); }
     else Rb = n === 1 ? P.vR * nb : nb * n / Math.sqrt(1 / Math.min(P.vR, P.vI) ** 2 + (beta * n / Math.min(P.hR, P.hI)) ** 2);
     add(`${o.type === "U" ? "UPN" : "Cornière"} – pression diamétrale`, "NF EN 1993-1-8 §3.6.1, Tab. 3.4" + (surd ? " (trous surdimensionnés × 0,8)" : ""), Rb, `k<sub>1</sub> = ${fmtN(P.k1r, 2)}, α<sub>b</sub> = ${fmtN(Math.min(P.abr, P.abi), 2)}`);
     // 5. cisaillement de bloc de la barre
@@ -52,7 +52,7 @@ const TENDUES = (() => {
         add("Gousset – section nette", "CTICM ; §6.2.3 (6.7)", 0.9 * tg * (lg - d0 * nr) * fug / gM2, ""); }
       const G = fb({ e1: o.e1g, p1, e2: o.e2g, d0, d, t: tg, fu: fug, fub, kt });
       const Rg = o.type === "U" ? nr * (G.vR + G.vI * (n - 1)) : (n === 1 ? G.vR : n / Math.sqrt(1 / Math.min(G.vR, G.vI) ** 2 + (beta * n / Math.min(G.hR, G.hI)) ** 2));
-      add("Gousset – pression diamétrale", "NF EN 1993-1-8 §3.6.1", Rg, `k<sub>1</sub> = ${fmtN(G.k1r, 2)}`);
+      RbG = Rg; add("Gousset – pression diamétrale", "NF EN 1993-1-8 §3.6.1", Rg, `k<sub>1</sub> = ${fmtN(G.k1r, 2)}`);
       if (o.type === "U") { if (nr > 1) { const Ant = tg * ((o.p2 || 0) - d0) * (nr - 1), Anv = 2 * tg * (o.e1g + p1 * (n - 1) - d0 * (n - 0.5)); add("Gousset – cisaillement de bloc", "§3.10.2 (3.9)", ASM.bloc({ Ant, Anv, fu: fug, fy: fyg }), ""); } }
       else { const Ant = tg * (o.e2g - d0 / 2), Anv = tg * (o.e1g + p1 * (n - 1) - d0 * (n - 0.5)); add("Gousset – cisaillement de bloc (excentré)", "§3.10.2 (3.10)", ASM.bloc({ Ant, Anv, fu: fug, fy: fyg, excentre: true }), ""); } }
     // dispositions constructives (Tab. 3.3)
@@ -65,6 +65,8 @@ const TENDUES = (() => {
     else { const plat = p.h - 2 * (p.tf + (p.r || 0)), occ = (o.p2 || 0) * (nr - 1) + 2 * d; if (occ > plat) alertes.push(`files de boulons (${fmtN(occ, 0)} mm avec rondelles) plus larges que la partie plane de l'âme (${fmtN(plat, 0)} mm)`); }
     if (o.tg > 0 && o.tg < 6) alertes.push("gousset d'épaisseur &lt; 6 mm : déconseillé");
     if (o.tg > 0 && nb === 1 && o.tg < t) alertes.push(`gousset (${o.tg} mm) plus mince que la barre (${t} mm)`);
+    if (d >= 12 && d <= 14 && d0 - d === 2) { const Rp = Math.min(Rb, o.tg > 0 ? RbG : Infinity) / kt;   // §3.6.1 (5) : résistance du groupe en pression diamétrale ≤ résistance en cisaillement
+      if (Rp > Fv) alertes.push(`${o.boulon} avec 2 mm de jeu non admis ici : NF EN 1993-1-8 §3.6.1 (5) demande une résistance en pression diamétrale (${fmtN(Rp / 1000, 1)} kN) égale ou inférieure à celle du cisaillement des boulons (${fmtN(Fv / 1000, 1)} kN) ; percer à d + 1 mm`); }
     if (surd) alertes.push("trous surdimensionnés : pression diamétrale réduite (× 0,8), glissement possible");
     const NRd = Math.min(...L.map((l) => l.R));
     // rigidité axiale de l'attache (3.65, indicative) : boulons cisaillés et pression diamétrale de la barre et du gousset en série
